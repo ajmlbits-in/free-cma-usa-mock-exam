@@ -987,7 +987,7 @@ for(i=0;i<r.length;i++){
 if(left===0){t=((a+b)>>>0);t=(t+d)>>>0;d=(d+1)>>>0;a=(b^(b>>>9))>>>0;b=((c+(c<<3))>>>0);c=(((c<<21)|(c>>>11))>>>0);c=(c+t)>>>0;w=t;left=4}
 o[i]=r.charCodeAt(i)^(w&255);w>>>=8;left--}
 return new TextDecoder().decode(o)}
-function bad(){document.body.innerHTML='<div style="font:16px system-ui;padding:40px;text-align:center"><h2>This file has been modified - Please get the original copy from the author.</h2><p style="margin-top:18px;line-height:1.8">Contact the author for the original copy:<br><a href="https://www.instagram.com/ajmalasees_/" target="_blank" rel="noopener noreferrer" onclick="var w=window.open(this.href,&quot;_blank&quot;);if(!w){window.location.href=this.href}return false;">Instagram &mdash; @ajmalasees_</a><br><a href="https://mail.google.com/mail/?view=cm&fs=1&to=contact.ajmal@yahoo.com" target="_blank" rel="noopener noreferrer" onclick="var w=window.open(this.href,&quot;_blank&quot;);if(!w){window.location.href=this.href}return false;">contact.ajmal@yahoo.com</a></p></div>';throw new Error(String.fromCharCode(120))}
+function bad(){document.body.innerHTML='<div style="font:16px system-ui;padding:40px;text-align:center"><h2>This file has been modified - Please get the original copy from the author.</h2><p style="margin-top:18px;line-height:1.8">Contact the author for the original copy:<br><a href="https://www.instagram.com/ajmalasees_/" target="_blank" rel="noopener noreferrer">Instagram &mdash; @ajmalasees_</a></p></div>';throw new Error(String.fromCharCode(120))}
 try{
 var cms=[],i,n=document.childNodes;for(i=0;i<n.length;i++)if(n[i].nodeType==8)cms.push(n[i].data);
 var hn=document.documentElement?document.documentElement.childNodes:[];for(i=0;i<hn.length;i++)if(hn[i].nodeType==8)cms.push(hn[i].data);
@@ -1795,11 +1795,17 @@ input[type=number]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--a
      the other fixes on this page — this patch works on the rendered
      DOM only: each time the About view renders, it swaps the two
      plain lines for Part 1's exact button markup (SVG logos
-     included), and does nothing once the buttons are in place. */
+     included), and does nothing once the buttons are in place.
+     The email address itself stays hidden: the email button only
+     says "tap to show", and the address is built and revealed in
+     the card only after the user taps that button. */
   var appEl = document.getElementById('app');
   if(!appEl) return;
   var IG_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex:none"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>';
   var MAIL_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex:none"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg>';
+  function contactEmail(){
+    return String.fromCharCode(99,111,110,116,97,99,116,46,97,106,109,97,108,64,121,97,104,111,111,46,99,111,109);
+  }
 
   function patchContactIcons(){
     var hs = appEl.querySelectorAll('.card h1, .card h2');
@@ -1812,24 +1818,45 @@ input[type=number]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--a
     }
     if(!card) return; /* About view is not on screen. */
     /* Already done? Then leave the DOM untouched. */
+    if(card.querySelector('.email-reveal-wrap')) return;
     if(card.querySelector('a.btn[href="https://instagram.com/ajmalasees_"] svg') &&
-       card.querySelector('a.btn[href^="mailto:contact.ajmal@yahoo.com"] svg')) return;
+       card.querySelector('.email-reveal-btn')) return;
     var ps = card.querySelectorAll('p');
     var pIg = null, pMail = null;
+    var em = contactEmail();
     for(var j=0;j<ps.length;j++){
       if(ps[j].textContent.indexOf('@ajmalasees_') !== -1) pIg = ps[j];
-      if(ps[j].textContent.indexOf('contact.ajmal@yahoo.com') !== -1) pMail = ps[j];
+      if(ps[j].textContent.indexOf(em) !== -1) pMail = ps[j];
     }
     if(!pIg || !pMail) return;
     var wrap = document.createElement('div');
+    wrap.className = 'email-reveal-wrap';
     wrap.style.display = 'grid';
     wrap.style.gap = '10px';
     wrap.style.marginTop = '10px';
     wrap.innerHTML = '<a class="btn" style="display:flex;align-items:center;gap:8px" target="_blank" rel="noopener" href="https://instagram.com/ajmalasees_">' + IG_SVG + 'Instagram &mdash; @ajmalasees_</a>'
-      + '<a class="btn" style="display:flex;align-items:center;gap:8px" href="mailto:contact.ajmal@yahoo.com">' + MAIL_SVG + '<span style="overflow-wrap:anywhere">Email &mdash; contact.ajmal@yahoo.com</span></a>';
+      + '<button type="button" class="btn email-reveal-btn" style="display:flex;align-items:center;gap:8px;width:100%;text-align:left" aria-expanded="false">' + MAIL_SVG + '<span>Email &mdash; tap to show address</span></button>'
+      + '<div class="email-revealed" style="display:none"></div>';
     pIg.parentNode.insertBefore(wrap, pIg);
     pIg.remove();
     pMail.remove();
+    var revealBtn = wrap.querySelector('.email-reveal-btn');
+    var revealed = wrap.querySelector('.email-revealed');
+    revealBtn.onclick = function(){
+      var addr = contactEmail();
+      revealed.innerHTML = '';
+      var link = document.createElement('a');
+      link.className = 'btn';
+      link.style.display = 'flex';
+      link.style.alignItems = 'center';
+      link.style.gap = '8px';
+      link.href = 'mailto:' + addr;
+      link.innerHTML = MAIL_SVG + '<span style="overflow-wrap:anywhere">Email &mdash; ' + addr + '</span>';
+      revealed.appendChild(link);
+      revealed.style.display = 'block';
+      revealBtn.style.display = 'none';
+      revealBtn.setAttribute('aria-expanded','true');
+    };
   }
 
   if(window.MutationObserver){
@@ -4133,6 +4160,813 @@ body.dash-on{padding-bottom:88px}
     };
   }catch(e){}
 })();
+</script>
+<script>
+/* ---------- Part 2 UI fixes (2026-11-28) ----------
+   1) Search: the top-bar search filtered nothing on the Dashboard and only
+      matched section titles on the Mock page, so a topic like "horizontal"
+      found nothing. Now the section cards also carry their unit names, and
+      typing on the Dashboard takes you to the Mock page and filters there.
+   2) Resume: the "Resume your test" card moves to the TOP of the Dashboard.
+   3) Long / data-heavy questions: tables embedded in a stem (year-wise
+      cash flows, financial statements, factor tables) were flattened into
+      one long vertical list. They now render as real tables with columns,
+      and the question area scrolls on its own so the data stays visible
+      while you answer. Only tables that parse cleanly are rebuilt; anything
+      ambiguous is left exactly as it was.
+   4) Text size: A− / A / A+ buttons in the test header change the question
+      text size (14–22 px, default 18 px, never below 14 px so it stays
+      readable) — and the answer options resize with it, over the same
+      14–22 px range. The choice is saved on the device and applies to
+      every question, including review.
+   5) Scroll: the question box chains its scrolling to the page, and when
+      a question is long enough to scroll, an "Options ↓" button under the
+      box jumps straight to the answer options — the options can never be
+      trapped out of reach. */
+(function(){
+  function $(s, r){ return (r || document).querySelector(s); }
+  function $all(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function escT(s){ return String(s == null ? '' : s); }
+
+  /* ---------- shared CSS (theme-aware: uses the app's own variables) ---------- */
+  var css = [
+    /* Data tables inside a question stem. */
+    '.qdata{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px;line-height:1.45}',
+    '.qdata th,.qdata td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}',
+    '.qdata thead th{background:var(--surface2);font-weight:600;white-space:nowrap}',
+    '.qdata thead th.qdata-span{text-align:center}',
+    '.qdata tbody th{font-weight:600;white-space:nowrap}',
+    '.qdata tbody td{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}',
+    '.qdata tbody td:first-child{text-align:left}',
+    '.qdata tr.qdata-sec th{background:var(--surface2);font-weight:600;text-align:left}',
+    /* The question area scrolls on its own (Hock-like): the stem + data
+       stay in view while the options and buttons stay put below it. The
+       sticky top bar no longer clips the stem when the page scrolls. */
+    '.dash-test .card:not(.review-q) .qbody{max-height:max(calc(100vh - 340px),180px);overflow-y:auto;overscroll-behavior:auto;padding-right:4px}',
+    '.dash-test .card{scroll-margin-top:84px}',
+    '.qbody .qdata{display:table}',
+    /* "Options ↓" jump button: shown only when the question box actually
+       scrolls, so the options are always one tap away even on browsers
+       whose nested touch scrolling does not chain to the page. */
+    '.qjump-row{margin-top:10px;text-align:right}',
+    '.qjump{font-weight:600}',
+    '.dash-test .opts{scroll-margin-top:170px}',
+    /* Text-size buttons in the test header: compact, same height as the
+       other header buttons. */
+    '.qfont-btn{padding:6px 9px!important;min-width:36px;font-weight:700;text-align:center}',
+    '.qfont-btn:disabled{opacity:.45;cursor:default}'
+  ].join('\n');
+  var st = document.createElement('style');
+  st.setAttribute('data-p2uifix', '1');
+  st.textContent = css;
+  document.head.appendChild(st);
+
+  /* ---------- 1) SEARCH ---------- */
+  function unitNamesBySection(){
+    try{
+      var qm = JSON.parse(document.getElementById('qm').textContent || '{}');
+      var out = {};
+      var units = qm.units || {};
+      Object.keys(units).forEach(function(sec){
+        out[sec] = (units[sec] || []).map(function(u){ return u[0]; }).join(' ');
+      });
+      return out;
+    }catch(e){ return {}; }
+  }
+  /* Add each section's unit names to its card's searchable text, so a topic
+     search ("horizontal", "variance", "npv") finds the right section. */
+  function extendCardNames(){
+    var bySec = unitNamesBySection();
+    $all('.dash-sec-card').forEach(function(card){
+      if(card.getAttribute('data-p2units') === '1') return;
+      var name = card.getAttribute('data-name') || '';
+      var m = /section\s+([a-f])\b/.exec(name);
+      if(!m) return;
+      var extra = (bySec[m[1].toUpperCase()] || '').toLowerCase();
+      if(extra) card.setAttribute('data-name', name + ' ' + extra);
+      card.setAttribute('data-p2units', '1');
+    });
+  }
+  function currentQuery(){
+    var inp = document.getElementById('dashSearch');
+    return inp ? inp.value.trim().toLowerCase() : '';
+  }
+  /* Same filtering the app itself does, but against the extended names and
+     driven by the real input value (the app's own searchQuery goes stale
+     once its listener is replaced). */
+  function filterCards(){
+    var q = currentQuery();
+    function filterScope(root){
+      if(!root) return;
+      var cards = root.querySelectorAll('.dash-sec-card');
+      var shown = 0;
+      for(var i = 0; i < cards.length; i++){
+        var name = cards[i].getAttribute('data-name') || '';
+        var ok = !q || name.indexOf(q) !== -1;
+        cards[i].style.display = ok ? '' : 'none';
+        if(ok) shown++;
+      }
+      var nm = root.querySelector('.dash-no-match');
+      if(nm) nm.style.display = (q && shown === 0) ? '' : 'none';
+    }
+    filterScope(document.getElementById('dashHome'));
+    filterScope(document.getElementById('dashAvail'));
+  }
+  function onMockPage(){
+    var home = document.getElementById('dashHome');
+    var avail = document.getElementById('dashAvail');
+    return !!avail && !!home && home.style.display === 'none';
+  }
+  function goMockPage(){
+    var b = document.querySelector('.dash-bnav button[data-bnav="mock"]');
+    if(b){ b.click(); return true; }
+    return false;
+  }
+  function onSearchInput(){
+    /* Never yank the user out of a test, its results, or a review. */
+    if(document.querySelector('.testbar')) return;
+    if(document.getElementById('reviewBtn') || document.getElementById('backBtn')) return;
+    var inp = document.getElementById('dashSearch');
+    if(!inp) return;
+    if(!onMockPage()) goMockPage();
+    filterCards();
+    /* The Mock navigation can steal focus; put it back with the caret at
+       the end so typing continues uninterrupted (once now, once after the
+       re-render settles). */
+    var refocus = function(){
+      try{
+        inp.focus();
+        var v = inp.value;
+        inp.setSelectionRange(v.length, v.length);
+      }catch(e){}
+    };
+    refocus();
+    setTimeout(refocus, 0);
+  }
+  /* The app's own search listener is anonymous and cannot be removed, so
+     replace the input with a clone (clones carry no listeners) and attach
+     the fixed behaviour to the clone. Runs once; the clone is marked. */
+  function fixSearchInput(){
+    var inp = document.getElementById('dashSearch');
+    if(!inp || inp.getAttribute('data-p2search') === '1') return;
+    var clone = inp.cloneNode(true);
+    clone.setAttribute('data-p2search', '1');
+    clone.value = inp.value;
+    inp.parentNode.replaceChild(clone, inp);
+    clone.addEventListener('input', onSearchInput);
+  }
+
+  /* ---------- 2) RESUME CARD TO THE TOP ---------- */
+  function moveResumeTop(){
+    var home = document.getElementById('dashHome');
+    if(!home) return;
+    var r = home.querySelector('.dash-resume');
+    if(r && home.firstChild !== r) home.insertBefore(r, home.firstChild);
+  }
+
+  /* ---------- 3) DATA TABLES IN QUESTION STEMS ---------- */
+  /* Port of the validated Python parser (410 of 5,421 Part 2 stems carry a
+     cleanly parseable table; the rest are left untouched). A table is a
+     run of rows, each row = a label + exactly C data values, where C is
+     the length of the first run of >= 2 consecutive values. Lone values
+     (< C) inside a label are part of that label ("0% Bonds payable",
+     "2,400 shares, $10 par"). Anything ambiguous is rejected. */
+  var VALUE_RE = /^\(?\$?-?[\d,]+(?:\.\d+)?%?\)?$/;
+  var NUM_RE = /^\d+$/;
+  function isValue(tok){ return VALUE_RE.test(tok); }
+  function isYearTok(t){
+    return /^Year\s+\d+$/i.test(t) || /^\d+\s+years?$/i.test(t);
+  }
+  /* Tokenize the stem's paragraphs. Each token records its paragraph index
+     and its character span inside that paragraph (for exact reconstruction). */
+  function tokenizeParas(paras){
+    var toks = [];
+    for(var pi = 0; pi < paras.length; pi++){
+      var text = paras[pi];
+      var words = text.split(/\s+/).filter(function(w){ return w.length > 0; });
+      var cursor = 0;
+      var i = 0;
+      while(i < words.length){
+        var w = words[i];
+        var start = text.indexOf(w, cursor);
+        if(start < 0) start = cursor;
+        var end = start + w.length;
+        /* "$ 500,000" (dollar sign separated from the number) is one value. */
+        if(w === '$' && i + 1 < words.length && /^-?[\d,]+(?:\.\d+)?%?$/.test(words[i+1])){
+          var w2 = words[i+1];
+          var end2 = text.indexOf(w2, end);
+          if(end2 < 0) end2 = end;
+          end2 = end2 + w2.length;
+          toks.push({kind:'val', text:'$' + w2, para:pi, s:start, e:end2});
+          cursor = end2; i += 2; continue;
+        }
+        /* "Year N" header/label: capital "Year" + number. */
+        if(w === 'Year' && i + 1 < words.length && NUM_RE.test(words[i+1])){
+          var w2b = words[i+1];
+          var end2b = text.indexOf(w2b, end);
+          if(end2b < 0) end2b = end;
+          end2b = end2b + w2b.length;
+          toks.push({kind:'lab', text:w + ' ' + w2b, para:pi, s:start, e:end2b});
+          cursor = end2b; i += 2; continue;
+        }
+        /* "N year(s)" row label: number + LOWERCASE "year"/"years", not
+           preceded by "and" (so "...and 6 Year 6..." does not glue the
+           tail of one phrase to the next "Year N" header). */
+        if(NUM_RE.test(w) && i + 1 < words.length &&
+           (words[i+1] === 'year' || words[i+1] === 'years') &&
+           (i === 0 || words[i-1].toLowerCase() !== 'and')){
+          var w2c = words[i+1];
+          var end2c = text.indexOf(w2c, end);
+          if(end2c < 0) end2c = end;
+          end2c = end2c + w2c.length;
+          toks.push({kind:'lab', text:w + ' ' + w2c, para:pi, s:start, e:end2c});
+          cursor = end2c; i += 2; continue;
+        }
+        toks.push({kind: isValue(w) ? 'val' : 'lab', text:w, para:pi, s:start, e:end});
+        cursor = end; i += 1;
+      }
+    }
+    return toks;
+  }
+  function valueRuns(toks){
+    var runs = [];
+    var i = 0;
+    while(i < toks.length){
+      if(toks[i].kind === 'val'){
+        var j = i;
+        while(j < toks.length && toks[j].kind === 'val') j++;
+        runs.push([i, j]);
+        i = j;
+      } else i++;
+    }
+    return runs;
+  }
+  function headerHasBadValue(headerToks){
+    for(var i = 0; i < headerToks.length; i++){
+      if(headerToks[i].kind === 'val' && headerToks[i].text !== '$1') return true;
+    }
+    return false;
+  }
+  function splitHeaderNames(headerToks, C){
+    var texts = headerToks.map(function(t){ return t.text; });
+    var years = texts.filter(function(t){ return /^Year\s+\d+$/i.test(t); });
+    if(years.length === C && texts.length === C) return years;
+    if(texts.length < C || texts.length % C !== 0) return null;
+    var g = texts.length / C;
+    var groups = [];
+    for(var i = 0; i < C; i++) groups.push(texts.slice(i*g, (i+1)*g).join(' '));
+    for(var k = 0; k < groups.length; k++){
+      var grp = groups[k];
+      var open = (grp.match(/\(/g) || []).length, close = (grp.match(/\)/g) || []).length;
+      if(open !== close) return null;
+      var ws = grp.split(' ');
+      for(var w = 0; w < ws.length; w++) if(isValue(ws[w])) return null;
+      var c0 = grp.charAt(0);
+      if(!(c0 >= 'A' && c0 <= 'Z') && !(c0 >= '0' && c0 <= '9')) return null;
+    }
+    return groups;
+  }
+  function parseTable(toks, start){
+    var C = null, runS = null, runE = null;
+    var runs = valueRuns(toks);
+    for(var ri = 0; ri < runs.length; ri++){
+      var s = runs[ri][0], e = runs[ri][1];
+      if(s < start) continue;
+      if(e - s >= 2 && e - s <= 6){ C = e - s; runS = s; runE = e; break; }
+      if(e - s > 6) return null;
+    }
+    if(C === null) return null;
+    /* Walk back collecting the pre-run tokens (label + header). Lone
+       value-runs (< C) are label/header content; a value-run >= C or a
+       token ending with '.' stops the walk. */
+    var pre = [];
+    var k = runS - 1;
+    while(k >= start){
+      if(toks[k].kind === 'lab' && toks[k].text.charAt(toks[k].text.length - 1) !== '.'){
+        pre.push(toks[k]); k--;
+      } else if(toks[k].kind === 'val'){
+        var r = k;
+        while(r >= start && toks[r].kind === 'val') r--;
+        if(k - r < C){
+          while(k > r){ pre.push(toks[k]); k--; }
+        } else break;
+      } else break;
+    }
+    pre.reverse();
+    if(!pre.length) return null;
+    /* Split pre into header + first-row label. */
+    var headerToks = null, labelToks = null;
+    var yearRuns = [];
+    var i = 0;
+    while(i < pre.length){
+      if(isYearTok(pre[i].text) && pre[i].text.toLowerCase().indexOf('year') === 0){
+        var j = i;
+        while(j < pre.length && isYearTok(pre[j].text) && pre[j].text.toLowerCase().indexOf('year') === 0) j++;
+        yearRuns.push([i, j]);
+        i = j;
+      } else i++;
+    }
+    var goodRuns = yearRuns.filter(function(r){ return r[1] - r[0] >= 2; });
+    var sectionHead = null;
+    if(goodRuns.length){
+      var gr = goodRuns[goodRuns.length - 1];
+      headerToks = pre.slice(gr[0], gr[1]);
+      var rest = pre.slice(gr[1]);
+      var ci = -1;
+      for(var idx = 0; idx < rest.length; idx++){
+        if(rest[idx].text.charAt(rest[idx].text.length - 1) === ':'){ ci = idx; break; }
+      }
+      /* A leading section header ("Current assets:") belongs to the table,
+         not to the first row's label — keep it as a spanning divider row
+         instead of dropping it. */
+      if(ci !== -1 && ci + 1 < rest.length){
+        sectionHead = rest.slice(0, ci + 1).map(function(t){ return t.text; }).join(' ');
+        rest = rest.slice(ci + 1);
+      }
+      labelToks = rest;
+    } else if(pre.length && isYearTok(pre[pre.length - 1].text)){
+      labelToks = [pre[pre.length - 1]];
+      headerToks = pre.slice(0, pre.length - 1);
+    } else if(pre.length <= 6){
+      labelToks = pre;
+      headerToks = [];
+    } else return null;
+    if(!labelToks || !labelToks.length || labelToks.length > 6) return null;
+    /* Trim the header: it starts after the last token ending with ':' or
+       '.' (an introductory clause such as "...are as follows:" is prose,
+       not a column name). */
+    if(headerToks && headerToks.length){
+      var cut = -1;
+      for(var hi = 0; hi < headerToks.length; hi++){
+        var last = headerToks[hi].text.charAt(headerToks[hi].text.length - 1);
+        if(last === ':' || last === '.') cut = hi;
+      }
+      if(cut !== -1) headerToks = headerToks.slice(cut + 1);
+    }
+    if(headerToks && headerToks.length && headerHasBadValue(headerToks)) return null;
+    var rows = [[labelToks.map(function(t){ return t.text; }).join(' '),
+                 toks.slice(runS, runE).map(function(t){ return t.text; })]];
+    var j = runE, lastEnd = runE;
+    while(j < toks.length){
+      var lab = [];
+      while(j < toks.length){
+        if(toks[j].kind === 'lab'){
+          if(toks[j].text.charAt(toks[j].text.length - 1) === '.' && lab.length) break;
+          lab.push(toks[j]); j++;
+        } else if(toks[j].kind === 'val'){
+          var rr = j;
+          while(rr < toks.length && toks[rr].kind === 'val') rr++;
+          if(rr - j === C) break;
+          if(rr - j > C) return null;
+          while(j < rr){ lab.push(toks[j]); j++; }
+        } else break;
+      }
+      if(!lab.length || lab.length > 12) break;
+      if(j >= toks.length || toks[j].kind !== 'val') break;
+      var rr2 = j;
+      while(rr2 < toks.length && toks[rr2].kind === 'val') rr2++;
+      if(rr2 - j !== C) break;
+      rows.push([lab.map(function(t){ return t.text; }).join(' '),
+                 toks.slice(j, rr2).map(function(t){ return t.text; })]);
+      lastEnd = rr2;
+      j = rr2;
+    }
+    if(rows.length < 2) return null;
+    for(var ri2 = 0; ri2 < rows.length; ri2++){
+      if(/\bunknown\b/i.test(rows[ri2][0])) return null;
+    }
+    var names = (headerToks && headerToks.length) ? splitHeaderNames(headerToks, C) : null;
+    return {
+      header: headerToks ? headerToks.map(function(t){ return t.text; }) : [],
+      names: names, rows: rows, C: C, sectionHead: sectionHead,
+      tokStart: toks.indexOf(headerToks && headerToks.length ? headerToks[0] : labelToks[0]),
+      tokEnd: lastEnd
+    };
+  }
+  function findTables(toks){
+    var found = [];
+    var pos = 0;
+    while(pos < toks.length){
+      var r = parseTable(toks, pos);
+      if(r){ found.push(r); pos = r.tokEnd; }
+      else {
+        var advanced = false;
+        var runs = valueRuns(toks);
+        for(var i = 0; i < runs.length; i++){
+          if(runs[i][0] >= pos){ pos = runs[i][1]; advanced = true; break; }
+        }
+        if(!advanced) break;
+      }
+    }
+    return found;
+  }
+
+  /* ---------- DOM rebuild: turn a parsed table into a real <table> ---------- */
+  function buildTableEl(table){
+    var tbl = document.createElement('table');
+    tbl.className = 'qdata';
+    var C = table.C;
+    if(table.header && table.header.length){
+      var thead = document.createElement('thead');
+      var tr = document.createElement('tr');
+      var th0 = document.createElement('th');
+      th0.textContent = '';
+      tr.appendChild(th0);
+      if(table.names){
+        table.names.forEach(function(n){
+          var th = document.createElement('th');
+          th.textContent = n;
+          tr.appendChild(th);
+        });
+      } else {
+        var thS = document.createElement('th');
+        thS.className = 'qdata-span';
+        thS.colSpan = C;
+        thS.textContent = table.header.join(' ');
+        tr.appendChild(thS);
+      }
+      thead.appendChild(tr);
+      tbl.appendChild(thead);
+    }
+    var tbody = document.createElement('tbody');
+    if(table.sectionHead){
+      var secTr = document.createElement('tr');
+      secTr.className = 'qdata-sec';
+      var secTh = document.createElement('th');
+      secTh.colSpan = C + 1;
+      secTh.textContent = table.sectionHead;
+      secTr.appendChild(secTh);
+      tbody.appendChild(secTr);
+    }
+    table.rows.forEach(function(row){
+      var tr = document.createElement('tr');
+      var th = document.createElement('th');
+      th.setAttribute('scope', 'row');
+      th.textContent = row[0];
+      tr.appendChild(th);
+      row[1].forEach(function(v){
+        var td = document.createElement('td');
+        td.textContent = v;
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    tbl.appendChild(tbody);
+    return tbl;
+  }
+  /* Text in the paragraph range [fromPara/fromChar, toPara/toChar), sliced
+     from the ORIGINAL paragraph text so nothing is lost or reworded. */
+  function textRange(paraTexts, fromPara, fromChar, toPara, toChar){
+    var out = [];
+    if(fromPara > toPara) return out;
+    for(var p = fromPara; p <= toPara; p++){
+      var s = (p === fromPara) ? fromChar : 0;
+      var e = (p === toPara) ? toChar : paraTexts[p].length;
+      if(e <= s) continue;
+      var txt = paraTexts[p].slice(s, e).trim();
+      if(!txt) continue;
+      var pel = document.createElement('p');
+      pel.textContent = txt;
+      out.push(pel);
+    }
+    return out;
+  }
+  function rebuildQbody(qbody){
+    if(qbody.getAttribute('data-p2tbl') === '1') return;
+    qbody.setAttribute('data-p2tbl', '1');
+    var paras = $all('p', qbody);
+    if(!paras.length) return;
+    var paraTexts = paras.map(function(p){ return p.textContent; });
+    var toks = tokenizeParas(paraTexts);
+    var tables = findTables(toks);
+    if(!tables.length) return;
+    var nodes = [];
+    var curPara = 0, curChar = 0;
+    tables.forEach(function(t){
+      var st = toks[t.tokStart], en = toks[t.tokEnd - 1];
+      if(!st || !en) return;
+      nodes.push.apply(nodes, textRange(paraTexts, curPara, curChar, st.para, st.s));
+      nodes.push(buildTableEl(t));
+      curPara = en.para; curChar = en.e;
+    });
+    nodes.push.apply(nodes, textRange(paraTexts, curPara, curChar,
+      paraTexts.length - 1, paraTexts[paraTexts.length - 1].length));
+    while(qbody.firstChild) qbody.removeChild(qbody.firstChild);
+    nodes.forEach(function(n){ qbody.appendChild(n); });
+  }
+  function processQbodies(){
+    $all('.qbody').forEach(function(qb){
+      if(qb.getAttribute('data-p2tbl') === '1') return;
+      try{ rebuildQbody(qb); }catch(e){}
+    });
+  }
+
+  /* ---------- 4) VARIABLE QUESTION FONT SIZE ---------- */
+  /* A− / A / A+ buttons in the test header. Readable floor: never below
+     14 px. The size is saved on the device and applied to every question
+     (and to the review), so it survives reloads and new questions. */
+  var FONT_MIN = 14, FONT_MAX = 22, FONT_DEF = 18;
+  var FONT_KEY = 'cmaP2QB.qfont';
+  function qfont(){
+    try{
+      var n = parseInt(localStorage.getItem(FONT_KEY), 10);
+      if(!isNaN(n)) return Math.max(FONT_MIN, Math.min(FONT_MAX, n));
+    }catch(e){}
+    return FONT_DEF;
+  }
+  function fontQbodies(){
+    return $all('.qbody').filter(function(qb){
+      return !qb.closest('.flash');
+    });
+  }
+  function applyQfont(){
+    var n = qfont();
+    fontQbodies().forEach(function(qb){ qb.style.fontSize = n + 'px'; });
+    /* Answer options scale with the question text — same 14–22 px range,
+       so A− / A / A+ resize the answers too, not just the stem. The size
+       is set on the option button and on its text span (.T, which carries
+       its own fixed size in the base CSS), so nested markup inherits it.
+       The letter badge (.L) and strike button keep their own small sizes. */
+    $all('.opt').forEach(function(o){ o.style.fontSize = n + 'px'; });
+    $all('.opt .T').forEach(function(t){ t.style.fontSize = n + 'px'; });
+    /* Table text scales with the question text (a touch smaller). */
+    $all('.qdata').forEach(function(t){ t.style.fontSize = (n - 3) + 'px'; });
+    $all('.qfont-btn').forEach(function(b){
+      var d = b.getAttribute('data-qfont');
+      b.disabled = (d === '-' && n <= FONT_MIN) || (d === '+' && n >= FONT_MAX);
+    });
+    addJumpButton();
+  }
+  function setQfont(n){
+    n = Math.max(FONT_MIN, Math.min(FONT_MAX, n));
+    try{ localStorage.setItem(FONT_KEY, String(n)); }catch(e){}
+    applyQfont();
+  }
+  function addFontButtons(){
+    var tb = document.querySelector('.testbar');
+    if(!tb) return;
+    var row = tb.querySelector('.row');
+    if(!row) return;
+    if(row.querySelector('.qfont-btn')) return;
+    var endBtn = document.getElementById('endBtn');
+    [['-', 'A−', 'Smaller text'], ['0', 'A', 'Default text size'], ['+', 'A+', 'Larger text']].forEach(function(cfg){
+      var b = document.createElement('button');
+      b.className = 'btn qfont-btn';
+      b.type = 'button';
+      b.setAttribute('data-qfont', cfg[0]);
+      b.textContent = cfg[1];
+      b.title = cfg[2];
+      b.setAttribute('aria-label', cfg[2]);
+      b.onclick = function(){
+        if(cfg[0] === '-') setQfont(qfont() - 1);
+        else if(cfg[0] === '+') setQfont(qfont() + 1);
+        else setQfont(FONT_DEF);
+      };
+      if(endBtn && endBtn.parentNode) endBtn.parentNode.insertBefore(b, endBtn);
+      else row.appendChild(b);
+    });
+    applyQfont();
+  }
+
+  /* ---------- 5) "OPTIONS ↓" JUMP BUTTON ---------- */
+  /* The question box scrolls on its own (fix 3) and its scrolling chains
+     to the page (overscroll-behavior:auto), but some phone browsers trap
+     a touch that starts inside the box, so the options below can feel
+     unreachable on a very long question. Whenever the box actually
+     scrolls, add one explicit button under it that jumps straight to
+     the options. It removes itself when the question fits the box. */
+  function addJumpButton(){
+    var card = document.querySelector('.dash-test .card:not(.review-q)');
+    if(!card) return;
+    var qb = card.querySelector('.qbody');
+    if(!qb) return;
+    var row = card.querySelector('.qjump-row');
+    var need = qb.scrollHeight > qb.clientHeight + 8;
+    if(!need){ if(row && row.parentNode) row.parentNode.removeChild(row); return; }
+    if(row) return;
+    row = document.createElement('div');
+    row.className = 'qjump-row';
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn qjump';
+    b.textContent = 'Options \u2193';
+    b.setAttribute('aria-label', 'Jump to the answer options');
+    b.onclick = function(){
+      var opts = card.querySelector('.opts');
+      if(opts) opts.scrollIntoView({block:'start'});
+    };
+    row.appendChild(b);
+    qb.parentNode.insertBefore(row, qb.nextSibling);
+  }
+
+  /* ---------- observers + init ---------- */
+  var p2obs = new MutationObserver(function(){
+    fixSearchInput();
+    extendCardNames();
+    moveResumeTop();
+    filterCards();
+    processQbodies();
+    addFontButtons();
+    applyQfont();
+  });
+  if(document.body) p2obs.observe(document.body, {childList:true, subtree:true});
+  fixSearchInput();
+  extendCardNames();
+  moveResumeTop();
+  filterCards();
+  processQbodies();
+  addFontButtons();
+  applyQfont();
+})();
+</script>
+<script>
+
+(function(){
+  "use strict";
+  /* "Report a bug" button. The support email address stays hidden —
+     it is not written in the page text, in any link, or in this
+     script as a plain address, and no mailto link exists in the DOM
+     until the user asks for it. Tapping "Report a bug" is the reveal:
+     an in-page panel then shows the address, with an "Open in email
+     app" button (built at that moment, with the subject set and the
+     details prefilled: what to describe, plus the screen they were
+     on, their device / browser and screen size) and a "Copy email"
+     button. The app source is integrity-checked, so — like the other
+     fixes on this page — this patch works on the rendered DOM only:
+     it adds the button to the page footer (shown on every screen)
+     and to the About "Contact me" card. */
+  function supportEmail(){
+    return String.fromCharCode(99,111,110,116,97,99,116,46,97,106,109,97,108,64,121,97,104,111,111,46,99,111,109);
+  }
+  var BUG_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none" aria-hidden="true"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-4a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v4c0 3.3-2.7 6-6 6z"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.1 3.8 1.9 3.8 4"/></svg>';
+
+  function currentScreen(){
+    var tab = document.querySelector('#tabs button[aria-current="page"]');
+    if(tab && tab.textContent.trim()) return tab.textContent.trim();
+    var h1 = document.querySelector('#app h1');
+    if(h1 && h1.textContent.trim()) return h1.textContent.replace(/\s+/g,' ').trim();
+    return 'Dashboard';
+  }
+
+  function bugHref(){
+    var body = 'Hi, I found a bug in the FREE MOCK EXAM FOR PART 2 app.\n\n'
+      + 'What happened:\n\n\n'
+      + 'What I was doing when it happened:\n\n\n'
+      + 'Question number (if you were in a test):\n\n\n'
+      + '— — —\n'
+      + 'Screen I was on: ' + currentScreen() + '\n'
+      + 'Device / browser: ' + navigator.userAgent + '\n'
+      + 'Screen size: ' + window.innerWidth + ' x ' + window.innerHeight + '\n\n'
+      + '(If you can, attach a screenshot of the problem to this email.)';
+    return 'mailto:' + supportEmail()
+      + '?subject=' + encodeURIComponent('Bug report — FREE MOCK EXAM FOR PART 2')
+      + '&body=' + encodeURIComponent(body);
+  }
+
+  function closeBugPanel(ov){
+    if(ov && ov.parentNode) ov.parentNode.removeChild(ov);
+  }
+
+  /* The reveal: only created, and only showing the address, after a
+     "Report a bug" button is tapped. */
+  function showBugPanel(){
+    var old = document.querySelector('.bug-reveal-modal');
+    if(old) closeBugPanel(old);
+    var addr = supportEmail();
+    var ov = document.createElement('div');
+    ov.className = 'modal bug-reveal-modal';
+    ov.setAttribute('role','dialog');
+    ov.setAttribute('aria-modal','true');
+    ov.setAttribute('aria-label','Report a bug');
+    var box = document.createElement('div');
+    box.className = 'box';
+    var h = document.createElement('h2');
+    h.textContent = 'Report a bug';
+    h.style.margin = '0 0 10px';
+    h.style.fontSize = '20px';
+    box.appendChild(h);
+    var p = document.createElement('p');
+    p.style.margin = '0 0 10px';
+    p.textContent = 'Send your bug report to this email address:';
+    box.appendChild(p);
+    var addrEl = document.createElement('p');
+    addrEl.style.margin = '0 0 14px';
+    addrEl.style.fontWeight = '700';
+    addrEl.style.fontSize = '17px';
+    addrEl.style.overflowWrap = 'anywhere';
+    addrEl.textContent = addr;
+    box.appendChild(addrEl);
+    var p2 = document.createElement('p');
+    p2.className = 'muted small';
+    p2.style.margin = '0 0 16px';
+    p2.textContent = 'Open your email app with the report details already filled in, or copy the address and write from anywhere.';
+    box.appendChild(p2);
+    var row = document.createElement('div');
+    row.className = 'row';
+    row.style.gap = '8px';
+    var openBtn = document.createElement('a');
+    openBtn.className = 'btn primary';
+    openBtn.textContent = 'Open in email app';
+    openBtn.href = bugHref();
+    openBtn.setAttribute('aria-label','Open in email app to report a bug');
+    row.appendChild(openBtn);
+    var copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'btn';
+    copyBtn.textContent = 'Copy email';
+    copyBtn.onclick = function(){
+      function done(){ copyBtn.textContent = 'Copied'; setTimeout(function(){ copyBtn.textContent = 'Copy email'; }, 1800); }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(addr).then(done, done);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = addr;
+        ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try{ document.execCommand('copy'); }catch(e){}
+        ta.remove(); done();
+      }
+    };
+    row.appendChild(copyBtn);
+    var closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'btn';
+    closeBtn.textContent = 'Close';
+    closeBtn.onclick = function(){ closeBugPanel(ov); };
+    row.appendChild(closeBtn);
+    box.appendChild(row);
+    ov.appendChild(box);
+    ov.addEventListener('click', function(e){ if(e.target === ov) closeBugPanel(ov); });
+    document.body.appendChild(ov);
+  }
+
+  function makeLink(extraStyle){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn bug-report-link';
+    b.setAttribute('aria-label', 'Report a bug — tap to show the email address');
+    b.innerHTML = BUG_SVG + '<span>Report a bug</span>';
+    b.style.display = 'inline-flex';
+    b.style.alignItems = 'center';
+    b.style.gap = '8px';
+    if(extraStyle) b.setAttribute('style', b.getAttribute('style') + ';' + extraStyle);
+    b.onclick = showBugPanel;
+    return b;
+  }
+
+  /* Footer button: the footer sits under every screen (on the About
+     screen it is hidden, but the Contact card there gets its own
+     button below). Insert once; the shell patch may move the footer
+     element, the button moves with it. */
+  function addFooterButton(){
+    var foot = document.querySelector('footer.foot');
+    if(!foot || foot.querySelector('.bug-report-link')) return;
+    var wrap = document.createElement('div');
+    wrap.style.textAlign = 'center';
+    wrap.style.margin = '14px 0 4px';
+    wrap.appendChild(makeLink(''));
+    var note = document.createElement('div');
+    note.className = 'muted small';
+    note.style.marginTop = '6px';
+    note.textContent = 'Found something broken? Tap above to show the email address and report it.';
+    wrap.appendChild(note);
+    foot.appendChild(wrap);
+  }
+
+  /* About "Contact me" card button, matching the Instagram / Email
+     buttons that an earlier patch adds to the same card. */
+  function addContactButton(){
+    var appEl = document.getElementById('app');
+    if(!appEl) return;
+    var hs = appEl.querySelectorAll('.card h1, .card h2');
+    var card = null;
+    for(var i=0;i<hs.length;i++){
+      if(hs[i].textContent.replace(/\s+/g,' ').trim() === 'Contact me'){
+        card = hs[i].closest('.card');
+        break;
+      }
+    }
+    if(!card) return; /* About view is not on screen. */
+    if(card.querySelector('.bug-report-link')) return; /* Already added. */
+    var a = makeLink('');
+    a.style.display = 'flex';
+    a.style.marginTop = '10px';
+    card.appendChild(a);
+  }
+
+  function patchBugButtons(){
+    addFooterButton();
+    addContactButton();
+  }
+
+  var appEl = document.getElementById('app');
+  if(window.MutationObserver && appEl){
+    new MutationObserver(patchBugButtons).observe(appEl, {childList:true, subtree:true});
+    new MutationObserver(patchBugButtons).observe(document.body, {childList:true});
+  }
+  patchBugButtons();
+})();
+
 </script>
 
 </body>
