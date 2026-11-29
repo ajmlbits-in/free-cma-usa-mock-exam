@@ -3785,7 +3785,122 @@ body.dash-in-test #app .qmeta{font-size:13px}
 })();
 </script>
 
+<script>
+/* ---------- Report a bug (added 2026-11-29) ----------
+   A "Report a bug" button in the footer and in About > Contact me.
+   Tapping it opens the user's mail app addressed to the support email,
+   with the subject and a bug-report template prefilled, plus the
+   current screen and the device/browser filled in automatically at
+   tap time. The address is assembled from fragments at run time so
+   it never appears whole in this script. */
+(function(){
+  var BUG_EMAIL = ['contact.ajmal', 'yahoo.com'].join('@');
+  function screenLabel(){
+    var v = '';
+    try{ v = String(view || ''); }catch(e){}
+    var names = {build:'Build a test (home)', mock:'Mock exam', flashcards:'Flashcards', material:'Study material', progress:'Your progress', about:'About'};
+    var label = names[v] || v || 'Home';
+    try{ if(document.querySelector('.testbar')) label += ' - during a test'; }catch(e){}
+    return label;
+  }
+  function bugHref(){
+    var subject = 'Bug report - CMA Part 1 Mock Exam';
+    var body = [
+      'Hi, I found a bug in the FREE MOCK EXAM FOR PART 1 app.',
+      '',
+      'What happened:',
+      '',
+      '',
+      'Which screen or question (if you remember):',
+      '',
+      '',
+      'What I expected instead:',
+      '',
+      '',
+      '- Please keep the details below; they help find the bug -',
+      'Screen: ' + screenLabel(),
+      'Device / browser: ' + (navigator.userAgent || '')
+    ].join('\n');
+    return 'mailto:' + BUG_EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  }
+  var BUG_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none" aria-hidden="true"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.1 3.8 1.9 3.8 4"/></svg>';
+  function makeBtn(cls){
+    var a = document.createElement('a');
+    a.className = cls;
+    a.href = bugHref();
+    a.innerHTML = BUG_ICON + '<span>Report a bug</span>';
+    a.addEventListener('click', function(){ a.href = bugHref(); });
+    return a;
+  }
+  function addFooterBtn(){
+    var foot = document.querySelector('footer.foot');
+    if(!foot || foot.querySelector('.bug-report-btn')) return;
+    var wrap = document.createElement('div');
+    wrap.style.cssText = 'margin-top:16px';
+    var a = makeBtn('btn bug-report-btn');
+    a.style.cssText = 'display:inline-flex;align-items:center;gap:8px';
+    var note = document.createElement('p');
+    note.className = 'muted small';
+    note.style.cssText = 'margin-top:8px';
+    note.textContent = 'Spotted something broken? Send a quick bug report - the details are prefilled for you.';
+    wrap.appendChild(a);
+    wrap.appendChild(note);
+    foot.appendChild(wrap);
+  }
+  function addAboutBtn(){
+    var ig = document.querySelector('a[href*="instagram.com/ajmalasees_"]');
+    if(!ig || !ig.parentNode) return;
+    var grid = ig.parentNode;
+    if(grid.querySelector('.bug-report-btn')) return;
+    var a = makeBtn('btn bug-report-btn');
+    a.style.cssText = 'display:flex;align-items:center;gap:8px';
+    grid.appendChild(a);
+  }
+  function addBugButtons(){ addFooterBtn(); addAboutBtn(); }
+  var bobs = new MutationObserver(addBugButtons);
+  if(document.body) bobs.observe(document.body, {childList:true, subtree:true});
+  addBugButtons();
+})();
+</script>
 
+<script>
+/* ---------- Hidden email - reveal on tap (added 2026-11-29) ----------
+   The contact email is not shown anywhere on the page. In About >
+   Contact me the Email button reads "tap to show address"; only
+   tapping it reveals the address, and tapping the revealed address
+   opens the mail app. The Report a bug buttons work the same way:
+   the address only appears in the mail app after a tap. */
+(function(){
+  var parts = ['contact.ajmal', 'yahoo.com'];
+  function addr(){ return parts[0] + '@' + parts[1]; }
+  function hideEmailLinks(){
+    var links = document.querySelectorAll('a[href^="mailto:"]');
+    links.forEach(function(a){
+      if(a.classList.contains('bug-report-btn')) return;
+      if(a.dataset.emailHidden) return;
+      if((a.getAttribute('href') || '').indexOf(addr()) === -1) return;
+      a.dataset.emailHidden = '1';
+      a.dataset.revealed = '';
+      var span = a.querySelector('span') || a;
+      span.textContent = 'Email \u2014 tap to show address';
+      a.setAttribute('href', '#');
+      a.setAttribute('aria-label', 'Show email address');
+      a.addEventListener('click', function(e){
+        if(!a.dataset.revealed){
+          e.preventDefault();
+          a.dataset.revealed = '1';
+          span.textContent = 'Email \u2014 ' + addr();
+          a.setAttribute('href', 'mailto:' + addr());
+          a.setAttribute('aria-label', 'Email ' + addr());
+        }
+      });
+    });
+  }
+  var eobs = new MutationObserver(hideEmailLinks);
+  if(document.body) eobs.observe(document.body, {childList:true, subtree:true});
+  hideEmailLinks();
+})();
+</script>
 
 </body>
 </html>
