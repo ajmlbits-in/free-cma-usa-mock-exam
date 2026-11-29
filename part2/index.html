@@ -103,8 +103,7 @@ input[type=number]{width:90px;border:1px solid var(--line);background:var(--surf
 .tree input{accent-color:var(--accent);margin-top:4px}
 .count{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums;font-weight:400;font-size:13px}
 .pool{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
-.testbar{position:sticky;top:82px;z-index:15;background:var(--bg);padding:10px 0 14px;border-bottom:1px solid var(--line);margin-bottom:12px}
-@media(max-width:760px){.testbar{top:148px}}
+.testbar{position:static;background:var(--bg);padding:10px 0 14px;border-bottom:1px solid var(--line);margin-bottom:12px}
 .progress{position:relative;height:10px;background:#d9dee6;border-radius:999px;overflow:visible;margin:14px 6px 6px}
 :root[data-theme="dark"] .progress{background:#2a364a}
 .progress>i{display:block;height:100%;background:linear-gradient(90deg,#1a56b8,#2f7be6);border-radius:999px 0 0 999px;transition:width .55s cubic-bezier(.32,.9,.28,1);position:relative;z-index:1}
@@ -319,10 +318,10 @@ nav.tabs button{transition:color .25s ease,background-color .25s ease}
   <div class="glass-body glass-form">
     <p>Your name and place &mdash; we ask only once. They stay only on your own device &mdash; not shared, sent anywhere, or seen by anyone else.</p>
     <label class="field" for="pfName">Your name</label>
-    <input type="text" id="pfName" placeholder="Enter your name" autocomplete="name">
+    <input type="text" id="pfName" placeholder="e.g. Mohd Ajmal" autocomplete="name">
     <div class="err" id="pfNameErr"></div>
     <label class="field" for="pfPlace" style="margin-top:8px">Your place</label>
-    <input type="text" id="pfPlace" placeholder="Enter your place (optional)" maxlength="18">
+    <input type="text" id="pfPlace" placeholder="e.g. Kannur, Kerala" maxlength="18">
     <div class="err" id="pfPlaceErr"></div>
   </div>
   <div class="glass-actions">
@@ -1487,17 +1486,17 @@ var st=document.createElement(String.fromCharCode(115,116,121,108,101));st.textC
 #app .card.flow-pick{scroll-margin-top:calc(var(--hdrH,82px) + 12px)}
 #app .card.flow-pick.pick-reveal{animation:pickIn .34s cubic-bezier(.32,.9,.28,1) both}
 @keyframes pickIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-/* ---- Sections expanded by default: every section's unit list shows
-   on load. Tapping a section's header (the 🔽 collapse button)
-   collapses its unit list; tapping again expands it. The patch keeps
+/* ---- Sections collapsed by default: only the section headers show
+   on load. Tapping a section's header (the black/blue collapse button)
+   expands its unit list; tapping again collapses it. The patch keeps
    the details element open and animates a grid row instead, so the
    open / close is smooth rather than the native snap. ---- */
-#app .tree details.ux-sec>summary::before{content:"🔽";font-size:11px;width:18px;transform:rotate(0deg);transition:transform .3s cubic-bezier(.32,.9,.28,1)}
+#app .tree details.ux-sec>summary::before{content:"\25BC";font-size:9px;width:18px;height:18px;flex:none;display:inline-grid;place-items:center;background:#0b1220;color:#2f7be6;border-radius:5px;line-height:1;transform:rotate(0deg);transition:transform .3s cubic-bezier(.32,.9,.28,1)}
 #app .tree details.ux-sec.ux-open>summary::before{transform:rotate(180deg)}
 #app .tree details.ux-sec .sub{display:grid;grid-template-rows:0fr;transition:grid-template-rows .34s cubic-bezier(.32,.9,.28,1)}
 #app .tree details.ux-sec.ux-open .sub{grid-template-rows:1fr}
-#app .tree details.ux-sec .subwrap{overflow:hidden;min-height:0;opacity:0;transition:opacity .22s ease}
-#app .tree details.ux-sec.ux-open .subwrap{opacity:1}
+#app .tree details.ux-sec .subwrap{overflow:hidden;min-height:0;opacity:0;visibility:hidden;transition:opacity .22s ease,visibility 0s linear .22s}
+#app .tree details.ux-sec.ux-open .subwrap{opacity:1;visibility:visible;transition:opacity .22s ease}
 /* ---- Smooth, stable micro-animations: transform / opacity only, so
    nothing shifts layout or flickers. Same in light and dark mode. ---- */
 .btn{transition:transform .13s ease,background-color .18s ease,border-color .18s ease,filter .18s ease}
@@ -1535,9 +1534,10 @@ input[type=number]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--a
         picks what to study after pressing Start.
      3) The intro card (FREE MOCK EXAM FOR PART 2) is made compact with
         a shorter line of text.
-     4) Inside step 2, sections A-F start expanded — every unit list
-        shows on load; tapping a section's header collapses its units,
-        with a smooth animation, and tapping again expands them. */
+     4) Inside step 2, sections A-F start collapsed — only the section
+        headers show on load; tapping a section's header expands its
+        units, with a smooth animation, and tapping again collapses
+        them. */
   var appEl = document.getElementById('app');
   if(!appEl) return;
   var reduced = false;
@@ -1603,13 +1603,13 @@ input[type=number]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--a
       firstSec.dispatchEvent(ev);
     }
     if(cnt && savedCnt !== null && cnt.value !== savedCnt) cnt.value = savedCnt;
-    /* Sections start expanded: every unit list shows on load (the
-       collapse button is there for users who want to hide a list).
-       Tapping a section's header collapses its units (the .sub list
-       is wrapped so its height can animate smoothly); tapping again
-       expands them. The native details toggle is intercepted — the
-       element stays open and a class drives the animation, so
-       nothing snaps. */
+    /* Sections start collapsed: only the section headers show on
+       load (the collapse button is there for users who want to open
+       a list). Tapping a section's header expands its units (the
+       .sub list is wrapped so its height can animate smoothly);
+       tapping again collapses them. The native details toggle is
+       intercepted — the element stays open and a class drives the
+       animation, so nothing snaps. */
     var dets = pickCard.querySelectorAll('#tree details');
     for(var j=0;j<dets.length;j++){
       (function(det){
@@ -1620,10 +1620,9 @@ input[type=number]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--a
         while(sub.firstChild) wrap.appendChild(sub.firstChild);
         sub.appendChild(wrap);
         det.classList.add('ux-sec');
-        det.classList.add('ux-open');
         var sum = det.querySelector('summary');
         if(!sum) return;
-        sum.setAttribute('aria-expanded','true');
+        sum.setAttribute('aria-expanded','false');
         sum.addEventListener('click', function(e){
           e.preventDefault();
           var open = det.classList.toggle('ux-open');
@@ -2448,11 +2447,13 @@ nav.tabs button[aria-current="page"]::before{display:none}
   "use strict";
   /* UI pass 2026-11-27 (DOM patch -- the app source is integrity-checked,
      so everything here works on the rendered DOM only):
-     1) Shuffled answer options on every attempt. Display order only:
-        each option keeps its true letter and data-L, so the app's
-        correctness checks, strike-outs and explanations stay exact.
-        A fresh shuffle is drawn per question per attempt (new salt on
-        Start test / Start mock exam; Resume keeps the same attempt).
+     1) Answer options in A, B, C, D order on every attempt (user,
+        2026-11-29: options must NOT be shuffled — A at the top, then
+        B, C, D). Display order only: each option keeps its true letter
+        and data-L, so the app's correctness checks, strike-outs and
+        explanations stay exact. The order pass below enforces the
+        identity permutation, so any list not already in A,B,C,D order
+        is put back into it.
      2) Finish check: "See results" asks first when questions are
         still unanswered, and says how many. (End test already asked.)
      3) History: per-attempt section breakdown on the Progress tab,
@@ -2509,17 +2510,17 @@ nav.tabs button[aria-current="page"]::before{display:none}
     return ev;
   }
 
-  /* ---------- 1) Shuffled answer options (display order only) ---------- */
+  /* ---------- 1) Answer options in A,B,C,D order (display order only) ---------- */
   var attemptSalt = 0;
   var optPerms = {};
   function permFor(key){
+    /* Identity permutation on purpose (user, 2026-11-29): options are
+       shown A, B, C, D from top to bottom, never shuffled. Returning
+       [0,1,2,3] makes shuffleOptions() sort any out-of-order list back
+       to A,B,C,D and then leave it alone. */
     var p = optPerms[key];
     if(p) return p;
     p = [0,1,2,3];
-    for(var i=p.length-1;i>0;i--){
-      var j = Math.floor(Math.random()*(i+1));
-      var t = p[i]; p[i] = p[j]; p[j] = t;
-    }
     optPerms[key] = p;
     return p;
   }
@@ -2895,13 +2896,14 @@ body.dash-on #dashShell{display:block;min-height:100vh}
 #dashMain .free-strip{flex:none}
 
 /* ---- Top nav: logo, nav, theme toggle + Log out ---- */
-/* Fixed bottom navigation (2026-11-27): the ONLY copy of the six nav
-   options — same position on every page. The selected item sits in a
+/* Top navigation (moved from the fixed bottom bar, 2026-11-29): the
+   ONLY copy of the six nav options — sits in the page flow at the
+   top, above the search bar. The selected item sits in a
    raised pill (theme colours only, no gradient) that glides to the
    new item when the selection changes (--bnav-i is the button index;
    the pill is one button wide, so translateX(100%) is one step).
    Labels wrap to at most two lines so all six fit a 390px phone. */
-.dash-bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--surface);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+.dash-bottomnav{background:var(--surface);border-bottom:1px solid var(--line);padding:6px 8px}
 .dash-bnav{position:relative;display:flex;max-width:640px;margin:0 auto}
 .dash-bnav-pill{position:absolute;top:0;bottom:0;left:0;width:calc(100%/6);background:var(--accent-soft);border-radius:12px;box-shadow:var(--shadow);transform:translateX(calc(var(--bnav-i,0)*100%));transition:transform .25s ease}
 .dash-bnav button{position:relative;z-index:1;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;border-radius:12px;padding:7px 2px 6px;color:var(--muted);font-family:var(--sans);font-size:11px;font-weight:500;line-height:1.25;cursor:pointer;text-align:center}
@@ -2966,8 +2968,9 @@ body.dash-on header.top{position:static}
 
 /* ---- Dashboard home ---- */
 #dashHome{max-width:1040px;width:100%;margin:0 auto;padding:20px 16px 24px}
-/* Clearance so no content hides behind the fixed bottom bar. */
-body.dash-on{padding-bottom:88px}
+/* The nav bar sits in the flow at the top now, so no bottom
+   clearance is needed. */
+body.dash-on{padding-bottom:0}
 
 .dash-top{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,2fr);gap:16px;align-items:stretch}
 .dash-hero{background:linear-gradient(120deg,var(--accent-soft),var(--surface));border:1px solid var(--line);border-radius:14px;padding:24px;display:flex;flex-direction:column;justify-content:center;gap:10px}
@@ -2976,6 +2979,17 @@ body.dash-on{padding-bottom:88px}
 .dash-hero h1{margin:0;font-size:30px;font-weight:650;line-height:1.2}
 .dash-hero p{margin:0;color:var(--muted);font-size:15px}
 .dash-hero .btn{align-self:flex-start;margin-top:4px}
+.dash-stats-wrap{display:block}
+.dash-stats-toggle{width:100%;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-align:left}
+.dash-stats-toggle:hover{background:var(--surface2)}
+.dash-stats-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.dash-stats-toggle-label{display:flex;align-items:center;gap:8px;color:var(--ink)}
+.dash-stats-toggle-label svg{color:var(--accent)}
+.dash-stats-toggle-hint{margin-left:auto;font-size:13px;font-weight:500;color:var(--muted)}
+.dash-stats-chev{flex:none;display:inline-flex;color:var(--muted);transition:transform .18s ease}
+.dash-stats-toggle[aria-expanded="true"] .dash-stats-chev{transform:rotate(180deg)}
+.dash-stats-wrap .dash-stats{margin-top:10px}
+.dash-stats[hidden]{display:none!important}
 .dash-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .dash-stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 14px;display:flex;flex-direction:column;justify-content:center;gap:2px}
 .dash-stat .dash-stat-ico{color:var(--accent);margin-bottom:6px}
@@ -3051,7 +3065,7 @@ body.dash-on{padding-bottom:88px}
 
 /* ---- Test screen: top bar + palette column + question card ---- */
 #app.dash-test{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;align-items:start}
-#app.dash-test .testbar{grid-column:1/-1;position:sticky;top:60px;z-index:15;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:0}
+#app.dash-test .testbar{grid-column:1/-1;position:static;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:0}
 #app.dash-test .testbar .progress{margin-top:10px}
 #app.dash-test #palWrap{display:block!important;grid-column:1;grid-row:2}
 #app.dash-test.dash-pal-collapsed #palWrap{display:none!important}
@@ -3227,6 +3241,7 @@ body.dash-on{padding-bottom:88px}
      removed as soon as the Build tab opens, so it cannot be read later. */
   var searchQuery = '';
   var palCollapsed = false;
+  var statsOpen = false; /* stat cards hidden by default behind the collapse button */
   var lastHomeSig = '';
   var dashFormStash = []; /* setup-form cards stashed across a renderHome() wipe */
   var lastPerfSig = '';
@@ -3429,12 +3444,15 @@ body.dash-on{padding-bottom:88px}
     var timeSec = 0;
     for(var j=0;j<atts.length;j++) timeSec += (+atts[j].timeSec || 0);
 
-    var html = '<div class="dash-stats">'
+    var chevSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+    var html = '<div class="dash-stats-wrap">'
+      + '<button type="button" class="dash-stats-toggle" data-stats-toggle aria-expanded="' + (statsOpen ? 'true' : 'false') + '" aria-controls="dashStatsGrid"><span class="dash-stats-toggle-label">' + IC.chart + 'Your stats</span><span class="dash-stats-toggle-hint">' + (statsOpen ? 'Hide' : 'Show') + '</span><span class="dash-stats-chev" aria-hidden="true">' + chevSvg + '</span></button>'
+      + '<div class="dash-stats" id="dashStatsGrid"' + (statsOpen ? '' : ' hidden') + '>'
       + '<div class="dash-stat"><span class="dash-stat-ico">' + IC.clip + '</span><b>' + totalTests + '</b><span>Total Tests</span></div>'
       + '<div class="dash-stat"><span class="dash-stat-ico">' + IC.check + '</span><b>' + completed + '</b><span>Completed</span></div>'
       + '<div class="dash-stat"><span class="dash-stat-ico">' + IC.award + '</span><b>' + (avg === null ? '&mdash;' : avg + '%') + '</b><span>Avg Score</span></div>'
       + '<div class="dash-stat"><span class="dash-stat-ico">' + IC.clock + '</span><b>' + (timeSec ? esc(fmtDur(timeSec)) : '&mdash;') + '</b><span>Study Time</span></div>'
-      + '</div>';
+      + '</div></div>';
 
     /* Your Performance panel lives on the Dashboard now (moved from the
        Progress view 2026-11-27 at the user's ask): Overview /
@@ -3850,6 +3868,16 @@ body.dash-on{padding-bottom:88px}
     goTab(nav);
   }
   function onHomeClick(e){
+    var stBtn = e.target && e.target.closest ? e.target.closest('[data-stats-toggle]') : null;
+    if(stBtn){
+      statsOpen = !statsOpen;
+      stBtn.setAttribute('aria-expanded', statsOpen ? 'true' : 'false');
+      var hint = stBtn.querySelector('.dash-stats-toggle-hint');
+      if(hint) hint.textContent = statsOpen ? 'Hide' : 'Show';
+      var grid = dashHomeEl ? dashHomeEl.querySelector('#dashStatsGrid') : null;
+      if(grid){ if(statsOpen) grid.removeAttribute('hidden'); else grid.setAttribute('hidden', ''); }
+      return;
+    }
     var t = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
     if(t){
       var act = t.getAttribute('data-act');
@@ -4031,12 +4059,14 @@ body.dash-on{padding-bottom:88px}
     if(foot) main.appendChild(foot);
     document.body.classList.add('dash-on');
     topNavEl = topnav;
-    /* Fixed bottom navigation: the only copy of the six options. */
+    /* Top navigation (was the fixed bottom bar): the only copy of
+       the six options — placed in the main column directly above
+       the header that holds the search bar. */
     var bottomnav = document.createElement('div');
     bottomnav.id = 'dashBottomnav';
     bottomnav.className = 'dash-bottomnav';
     bottomnav.innerHTML = bottomnavHTML();
-    shell.appendChild(bottomnav);
+    main.insertBefore(bottomnav, header);
     bottomNavEl = bottomnav;
     bottomnav.addEventListener('click', onBottomnavClick);
     dashHomeEl = home;
@@ -4186,7 +4216,11 @@ body.dash-on{padding-bottom:88px}
    2) Resume: the "Resume your test" card moves to the TOP of the Dashboard.
    3) Long / data-heavy questions: tables embedded in a stem (year-wise
       cash flows, financial statements, factor tables) were flattened into
-      one long vertical list. They now render as real tables with columns,
+      one long vertical list. Two-column label / figure lists (balance
+      sheets, account lists) and numbered-row factor grids (the Metro
+      Industries period table) are rebuilt too — labels on the left,
+      figures lined up on the right or in their own columns. They now
+      render as real tables with columns,
       and the question area scrolls on its own so the data stays visible
       while you answer. Only tables that parse cleanly are rebuilt; anything
       ambiguous is left exactly as it was.
@@ -4198,7 +4232,29 @@ body.dash-on{padding-bottom:88px}
    5) Scroll: the question box chains its scrolling to the page, and when
       a question is long enough to scroll, an "Options ↓" button under the
       box jumps straight to the answer options — the options can never be
-      trapped out of reach. */
+      trapped out of reach.
+   6) Next button (2026-11-29): tapping Next swaps in the next question
+      but used to leave the page scrolled down at the options, so the
+      new question started off-screen. Now, when the question starts
+      above the visible area, the tap smooth-scrolls it back into view;
+      when the question is already showing, the scroll is left alone.
+   7) "Figures followed by" lists (2026-11-29): a stem that runs
+      "...gives 20X5 figures followed by 20X4 figures: total equity
+      $211,000 and $181,000; retained earnings $131,000 and $101,000;
+      ..." as one flat paragraph is rebuilt as a real table — one row
+      per item, a column for each year's figure.
+   8) Year data (2026-11-29): stems whose data is organised by year
+      (2, 3 or more years) but that none of the parsers above could
+      read — a run of year headers (20X1–20X4, one per line) followed
+      by one figure per year per item; a "Year / Dividend Paid" list
+      of year + figure pairs run into one paragraph; and colon-ended
+      labels each followed by their figure on the next line (the
+      share-activity lists) — are rebuilt as tables too, each year
+      in its own column where the data is year-by-year, so every
+      year's figures stand apart instead of running together in one
+      wall of text. Verified against the full bank: 12 more stems
+      gain a table, and every stem that already had one renders
+      byte-identically. */
 (function(){
   function $(s, r){ return (r || document).querySelector(s); }
   function $all(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
@@ -4215,6 +4271,9 @@ body.dash-on{padding-bottom:88px}
     '.qdata tbody td{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}',
     '.qdata tbody td:first-child{text-align:left}',
     '.qdata tr.qdata-sec th{background:var(--surface2);font-weight:600;text-align:left}',
+    '.qdata-kv tbody th{white-space:normal}',
+    '.qdata-pair tbody th{white-space:normal}',
+    '.qdata-grid thead th{white-space:normal}',
     /* The question area scrolls on its own (Hock-like): the stem + data
        stay in view while the options and buttons stay put below it. The
        sticky top bar no longer clips the stem when the page scrolls. */
@@ -4436,7 +4495,12 @@ body.dash-on{padding-bottom:88px}
       var open = (grp.match(/\(/g) || []).length, close = (grp.match(/\)/g) || []).length;
       if(open !== close) return null;
       var ws = grp.split(' ');
-      for(var w = 0; w < ws.length; w++) if(isValue(ws[w])) return null;
+      var seenLab = false;
+      for(var w = 0; w < ws.length; w++){
+        if(isValue(ws[w])){ if(!seenLab || ws[w].charAt(0) === '$') return null; }
+        else seenLab = true;
+      }
+      if(!seenLab) return null;
       var c0 = grp.charAt(0);
       if(!(c0 >= 'A' && c0 <= 'Z') && !(c0 >= '0' && c0 <= '9')) return null;
     }
@@ -4506,7 +4570,31 @@ body.dash-on{padding-bottom:88px}
     } else if(pre.length <= 6){
       labelToks = pre;
       headerToks = [];
-    } else return null;
+    } else {
+      /* A long pre-run can still be a multi-word header plus the first
+         row's label ("Company A Company B Company C Total current
+         assets"): try every split where the header divides into C
+         column names and the label stays short. Largest header first,
+         so the label keeps only the words it needs. A label holding a
+         parenthesis or starting with a value means the split cut
+         through a header phrase, so it is rejected. */
+      var splitOk = false;
+      for(var sp = pre.length - 1; sp >= 1 && !splitOk; sp--){
+        var hTry = pre.slice(0, sp), lTry = pre.slice(sp);
+        if(lTry.length > 6) continue;
+        if(!lTry.length || lTry[0].kind !== 'lab') continue;
+        var lHasVal = false;
+        for(var lv = 0; lv < lTry.length; lv++) if(lTry[lv].kind === 'val') lHasVal = true;
+        if(lHasVal) continue;
+        var lText = lTry.map(function(t){ return t.text; }).join(' ');
+        if(lText.indexOf('(') !== -1) continue;
+        var fc = lTry[0].text.charAt(0);
+        if(fc >= 'a' && fc <= 'z') continue;
+        var nmTry = splitHeaderNames(hTry, C);
+        if(nmTry && nmTry.every(function(nm){ return nm.split(' ').length <= 5; })){ headerToks = hTry; labelToks = lTry; splitOk = true; }
+      }
+      if(!splitOk) return null;
+    }
     if(!labelToks || !labelToks.length || labelToks.length > 6) return null;
     /* Trim the header: it starts after the last token ending with ':' or
        '.' (an introductory clause such as "...are as follows:" is prose,
@@ -4574,22 +4662,508 @@ body.dash-on{padding-bottom:88px}
         if(!advanced) break;
       }
     }
-    return found;
+    /* Second pass: numbered-row factor grids, two-column label/value
+       lists and the year-data lists (year columns, year/value pairs,
+       colon-label figure lists), in the gaps the main parser left
+       flat. Each is restricted to its gap, so one can never swallow
+       a table the main parser can read, and the prose around them
+       is preserved exactly. */
+    var gaps = [];
+    var cur = 0;
+    found.forEach(function(t){
+      if(t.tokStart > cur) gaps.push([cur, t.tokStart]);
+      if(t.tokEnd > cur) cur = t.tokEnd;
+    });
+    if(cur < toks.length) gaps.push([cur, toks.length]);
+    var extra = [];
+    gaps.forEach(function(g){
+      var p = g[0];
+      while(p < g[1]){
+        var r2 = parseNumGrid(toks, p, g[1]) || parseKVTable(toks, p, g[1]) || parsePairTable(toks, p, g[1]) || parseYearCols(toks, p, g[1]) || parseYearPairs(toks, p, g[1]) || parseColonList(toks, p, g[1]);
+        if(!r2) break;
+        extra.push(r2);
+        p = r2.tokEnd;
+      }
+    });
+    return found.concat(extra).sort(function(a, b){ return a.tokStart - b.tokStart; });
+  }
+
+  /* ---------- Two-column label / value lists ---------- */
+  /* Balance-sheet and account lists ("Cash $50,000 / Accounts receivable
+     120,000 / ...") are a label on one side and a single figure on the
+     other, repeated. They never form a value run, so parseTable cannot
+     see them. A row's figure is a value token that starts a new
+     paragraph line; a figure embedded in a label ("($10 par value)")
+     shares the label's line and stays part of that label. */
+  function isRowValue(toks, i){
+    if(toks[i].kind !== 'val') return false;
+    if(i === 0) return true;
+    return toks[i].para !== toks[i - 1].para;
+  }
+  function kvFigureRatio(rows){
+    var fig = 0;
+    rows.forEach(function(r){ if(/[$,%]/.test(r[1][0]) || r[1][0].indexOf(',') !== -1 || r[1][0].indexOf('.') !== -1) fig++; });
+    return rows.length ? fig / rows.length : 0;
+  }
+  function parseKVTable(toks, start, end){
+    if(end === undefined) end = toks.length;
+    for(var i = start; i < end; i++){
+      if(!isRowValue(toks, i)) continue;
+      /* Label run for this candidate: back to the previous row value. */
+      var b = i - 1;
+      while(b >= start && !isRowValue(toks, b)) b--;
+      var run = toks.slice(b + 1, i);
+      /* Drop prose up to the last sentence-ending token. */
+      var cut = -1;
+      for(var ci = 0; ci < run.length; ci++){
+        if(run[ci].kind === 'lab' && run[ci].text.charAt(run[ci].text.length - 1) === '.') cut = ci;
+      }
+      var runStart = b + 1 + cut + 1;
+      run = toks.slice(runStart, i);
+      if(!run.length || run.length > 10) continue;
+      if(run[0].text === '\u2022') continue;
+      /* A header line glued in front of the first label ("Balance Sheet
+         As of December 31, Year 1 Cash"): split it off after an embedded
+         plain value (not a parenthesised one) plus any "Year N" token. */
+      var headToks = null;
+      for(var j = 2; j < run.length; j++){
+        if(run[j].kind === 'val' && run[j].text.charAt(0) !== '('){
+          var kk = j + 1;
+          while(kk < run.length && isYearTok(run[kk].text)) kk++;
+          if(kk > j + 1 && kk < run.length && run.length - kk <= 3){ headToks = run.slice(0, kk); run = run.slice(kk); }
+          break;
+        }
+      }
+      if(!run.length || run.length > 8) continue;
+      var rows = [[run.map(function(t){ return t.text; }).join(' '), [toks[i].text]]];
+      var lastEnd = i + 1;
+      var j2 = i;
+      while(true){
+        var n = j2 + 1;
+        while(n < end && !isRowValue(toks, n)) n++;
+        if(n >= end) break;
+        var lab = toks.slice(j2 + 1, n);
+        if(!lab.length || lab.length > 10) break;
+        var bad = false;
+        for(var li = 0; li < lab.length; li++){
+          var lt = lab[li].text;
+          if(lt === '?' || lt.charAt(lt.length - 1) === '.' || lt === '\u2022'){ bad = true; break; }
+        }
+        if(bad) break;
+        /* A "Section:" prefix inside the run becomes a divider row. */
+        var secAt = -1;
+        for(var si = 0; si < lab.length - 1; si++){
+          if(lab[si].text.charAt(lab[si].text.length - 1) === ':'){ secAt = si; break; }
+        }
+        if(secAt !== -1){
+          rows.push([lab.slice(0, secAt + 1).map(function(t){ return t.text; }).join(' '), [], 'sec']);
+          lab = lab.slice(secAt + 1);
+          if(!lab.length) break;
+        }
+        rows.push([lab.map(function(t){ return t.text; }).join(' '), [toks[n].text]]);
+        lastEnd = n + 1;
+        j2 = n;
+      }
+      var dataRows = rows.filter(function(r){ return r[2] !== 'sec'; });
+      if(dataRows.length < 4) continue;
+      if(kvFigureRatio(dataRows) < 0.5) continue;
+      var kvBad = false;
+      dataRows.forEach(function(r){ if(r[0].indexOf('___') !== -1 || r[0].charAt(0) === '(') kvBad = true; });
+      if(kvBad) continue;
+      return {
+        header: [], names: null, rows: rows, C: 1,
+        sectionHead: headToks ? headToks.map(function(t){ return t.text; }).join(' ') : null,
+        tokStart: runStart, tokEnd: lastEnd, kv: true
+      };
+    }
+    return null;
+  }
+
+  /* ---------- "Figures followed by" pair lists ---------- */
+  /* "...gives 20X5 figures followed by 20X4 figures: total equity
+     $211,000 and $181,000; retained earnings $131,000 and $101,000;
+     ..." — one flat paragraph of semicolon-separated items, each
+     item a label plus one figure per year (user, 2026-11-29).
+     Rebuilt as a table with one row per item and a column for
+     each year, so the figures line up in columns. The entry-final
+     figure carries the ';' (or the closing '.'), so in the token
+     stream it is a label token, not a value — pairFigure()
+     recognises a figure by shape. Anything that does not parse
+     cleanly (fewer than 3 items, a sentence break inside a label,
+     an unbalanced parenthesis) is rejected whole and the stem is
+     left exactly as it was. The intro clause ("...gives 20X5
+     figures followed by 20X4 figures:") stays as prose in front
+     of the table, and any prose after the list is preserved too. */
+  function pairFigure(tok){
+    var x = tok.text, trail = '';
+    if(/[;,.]$/.test(x)){ trail = x.charAt(x.length - 1); x = x.slice(0, -1); }
+    if(x.indexOf('$') === -1) return null;
+    if(!/^\(?\$?-?[\d,]+(?:\.\d+)?%?\)?$/.test(x)) return null;
+    if(x.charAt(0) === '(' && x.charAt(x.length - 1) !== ')') return null;
+    return { fig: x, trail: trail };
+  }
+  function parsePairTable(toks, start, end){
+    if(end === undefined) end = toks.length;
+    for(var a = start; a + 5 < end; a++){
+      if(!/^20X\d$/i.test(toks[a].text)) continue;
+      if(!/^figures,?$/.test(toks[a + 1].text)) continue;
+      if(toks[a + 2].text !== 'followed' || toks[a + 3].text !== 'by') continue;
+      if(!/^20X\d$/i.test(toks[a + 4].text)) continue;
+      if(!/^figures:?$/.test(toks[a + 5].text)) continue;
+      var y1 = toks[a].text, y2 = toks[a + 4].text;
+      var rows = [], p = a + 6, firstTok = -1, lastEnd = -1;
+      while(p < end){
+        var entryStart = p;
+        var lab = [];
+        var labOk = true;
+        while(p < end && !pairFigure(toks[p])){
+          var lt = toks[p].text;
+          if(lt.charAt(lt.length - 1) === '.' || lt.charAt(lt.length - 1) === ':'){ labOk = false; break; }
+          lab.push(toks[p]); p++;
+          if(lab.length > 10){ labOk = false; break; }
+        }
+        if(!labOk || !lab.length) break;
+        if(p >= end) break;
+        var f1 = pairFigure(toks[p]);
+        if(!f1 || f1.trail) break;
+        p++;
+        if(p >= end || toks[p].text !== 'and') break;
+        p++;
+        if(p >= end) break;
+        var f2 = pairFigure(toks[p]);
+        if(!f2) break;
+        p++;
+        if(firstTok === -1) firstTok = entryStart;
+        rows.push([lab.map(function(t){ return t.text; }).join(' '), [f1.fig, f2.fig]]);
+        lastEnd = p;
+        if(f2.trail !== ';') break;
+      }
+      if(rows.length < 3) continue;
+      return {
+        header: [y1, y2], names: ['', y1, y2], rows: rows, C: 2,
+        sectionHead: null, tokStart: firstTok, tokEnd: lastEnd, pair: true
+      };
+    }
+    return null;
+  }
+
+  /* ---------- Numbered-row factor grids (the Metro Industries type) ---------- */
+  /* Period / factor tables whose row labels are themselves numbers:
+     one long run of values that chunks into equal rows, each row
+     starting with the next integer (1, 2, 3, ...). The words in front
+     of the run are the column names, split one name per column: the
+     row-name column stays as short as possible, then the most even
+     split wins. */
+  function splitGridHeader(headerToks, W){
+    var n = headerToks.length;
+    if(n < W || n > 24) return null;
+    var best = null, bestScore = null;
+    var groups = new Array(W);
+    function okGroup(g, idx){
+      if(!g.length) return false;
+      var first = g[0];
+      if(first.kind === 'val') return false;
+      var c0 = first.text.charAt(0);
+      if(!(c0 >= 'A' && c0 <= 'Z')) return false;
+      if(idx === 0 && g.length > 3) return false;
+      if(idx === W - 1 && g.length > 4) return false;
+      if(idx === W - 1){
+        for(var vi = 0; vi < g.length - 1; vi++) if(g[vi].kind === 'val') return false;
+      }
+      if(idx > 0 && idx < W - 1 && g[g.length - 1].kind !== 'val' && g.length > 2) return false;
+      return true;
+    }
+    function rec(ti, gi, g0, maxLen, sq){
+      if(bestScore){
+        if(g0 > bestScore[0]) return;
+        if(g0 === bestScore[0] && (maxLen > bestScore[1] || (maxLen === bestScore[1] && sq >= bestScore[2]))) return;
+      }
+      if(gi === W){
+        if(ti === n){ best = groups.slice(); bestScore = [g0, maxLen, sq]; }
+        return;
+      }
+      var remaining = W - gi;
+      for(var len = 1; len <= n - ti - (remaining - 1); len++){
+        var g = headerToks.slice(ti, ti + len);
+        if(!okGroup(g, gi)) continue;
+        groups[gi] = g;
+        rec(ti + len, gi + 1, gi === 0 ? len : g0, Math.max(maxLen, len), sq + len * len);
+        groups[gi] = null;
+      }
+    }
+    rec(0, 0, 0, 0, 0);
+    if(!best) return null;
+    return best.map(function(g){ return g.map(function(t){ return t.text; }).join(' '); });
+  }
+  function parseNumGrid(toks, start, end){
+    if(end === undefined) end = toks.length;
+    var runs = valueRuns(toks);
+    for(var ri = 0; ri < runs.length; ri++){
+      var s = runs[ri][0], e = runs[ri][1];
+      if(s < start || e > end) continue;
+      var len = e - s;
+      if(len < 9) continue;
+      for(var W = 3; W <= 5; W++){
+        if(len % W !== 0) continue;
+        var R = len / W;
+        if(R < 3 || R > 12) continue;
+        var okSeq = true;
+        for(var r = 0; r < R; r++){
+          var cell = toks[s + r * W].text;
+          if(!NUM_RE.test(cell)){ okSeq = false; break; }
+          if(r && parseInt(cell, 10) !== parseInt(toks[s + (r - 1) * W].text, 10) + 1){ okSeq = false; break; }
+        }
+        if(!okSeq) continue;
+        /* A data column that is itself 1, 2, 3, ... means two tables
+           were interleaved into one run, not one grid. */
+        var inter = false;
+        for(var dc = 1; dc < W && !inter; dc++){
+          var allSeq = R >= 3;
+          for(var dr = 0; dr < R && allSeq; dr++){
+            var dcell = toks[s + dr * W + dc].text;
+            if(!NUM_RE.test(dcell)) allSeq = false;
+            else if(dr && parseInt(dcell, 10) !== parseInt(toks[s + (dr - 1) * W + dc].text, 10) + 1) allSeq = false;
+          }
+          if(allSeq) inter = true;
+        }
+        if(inter) continue;
+        /* Header: the tokens in front of the run, back to the last
+           sentence- or clause-ending token. */
+        var hToks = [];
+        var hb = s - 1;
+        while(hb >= start && hToks.length < 24){
+          var t = toks[hb];
+          if(t.kind === 'lab' && /[.:]$/.test(t.text)) break;
+          hToks.unshift(t); hb--;
+        }
+        /* A glued "0 -$225,000 -$225,000" year-0 row at the end of the
+           header words is data, not a column name: leave those tokens
+           as text in front of the table instead of consuming them. */
+        var popped = 0;
+        while(hToks.length > W && hToks[hToks.length - 1].kind === 'val' && hToks[hToks.length - 1].text.indexOf(',') !== -1){ hToks.pop(); popped++; }
+        if(popped && hToks.length > W && NUM_RE.test(hToks[hToks.length - 1].text)) hToks.pop();
+        if(hToks.length < W) continue;
+        var names = splitGridHeader(hToks, W);
+        if(!names) continue;
+        var rows = [];
+        for(var r2 = 0; r2 < R; r2++){
+          rows.push([toks[s + r2 * W].text,
+                     toks.slice(s + r2 * W + 1, s + (r2 + 1) * W).map(function(t){ return t.text; })]);
+        }
+        return {
+          header: hToks.map(function(t){ return t.text; }), names: names,
+          rows: rows, C: W - 1, sectionHead: null,
+          tokStart: s - hToks.length, tokEnd: e, grid: true
+        };
+      }
+    }
+    return null;
+  }
+
+  /* ---------- Year-data lists (user, 2026-11-29) ---------- */
+  /* Stems whose data is organised by year but that none of the
+     parsers above could read. Three strict shapes, each verified
+     against the full bank (12 stems gain a table; every stem that
+     already had one renders byte-identically):
+       - parseYearCols: a run of year headers (20X1, 20X2, ...,
+         usually one per line) followed by rows of one figure per
+         year — each year becomes its own column. EXCEPT the
+         two-list pattern (years listed on their own, then one
+         figure per year on its own, e.g. Harding Industries):
+         those pair up into a two-column Year | <value> table,
+         one row per year.
+       - parseYearPairs: a "Year / Dividend Paid During the Year"
+         style list of year + figure pairs run into one paragraph.
+       - parseColonList: labels ending in ':' each followed by
+         their figure at the start of the next line (the
+         share-activity lists), rendered as a two-column table.
+     Anything that does not match a shape exactly is rejected and
+     left as prose, like every other parser here. */
+  var YEAR_RE = /^20X\d$/i;
+  function figLike(t){ return /[$,%]/.test(t) || t.indexOf(',') !== -1; }
+  /* Value-column label for a year / figure pair table: named from
+     the sentence that introduces the data ("...sales revenues over
+     the past five years." -> "Revenue"), so the Harding-style pair
+     table reads Year | Revenue. Only the introducing sentence is
+     scanned (back to the previous sentence-ending token), and the
+     fallback is the neutral "Value". */
+  function yearValueLabel(toks, start, p){
+    var words = [], seenEnd = false;
+    for(var i = p - 1; i >= start; i--){
+      var tx = toks[i].text;
+      words.push(tx);
+      if(/[.]$/.test(tx)){
+        if(seenEnd){ words.pop(); break; }
+        seenEnd = true;
+      }
+    }
+    var s = ' ' + words.reverse().join(' ').toLowerCase() + ' ';
+    if(/ revenues? /.test(s)) return 'Revenue';
+    if(/ dividends? /.test(s)) return 'Dividend';
+    if(/ net income /.test(s)) return 'Net income';
+    if(/ earnings /.test(s)) return 'Earnings';
+    if(/ cash flows? /.test(s)) return 'Cash flow';
+    if(/ income /.test(s)) return 'Income';
+    if(/ profits? /.test(s)) return 'Profit';
+    if(/ sales /.test(s)) return 'Sales';
+    return 'Value';
+  }
+  function parseYearCols(toks, start, end){
+    if(end === undefined) end = toks.length;
+    for(var p = start; p < end; p++){
+      if(!YEAR_RE.test(toks[p].text)) continue;
+      var yEnd = p;
+      while(yEnd < end && YEAR_RE.test(toks[yEnd].text)) yEnd++;
+      var Y = yEnd - p;
+      if(Y < 2 || Y > 6){ p = yEnd - 1; continue; }
+      /* The year run must start a data block: the token in front of
+         it ends a sentence or an intro clause ("...last four
+         years." / "...past two years:" / "...in 20X2?"). */
+      if(p > start){
+        var prev = toks[p - 1].text;
+        if(!/[.:?]$/.test(prev)) { p = yEnd - 1; continue; }
+      }
+      var years = toks.slice(p, yEnd).map(function(t){ return t.text; });
+      var rows = [], q = yEnd, lastEnd = -1, ok = true;
+      while(q < end){
+        var lab = [];
+        while(q < end && toks[q].kind === 'lab' && !YEAR_RE.test(toks[q].text)){
+          var lt = toks[q].text;
+          if(lt.charAt(lt.length - 1) === '.' && lab.length) break;
+          lab.push(toks[q]); q++;
+          if(lab.length > 6){ ok = false; break; }
+        }
+        if(!ok) break;
+        var vS = q;
+        while(q < end && toks[q].kind === 'val') q++;
+        if(q - vS !== Y) break; /* ragged row: stop, never guess alignment */
+        if(!lab.length && rows.length) break;
+        var figs = toks.slice(vS, q).map(function(t){ return t.text; });
+        if(figs.filter(figLike).length < Math.ceil(Y / 2)) break;
+        rows.push([lab.map(function(t){ return t.text; }).join(' '), figs]);
+        lastEnd = q;
+      }
+      if(!rows.length) continue;
+      /* A single LABELLED row is not enough (its remaining rows are
+         prose or another parser's table); a single unlabelled row
+         under the year headers is a complete data block. */
+      if(rows.length < 2 && rows[0][0]) continue;
+      /* Years in one list, figures in a second list (user,
+         2026-11-29): a single unlabelled row means the stem listed
+         the years on their own and then one figure per year on its
+         own — the two lists pair up position by position. Render
+         them PAIRED, one row per year in a two-column Year | <value>
+         table (the Harding Industries pattern: 20X5 | $125,000,
+         20X4 | $147,000, ...), never as a wide one-row grid and
+         never left as two stacked lists. Labelled multi-row year
+         data keeps the years-as-columns grid below, untouched. */
+      if(rows.length === 1 && !rows[0][0]){
+        var valLabel = yearValueLabel(toks, start, p);
+        var figs0 = rows[0][1];
+        var pairRows = years.map(function(y, yi){ return [y, [figs0[yi]]]; });
+        return { header: [valLabel], names: ['Year', valLabel], rows: pairRows, C: 1,
+                 sectionHead: null, tokStart: p, tokEnd: lastEnd, kv: true };
+      }
+      return { header: years, names: [''].concat(years), rows: rows, C: Y,
+               sectionHead: null, tokStart: p, tokEnd: lastEnd, pair: true };
+    }
+    return null;
+  }
+  function parseYearPairs(toks, start, end){
+    if(end === undefined) end = toks.length;
+    for(var p = start; p + 2 < end; p++){
+      if(!YEAR_RE.test(toks[p].text)) continue;
+      if(toks[p + 1].kind !== 'val') continue;
+      /* Header: the label words in front of the first year, back to
+         the last sentence-ending token ("...for the stock. Year
+         Dividend Paid During the Year" -> "Year Dividend Paid
+         During the Year"). */
+      var head = [];
+      var hb = p - 1;
+      while(hb >= start && toks[hb].kind === 'lab' && !/[.]$/.test(toks[hb].text) && head.length < 8){
+        head.unshift(toks[hb]); hb--;
+      }
+      if(head.length < 2 || head.length > 8) continue;
+      var rows = [], q = p, lastEnd = -1;
+      while(q + 1 < end && YEAR_RE.test(toks[q].text) && toks[q + 1].kind === 'val'){
+        rows.push([toks[q].text, [toks[q + 1].text]]);
+        q += 2; lastEnd = q;
+      }
+      if(rows.length < 3) continue;
+      var headText = head.map(function(t){ return t.text; });
+      var corner = '', colName = headText.join(' ');
+      if(headText[0] === 'Year' && headText.length > 1){ corner = 'Year'; colName = headText.slice(1).join(' '); }
+      return { header: [colName], names: [corner, colName], rows: rows, C: 1,
+               sectionHead: null, tokStart: head[0] ? toks.indexOf(head[0]) : p, tokEnd: lastEnd, kv: true };
+    }
+    return null;
+  }
+  function parseColonList(toks, start, end){
+    if(end === undefined) end = toks.length;
+    /* An entry's figure: a money-like value that STARTS its line
+       (paragraph) and whose label — the tokens right in front of
+       it — ends with a colon. */
+    function isEntryVal(i){
+      if(toks[i].kind !== 'val') return false;
+      if(!figLike(toks[i].text) || toks[i].text.indexOf(',') === -1 && toks[i].text.charAt(0) !== '$') return false;
+      if(i === 0) return false;
+      if(toks[i].para === toks[i - 1].para) return false; /* must start its line */
+      return /:$/.test(toks[i - 1].text); /* label ends with a colon */
+    }
+    for(var p = start; p < end; p++){
+      if(!isEntryVal(p)) continue;
+      var rows = [], lastEnd = -1, v = p, prevValEnd = start, first = true, firstLabStart = -1;
+      while(v !== -1){
+        var labStart;
+        if(first){
+          /* First label: drop any intro prose — start after the
+             last sentence-ending token that is followed by a
+             capitalised word ("...stock activities. Number of
+             common shares ... at Dec. 31, 20X6:" — the "Dec." does
+             not count, its next token is a figure). */
+          labStart = prevValEnd;
+          for(var ci = v - 2; ci >= prevValEnd; ci--){
+            if(/\.$/.test(toks[ci].text) && ci + 1 <= v - 1 && /^[A-Z]/.test(toks[ci + 1].text)){ labStart = ci + 1; break; }
+          }
+          first = false;
+        } else labStart = prevValEnd;
+        var lab = toks.slice(labStart, v);
+        if(firstLabStart === -1) firstLabStart = labStart;
+        if(!lab.length || lab.length > 14){ rows = []; break; }
+        rows.push([lab.map(function(t){ return t.text; }).join(' '), [toks[v].text]]);
+        lastEnd = v + 1;
+        prevValEnd = v + 1;
+        /* Next entry: scan past any values embedded in the next
+           label ("...10% stock dividend on Sept. 30, 20X7:") to the
+           next line-starting figure with a colon-ended label. */
+        var nv = -1;
+        for(var j = v + 1; j < end; j++){ if(isEntryVal(j)){ nv = j; break; } }
+        if(nv === -1) break;
+        v = nv;
+      }
+      if(rows.length < 3) continue;
+      return { header: [], names: null, rows: rows, C: 1,
+               sectionHead: null, tokStart: firstLabStart, tokEnd: lastEnd, kv: true };
+    }
+    return null;
   }
 
   /* ---------- DOM rebuild: turn a parsed table into a real <table> ---------- */
   function buildTableEl(table){
     var tbl = document.createElement('table');
-    tbl.className = 'qdata';
+    tbl.className = 'qdata' + (table.kv ? ' qdata-kv' : '') + (table.grid ? ' qdata-grid' : '') + (table.pair ? ' qdata-pair' : '');
     var C = table.C;
     if(table.header && table.header.length){
       var thead = document.createElement('thead');
       var tr = document.createElement('tr');
       var th0 = document.createElement('th');
-      th0.textContent = '';
+      var hasCorner = !!(table.names && table.names.length === C + 1);
+      var corner = hasCorner ? table.names[0] : '';
+      var colNames = hasCorner ? table.names.slice(1) : table.names;
+      th0.textContent = corner;
       tr.appendChild(th0);
-      if(table.names){
-        table.names.forEach(function(n){
+      if(colNames){
+        colNames.forEach(function(n){
           var th = document.createElement('th');
           th.textContent = n;
           tr.appendChild(th);
@@ -4615,6 +5189,16 @@ body.dash-on{padding-bottom:88px}
       tbody.appendChild(secTr);
     }
     table.rows.forEach(function(row){
+      if(row[2] === 'sec'){
+        var str = document.createElement('tr');
+        str.className = 'qdata-sec';
+        var sth = document.createElement('th');
+        sth.colSpan = C + 1;
+        sth.textContent = row[0];
+        str.appendChild(sth);
+        tbody.appendChild(str);
+        return;
+      }
       var tr = document.createElement('tr');
       var th = document.createElement('th');
       th.setAttribute('scope', 'row');
@@ -4774,6 +5358,32 @@ body.dash-on{padding-bottom:88px}
     row.appendChild(b);
     qb.parentNode.insertBefore(row, qb.nextSibling);
   }
+
+  /* ---------- 6) NEXT-BUTTON AUTO-SCROLL ---------- */
+  /* Tapping Next swaps in the next question but leaves the page
+     scrolled where it was — down at the answer options — so the
+     new question starts off-screen and the user has to scroll up
+     by hand (user, 2026-11-29). After a Next tap, if the new
+     question's card starts above the visible area, smooth-scroll
+     it into view (the card already carries a scroll-margin-top,
+     so it lands clear of the sticky bars); if the question is
+     already on screen, leave the scroll position exactly as it
+     is. The app's own Next handler sits on the button itself and
+     re-renders synchronously, so by the time this bubble-phase
+     listener runs, the DOM is already the next question. */
+  var p2ReduceMotion = false;
+  try{ p2ReduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){}
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if(!t || !t.closest) return;
+    if(!t.closest('#nextBtn')) return;
+    var qb = document.querySelector('#app .qbody');
+    if(!qb) return;
+    var card = qb.closest('.card') || qb;
+    var r = card.getBoundingClientRect();
+    if(r.top >= -4) return;   /* question already in view — don't move */
+    card.scrollIntoView({ behavior: p2ReduceMotion ? 'auto' : 'smooth', block: 'start' });
+  });
 
   /* ---------- observers + init ---------- */
   var p2obs = new MutationObserver(function(){
@@ -4989,8 +5599,8 @@ body.dash-on{padding-bottom:88px}
 (function(){
   "use strict";
   /* "Report this question" button on the live question screen (mock
-     test and practice). It sits next to the Flag button in the
-     question card's action row and is re-added by an observer every
+     test and practice). It sits at the bottom of the question card,
+     below the other buttons, and is re-added by an observer every
      time the core re-renders the question, exactly like the other
      patch-layer fixes on this page. Tapping it opens a reveal panel
      for the CURRENT question only: the question's ID, section,
@@ -5198,16 +5808,20 @@ body.dash-on{padding-bottom:88px}
     document.body.appendChild(ov);
   }
 
-  /* Insert the button into the question card's action row, right
-     after the Flag button (the testbar's End button is the fallback
-     anchor). renderTest() rebuilds the card on every navigation, so
-     the observer below re-adds the button for each new question. */
+  /* Insert the button at the BOTTOM of the question card, below
+     every other button (user, 2026-11-29): it gets its own row
+     appended after the card's action row, keeping the same flag
+     icon and label it always had. The Flag button locates the
+     card (the testbar's End button is the fallback anchor).
+     renderTest() rebuilds the card on every navigation, so the
+     observer below re-adds the button for each new question. */
   function addQuestionReportButton(){
     var flagBtn = document.getElementById('flagBtn');
     var anchor = flagBtn || document.getElementById('endBtn');
     if(!anchor || !anchor.parentNode) return;
-    var row = anchor.parentNode;
-    if(row.querySelector('.qreport-btn')) return;
+    var card = anchor.closest ? anchor.closest('.card') : anchor.parentNode;
+    if(!card) return;
+    if(card.querySelector('.qreport-btn')) return;
     var b = document.createElement('button');
     b.type = 'button';
     b.className = 'btn qreport-btn';
@@ -5217,8 +5831,11 @@ body.dash-on{padding-bottom:88px}
     b.style.alignItems = 'center';
     b.style.gap = '6px';
     b.onclick = function(){ showQuestionPanel(currentQuestion()); };
-    if(flagBtn) row.insertBefore(b, flagBtn.nextSibling);
-    else row.insertBefore(b, anchor);
+    var row = document.createElement('div');
+    row.className = 'row qreport-row';
+    row.style.marginTop = '12px';
+    row.appendChild(b);
+    card.appendChild(row);
   }
 
   var appEl = document.getElementById('app');
@@ -5229,6 +5846,1656 @@ body.dash-on{padding-bottom:88px}
 })();
 
 </script>
+<style>
+/* Set it up: Timer sits beside Number of questions (top row), not
+   below Mode. The two stay side by side on phones too, instead of
+   stacking like the other .grid2 rows. */
+.grid2.setup-num-timer{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:760px){
+  .grid2.setup-num-timer{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+  .grid2.setup-num-timer input[type=number]{width:100%;max-width:120px}
+  .grid2.setup-mode-order{grid-template-columns:1fr}
+}
+</style>
+<script>
 
+(function(){
+  "use strict";
+  /* Set it up layout: move the Timer field up beside Number of
+     questions. The app source is integrity-checked, so — like the
+     other fixes on this page — this patch works on the rendered DOM
+     only: in the rendered "Set it up" card the first row holds
+     Number of questions + Mode and the second row holds Timer +
+     Order; this patch swaps the Timer and Mode cells, so the top
+     row is Number of questions + Timer and Mode moves down beside
+     Order. No field, id, value or handler is changed — the Timer
+     input (#mins) and the Mode buttons (#modeSeg) are the app's own
+     elements, only their positions in the card change, so Start
+     test reads them exactly as before. It re-runs on DOM changes
+     (the Dashboard patch moves this card out of #app into the home)
+     and is idempotent once the Timer is in the top row. */
+  function moveTimer(){
+    var minsList = document.querySelectorAll('#mins');
+    for(var i=0;i<minsList.length;i++){
+      var mins = minsList[i];
+      var card = mins.closest ? mins.closest('.card') : null;
+      if(!card) continue;
+      var cnt = card.querySelector('#cnt');
+      var modeSeg = card.querySelector('#modeSeg');
+      if(!cnt || !modeSeg) continue;
+      var cntCell = cnt.parentNode;
+      var modeCell = modeSeg.parentNode;
+      var timerCell = mins.parentNode;
+      if(!cntCell || !modeCell || !timerCell) continue;
+      var topGrid = cntCell.parentNode;
+      var secondGrid = timerCell.parentNode;
+      if(!topGrid || !secondGrid || topGrid === secondGrid) continue;
+      if(topGrid.contains(timerCell)){
+        topGrid.classList.add('setup-num-timer');
+        secondGrid.classList.add('setup-mode-order');
+        card.setAttribute('data-timer-beside','1');
+        continue;
+      }
+      var topPh = document.createElement('div');
+      var secondPh = document.createElement('div');
+      topGrid.replaceChild(topPh, modeCell);
+      secondGrid.replaceChild(secondPh, timerCell);
+      topGrid.replaceChild(timerCell, topPh);
+      secondGrid.replaceChild(modeCell, secondPh);
+      topGrid.classList.add('setup-num-timer');
+      secondGrid.classList.add('setup-mode-order');
+      card.setAttribute('data-timer-beside','1');
+    }
+  }
+
+  if(window.MutationObserver){
+    new MutationObserver(moveTimer).observe(document.body, {childList:true, subtree:true});
+  }
+  moveTimer();
+  var tries = 0;
+  var iv = setInterval(function(){ tries++; moveTimer(); if(tries > 20) clearInterval(iv); }, 250);
+})();
+
+</script>
+<style>
+/* Graduation-cap shortcut (2026-11-29): the blue cap icon
+   at the top left is a tappable shortcut — same look, same place.
+   Tapping it starts a random 10-question mixed test (see the
+   script below). Nothing on screen — not the cap's own label, not
+   the test window — says what kind of questions they are while the
+   test runs: it looks exactly like a normal mock test. The reveal
+   comes only on the results screen, as a congratulations banner
+   (styled below). While a test is running the shortcut is
+   hidden completely (the top bar already hides in focus mode; this
+   rule hides the icon itself too, so it can never be tapped into a
+   running test). */
+.dash-topnav-brand .dash-logo-ico.cap-start{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dash-topnav-brand .dash-logo-ico.cap-start:active{filter:brightness(1.15)}
+.dash-topnav-brand .dash-logo-ico.cap-start:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.dash-topnav-brand .dash-logo-ico.cap-hidden,
+body.dash-focus .dash-topnav-brand .dash-logo-ico{display:none!important}
+/* Results-screen reveal banner: shown only after a cap-started
+   test is finished, above the score card. */
+.hard10-congrats{background:var(--accent-soft);border:1px solid var(--accent);border-radius:12px;padding:16px 18px;text-align:center;font-size:16px;line-height:1.55;font-weight:500;color:var(--ink)}
+/* Cap face (user, 2026-11-29): the shortcut tile shows a small
+   GRADUATION cap (mortarboard — the icon from the user's own
+   screenshot) drawn as a thin WHITE outline (inline SVG, stroke
+   only, no fill) — not the 🧢 baseball-cap emoji and not the
+   🎓 emoji. The tile itself is unchanged — same blue
+   var(--accent) background from the shell's own rule. syncCap
+   swaps the tile's content in the DOM (the app source is
+   integrity-checked). */
+.dash-topnav-brand .dash-logo-ico.cap-outline svg{width:21px;height:21px;display:block}
+/* Quick 10 card (user, 2026-11-29): the cap icon and the dare
+   text "Exam Ready? Click to prove it" sit together inside one small
+   card in the top bar's brand, and the WHOLE card is the button
+   — touching the icon, the text or the card's padding all start
+   the Quick 10 test. syncCap hides the whole card whenever a
+   test is running (the in-test stealth rule still holds: nothing
+   on screen hints at the questions while the test runs), and
+   focus mode hides it with the rest of the chrome. */
+.cap-card{display:inline-flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:5px 12px 5px 5px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cap-card:active{filter:brightness(1.12)}
+.cap-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cap-card.cap-hidden,body.dash-focus .cap-card{display:none!important}
+.cap-dare-inline{flex:none;font-size:13.5px;font-weight:600;color:var(--ink);white-space:nowrap}
+@media(max-width:380px){.cap-dare-inline{font-size:12px}.cap-card{gap:7px;padding-right:10px}}
+/* Perfect-10 celebration (2026-11-29): a full-page confetti +
+   emoji-rain canvas and a congrats card, shown ONLY when a
+   Quick 10 test is finished with all 10 questions correct —
+   never for any other score or any other test. The canvas lets
+   taps through; only the card takes them. While the celebration
+   runs, the script also flashes the page theme light/dark twice
+   at 0.5x speed (data-theme toggles); the rule below just
+   smooths the colour change while the flash class is on. */
+.cap-celeb{position:fixed;inset:0;z-index:120;pointer-events:none}
+.cap-celeb canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cap-celeb-card{pointer-events:auto;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100vw - 32px));background:var(--surface);color:var(--ink);border:1px solid var(--accent);border-radius:16px;box-shadow:var(--shadow,0 24px 60px rgba(0,0,0,.35));padding:26px 24px;text-align:center;animation:capCelebPop .45s cubic-bezier(.2,1.4,.4,1)}
+.cap-celeb-emoji{font-size:46px;line-height:1.1}
+.cap-celeb-title{font-size:22px;font-weight:800;margin:8px 0 6px}
+.cap-celeb-text{font-size:15px;line-height:1.55;color:var(--muted);margin:0 0 16px}
+.cap-celeb-text b{color:var(--ink)}
+@keyframes capCelebPop{from{transform:translate(-50%,-50%) scale(.8);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+html.cap-celeb-flashing body,html.cap-celeb-flashing .card,html.cap-celeb-flashing #dashTopnav,html.cap-celeb-flashing .cap-card,html.cap-celeb-flashing .cap-dare-inline,html.cap-celeb-flashing .dash-bnav,html.cap-celeb-flashing header.top,html.cap-celeb-flashing nav.tabs{transition:background-color .45s ease,color .45s ease,border-color .45s ease}
+@media (prefers-reduced-motion: reduce){.cap-celeb-card{animation:none}}
+/* Quick 10 loading overlay (2026-11-29): shown in the very same tap
+   on EVERY cap-card tap, for a full 8-second countdown before the
+   test starts (and longer if the bank is still loading), so a tap
+   never looks dead — spinner, a
+   countdown timer that starts at 8 seconds and ticks DOWN while
+   the bank loads (slowing down and bumping back up instead of
+   reaching zero when loading takes longer), a Dino-game animation
+   of a dinosaur jumping over the IMA logo, sections-loaded
+   progress and a Cancel button.
+   Built from the app's theme variables, so it follows light/dark. */
+.cap-load-ov{position:fixed;inset:0;background:rgba(10,15,25,.55);display:grid;place-items:center;z-index:80;padding:16px}
+.cap-load-box{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow,0 24px 60px rgba(0,0,0,.35));padding:24px 22px;max-width:400px;width:100%;text-align:center}
+.cap-load-spin{width:38px;height:38px;margin:2px auto 14px;border-radius:50%;border:4px solid var(--surface2);border-top-color:var(--accent);animation:capSpin .8s linear infinite}
+@keyframes capSpin{to{transform:rotate(360deg)}}
+.cap-load-title{font-size:17px;font-weight:700;margin:0 0 6px}
+.cap-load-status{font-size:14px;color:var(--muted);line-height:1.5;min-height:42px}
+.cap-load-bar{height:8px;border-radius:99px;background:var(--surface2);overflow:hidden;margin:12px 0 8px}
+.cap-load-fill{height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .3s ease;position:relative;overflow:hidden}
+/* Loading animation on the sections progress (user, 2026-11-29):
+   a light sheen sweeps the filled bar while sections load, the
+   "Sections loaded" count pops each time it steps up, and an
+   animated ellipsis runs after it until all 6 are in. */
+.cap-load-fill::after{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.5),rgba(255,255,255,0));animation:capFillSheen 1.15s ease-in-out infinite}
+@keyframes capFillSheen{from{transform:translateX(-110%)}to{transform:translateX(240%)}}
+.cap-load-dots{display:inline-block;width:16px;text-align:left}
+.cap-load-dots::after{content:"";animation:capDots 1.2s steps(1) infinite}
+@keyframes capDots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+.cap-load-pop{display:inline-block;animation:capPop .4s ease}
+@keyframes capPop{0%{transform:scale(1)}35%{transform:scale(1.16);color:var(--accent)}100%{transform:scale(1)}}
+.cap-load-meta{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);margin:0 0 16px}
+.cap-load-time{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink);font-size:15px}
+.cap-load-cancel{min-width:110px}
+/* Dino-game waiting animation (user, 2026-11-29): just for fun
+   while the bank loads — the pixel dinosaur from the user's own
+   uploaded image (assets/dino.png, its white background cut out
+   so only the dino itself shows) runs on the spot, Chrome-Dino
+   style, while IMA logos stream past it in a repeating pattern:
+   on the road, floating in the air, on the road, in the air…
+   The logo is the user's uploaded IMA mark recoloured pure
+   black-and-white (assets/ima-logo-bw.png — black letters,
+   transparent background) so it suits the monochrome game
+   screen; in dark mode both game images invert to white so
+   they stay readable on the dark surface.
+   The game is driven by script (see startDinoGame below), NOT
+   by a fixed CSS timeline — the old shared-timeline version let
+   the dino clip through the letters because its brief jump peak
+   did not cover the whole time the wide logo passed under it.
+   The script computes the geometry: logos are ~52px wide, the
+   dino ~37px, both move at 165px/s, and a jump is triggered so
+   its arc is centred on the logo passing underneath, with a
+   flat-topped profile whose clearance window (dino's feet above
+   the logo's top edge, plus margin) is wider than the whole
+   overlap. The airborne logo floats with its top at 52px, so
+   the dino uses a higher jump for it (68px vs 40px) and sails
+   over it without ever touching it. */
+.cap-dino{position:relative;height:118px;margin:2px 0 4px;overflow:hidden;border-bottom:2px solid var(--line)}
+.cap-dino-img{position:absolute;left:24px;bottom:3px;height:40px;width:auto;image-rendering:pixelated;will-change:transform;z-index:2}
+.cap-dino-word{position:absolute;bottom:3px;left:104%;height:22px;width:auto;will-change:left}
+.cap-dino-word.air{bottom:30px}
+:root[data-theme="dark"] .cap-dino-img,:root[data-theme="dark"] .cap-dino-word{filter:invert(1)}
+@media (prefers-reduced-motion: reduce){.cap-load-spin{animation-duration:2.4s}.cap-load-fill{transition:none}.cap-load-fill::after,.cap-load-dots::after,.cap-load-pop{animation:none}}
+</style>
+<script>
+(function(){
+  "use strict";
+  /* Graduation-cap shortcut: tapping the cap icon at the
+     top left starts a 10-question test — 10 questions picked at random
+     from the bank's hard questions (the ones flagged Toughest), mixed
+     across all six sections and every unit. It no longer presses the
+     regular Start test button: the section picker and the question
+     count do not apply to this shortcut. Mode and timer still follow
+     the Set it up form when it is on screen (Practice / Exam and the
+     minutes box); from any other tab it uses Practice, no timer.
+     STEALTH RULE (user, 2026-11-29): while the test runs, nothing
+     may say the questions are hard — the cap's own title/aria-label
+     is the neutral "Quick 10 test", the session label passed to
+     startTest is the ordinary "Practice test" (so the test bar,
+     resume card, review header and history all read like any other
+     test), and the loading message is neutral too. The session is
+     tagged invisibly (sess.hard10, saved with the session so a
+     resumed test keeps it); only when the test is FINISHED does a
+     finishTest wrapper below reveal it, injecting the
+     congratulations banner into the results screen. The question
+     card's own "Toughest question" header label is stripped too
+     (renderTest wrapper below), so all 10 questions read like any
+     normal test question while the test runs.
+     The app source is integrity-checked, so — like the other fixes
+     on this page — this patch only uses the app's own globals: it
+     loads the full bank with ensureAllQ, picks from QUESTIONS, and
+     starts through window.startTest. The app's no-repeat rule
+     therefore applies exactly as it does to a regular test, so the
+     pick prefers hard questions not yet answered correctly and only
+     tops up from the rest of the hard pool when fewer than 10 of
+     those remain.
+     While a test is ongoing the shortcut is HIDDEN and any tap is
+     ignored, so it cannot start a second test over a running one
+     (the bug the user flagged). A test is "ongoing" when the test
+     bar is on screen (#app .testbar) or the page is in focus mode
+     (body.dash-focus). A busy guard also swallows double-taps and
+     covers the wait while the bank loads. */
+  var capBusy = false;
+  /* True while a cap-started test is the live session. Set when the
+     test starts (and mirrored onto sess.hard10, which is saved with
+     the session, so leaving and resuming keeps the reveal armed). */
+  var capTestActive = false;
+  var CONGRATS_TEXT = 'Congratulations! You just finished 10 of the toughest questions in the bank \u2014 the hard ones. That\'s the hardest part of the exam, and you took it on. Keep this up and the real exam will feel easier.';
+  /* Dare text (user, 2026-11-29): the short line shown right next
+     to the cap icon in the top bar — no banner, no strip. */
+  var DARE_TEXT = 'Exam Ready? Click to prove it';
+  /* Cap face (user, 2026-11-29): a small GRADUATION cap
+     (mortarboard — the icon from the user's own screenshot)
+     drawn as a thin WHITE outline — inline SVG, stroke only,
+     no fill — for the shortcut tile: not the 🧢 baseball-cap
+     emoji and not the 🎓 emoji. It sits on the tile's own
+     accent-blue background. */
+  var CAP_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></svg>';
+  var reducedMotion = false;
+  try{ reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){}
+  function congratsHTML(){
+    return '<div class="card hard10-congrats" role="status">' + CONGRATS_TEXT + '</div>';
+  }
+  function injectCongrats(){
+    try{
+      var appEl2 = document.getElementById('app');
+      if(appEl2 && !appEl2.querySelector('.hard10-congrats')){
+        var stack = appEl2.querySelector('.stack');
+        if(stack){
+          var d = document.createElement('div');
+          d.className = 'card hard10-congrats';
+          d.setAttribute('role','status');
+          d.textContent = CONGRATS_TEXT;
+          stack.insertBefore(d, stack.firstChild);
+        }
+      }
+      /* Keep the banner when coming back from Review: the core
+         restores the results screen from window._lastResultsHTML,
+         which it captured before this banner was injected. */
+      try{
+        if(typeof window._lastResultsHTML === 'string' && window._lastResultsHTML.indexOf('hard10-congrats') === -1 && window._lastResultsHTML.indexOf('<div class="stack">') !== -1){
+          window._lastResultsHTML = window._lastResultsHTML.replace('<div class="stack">', '<div class="stack">' + congratsHTML());
+        }
+      }catch(e){}
+    }catch(e){}
+  }
+  /* ---------- Perfect-10 celebration (user, 2026-11-29) ----------
+     Fires ONLY from the finish wrapper below, and ONLY when the
+     finished session was cap-started AND the app's own result for
+     it is exactly 10 correct out of 10 — a 9/10, an 8-question
+     short pick, or any regular test gets nothing at all. Three
+     parts, Instagram-New-Year style: (1) a full-page canvas where
+     a party popper bursts THREE times — bottom-left, then
+     bottom-right, then bottom-centre — slowed down over a
+     4-second celebration, (2) a congrats card naming the user when a
+     profile name is saved on this device, and (3) the page theme
+     flashing light/dark twice at 0.5x speed (one second a step),
+     ending exactly on the theme the page started with. The flash
+     only moves the data-theme attribute — it never writes the
+     saved theme preference — and it stops at once if the user
+     flips the theme themselves mid-flash. */
+  var celebRunning = false;
+  function celebName(){
+    try{
+      if(typeof loadProfile === 'function'){
+        var p = loadProfile();
+        if(p && p.name) return String(p.name);
+      }
+    }catch(e){}
+    return '';
+  }
+  function flashTheme(){
+    if(reducedMotion) return;
+    var r = document.documentElement;
+    var had = ('theme' in r.dataset);
+    var orig = r.dataset.theme;
+    var other = orig === 'dark' ? 'light' : 'dark';
+    var seq = [other, orig, other, orig]; /* two full light<->dark cycles */
+    var expect = orig, i = 0, stopped = false;
+    r.classList.add('cap-celeb-flashing');
+    function applyTheme(v){
+      if(v === undefined){ if('theme' in r.dataset) delete r.dataset.theme; }
+      else r.dataset.theme = v;
+    }
+    function cleanup(){
+      if(stopped) return; stopped = true;
+      /* Restore the starting theme only if the flash still owns
+         the attribute (the user has not changed it meanwhile). */
+      if(r.dataset.theme === expect){
+        if(had) r.dataset.theme = orig; else if('theme' in r.dataset) delete r.dataset.theme;
+      }
+      r.classList.remove('cap-celeb-flashing');
+    }
+    function step(){
+      if(stopped) return;
+      if(r.dataset.theme !== expect){ cleanup(); return; } /* user took over */
+      if(i >= seq.length){ cleanup(); return; }
+      applyTheme(seq[i]); expect = seq[i]; i++;
+      setTimeout(i < seq.length ? step : cleanup, 1000); /* 0.5x speed */
+    }
+    step();
+  }
+  function runConfetti(cv){
+    var ctx = null;
+    try{ ctx = cv.getContext('2d'); }catch(e){}
+    if(!ctx) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    function size(){ cv.width = Math.floor(window.innerWidth * dpr); cv.height = Math.floor(window.innerHeight * dpr); }
+    size();
+    var onResize = function(){ size(); };
+    window.addEventListener('resize', onResize);
+    var COLORS = ['#2f7be6','#7db0ff','#1e5fd0','#f6bd60','#34c77b','#ffffff'];
+    var GLYPHS = ['\uD83C\uDF89','\uD83C\uDF93','\uD83C\uDFC6','\u2B50','\uD83C\uDF8A','\u2728'];
+    var parts = [];
+    /* Party popper (user, 2026-11-29): the popper bursts THREE
+       times across a 4-second celebration — first from the
+       bottom-left corner, then the bottom-right, then the bottom
+       centre. Everything is slowed down (~0.7x launch speed,
+       gentler gravity, slower spin and sway) so the confetti
+       floats up and drifts rather than rocketing, and the last
+       burst fades out as the 4 seconds end. */
+    function burst(fx, dir){
+      var n = reducedMotion ? 24 : 52;
+      for(var k=0;k<n;k++){
+        var emoji = Math.random() < 0.3;
+        var vx = dir === 0
+          ? (Math.random()-0.5)*3.6*dpr
+          : dir*(1.4 + Math.random()*3.8)*dpr;
+        parts.push({
+          emoji: emoji,
+          g: emoji ? GLYPHS[Math.floor(Math.random()*GLYPHS.length)] : null,
+          c: COLORS[Math.floor(Math.random()*COLORS.length)],
+          x: fx*cv.width + (Math.random()-0.5)*24*dpr,
+          y: cv.height + 12*dpr,
+          vx: vx*0.72,
+          vy: -(8.5 + Math.random()*6.5)*dpr*0.72,
+          s: (emoji ? 16 + Math.random()*14 : 5 + Math.random()*6)*dpr,
+          rot: Math.random()*Math.PI*2,
+          vr: (Math.random()-0.5)*0.14,
+          sway: Math.random()*Math.PI*2,
+          life: 1
+        });
+      }
+    }
+    burst(0.04, 1);   /* 1st pop: bottom-left, arcing up and right */
+    var popR = setTimeout(function(){ if(cv.isConnected) burst(0.96, -1); }, 1300); /* 2nd pop: bottom-right */
+    var popC = setTimeout(function(){ if(cv.isConnected) burst(0.5, 0); }, 2600);   /* 3rd pop: bottom-centre */
+    var start = (window.performance && performance.now) ? performance.now() : Date.now();
+    function frame(now){
+      if(!cv.isConnected){ window.removeEventListener('resize', onResize); clearTimeout(popR); clearTimeout(popC); return; }
+      var t = now - start;
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      var grav = 0.075*dpr;   /* slowed-down gravity */
+      parts = parts.filter(function(p){ return p.y < cv.height + 40*dpr && p.life > 0; });
+      for(var i=0;i<parts.length;i++){
+        var p = parts[i];
+        p.vy += grav; p.vx *= 0.994; p.vy *= (p.emoji ? 0.996 : 0.999);
+        p.sway += 0.018;
+        p.x += p.vx + Math.sin(p.sway)*0.6*dpr;
+        p.y += p.vy;
+        p.rot += p.vr;
+        if(t > 3200) p.life -= 0.025;   /* fade out into the 4s mark */
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        if(p.emoji){
+          ctx.font = p.s + 'px serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(p.g, 0, 0);
+        } else {
+          ctx.fillStyle = p.c;
+          ctx.fillRect(-p.s/2, -p.s/3, p.s, p.s*0.66);
+        }
+        ctx.restore();
+      }
+      if(t < 4000 || parts.length) requestAnimationFrame(frame);
+      else { window.removeEventListener('resize', onResize); ctx.clearRect(0, 0, cv.width, cv.height); }
+    }
+    requestAnimationFrame(frame);
+  }
+  function celebratePerfect10(){
+    if(celebRunning) return;
+    celebRunning = true;
+    flashTheme();
+    var ov = document.createElement('div');
+    ov.className = 'cap-celeb';
+    ov.id = 'capCeleb';
+    var cv = document.createElement('canvas');
+    cv.setAttribute('aria-hidden','true');
+    ov.appendChild(cv);
+    var card = document.createElement('div');
+    card.className = 'cap-celeb-card';
+    card.setAttribute('role','alertdialog');
+    card.setAttribute('aria-label','Congratulations \u2014 perfect score, 10 out of 10');
+    card.innerHTML = '<div class="cap-celeb-emoji" aria-hidden="true">\uD83C\uDF89</div>'
+      + '<div class="cap-celeb-title"></div>'
+      + '<p class="cap-celeb-text">You answered <b>all 10</b> of the toughest questions correctly \u2014 a perfect Quick 10. Revision clearly done. You are exam-ready. \uD83C\uDFC6</p>'
+      + '<button type="button" class="btn primary">Keep going</button>';
+    var name = celebName();
+    card.querySelector('.cap-celeb-title').textContent = name ? 'Congratulations, ' + name + '!' : 'Congratulations!';
+    ov.appendChild(card);
+    document.body.appendChild(ov);
+    var done = false;
+    function dismiss(){
+      if(done) return; done = true;
+      if(ov.parentNode) ov.parentNode.removeChild(ov);
+      celebRunning = false;
+    }
+    card.querySelector('button').addEventListener('click', dismiss);
+    setTimeout(dismiss, 10000);
+    runConfetti(cv);
+  }
+  /* Wrap the app's finishTest: run it exactly as before, then — only
+     if the finished session was cap-started — reveal what the test
+     really was with the congratulations banner. Any other test's
+     results screen is untouched. */
+  var finishWrapped = false;
+  function wrapFinish(){
+    if(finishWrapped) return;
+    var orig = null;
+    try{ orig = window.finishTest; }catch(e){}
+    if(typeof orig !== 'function') return;
+    if(orig.__capReveal){ finishWrapped = true; return; }
+    var wrapped = function(timedOut){
+      var was = capTestActive;
+      try{ if(typeof sess !== 'undefined' && sess && sess.hard10) was = true; }catch(e){}
+      var r = orig.apply(this, arguments);
+      if(was){
+        capTestActive = false;
+        injectCongrats();
+        /* Perfect-10 celebration: ONLY a cap-started test the app
+           itself scored as exactly 10 correct out of 10 earns it. */
+        try{
+          var lr = window._lastResult;
+          if(lr && lr.total === 10 && lr.correct === 10) celebratePerfect10();
+        }catch(e){}
+      }
+      return r;
+    };
+    wrapped.__capReveal = true;
+    try{ window.finishTest = wrapped; finishWrapped = true; }catch(e){}
+  }
+  /* STEALTH, question header (user, 2026-11-29): every Hard 10
+     question is flagged Toughest in the bank, and the app's question
+     card prints "· Toughest question" in its header line — giving
+     the test away on question 1. While a cap-started session is
+     live, strip that label (and its separator) from the rendered
+     question card so the header shows only "Section X · <section
+     title> · <unit>", exactly like a normal test question. Regular
+     tests are untouched: their toughest questions keep the label,
+     as before. The results-screen congratulations reveal is also
+     untouched — it still tells the finisher what the test was. */
+  function stripToughest(){
+    var isHard = capTestActive;
+    try{ if(typeof sess !== 'undefined' && sess && sess.hard10) isHard = true; }catch(e){}
+    if(!isHard) return;
+    var appEl3 = document.getElementById('app');
+    if(!appEl3) return;
+    var cards = appEl3.querySelectorAll('.card');
+    for(var ci=0; ci<cards.length; ci++){
+      if(!cards[ci].querySelector('.qbody')) continue;
+      var meta = cards[ci].querySelector('.qmeta');
+      if(!meta) continue;
+      var bs = meta.querySelectorAll('b');
+      for(var bi=0; bi<bs.length; bi++){
+        if(bs[bi].textContent.replace(/\s+/g,' ').replace(/^\s+|\s+$/g,'') === 'Toughest question'){
+          var prev = bs[bi].previousSibling;
+          if(prev && prev.nodeType === 3) prev.nodeValue = prev.nodeValue.replace(/\s*·\s*$/,'');
+          bs[bi].parentNode.removeChild(bs[bi]);
+        }
+      }
+    }
+  }
+  /* Wrap the app's renderTest the same way finishTest is wrapped
+     above: render exactly as before, then strip the label from the
+     fresh DOM whenever the live session is a cap-started one. */
+  var renderWrapped = false;
+  function wrapRender(){
+    if(renderWrapped) return;
+    var orig = null;
+    try{ orig = window.renderTest; }catch(e){}
+    if(typeof orig !== 'function') return;
+    if(orig.__capStealth){ renderWrapped = true; return; }
+    var wrapped = function(){
+      var r = orig.apply(this, arguments);
+      stripToughest();
+      return r;
+    };
+    wrapped.__capStealth = true;
+    try{ window.renderTest = wrapped; renderWrapped = true; }catch(e){}
+  }
+  function testRunning(){
+    return !!document.querySelector('#app .testbar')
+      || document.body.classList.contains('dash-focus');
+  }
+  /* Quick 10 card (user, 2026-11-29): the cap icon and the dare
+     text live together inside one small .cap-card in the top
+     bar's brand, and the whole card is the button — a tap on the
+     icon, the text or the card itself all start the test.
+     ensureCapCard builds the wrapper and moves the icon into it;
+     syncDare keeps the dare line inside it, right after the
+     icon. The card follows the cap's own visibility — shown
+     whenever no test is running, hidden while one is, so the
+     in-test stealth rule still holds. Any old #capDare strip
+     element is removed. */
+  function ensureCapCard(brand, ico){
+    var card = brand.querySelector('.cap-card');
+    if(!card){
+      card = document.createElement('div');
+      card.className = 'cap-card';
+      brand.insertBefore(card, ico);
+    }
+    if(ico.parentNode !== card) card.appendChild(ico);
+    return card;
+  }
+  function syncDare(running){
+    var brand = document.querySelector('.dash-topnav-brand');
+    if(!brand) return;
+    var ico = brand.querySelector('.dash-logo-ico');
+    if(!ico) return;
+    var card = ensureCapCard(brand, ico);
+    var old = document.getElementById('capDare');
+    if(old && old.parentNode) old.parentNode.removeChild(old);
+    var dare = card.querySelector('.cap-dare-inline');
+    if(!dare){
+      dare = document.createElement('span');
+      dare.className = 'cap-dare-inline';
+      dare.textContent = DARE_TEXT;
+      card.appendChild(dare);
+    }
+    var disp = running ? 'none' : '';
+    if(dare.style.display !== disp) dare.style.display = disp;
+  }
+  function syncCap(){
+    var running = testRunning();
+    var icons = document.querySelectorAll('.dash-topnav-brand .dash-logo-ico');
+    for(var i=0;i<icons.length;i++){
+      var ico = icons[i];
+      /* Cap face (user, 2026-11-29): the small thin white
+         outline graduation cap sits inside the tile — not the
+         🧢 emoji and not the 🎓 emoji; the tile keeps the
+         shell's own blue var(--accent) background. */
+      if(!ico.classList.contains('cap-outline')){
+        ico.innerHTML = CAP_SVG;
+        ico.classList.remove('cap-blue');
+        ico.classList.remove('cap-emoji');
+        ico.classList.add('cap-outline');
+      }
+      if(running){
+        if(!ico.classList.contains('cap-hidden')) ico.classList.add('cap-hidden');
+        if(ico.getAttribute('aria-hidden') !== 'true') ico.setAttribute('aria-hidden','true');
+        if(ico.getAttribute('tabindex') !== '-1') ico.setAttribute('tabindex','-1');
+      } else {
+        if(ico.classList.contains('cap-hidden')) ico.classList.remove('cap-hidden');
+        if(ico.hasAttribute('aria-hidden')) ico.removeAttribute('aria-hidden');
+        if(!ico.classList.contains('cap-start')) ico.classList.add('cap-start');
+        if(ico.getAttribute('role') !== 'button') ico.setAttribute('role','button');
+        if(ico.getAttribute('tabindex') !== '0') ico.setAttribute('tabindex','0');
+        if(ico.getAttribute('title') !== 'Quick 10 test') ico.setAttribute('title','Quick 10 test');
+        if(ico.getAttribute('aria-label') !== 'Quick 10 test') ico.setAttribute('aria-label','Quick 10 test');
+        ico.setAttribute('data-cap-start','1');
+      }
+    }
+    /* The whole card is the button: it carries the shortcut's
+       role, label and hidden state (the icon inside keeps its
+       own too, as a fallback if the wrap ever fails). */
+    var brand2 = document.querySelector('.dash-topnav-brand');
+    var firstIco = icons.length ? icons[0] : null;
+    if(brand2 && firstIco){
+      var card2 = ensureCapCard(brand2, firstIco);
+      if(running){
+        if(!card2.classList.contains('cap-hidden')) card2.classList.add('cap-hidden');
+        if(card2.getAttribute('aria-hidden') !== 'true') card2.setAttribute('aria-hidden','true');
+        if(card2.getAttribute('tabindex') !== '-1') card2.setAttribute('tabindex','-1');
+      } else {
+        if(card2.classList.contains('cap-hidden')) card2.classList.remove('cap-hidden');
+        if(card2.hasAttribute('aria-hidden')) card2.removeAttribute('aria-hidden');
+        if(card2.getAttribute('role') !== 'button') card2.setAttribute('role','button');
+        if(card2.getAttribute('tabindex') !== '0') card2.setAttribute('tabindex','0');
+        if(card2.getAttribute('title') !== 'Quick 10 test') card2.setAttribute('title','Quick 10 test');
+        if(card2.getAttribute('aria-label') !== 'Quick 10 test') card2.setAttribute('aria-label','Quick 10 test');
+        card2.setAttribute('data-cap-start','1');
+      }
+    }
+    syncDare(running);
+  }
+  function hardAlreadyCorrect(id){
+    try{
+      var qs = (typeof store !== 'undefined' && store && store.qstat) || {};
+      var s = qs[id];
+      return !!(s && s.correct > 0);
+    }catch(e){ return false; }
+  }
+  function pickHard10(){
+    var all = null;
+    try{ if(typeof QUESTIONS !== 'undefined') all = QUESTIONS; }catch(e){}
+    if(!all || !all.length) return null;
+    var hard = [];
+    for(var i=0;i<all.length;i++){ if(all[i] && all[i].toughest) hard.push(all[i]); }
+    if(!hard.length) return null;
+    var shuf = null;
+    try{ if(typeof shuffle === 'function') shuf = shuffle; }catch(e){}
+    if(!shuf) shuf = function(a){ return a.slice(); };
+    /* No-repeat, same as a regular test: hard questions already
+       answered correctly are held back while at least 10 fresh hard
+       questions remain; the rest of the hard pool only tops the pick
+       up to 10 when they do not. */
+    var fresh = hard.filter(function(q){ return !hardAlreadyCorrect(q.id); });
+    var pick = shuf(fresh).slice(0, 10);
+    if(pick.length < 10){
+      var have = {};
+      pick.forEach(function(q){ have[q.id] = 1; });
+      var rest = shuf(hard.filter(function(q){ return !have[q.id]; }));
+      for(var j=0;j<rest.length && pick.length < 10;j++) pick.push(rest[j]);
+      pick = shuf(pick);
+    }
+    return pick.map(function(q){ return q.id; });
+  }
+  function formMode(){
+    var b = document.querySelector('#modeSeg button[aria-pressed="true"]');
+    var m = b ? b.getAttribute('data-mode') : null;
+    return (m === 'exam' || m === 'practice') ? m : 'practice';
+  }
+  function formMins(){
+    var el = document.getElementById('mins');
+    var v = el ? parseInt(el.value, 10) : 0;
+    return (v && v > 0) ? v : 0;
+  }
+  /* ---------- Quick 10 loading overlay + reliable launch ----------
+     FIRST-TAP FIX (user, 2026-11-29): the whole question bank
+     (~16 MB across the six section files) has to download and
+     decrypt before any test can start. On a first, cold-cache open
+     that takes real time on a phone, and the old code waited in
+     total silence — capBusy swallowed every further tap and nothing
+     on screen moved, so the first tap looked completely dead (a
+     reload only felt instant because the files were then cached).
+     Now the tap ALWAYS shows the loading overlay in the same tap
+     — spinner, the Dino animation, a countdown timer, a progress
+     bar driven by how many of the six sections are loaded, and a
+     Cancel button — and the test starts only after the full
+     8-second countdown AND a ready bank; if the bank takes
+     longer, the countdown slows and bumps back up until it is
+     in. The start also no longer depends on a single loader
+     callback: an independent poll watches both the clock and the
+     bank, so a pending tap can never be lost. Wording stays
+     neutral — "Quick 10 test" is the cap's own public label;
+     nothing here hints at what was picked. */
+  var capPending = false;   /* a tap is waiting for the bank */
+  var capLaunched = false;  /* the pending tap has started its test */
+  var capPollId = null;
+  var capTapAt = 0;
+  /* Countdown (user, 2026-11-29): the overlay's timer starts at
+     8 seconds and counts DOWN while the bank loads. When loading
+     takes longer, the countdown SLOWS — it ticks slower and
+     slower the lower it gets — and instead of ever reaching
+     zero it bumps the number back UP by one (the shown 2 jumps
+     back up to 3), so the display never sits at 0:00 while the
+     test is still loading. */
+  var CAP_LOAD_SECONDS = 8;
+  var capRemain = CAP_LOAD_SECONDS;  /* seconds left, fractional */
+  var capLastTickAt = 0;
+  var capLastSecs = -1;  /* last "Sections loaded" count shown, for the pop animation */
+  /* The loading screen always runs its full countdown (user,
+     2026-11-29): the test starts only once the full 8 seconds
+     have passed AND the question bank is ready. */
+  var CAP_MIN_WAIT_MS = CAP_LOAD_SECONDS * 1000;
+  function capBankReady(){
+    try{ return (typeof QUESTIONS !== 'undefined' && !!QUESTIONS && QUESTIONS.length > 0); }catch(e){ return false; }
+  }
+  function capSecsLoaded(){
+    var n = 0;
+    try{
+      if(typeof QLOADED !== 'undefined' && QLOADED){
+        var ids = ['A','B','C','D','E','F'];
+        for(var i=0;i<ids.length;i++){ if(QLOADED[ids[i]]) n++; }
+      }
+    }catch(e){}
+    return n;
+  }
+  function capFmtElapsed(ms){
+    var s = Math.max(0, Math.floor(ms/1000));
+    return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0');
+  }
+  function capLoadEl(){
+    var ov = document.getElementById('capLoadOv');
+    if(ov) return ov;
+    ov = document.createElement('div');
+    ov.className = 'cap-load-ov';
+    ov.id = 'capLoadOv';
+    ov.setAttribute('role','dialog');
+    ov.setAttribute('aria-modal','true');
+    ov.setAttribute('aria-label','Opening Quick 10 test');
+    ov.style.display = 'none';
+    ov.innerHTML = '<div class="cap-load-box">'
+      + '<div class="cap-load-spin" aria-hidden="true"></div>'
+      + '<div class="cap-load-title">Opening your Quick 10 test</div>'
+      + '<div class="cap-dino" aria-hidden="true">'
+      + '<img class="cap-dino-img" src="assets/dino.png" alt="">'
+      + '</div>'
+      + '<div class="cap-load-status" id="capLoadStatus">Loading questions\u2026</div>'
+      + '<div class="cap-load-bar"><div class="cap-load-fill" id="capLoadFill"></div></div>'
+      + '<div class="cap-load-meta"><span><span id="capLoadSecs">Sections loaded: 0 of 6</span><span class="cap-load-dots" id="capLoadDots" aria-hidden="true"></span></span><span class="cap-load-time" id="capLoadTime">0:08</span></div>'
+      + '<button type="button" class="btn cap-load-cancel" id="capLoadCancel">Cancel</button>'
+      + '</div>';
+    document.body.appendChild(ov);
+    ov.querySelector('#capLoadCancel').addEventListener('click', function(){ cancelCapLoad(); });
+    return ov;
+  }
+  /* Dino runner (user, 2026-11-29): drives the game in the
+     loading overlay. IMA logos stream right-to-left past the
+     dino in a repeating road / air / road / air pattern, and
+     the dino jumps each one. The jump is triggered from the
+     logo's actual position, not a fixed timeline: a jump starts
+     when the logo's centre is exactly half a jump-duration of
+     travel ahead of the dino's centre, so the arc peaks as the
+     logo passes underneath. The arc profile 1-(2u-1)^4 is flat
+     at the top, and its numbers are chosen so the dino's feet
+     stay above the logo's top edge (plus a safety margin) for
+     longer than the whole horizontal overlap (dino ~37px +
+     logo ~52px at 165px/s ≈ 0.54s):
+       road logo: top edge 25px up; jump 40px over 0.95s keeps
+         the feet at/above 31px for ≈0.70s.
+       air logo: floats with its top edge 52px up; jump 68px
+         over 1.15s keeps the feet at/above 58px for ≈0.76s —
+         the dino clears the airborne logo without touching it. */
+  var DINO_SPEED = 165;      /* logo speed, px per second */
+  var DINO_SPACING = 330;    /* px of travel between logos */
+  var DINO_WORD_W = 52;      /* ima logo width at 22px tall */
+  var DINO_CX = 43;          /* dino centre x: left 24 + ~half its 37px width */
+  var dinoRaf = 0, dinoLastTs = 0, dinoTravel = 0;
+  var dinoObs = [], dinoJump = null, dinoNextAir = false;
+  var dinoStageEl = null, dinoImgEl = null;
+  function dinoProfile(u){ var q = 2*u - 1; return 1 - q*q*q*q; }
+  function dinoSpec(air){ return air ? {h:68, t:1.15} : {h:40, t:0.95}; }
+  function dinoSpawn(x, air){
+    var img = document.createElement('img');
+    img.className = 'cap-dino-word' + (air ? ' air' : '');
+    img.src = 'assets/ima-logo-bw.png';
+    img.alt = '';
+    img.style.left = (typeof x === 'number' ? x + 'px' : x);
+    dinoStageEl.appendChild(img);
+    dinoObs.push({el:img, x:(typeof x === 'number' ? x : -1), air:air, jumped:false});
+  }
+  function stopDinoGame(){
+    if(dinoRaf){ cancelAnimationFrame(dinoRaf); dinoRaf = 0; }
+    if(dinoImgEl) dinoImgEl.style.transform = '';
+    dinoStageEl = null; dinoImgEl = null;
+    dinoObs = []; dinoJump = null;
+  }
+  function startDinoGame(){
+    var ov = document.getElementById('capLoadOv');
+    if(!ov) return;
+    var stage = ov.querySelector('.cap-dino');
+    var dino = ov.querySelector('.cap-dino-img');
+    if(!stage || !dino) return;
+    stopDinoGame();
+    var olds = stage.querySelectorAll('.cap-dino-word');
+    for(var i=0;i<olds.length;i++) olds[i].remove();
+    dinoObs = []; dinoJump = null; dinoNextAir = false; dinoTravel = 0; dinoLastTs = 0;
+    dinoStageEl = stage; dinoImgEl = dino;
+    if(reducedMotion){
+      /* Static scene only: road, air, road — nothing moves. */
+      dinoSpawn('30%', false); dinoSpawn('54%', true); dinoSpawn('78%', false);
+      dinoObs = [];
+      return;
+    }
+    dinoRaf = requestAnimationFrame(dinoFrame);
+  }
+  function dinoFrame(ts){
+    if(!dinoStageEl || !dinoImgEl){ dinoRaf = 0; return; }
+    var dt = dinoLastTs ? Math.min(0.05, (ts - dinoLastTs)/1000) : 0;
+    dinoLastTs = ts;
+    if(dt > 0){
+      dinoTravel += DINO_SPEED * dt;
+      if(!dinoObs.length || dinoTravel >= DINO_SPACING){
+        dinoSpawn(dinoStageEl.clientWidth + 10, dinoNextAir);
+        dinoNextAir = !dinoNextAir;
+        dinoTravel = 0;
+      }
+      for(var i=dinoObs.length-1;i>=0;i--){
+        var o = dinoObs[i];
+        o.x -= DINO_SPEED * dt;
+        if(o.x < -DINO_WORD_W - 16){ o.el.remove(); dinoObs.splice(i,1); continue; }
+        o.el.style.left = o.x + 'px';
+        if(!o.jumped && !dinoJump){
+          var spec = dinoSpec(o.air);
+          var cx = o.x + DINO_WORD_W/2;
+          if(cx > DINO_CX && cx - DINO_CX <= DINO_SPEED * spec.t / 2){
+            dinoJump = {t0: ts, dur: spec.t * 1000, h: spec.h};
+            o.jumped = true;
+          }
+        }
+      }
+      if(dinoJump){
+        var u = (ts - dinoJump.t0) / dinoJump.dur;
+        if(u >= 1){ dinoJump = null; dinoImgEl.style.transform = ''; }
+        else dinoImgEl.style.transform = 'translateY(' + (-dinoJump.h * dinoProfile(u)).toFixed(1) + 'px)';
+      }
+    }
+    dinoRaf = requestAnimationFrame(dinoFrame);
+  }
+  function capLoadTick(){
+    if(!capPending) return;
+    var ov = document.getElementById('capLoadOv');
+    if(!ov) return;
+    var elapsed = Date.now() - capTapAt;
+    var t = ov.querySelector('#capLoadTime');
+    if(t){
+      /* Countdown: ticks DOWN from 8 seconds, slower the lower
+         it gets (full speed above 5, 0.6x down to 3, 0.35x below
+         that); when it would run out it bumps back UP by one
+         second instead of reaching 0:00 while loading goes on. */
+      var nowMs = Date.now();
+      var dt = capLastTickAt ? Math.min(1, (nowMs - capLastTickAt)/1000) : 0;
+      capLastTickAt = nowMs;
+      if(dt > 0){
+        var speed = capRemain > 5 ? 1 : (capRemain > 3 ? 0.6 : 0.35);
+        capRemain -= dt * speed;
+        if(capRemain <= 1.2) capRemain += 1; /* bump back up: the shown 2 jumps back to 3 — never zero */
+      }
+      t.textContent = capFmtElapsed(Math.max(1, Math.ceil(capRemain)) * 1000);
+    }
+    var n = capSecsLoaded();
+    var secs = ov.querySelector('#capLoadSecs');
+    if(secs && n !== capLastSecs){
+      /* Loading animation (user, 2026-11-29): the count pops
+         each time a section lands; the animated ellipsis after
+         it (CSS) runs until all 6 are in, then hides. */
+      secs.textContent = 'Sections loaded: ' + n + ' of 6';
+      secs.classList.remove('cap-load-pop');
+      void secs.offsetWidth;
+      secs.classList.add('cap-load-pop');
+      var dots = ov.querySelector('#capLoadDots');
+      if(dots) dots.style.display = n >= 6 ? 'none' : '';
+    }
+    capLastSecs = n;
+    var fill = ov.querySelector('#capLoadFill');
+    if(fill) fill.style.width = Math.round(n/6*100) + '%';
+    var st = ov.querySelector('#capLoadStatus');
+    if(st){
+      st.textContent = elapsed >= 20000
+        ? 'Still loading \u2014 the question bank is large on first open. Your test will start on its own as soon as it is ready.'
+        : 'Loading questions\u2026';
+    }
+  }
+  function showCapLoad(){
+    var ov = capLoadEl();
+    /* Every showing starts the countdown fresh at 8 seconds. */
+    capRemain = CAP_LOAD_SECONDS;
+    capLastTickAt = Date.now();
+    capLastSecs = -1;
+    ov.style.display = 'grid';
+    startDinoGame();
+    capLoadTick();
+  }
+  function hideCapLoad(){
+    stopDinoGame();
+    var ov = document.getElementById('capLoadOv');
+    if(ov) ov.style.display = 'none';
+  }
+  function stopCapPoll(){
+    if(capPollId){ clearInterval(capPollId); capPollId = null; }
+  }
+  function cancelCapLoad(){
+    capPending = false;
+    capBusy = false;
+    stopCapPoll();
+    hideCapLoad();
+    syncCap();
+  }
+  function launchCapTest(){
+    if(capLaunched) return;
+    if(testRunning()){ cancelCapLoad(); return; }
+    /* Loading-screen rule (user, 2026-11-29): the overlay always
+       gets its full 8 seconds — dino running — before the test
+       starts, even if the bank was ready sooner. The poll in
+       startHard10 calls again once the wait is up. */
+    if(capPending && (Date.now() - capTapAt) < CAP_MIN_WAIT_MS) return;
+    var ids = pickHard10();
+    if(!ids || !ids.length){
+      /* Nothing could be picked: say so (neutral wording, as
+         before) instead of hanging silently on the overlay. */
+      cancelCapLoad();
+      try{ if(typeof showMsg === 'function') showMsg('Questions are still loading. Give it a moment and tap the cap again.'); }catch(e){}
+      return;
+    }
+    capLaunched = true;
+    capPending = false;
+    stopCapPoll();
+    hideCapLoad();
+    var mode = formMode(), mins = formMins(), started = false;
+    /* Ordinary label on purpose: the test window must look exactly
+       like a normal mock test, with no hint of what was picked. */
+    try{ window.startTest(ids, mode, mins, 'Practice test'); started = true; }catch(e){}
+    if(!started){ try{ startTest(ids, mode, mins, 'Practice test'); }catch(e){} }
+    if(started || testRunning()){
+      /* Tag the session invisibly so the finish wrapper can reveal
+         it on the results screen; saveSession persists the tag, so
+         a left-and-resumed test still reveals at the end. */
+      capTestActive = true;
+      try{
+        if(typeof sess !== 'undefined' && sess && !sess.done){
+          sess.hard10 = true;
+          if(typeof saveSession === 'function') saveSession();
+        }
+      }catch(e){}
+    }
+    setTimeout(function(){ capBusy = false; syncCap(); }, 300);
+  }
+  function startHard10(){
+    if(capBusy || testRunning()) return;
+    capBusy = true;
+    capLaunched = false;
+    /* Loading screen (user, 2026-11-29): EVERY cap-card tap shows
+       the loading overlay and waits the full 8-second countdown —
+       Dino animation running — even when the bank is already in
+       (the background warm-up below normally sees to that). The
+       test starts only when the countdown has run AND the bank
+       is ready; if the bank takes longer than 8 seconds, the
+       countdown slows and bumps back up (see capLoadTick) until
+       it is in. The load is driven two ways at once — the app's
+       own loader callback, plus an independent poll watching
+       both the clock and the bank — so a tap can never be lost. */
+    capPending = true;
+    capTapAt = Date.now();
+    showCapLoad();
+    var kicked = false;
+    try{ if(typeof ensureAllQ === 'function'){ ensureAllQ(function(){ launchCapTest(); }); kicked = true; } }catch(e){}
+    if(!kicked){ try{ if(typeof window.ensureAllQ === 'function'){ window.ensureAllQ(function(){ launchCapTest(); }); kicked = true; } }catch(e){} }
+    stopCapPoll();
+    capPollId = setInterval(function(){
+      if(!capPending){ stopCapPoll(); return; }
+      if(testRunning()){ cancelCapLoad(); return; }
+      capLoadTick();
+      var waited = (Date.now() - capTapAt) >= CAP_MIN_WAIT_MS;
+      if(!waited) return;
+      if(capBankReady() || !kicked) launchCapTest();
+    }, 200);
+  }
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if(!t || !t.closest) return;
+    /* The whole cap card is tappable — icon, dare text or card
+       padding all count (the icon alone is the fallback). */
+    var hit = t.closest('.cap-card') || t.closest('.dash-logo-ico');
+    if(!hit) return;
+    e.preventDefault();
+    if(testRunning()){ syncCap(); return; }
+    startHard10();
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+    var t = e.target;
+    if(!t || !t.classList || !(t.classList.contains('cap-card') || t.classList.contains('dash-logo-ico'))) return;
+    e.preventDefault();
+    if(testRunning()){ syncCap(); return; }
+    startHard10();
+  });
+  if(window.MutationObserver){
+    new MutationObserver(function(){ syncCap(); stripToughest(); if(capPending && testRunning()) cancelCapLoad(); }).observe(document.body, {childList:true, subtree:true});
+  }
+  syncCap();
+  wrapFinish();
+  wrapRender();
+  /* Background warm-up so the bank is in well inside the 8-second
+     countdown above: fetch + decrypt
+     every section now, in parallel, instead of leaving the whole cost
+     to the moment the cap is tapped. ensureAllQ retries on its own
+     until the bank is in, and later calls are no-ops once it is. */
+  function warmBank(){
+    try{ if(typeof ensureAllQ === 'function'){ ensureAllQ(function(){}); return; } }catch(e){}
+    try{ if(typeof window.ensureAllQ === 'function') window.ensureAllQ(function(){}); }catch(e){}
+  }
+  /* Start the warm-up NOW, at parse time — not 400 ms later — so
+     the download + decrypt is already under way before the user has
+     even found the cap; the timed retries stay as backstops, and a
+     finger landing on the cap warms the bank too, so the load
+     starts at touch-down, ahead of the click itself. */
+  warmBank();
+  setTimeout(warmBank, 400);
+  setTimeout(warmBank, 3000);
+  document.addEventListener('pointerdown', function(e){
+    var t = e.target;
+    if(!t || !t.closest) return;
+    if(t.closest('.cap-card') || t.closest('.dash-logo-ico')) warmBank();
+  }, true);
+  var tries = 0;
+  var iv = setInterval(function(){ tries++; syncCap(); wrapFinish(); wrapRender(); if(tries > 20) clearInterval(iv); }, 250);
+})();
+
+</script>
+<style>
+/* Start test scroll + Collapse all shortcut (2026-11-29): the
+   shortcut row sits between the "2 · Choose sections" heading and the
+   section tree; the button hugs the right edge like a tool action.
+   Selectors are deliberately NOT scoped to #app: the Dashboard patch
+   moves the Choose sections card into its sibling #dashHome, and the
+   #app-scoped first version never matched there, so the button never
+   appeared on the Dashboard.
+   COLLAPSE FIX (2026-11-29, second pass): the button appeared and its
+   handler toggled the ux-open class, but nothing hid — the rules that
+   actually collapse the unit lists (the .sub grid rows + .subwrap
+   fade in the flow patch's style block) are scoped to #app, and the
+   card the user taps lives in #dashHome, where they never match.
+   The same rules are repeated here under .card.flow-pick so the
+   collapse works in BOTH containers; inside #app the values are
+   identical to the #app-scoped originals, so nothing changes there.
+   The section header (summary) also gets a slightly bolder weight
+   here — the "1261 questions" count span keeps its own 400 weight. */
+.card.flow-pick .ux-pick-tools{display:flex;align-items:center;margin:0 0 10px}
+.card.flow-pick .ux-pick-tools .ux-collapse-all{margin-left:auto}
+#dashHome .card.flow-pick{scroll-margin-top:calc(var(--hdrH,82px) + 12px)}
+.card.flow-pick .tree details.ux-sec>summary{font-weight:600}
+.card.flow-pick .tree details.ux-sec>summary::before{content:"\25BC";font-size:9px;width:18px;height:18px;flex:none;display:inline-grid;place-items:center;background:#0b1220;color:#2f7be6;border-radius:5px;line-height:1;transform:rotate(0deg);transition:transform .3s cubic-bezier(.32,.9,.28,1)}
+.card.flow-pick .tree details.ux-sec.ux-open>summary::before{transform:rotate(180deg)}
+.card.flow-pick .tree details.ux-sec .sub{display:grid;grid-template-rows:0fr;transition:grid-template-rows .34s cubic-bezier(.32,.9,.28,1)}
+.card.flow-pick .tree details.ux-sec.ux-open .sub{grid-template-rows:1fr}
+.card.flow-pick .tree details.ux-sec .subwrap{overflow:hidden;min-height:0;opacity:0;visibility:hidden;transition:opacity .22s ease,visibility 0s linear .22s}
+.card.flow-pick .tree details.ux-sec.ux-open .subwrap{opacity:1;visibility:visible;transition:opacity .22s ease}
+@media (prefers-reduced-motion: reduce){
+  .card.flow-pick .tree details.ux-sec .sub,.card.flow-pick .tree details.ux-sec .subwrap,.card.flow-pick .tree details.ux-sec>summary::before{transition:none!important}
+}
+</style>
+<script>
+(function(){
+  "use strict";
+  /* Two flow helpers (2026-11-29), patch layer only — the app source
+     is integrity-checked, so this works on the rendered DOM:
+     1) Start test scrolls to Choose sections. The flow patch already
+        reveals + scrolls the picker when it is hidden; on the
+        Dashboard the picker is visible by default, so pressing Start
+        there went nowhere and the app just said "Pick at least one
+        unit first." Now, when Start test is pressed while the picker
+        is visible with nothing ticked yet, the page scrolls to the
+        "2 · Choose sections" card so the user lands where they pick.
+        When units are ticked the press starts the test and nothing
+        scrolls. The graduation-cap shortcut presses the same button,
+        so it gets the same scroll.
+     2) A "Collapse all" shortcut at the top of Choose sections: one
+        tap collapses (hides) every section's unit list at once; when
+        all are collapsed it reads "Expand all" and opens them again.
+        It drives the same ux-open class the section headers toggle,
+        so the smooth animation and aria state stay in step. */
+  /* The Dashboard patch moves the Choose sections card out of #app
+     into its sibling #dashHome, so the card is always looked up in
+     the whole document, never scoped to #app — #app-scoped lookups
+     were why the first version of this patch never showed the
+     button or scrolled on the Dashboard. */
+  function findPick(){ return document.querySelector('.card.flow-pick'); }
+  var reduced = false;
+  try{ reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){}
+
+  function scrollToPick(pick){
+    if(!pick) return;
+    try{ pick.scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'start'}); }
+    catch(e){ try{ pick.scrollIntoView(); }catch(err){} }
+  }
+
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if(!t || !t.closest) return;
+    if(!t.closest('#startBtn')) return;
+    var pick = findPick();
+    if(!pick) return;
+    if(pick.style.display === 'none') return; /* flow patch reveals + scrolls */
+    if(pick.querySelector('.unitBox:checked')) return; /* press starts the test */
+    /* Let the app's own "Pick at least one unit first." prompt fire,
+       then bring the picker into view. */
+    setTimeout(function(){ scrollToPick(pick); }, 60);
+  }, true);
+
+  function anyOpen(card){
+    return !!card.querySelector('#tree details.ux-sec.ux-open');
+  }
+  function syncBtn(card){
+    var b = card.querySelector('.ux-collapse-all');
+    if(!b) return;
+    var open = anyOpen(card);
+    /* Write only on change: this patch observes the whole body, and
+       an unconditional textContent write would re-trigger its own
+       observer forever. */
+    var label = open ? 'Collapse all' : 'Expand all';
+    if(b.textContent !== label) b.textContent = label;
+    var exp = open ? 'true' : 'false';
+    if(b.getAttribute('aria-expanded') !== exp) b.setAttribute('aria-expanded', exp);
+  }
+  function ensureTools(){
+    var pick = findPick();
+    if(!pick) return;
+    if(pick.querySelector('.ux-pick-tools')){ syncBtn(pick); return; }
+    var tree = pick.querySelector('#tree');
+    if(!tree) return;
+    var bar = document.createElement('div');
+    bar.className = 'ux-pick-tools';
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn small ux-collapse-all';
+    b.addEventListener('click', function(){
+      var open = anyOpen(pick);
+      var dets = pick.querySelectorAll('#tree details.ux-sec');
+      for(var i=0;i<dets.length;i++){
+        dets[i].classList.toggle('ux-open', !open);
+        var sum = dets[i].querySelector('summary');
+        if(sum) sum.setAttribute('aria-expanded', open ? 'false' : 'true');
+      }
+      syncBtn(pick);
+    });
+    bar.appendChild(b);
+    tree.parentNode.insertBefore(bar, tree);
+    syncBtn(pick);
+  }
+  /* Keep the shortcut's label honest when a section header is
+     toggled on its own (checked after that header's own handler). */
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if(!t || !t.closest) return;
+    if(!t.closest('.card.flow-pick #tree summary')) return;
+    var pick = findPick();
+    if(pick) setTimeout(function(){ syncBtn(pick); }, 0);
+  }, true);
+
+  /* Observe the whole body, not just #app: the card is moved into
+     #dashHome (a sibling of #app), and the flow patch marks it with
+     the flow-pick class after insertion, so class changes count too. */
+  if(window.MutationObserver){
+    new MutationObserver(ensureTools).observe(document.body, {childList:true, subtree:true, attributes:true, attributeFilter:['class','style']});
+  }
+  ensureTools();
+})();
+
+</script>
+<style>
+/* Start test — liquid-glass redesign (2026-11-29): a bigger pill whose
+   glass design is the blue glass design — bright blue tones at full
+   opacity, the white gloss and highlights restored, no extra contrast
+   boost — with a backdrop blur, like the reference "Get Started"
+   button. (This is the design from before the light black / dark grey
+   60%-opacity version, restored at the user's request on 2026-11-29;
+   the animation below is unchanged.)
+   CORRECTION — the animation is on the liquid-glass DESIGN INSIDE the
+   button, never on the button itself: the button element has no
+   animation and no transform in any state (rest / hover / active) and
+   stays completely still. Only its ::before liquid layer moves, and
+   it moves SLOWLY: one full 6s cycle in which the liquid drifts up
+   while rotating through ALL degrees (a full 360deg spin) and
+   flipping on BOTH axes — horizontal (rotateY through 360deg) and
+   vertical (rotateX through 360deg) — then loops seamlessly. On top
+   of that, the same layer zooms in and out at TWO speeds
+   (liquidZoomBreath, 14s per breath: a quick 2s zoom IN at 1.5x,
+   then a slow 12s zoom OUT at 0.25x, via the standalone `scale`
+   property so it composes with the flip/rotate transform). The
+   ::after gloss is static, with its full white sheen restored.
+   Readability first: both glass layers are pseudo-elements stacked
+   BEHIND the label (z-index:-1 inside the button's own stacking
+   context), the base gradient is bright blue at full opacity, and the
+   label is bold white with a soft deep-blue text shadow, so
+   "Start test" stays readable at every point of the animation. Covers both Start
+   test buttons: #startBtn in "1 · Set it up" and the step-2 button
+   the flow patch adds at the bottom of "2 · Choose sections" (it
+   presses #startBtn, so behaviour is unchanged). The mock-exam
+   button (#mockBtn) is deliberately untouched. */
+#startBtn,.card.flow-pick .btn.primary{
+  position:relative;isolation:isolate;overflow:hidden;
+  transform:none;animation:none;
+  border-radius:999px;border:1px solid rgba(255,255,255,.55);
+  padding:15px 34px;min-width:176px;min-height:54px;
+  font-size:17px;font-weight:700;letter-spacing:.01em;line-height:1.2;
+  color:#ffffff;text-shadow:0 1px 3px rgba(10,40,90,.45),0 0 2px rgba(10,40,90,.3);
+  background:linear-gradient(120deg,rgba(47,111,214,1),rgba(96,165,250,1) 46%,rgba(31,95,191,1));
+  backdrop-filter:blur(14px) saturate(1.65);-webkit-backdrop-filter:blur(14px) saturate(1.65);
+  box-shadow:0 10px 26px rgba(31,95,191,.5),0 2px 8px rgba(31,95,191,.35),inset 0 1px 0 rgba(255,255,255,.65),inset 0 -12px 20px rgba(255,255,255,.18),inset 0 10px 18px rgba(255,255,255,.14);
+}
+#startBtn::before,.card.flow-pick .btn.primary::before{
+  content:"";position:absolute;inset:-45%;z-index:-1;pointer-events:none;
+  transform-origin:center center;will-change:transform,scale;
+  background:
+    radial-gradient(45% 60% at 20% 30%,rgba(147,197,253,1),rgba(147,197,253,0) 70%),
+    radial-gradient(50% 65% at 82% 18%,rgba(59,130,246,1),rgba(59,130,246,0) 70%),
+    radial-gradient(55% 70% at 66% 86%,rgba(30,64,175,1),rgba(30,64,175,0) 70%),
+    radial-gradient(40% 55% at 34% 92%,rgba(191,219,254,1),rgba(191,219,254,0) 70%);
+  animation:liquidFlipRotateSlow 6s linear infinite,liquidZoomBreath 14s ease-in-out infinite;
+}
+#startBtn::after,.card.flow-pick .btn.primary::after{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:
+    linear-gradient(115deg,rgba(255,255,255,0) 32%,rgba(255,255,255,.45) 48%,rgba(255,255,255,0) 64%),
+    linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0) 55%);
+  background-size:260% 100%,100% 100%;
+  background-repeat:no-repeat;
+  background-position:30% 0,0 0;
+}
+/* Inner liquid only: SLOW full flip-and-rotate cycle, 6s per loop.
+   The liquid drifts up while it rotates through all 360 degrees and
+   flips on both axes — rotateY carries the horizontal flip and
+   rotateX the vertical flip, each also sweeping the full 360deg so
+   the motion is continuous and seamless (0deg and 360deg match, so
+   the loop point is invisible). The button element itself is never
+   transformed by this keyframe — it applies solely to the ::before
+   pseudo-element above. */
+@keyframes liquidFlipRotateSlow{
+  0%{transform:perspective(520px) translateY(8%) rotate(0deg) rotateX(0deg) rotateY(0deg) scale(1)}
+  25%{transform:perspective(520px) translateY(-4%) rotate(90deg) rotateX(90deg) rotateY(90deg) scale(1.08)}
+  50%{transform:perspective(520px) translateY(-14%) rotate(180deg) rotateX(180deg) rotateY(180deg) scale(1.04)}
+  75%{transform:perspective(520px) translateY(-4%) rotate(270deg) rotateX(270deg) rotateY(270deg) scale(1.08)}
+  100%{transform:perspective(520px) translateY(8%) rotate(360deg) rotateX(360deg) rotateY(360deg) scale(1)}
+}
+/* Zoom in / zoom out on the SAME inner liquid layer, at TWO speeds
+   (user, 2026-11-29): the zoom IN is quick at 1.5x and the zoom OUT
+   stays slow at 0.25x. The old symmetric breath spent 12s each way
+   at 0.25x; rescaling each half by its speed change (x0.25/1.5 in,
+   x0.25/0.25 out) gives a 2s zoom in and a 12s zoom out — one full
+   breath in 14s, peaking at 2/14 = 14.29% of the cycle. It animates
+   the standalone CSS `scale` property, NOT `transform`, so it
+   composes ON TOP of the flip/rotate transform animation instead of
+   overriding it: the liquid keeps flipping and rotating exactly as
+   before while it zooms. The layer is inset -45%, so even at full
+   zoom-out (scale 1) its edges never show inside the pill, and the
+   label sits above both pseudo layers, untouched and readable
+   throughout. */
+@keyframes liquidZoomBreath{
+  0%{scale:1}
+  14.29%{scale:1.15}
+  100%{scale:1}
+}
+#startBtn:hover,.card.flow-pick .btn.primary:hover{filter:brightness(1.08);transform:none}
+#startBtn:active,.card.flow-pick .btn.primary:active{transform:none;filter:brightness(.97)}
+:root[data-theme="dark"] #startBtn,:root[data-theme="dark"] .card.flow-pick .btn.primary{
+  border-color:rgba(255,255,255,.35);color:#ffffff;
+  background:linear-gradient(120deg,rgba(31,78,160,1),rgba(59,130,246,1) 46%,rgba(23,63,130,1));
+  box-shadow:0 10px 28px rgba(0,0,0,.55),0 0 34px rgba(96,165,250,.28),inset 0 1px 0 rgba(255,255,255,.45),inset 0 -12px 20px rgba(255,255,255,.12),inset 0 10px 18px rgba(255,255,255,.1);
+}
+@media (prefers-reduced-motion: reduce){
+  #startBtn::before,.card.flow-pick .btn.primary::before,
+  #startBtn::after,.card.flow-pick .btn.primary::after{animation:none!important}
+  #startBtn:active,.card.flow-pick .btn.primary:active{transform:none}
+}
+</style>
+<style>
+/* Next button (2026-11-29, as corrected by the user): the "Next"
+   button is a little bigger than the "Check answer" button (core
+   .btn is 9px 14px padding at the base font size) and shown at
+   full (100%) opacity — the earlier 70% was reset at the user's
+   request, with contrast raised 10% by deepening the greens.
+   "Check answer" itself stays exactly as the app
+   renders it — visible, same label, same behaviour; nothing on
+   the question screen is removed. The script below only
+   relabels the app's "Next →" (#nextBtn) to "Next" and adds
+   this class. Green instead of the blue primary (user, 2026-11-29):
+   background/border use the app's green (--ok) so it reads green
+   in both light and dark themes, with white text for contrast. */
+#nextBtn.next-main{opacity:1;font-size:17px;font-weight:600;padding:12px 24px;border-radius:10px;background:#157337;border-color:#157337;color:#ffffff}
+#nextBtn.next-main:hover{background:#17813e;border-color:#17813e}
+:root[data-theme="dark"] #nextBtn.next-main{background:#197c3b;border-color:#197c3b;color:#ffffff}
+:root[data-theme="dark"] #nextBtn.next-main:hover{background:#1e8b44;border-color:#1e8b44}
+</style>
+<script>
+(function(){
+  "use strict";
+  /* Next button (2026-11-29, as corrected by the user), patch
+     layer only — the app source is integrity-checked, so this
+     works on the rendered DOM: the app's "Next →" button
+     (#nextBtn) is relabelled "Next" and enlarged at full opacity
+     (see the style block above). "Check answer" (#checkBtn) is
+     NOT touched — it stays visible with its own label, size and
+     check behaviour, and "See results" (#finishBtn) stays too.
+     Nothing is removed from the question screen.
+     renderTest() rebuilds the question card on every interaction,
+     so an observer re-applies this on each render; the write is
+     guarded so a settled DOM is left untouched. */
+  function patchNext(){
+    var nb = document.getElementById('nextBtn');
+    if(nb && !nb.classList.contains('next-main')){
+      nb.textContent = 'Next';
+      nb.classList.add('next-main');
+    }
+  }
+  var appEl = document.getElementById('app');
+  if(window.MutationObserver && appEl){
+    new MutationObserver(patchNext).observe(appEl, {childList:true, subtree:true});
+  }
+  patchNext();
+})();
+</script>
+<style>
+/* Blinking text cursor beside the Number of questions value
+   (user, 2026-11-29): a "|" that blinks just after the digits in
+   the #cnt field, signalling the field is editable and ready for
+   typing. The patch script below positions it from the input's
+   own font metrics and hides it while the field is focused (the
+   browser's real caret takes over then). The Mock exam tab's
+   "How many questions?" field (#dashMockCnt) gets the same
+   blinking "|" (user, 2026-11-29). */
+.cnt-caret{position:absolute;display:flex;align-items:center;color:var(--accent);font-weight:600;pointer-events:none;z-index:3;animation:cntBlink 1.05s steps(1) infinite}
+@keyframes cntBlink{0%,54%{opacity:1}55%,100%{opacity:0}}
+@media (prefers-reduced-motion: reduce){.cnt-caret{animation:none}}
+</style>
+<script>
+(function(){
+  "use strict";
+  /* Blinking "|" cursor next to the "20" in Number of questions
+     (user, 2026-11-29), patch layer only: the app source is
+     integrity-checked, so this works on the rendered DOM — it
+     finds the app's own #cnt input and overlays a blinking caret
+     span immediately after the typed digits, measured with the
+     input's computed font so it tracks the value as it changes
+     (20, 100, 5…). While the field is focused the span hides and
+     the browser's real caret shows instead; on blur it returns.
+     Idempotent and re-run on DOM changes, like the other patches.
+     Same treatment for the Mock exam tab's "How many questions?"
+     field (#dashMockCnt, user, 2026-11-29): placeCaret() runs the
+     same per-field placement for both inputs, each with its own
+     caret span inside its own parent cell. */
+  var measCtx = null;
+  var CARET_FIELDS = ['cnt', 'dashMockCnt'];
+  function placeCaret(){
+    for(var fi=0; fi<CARET_FIELDS.length; fi++){
+      var inp = document.getElementById(CARET_FIELDS[fi]);
+      if(inp) placeCaretFor(inp);
+    }
+  }
+  function placeCaretFor(cnt){
+    if(!cnt || !cnt.parentNode) return;
+    var cell = cnt.parentNode;
+    var caret = cell.querySelector(':scope > .cnt-caret');
+    if(!caret){
+      caret = document.createElement('span');
+      caret.className = 'cnt-caret';
+      caret.setAttribute('aria-hidden','true');
+      caret.textContent = '|';
+      cell.insertBefore(caret, cnt.nextSibling);
+    }
+    if(!cnt.dataset.caretWired){
+      cnt.dataset.caretWired = '1';
+      cnt.addEventListener('focus', function(){ var c = cell.querySelector(':scope > .cnt-caret'); if(c) c.style.display = 'none'; });
+      cnt.addEventListener('blur', function(){ var c = cell.querySelector(':scope > .cnt-caret'); if(c) c.style.display = ''; placeCaret(); });
+      cnt.addEventListener('input', placeCaret);
+    }
+    if(getComputedStyle(cell).position === 'static') cell.style.position = 'relative';
+    var cs = getComputedStyle(cnt);
+    var w = 0;
+    try{
+      if(!measCtx) measCtx = document.createElement('canvas').getContext('2d');
+      measCtx.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+      w = measCtx.measureText(cnt.value || '').width;
+    }catch(e){}
+    caret.style.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+    caret.style.left = (cnt.offsetLeft + (parseFloat(cs.borderLeftWidth)||0) + (parseFloat(cs.paddingLeft)||0) + w + 2) + 'px';
+    caret.style.top = cnt.offsetTop + 'px';
+    caret.style.height = cnt.offsetHeight + 'px';
+    if(document.activeElement === cnt) caret.style.display = 'none';
+  }
+  if(window.MutationObserver){
+    new MutationObserver(placeCaret).observe(document.body, {childList:true, subtree:true});
+  }
+  placeCaret();
+  var tries = 0;
+  var iv = setInterval(function(){ tries++; placeCaret(); if(tries > 20) clearInterval(iv); }, 250);
+})();
+</script>
+<script>
+(function(){
+  "use strict";
+  /* Both Start test buttons do exactly the same thing (2026-11-29),
+     patch layer only: the "Start test" button at the bottom of the
+     "2 · Choose sections" card (added by the flow patch, class
+     .btn.primary inside .card.flow-pick) is routed through the one
+     and only start path — a click on the app's real #startBtn in
+     the "1 · Set it up" card. The click is intercepted in the
+     capture phase, before the button's own handler can run, so a
+     press can never fire two different behaviours or fire twice:
+     both buttons start the test with the current settings (count,
+     timer, mode, order) and the currently selected units, because
+     both end up pressing the same #startBtn and nothing else. */
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if(!t || !t.closest) return;
+    var b = t.closest('.card.flow-pick .btn.primary');
+    if(!b || b.id === 'startBtn') return;
+    if(b.textContent.replace(/\s+/g,' ').replace(/^\s+|\s+$/g,'') !== 'Start test') return;
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+    var rb = document.getElementById('startBtn');
+    if(rb) rb.click();
+  }, true);
+})();
+</script>
+<script>
+(function(){
+  "use strict";
+  /* Dino loading screen for the regular Start test button
+     (user, 2026-11-29, as corrected): the same Dino-game waiting
+     screen as Quick 10, but ONLY when it is actually needed —
+     never by default and never with a forced wait. A Start press
+     that loads fast (the usual case once the bank is cached) shows
+     nothing at all: the test simply opens. The screen appears only
+     if the load is still running ~650 ms after the press — i.e.
+     loading is genuinely slow, typically the first cold open while
+     the section files download and decrypt — and it disappears the
+     moment the test actually starts (or the moment the load ends
+     any other way, e.g. the app's own message dialog). Quick 10 is
+     untouched: its overlay keeps its fixed 8-second countdown.
+     Patch layer only, like the other fixes on this page: this
+     script watches the app's own Start button state (the core
+     disables it and labels it "Loading questions…" while
+     ensureQ loads, then renders the test bar) and never calls,
+     delays or blocks the core's start path — the test starts
+     exactly when the core starts it, overlay or not.
+     There is deliberately no Cancel button: a regular load cannot
+     be cancelled (the core starts the test when the bank lands),
+     so a button that pretended otherwise would be a lie. The
+     sections progress counts only the sections this test needs
+     (the ticked units' sections), read from the core's QLOADED. */
+  var SHOW_AFTER_MS = 650;
+  var HARD_HIDE_MS = 90000;
+  var reducedMotion = false;
+  try{ reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){}
+
+  /* ---------- overlay (reuses the Quick 10 overlay's CSS) ---------- */
+  function startLoadEl(){
+    var ov = document.getElementById('startLoadOv');
+    if(ov) return ov;
+    ov = document.createElement('div');
+    ov.className = 'cap-load-ov';
+    ov.id = 'startLoadOv';
+    ov.setAttribute('role','dialog');
+    ov.setAttribute('aria-modal','true');
+    ov.setAttribute('aria-label','Opening your test');
+    ov.style.display = 'none';
+    ov.innerHTML = '<div class="cap-load-box">'
+      + '<div class="cap-load-spin" aria-hidden="true"></div>'
+      + '<div class="cap-load-title">Opening your test</div>'
+      + '<div class="cap-dino" aria-hidden="true">'
+      + '<img class="cap-dino-img" src="assets/dino.png" alt="">'
+      + '</div>'
+      + '<div class="cap-load-status" id="startLoadStatus">Loading questions\u2026</div>'
+      + '<div class="cap-load-bar"><div class="cap-load-fill" id="startLoadFill"></div></div>'
+      + '<div class="cap-load-meta"><span><span id="startLoadSecs">Sections loaded: 0 of 0</span><span class="cap-load-dots" id="startLoadDots" aria-hidden="true"></span></span><span class="cap-load-time" id="startLoadTime">0:00</span></div>'
+      + '</div>';
+    document.body.appendChild(ov);
+    return ov;
+  }
+
+  /* ---------- Dino runner (same geometry as the Quick 10 game:
+     IMA logos stream past in a road / air pattern and the dino's
+     script-timed jump clears each one without touching it) ---------- */
+  var DINO_SPEED = 165, DINO_SPACING = 330, DINO_WORD_W = 52, DINO_CX = 43;
+  var dRaf = 0, dLastTs = 0, dTravel = 0;
+  var dObs = [], dJump = null, dNextAir = false;
+  var dStage = null, dImg = null;
+  function dProfile(u){ var q = 2*u - 1; return 1 - q*q*q*q; }
+  function dSpec(air){ return air ? {h:68, t:1.15} : {h:40, t:0.95}; }
+  function dSpawn(x, air){
+    var img = document.createElement('img');
+    img.className = 'cap-dino-word' + (air ? ' air' : '');
+    img.src = 'assets/ima-logo-bw.png';
+    img.alt = '';
+    img.style.left = (typeof x === 'number' ? x + 'px' : x);
+    dStage.appendChild(img);
+    dObs.push({el:img, x:(typeof x === 'number' ? x : -1), air:air, jumped:false});
+  }
+  function stopDino(){
+    if(dRaf){ cancelAnimationFrame(dRaf); dRaf = 0; }
+    if(dImg) dImg.style.transform = '';
+    dStage = null; dImg = null; dObs = []; dJump = null;
+  }
+  function startDino(){
+    var ov = document.getElementById('startLoadOv');
+    if(!ov) return;
+    var stage = ov.querySelector('.cap-dino');
+    var dino = ov.querySelector('.cap-dino-img');
+    if(!stage || !dino) return;
+    stopDino();
+    var olds = stage.querySelectorAll('.cap-dino-word');
+    for(var i=0;i<olds.length;i++) olds[i].remove();
+    dObs = []; dJump = null; dNextAir = false; dTravel = 0; dLastTs = 0;
+    dStage = stage; dImg = dino;
+    if(reducedMotion){
+      dSpawn('30%', false); dSpawn('54%', true); dSpawn('78%', false);
+      dObs = [];
+      return;
+    }
+    dRaf = requestAnimationFrame(dFrame);
+  }
+  function dFrame(ts){
+    if(!dStage || !dImg){ dRaf = 0; return; }
+    var dt = dLastTs ? Math.min(0.05, (ts - dLastTs)/1000) : 0;
+    dLastTs = ts;
+    if(dt > 0){
+      dTravel += DINO_SPEED * dt;
+      if(!dObs.length || dTravel >= DINO_SPACING){
+        dSpawn(dStage.clientWidth + 10, dNextAir);
+        dNextAir = !dNextAir;
+        dTravel = 0;
+      }
+      for(var i=dObs.length-1;i>=0;i--){
+        var o = dObs[i];
+        o.x -= DINO_SPEED * dt;
+        if(o.x < -DINO_WORD_W - 16){ o.el.remove(); dObs.splice(i,1); continue; }
+        o.el.style.left = o.x + 'px';
+        if(!o.jumped && !dJump){
+          var spec = dSpec(o.air);
+          var cx = o.x + DINO_WORD_W/2;
+          if(cx > DINO_CX && cx - DINO_CX <= DINO_SPEED * spec.t / 2){
+            dJump = {t0: ts, dur: spec.t * 1000, h: spec.h};
+            o.jumped = true;
+          }
+        }
+      }
+      if(dJump){
+        var u = (ts - dJump.t0) / dJump.dur;
+        if(u >= 1){ dJump = null; dImg.style.transform = ''; }
+        else dImg.style.transform = 'translateY(' + (-dJump.h * dProfile(u)).toFixed(1) + 'px)';
+      }
+    }
+    dRaf = requestAnimationFrame(dFrame);
+  }
+
+  /* ---------- slow-load watch ---------- */
+  var watchId = null, pressAt = 0, shown = false, needSecs = [];
+  function testStarted(){ return !!document.querySelector('#app .testbar'); }
+  function coreLoading(){
+    var b = document.getElementById('startBtn');
+    return !!(b && b.disabled && /Loading/.test(b.textContent || ''));
+  }
+  function fmtElapsed(ms){
+    var s = Math.max(0, Math.floor(ms/1000));
+    return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0');
+  }
+  function collectNeedSecs(){
+    var seen = {}, out = [];
+    document.querySelectorAll('.unitBox:checked').forEach(function(cb){
+      var s = cb.getAttribute('data-sec');
+      if(s && !seen[s]){ seen[s] = 1; out.push(s); }
+    });
+    return out.length ? out : ['A','B','C','D','E','F'];
+  }
+  function secsLoadedCount(){
+    var n = 0;
+    try{
+      if(typeof QLOADED !== 'undefined' && QLOADED){
+        for(var i=0;i<needSecs.length;i++){ if(QLOADED[needSecs[i]]) n++; }
+      }
+    }catch(e){}
+    return n;
+  }
+  var lastSecsShown = -1;
+  function tickOverlay(){
+    var ov = document.getElementById('startLoadOv');
+    if(!ov) return;
+    var elapsed = Date.now() - pressAt;
+    var t = ov.querySelector('#startLoadTime');
+    if(t) t.textContent = fmtElapsed(elapsed);
+    var n = secsLoadedCount(), total = needSecs.length;
+    var secs = ov.querySelector('#startLoadSecs');
+    if(secs && n !== lastSecsShown){
+      secs.textContent = 'Sections loaded: ' + n + ' of ' + total;
+      secs.classList.remove('cap-load-pop');
+      void secs.offsetWidth;
+      secs.classList.add('cap-load-pop');
+      var dots = ov.querySelector('#startLoadDots');
+      if(dots) dots.style.display = n >= total ? 'none' : '';
+      lastSecsShown = n;
+    }
+    var fill = ov.querySelector('#startLoadFill');
+    if(fill) fill.style.width = (total ? Math.round(n/total*100) : 0) + '%';
+    var st = ov.querySelector('#startLoadStatus');
+    if(st){
+      st.textContent = elapsed >= 20000
+        ? 'Still loading \u2014 the question bank is large on first open. Your test will start on its own as soon as it is ready.'
+        : 'Loading questions\u2026';
+    }
+  }
+  function showOverlay(){
+    shown = true;
+    lastSecsShown = -1;
+    var ov = startLoadEl();
+    ov.style.display = 'grid';
+    startDino();
+    tickOverlay();
+  }
+  function endWatch(){
+    if(watchId){ clearInterval(watchId); watchId = null; }
+    if(shown){
+      shown = false;
+      stopDino();
+      var ov = document.getElementById('startLoadOv');
+      if(ov) ov.style.display = 'none';
+    }
+  }
+  function watchTick(){
+    if(testStarted()){ endWatch(); return; }
+    var elapsed = Date.now() - pressAt;
+    if(!coreLoading()){ endWatch(); return; }  /* load ended without a test (dialog / reset) */
+    if(elapsed >= HARD_HIDE_MS){ endWatch(); return; }
+    if(!shown && elapsed >= SHOW_AFTER_MS) showOverlay();
+    if(shown) tickOverlay();
+  }
+  /* Bubble phase: by the time a #startBtn click reaches the
+     document, the core's own handler has already run — it either
+     started loading (button disabled, "Loading questions…") or it
+     did not (no units picked, step-2 reveal, dialog). Only a real
+     load is watched, so fast starts and non-starts never flash
+     the screen. The step-2 Start button routes through #startBtn,
+     so it is covered by the same watch. */
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if(!t || !t.closest) return;
+    if(!t.closest('#startBtn')) return;
+    setTimeout(function(){
+      if(testStarted() || !coreLoading()) return;
+      if(watchId) return;  /* already watching this load */
+      pressAt = Date.now();
+      needSecs = collectNeedSecs();
+      watchId = setInterval(watchTick, 100);
+      watchTick();
+    }, 30);
+  });
+})();
+</script>
 </body>
 </html>
