@@ -1465,7 +1465,7 @@ var st=document.createElement(String.fromCharCode(115,116,121,108,101));st.textC
    expands its unit list; tapping again collapses it. The patch keeps
    the details element open and animates a grid row instead, so the
    open / close is smooth rather than the native snap. ---- */
-#app .tree details.ux-sec>summary::before{content:"🔽";font-size:11px;width:18px;transform:rotate(0deg);transition:transform .3s cubic-bezier(.32,.9,.28,1)}
+#app .tree details.ux-sec>summary::before{content:"\25BC";display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:20px;height:20px;border-radius:5px;background:#0b1220;color:#2f7be6;font-size:10px;line-height:1;transform:rotate(0deg);transition:transform .3s cubic-bezier(.32,.9,.28,1)}
 #app .tree details.ux-sec.ux-open>summary::before{transform:rotate(180deg)}
 #app .tree details.ux-sec .sub{display:grid;grid-template-rows:0fr;transition:grid-template-rows .34s cubic-bezier(.32,.9,.28,1)}
 #app .tree details.ux-sec.ux-open .sub{grid-template-rows:1fr}
@@ -3013,6 +3013,30 @@ body.dash-in-test #app .qmeta{font-size:13px}
     var stack = appEl.querySelector('.stack');
     var perf = document.getElementById('dashPerf');
     if(!perf) return;
+    /* Resume card first (2026-11-29): the app renders the "Resume your
+       test" card inside #app's stack, which the flex order stacks
+       below the whole Dashboard home — so the Performance panel sat
+       above it. Move the card itself, unchanged, to the very top of
+       the home: first child, above the stats toggle and the
+       Performance panel (same as Part 2). A fresh render in the stack
+       replaces the copy already in the home, and when there is no
+       saved session the copy in the home is removed with it. */
+    var staleResume = home.querySelector('.card.dash-resume-top');
+    var rbNow = document.getElementById('resumeBtn');
+    var resumeCard = rbNow && rbNow.closest ? rbNow.closest('.card') : null;
+    if(resumeCard && stack && resumeCard.parentNode === stack){
+      if(staleResume && staleResume !== resumeCard && staleResume.parentNode) staleResume.parentNode.removeChild(staleResume);
+      resumeCard.classList.add('dash-resume-top');
+      if(home.firstChild !== resumeCard) home.insertBefore(resumeCard, home.firstChild);
+    } else if(resumeCard && resumeCard.parentNode === home){
+      if(!readStore().session){
+        resumeCard.parentNode.removeChild(resumeCard);
+      } else if(home.firstChild !== resumeCard){
+        home.insertBefore(resumeCard, home.firstChild);
+      }
+    } else if(!resumeCard && staleResume && staleResume.parentNode){
+      staleResume.parentNode.removeChild(staleResume);
+    }
     var freshSetup = stack ? stack.querySelector('.card.flow-setup') : null;
     var freshPick = stack ? stack.querySelector('.card.flow-pick') : null;
     var freshIntro = stack ? stack.querySelector('.card.intro-compact') : null;
@@ -4130,7 +4154,7 @@ body.dash-in-test #app .qmeta{font-size:13px}
 #dashHome .ux-collapse-row .spacer{flex:1}
 #dashHome .ux-collapse-btn{white-space:nowrap}
 #dashHome .card.flow-pick{scroll-margin-top:calc(var(--hdrH,82px) + 12px)}
-#dashHome .tree details.ux-sec>summary::before{content:"🔽";font-size:11px;width:18px;transform:rotate(0deg);transition:transform .3s cubic-bezier(.32,.9,.28,1)}
+#dashHome .tree details.ux-sec>summary::before{content:"\25BC";display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:20px;height:20px;border-radius:5px;background:#0b1220;color:#2f7be6;font-size:10px;line-height:1;transform:rotate(0deg);transition:transform .3s cubic-bezier(.32,.9,.28,1)}
 #dashHome .tree details.ux-sec.ux-open>summary::before{transform:rotate(180deg)}
 #dashHome .tree details.ux-sec .sub{display:grid;grid-template-rows:0fr;transition:grid-template-rows .34s cubic-bezier(.32,.9,.28,1)}
 #dashHome .tree details.ux-sec.ux-open .sub{grid-template-rows:1fr}
@@ -5501,6 +5525,8 @@ body.dash-in-test #app .qmeta{font-size:13px}
     '.q10-ima{position:absolute;bottom:14px;left:57%;background:#fff;color:#000;font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:19px;line-height:1;padding:2px 8px 4px;border-radius:4px}',
     '.q10-dino{position:absolute;bottom:14px;left:2%;width:42px;height:46px;animation:q10run 3.2s linear infinite}',
     '.q10-dino svg{display:block;width:100%;height:100%;animation:q10jump 3.2s linear infinite}',
+    '.q10-dino .dino-flip{display:block;width:100%;height:100%;animation:q10jump 3.2s linear infinite}',
+    '.q10-dino .dino-emoji{display:block;font-size:38px;line-height:46px;text-align:center;transform:scaleX(-1);filter:grayscale(1)}',
     '@keyframes q10run{0%{left:2%}100%{left:84%}}',
     '@keyframes q10jump{0%,50%{transform:translateY(0)}63%{transform:translateY(-30px)}76%,100%{transform:translateY(0)}}',
     '.q10-load-row{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:14px;color:#b9c7e2}',
@@ -5516,7 +5542,7 @@ body.dash-in-test #app .qmeta{font-size:13px}
     '.q10-congrats-card h2{margin:10px 0 8px;font-size:22px}',
     '.q10-congrats-card p{margin:0 0 16px;color:var(--muted);font-size:15px;line-height:1.5}',
     '.q10-flashfx *{transition:background-color .45s ease,color .45s ease,border-color .45s ease!important}',
-    '@media (prefers-reduced-motion: reduce){.q10-dino,.q10-dino svg,.q10-spinner{animation:none!important}}'
+    '@media (prefers-reduced-motion: reduce){.q10-dino,.q10-dino svg,.q10-dino .dino-flip,.q10-spinner{animation:none!important}}'
   ].join('\n');
   var st = document.createElement('style');
   st.setAttribute('data-quick10', '1');
@@ -5552,20 +5578,12 @@ body.dash-in-test #app .qmeta{font-size:13px}
     '...#.......#.........'
   ];
   function dinoSVG(){
-    var rects = '', W = 0;
-    DINO_MAP.forEach(function(row, y){
-      W = Math.max(W, row.length);
-      var x = 0;
-      while(x < row.length){
-        var ch = row.charAt(x);
-        if(ch === '#' || ch === 'o'){
-          var x0 = x;
-          while(x < row.length && row.charAt(x) === ch) x++;
-          rects += '<rect x="' + x0 + '" y="' + y + '" width="' + (x - x0) + '" height="1" fill="' + (ch === 'o' ? '#131c2c' : '#dfe7f5') + '"/>';
-        } else x++;
-      }
-    });
-    return '<svg viewBox="0 0 ' + W + ' ' + DINO_MAP.length + '" aria-hidden="true">' + rects + '</svg>';
+    /* The runner is now the 🦼 emoji, shown black-and-white
+       (grayscale) and flipped to face right, the way it runs. The
+       outer .dino-flip span carries the jump animation; the inner
+       .dino-emoji span carries the flip, so the two transforms never
+       fight. */
+    return '<span class="dino-flip" aria-hidden="true"><span class="dino-emoji">🦼</span></span>';
   }
 
   /* ---------------- picking the 10 ---------------- */
@@ -5893,12 +5911,14 @@ body.dash-in-test #app .qmeta{font-size:13px}
     '.stl-ima{position:absolute;bottom:14px;left:57%;background:#fff;color:#000;font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:19px;line-height:1;padding:2px 8px 4px;border-radius:4px}',
     '.stl-dino{position:absolute;bottom:14px;left:2%;width:42px;height:46px;animation:stlrun 3.2s linear infinite}',
     '.stl-dino svg{display:block;width:100%;height:100%;animation:stljump 3.2s linear infinite}',
+    '.stl-dino .dino-flip{display:block;width:100%;height:100%;animation:stljump 3.2s linear infinite}',
+    '.stl-dino .dino-emoji{display:block;font-size:38px;line-height:46px;text-align:center;transform:scaleX(-1);filter:grayscale(1)}',
     '@keyframes stlrun{0%{left:2%}100%{left:84%}}',
     '@keyframes stljump{0%,50%{transform:translateY(0)}63%{transform:translateY(-30px)}76%,100%{transform:translateY(0)}}',
     '.stl-load-row{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:14px;color:#b9c7e2}',
     '.stl-spinner{width:16px;height:16px;flex:none;border-radius:50%;border:2px solid #3a4f78;border-top-color:#e8eefb;animation:stlspin .8s linear infinite}',
     '@keyframes stlspin{to{transform:rotate(360deg)}}',
-    '@media (prefers-reduced-motion: reduce){.stl-dino,.stl-dino svg,.stl-spinner{animation:none!important}}',
+    '@media (prefers-reduced-motion: reduce){.stl-dino,.stl-dino svg,.stl-dino .dino-flip,.stl-spinner{animation:none!important}}',
     '#app .tree details.ux-sec:not(.ux-open) .sub{display:none}',
     '#dashHome .tree details.ux-sec:not(.ux-open) .sub{display:none}'
   ].join('\n');
@@ -5932,20 +5952,12 @@ body.dash-in-test #app .qmeta{font-size:13px}
     '...#.......#.........'
   ];
   function dinoSVG(){
-    var rects = '', W = 0;
-    DINO_MAP.forEach(function(row, y){
-      W = Math.max(W, row.length);
-      var x = 0;
-      while(x < row.length){
-        var ch = row.charAt(x);
-        if(ch === '#' || ch === 'o'){
-          var x0 = x;
-          while(x < row.length && row.charAt(x) === ch) x++;
-          rects += '<rect x="' + x0 + '" y="' + y + '" width="' + (x - x0) + '" height="1" fill="' + (ch === 'o' ? '#131c2c' : '#dfe7f5') + '"/>';
-        } else x++;
-      }
-    });
-    return '<svg viewBox="0 0 ' + W + ' ' + DINO_MAP.length + '" aria-hidden="true">' + rects + '</svg>';
+    /* The runner is now the 🦼 emoji, shown black-and-white
+       (grayscale) and flipped to face right, the way it runs. The
+       outer .dino-flip span carries the jump animation; the inner
+       .dino-emoji span carries the flip, so the two transforms never
+       fight. */
+    return '<span class="dino-flip" aria-hidden="true"><span class="dino-emoji">🦼</span></span>';
   }
 
   var SHOW_AFTER = 700;
@@ -6041,6 +6053,8 @@ body.dash-in-test #app .qmeta{font-size:13px}
     '.dino2-track{height:134px!important}',
     '.dino2-dino{position:absolute;left:26px;bottom:12px;width:42px;height:40px;will-change:transform}',
     '.dino2-dino svg{display:block;width:100%;height:100%}',
+    '.dino2-dino .dino-flip{display:block;width:100%;height:100%}',
+    '.dino2-dino .dino-emoji{display:block;font-size:34px;line-height:40px;text-align:center;transform:scaleX(-1);filter:grayscale(1)}',
     '.dino2-logo{position:absolute;background:#fff;color:#000;font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:16px;line-height:1;padding:2px 7px 3px;border-radius:4px;white-space:nowrap;will-change:left}',
     /* Sections loaded: bar + sheen + ellipsis + pop */
     '.dino2-bar{position:relative;height:6px;border-radius:999px;background:#2c3a55;margin-top:10px;overflow:hidden}',
@@ -6206,6 +6220,143 @@ body.dash-in-test #app .qmeta{font-size:13px}
   }
   addCarets();
   scanOverlays();
+})();
+</script>
+
+<script>
+(function(){
+  "use strict";
+  /* ---------- Year columns -> year rows (2026-11-29) ----------
+     When a stem gives data for two or more years, the earlier table
+     patches lay the years out as column headers across the TOP of
+     the table (columns headed 2005 | 2006, 20X5 | 20X4, Year 1 |
+     Year 2, ...) or packed into one spanning header above the data
+     rows — the years sit above the table, away from their figures.
+     This final pass transposes exactly those tables: every year
+     becomes its own row, in the order the stem gives them, with
+     that year's figures directly beside it in the same row,
+     vertically aligned under the item columns. Any years qualify —
+     2005/2006, 20X1-20X5, Year 1/Year 2, whatever the question
+     uses. A table is transposed only when its structure is
+     unambiguous: an empty corner cell plus two or more year column
+     headers (or a spanning header that is nothing but years), and
+     body rows that are uniformly "label + one figure per year".
+     Every label and figure is moved as-is — nothing reworded,
+     rounded or dropped. Tables already in year-row form (Year |
+     Revenue and the like) and all non-year tables are untouched.
+     Registered last, so it sees the tables the earlier patches
+     built, on the question screen, in review and on flashcards. */
+
+  var css = [
+    '.qdata-yrows thead th{white-space:normal}',
+    '.qdata-yrows thead th.qdata-yr{white-space:nowrap}'
+  ].join('\n');
+  var st = document.createElement('style');
+  st.setAttribute('data-yearrows', '1');
+  st.textContent = css;
+  document.head.appendChild(st);
+
+  var YEAR_RE = /^(?:(?:19|20)\d{2}|(?:19|20)X\d|Year\s+\d+)$/i;
+  function cellText(c){
+    return (c.textContent || '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+  }
+  function isYearLabel(s){ return YEAR_RE.test(s); }
+
+  /* Years from a spanning header ("Year 2005 Year 2006", "Fiscal
+     year 2005 2006"): only when the header holds exactly C years
+     and nothing but filler words besides. */
+  function yearsFromSpan(text, C){
+    var years = [];
+    var rest = text.replace(/(?:19|20)\d{2}|(?:19|20)X\d|Year\s+\d+/gi, function(m){
+      years.push(m.replace(/\s+/g, ' '));
+      return ' ';
+    });
+    if(years.length !== C) return null;
+    rest = rest.replace(/fiscal|years?|ended|december|31|and|,/gi, ' ')
+               .replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+    return rest ? null : years;
+  }
+
+  function transpose(tbl){
+    if(tbl.getAttribute('data-yrows') === '1') return;
+    var thead = tbl.querySelector('thead');
+    var tbody = tbl.querySelector('tbody');
+    if(!thead || !tbody) return;
+    if(tbody.querySelector('tr.qdata-sec')) return;
+    var htr = thead.querySelector('tr');
+    if(!htr) return;
+    var hcells = Array.prototype.slice.call(htr.children);
+    if(hcells.length < 1) return;
+    var rows = Array.prototype.slice.call(tbody.querySelectorAll('tr'));
+    if(rows.length < 2) return;
+    /* Body must be uniform: a row-label <th> plus C <td> figures. */
+    var bodyRows = [], C = -1;
+    for(var r = 0; r < rows.length; r++){
+      var cells = Array.prototype.slice.call(rows[r].children);
+      if(cells.length < 3 || cells[0].tagName !== 'TH') return;
+      for(var c = 1; c < cells.length; c++) if(cells[c].tagName !== 'TD') return;
+      if(C === -1) C = cells.length - 1;
+      else if(cells.length - 1 !== C) return;
+      bodyRows.push(cells);
+    }
+    if(C < 2) return;
+    /* The years: one header cell per year column, or one spanning
+       header that is nothing but years. */
+    var years = null;
+    if(hcells.length === C + 1 && cellText(hcells[0]) === ''){
+      var cand = hcells.slice(1).map(cellText);
+      if(cand.every(isYearLabel)) years = cand;
+    }
+    if(!years){
+      var spanCell = null;
+      if(hcells.length === 2 && cellText(hcells[0]) === '' && /qdata-span/.test(hcells[1].className)) spanCell = hcells[1];
+      else if(hcells.length === 1 && /qdata-span/.test(hcells[0].className)) spanCell = hcells[0];
+      if(spanCell) years = yearsFromSpan(cellText(spanCell), C);
+    }
+    if(!years) return;
+    /* Rebuild: header = Year + the item labels; one row per year,
+       that year's figures cloned across in item order. */
+    var nthead = document.createElement('thead');
+    var nhtr = document.createElement('tr');
+    var yth = document.createElement('th');
+    yth.className = 'qdata-yr';
+    yth.textContent = 'Year';
+    nhtr.appendChild(yth);
+    bodyRows.forEach(function(cells){
+      var th = document.createElement('th');
+      th.className = 'qdata-r';
+      th.textContent = cellText(cells[0]);
+      nhtr.appendChild(th);
+    });
+    nthead.appendChild(nhtr);
+    var ntbody = document.createElement('tbody');
+    years.forEach(function(y, yi){
+      var tr = document.createElement('tr');
+      var th = document.createElement('th');
+      th.setAttribute('scope', 'row');
+      th.textContent = y;
+      tr.appendChild(th);
+      bodyRows.forEach(function(cells){
+        tr.appendChild(cells[yi + 1].cloneNode(true));
+      });
+      ntbody.appendChild(tr);
+    });
+    tbl.setAttribute('data-yrows', '1');
+    tbl.className += ' qdata-yrows';
+    tbl.replaceChild(nthead, thead);
+    tbl.replaceChild(ntbody, tbody);
+  }
+
+  function processAll(){
+    var tbls = document.querySelectorAll('table.qdata');
+    for(var i = 0; i < tbls.length; i++){
+      try{ transpose(tbls[i]); }catch(e){}
+    }
+  }
+  if(window.MutationObserver && document.body){
+    new MutationObserver(processAll).observe(document.body, {childList: true, subtree: true});
+  }
+  processAll();
 })();
 </script>
 </body>
