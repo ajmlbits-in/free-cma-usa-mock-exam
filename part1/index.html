@@ -7,6 +7,58 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FREE MOCK EXAM FOR PART 1</title>
 <script>try{ if(!localStorage.getItem('cmaP1QB.profile.v1')) document.documentElement.classList.add('profile-first'); }catch(e){}</script>
+<style>#loading.boot-failed::before{display:none}#loading.boot-failed{display:block;padding:28px 8px}.boot-fail-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}</style>
+<script>
+/* ---------- Boot failsafe (2026-11-29) ----------
+   The app replaces the "Loading the app…" placeholder the moment
+   it boots — normally in about a second. If it is still there
+   after 10 seconds, the boot died on this device (the usual cause
+   is saved data from an older version that the new boot cannot
+   read, which is why the page can open fine in a fresh browser
+   yet stay on Loading forever on a returning visitor's phone).
+   Recovery: reload once automatically; if it is still stuck,
+   replace the spinner with a one-tap reset that clears only this
+   app's saved data on this device and opens the app fresh. */
+(function(){
+  var RETRY_KEY = 'cmaP1QB.bootRetry.v1';
+  var ticks = 0;
+  var iv = setInterval(function(){
+    var l = document.getElementById('loading');
+    if(!l){ /* booted — the app replaced the placeholder */
+      try{ sessionStorage.removeItem(RETRY_KEY); }catch(e){}
+      clearInterval(iv);
+      return;
+    }
+    ticks++;
+    if(ticks < 20) return; /* 20 x 500ms = 10s */
+    clearInterval(iv);
+    var retried = false;
+    try{ retried = !!sessionStorage.getItem(RETRY_KEY); }catch(e){}
+    if(!retried){
+      try{ sessionStorage.setItem(RETRY_KEY, '1'); }catch(e){}
+      location.reload();
+      return;
+    }
+    l.classList.add('boot-failed');
+    l.innerHTML = '<p style="margin:0 0 6px"><b>The app didn&rsquo;t load.</b></p>'
+      + '<p class="muted" style="margin:0">Saved data from an older version on this device is likely blocking it. Resetting clears this app&rsquo;s saved progress on this device only, then opens the app fresh.</p>'
+      + '<div class="boot-fail-btns"><button type="button" class="btn primary" id="bootResetBtn">Reset and open the app</button>'
+      + '<button type="button" class="btn" id="bootAgainBtn">Try loading again</button></div>';
+    var rb = document.getElementById('bootResetBtn');
+    if(rb) rb.onclick = function(){
+      try{
+        localStorage.removeItem('cmaP1QB.v1');
+        localStorage.removeItem('cmaP1QB.profile.v1');
+        localStorage.removeItem('cmaP1QB.theme');
+        sessionStorage.removeItem(RETRY_KEY);
+      }catch(e){}
+      location.reload();
+    };
+    var ab = document.getElementById('bootAgainBtn');
+    if(ab) ab.onclick = function(){ location.reload(); };
+  }, 500);
+})();
+</script>
 <style>
 :root{
   --bg:#f3f5f8; --surface:#ffffff; --surface2:#eef1f6; --ink:#16202f; --muted:#5b6678; --line:#d7dde7;
@@ -1408,9 +1460,9 @@ var st=document.createElement(String.fromCharCode(115,116,121,108,101));st.textC
 #app .card.flow-pick{scroll-margin-top:calc(var(--hdrH,82px) + 12px)}
 #app .card.flow-pick.pick-reveal{animation:pickIn .34s cubic-bezier(.32,.9,.28,1) both}
 @keyframes pickIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-/* ---- Sections expanded by default: every section's unit list shows
+/* ---- Sections collapsed by default: only the section headers show
    on load. Tapping a section's header (the 🔽 collapse button)
-   collapses its unit list; tapping again expands it. The patch keeps
+   expands its unit list; tapping again collapses it. The patch keeps
    the details element open and animates a grid row instead, so the
    open / close is smooth rather than the native snap. ---- */
 #app .tree details.ux-sec>summary::before{content:"🔽";font-size:11px;width:18px;transform:rotate(0deg);transition:transform .3s cubic-bezier(.32,.9,.28,1)}
@@ -1455,9 +1507,9 @@ input[type=number]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--a
         picks what to study after pressing Start.
      3) The intro card (FREE MOCK EXAM FOR PART 1) is made compact with
         a shorter line of text.
-     4) Inside step 2, sections A-F start expanded — every unit list
-        shows on load; tapping a section's header collapses its units,
-        with a smooth animation, and tapping again expands them. */
+     4) Inside step 2, sections A-F start collapsed — only the section
+        headers show on load; tapping a section's header expands its
+        units, with a smooth animation, and tapping again collapses them. */
   var appEl = document.getElementById('app');
   if(!appEl) return;
   var reduced = false;
@@ -1522,13 +1574,13 @@ input[type=number]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--a
       firstSec.dispatchEvent(ev);
     }
     if(cnt && savedCnt !== null && cnt.value !== savedCnt) cnt.value = savedCnt;
-    /* Sections start expanded: every unit list shows on load (the
-       collapse button is there for users who want to hide a list).
-       Tapping a section's header collapses its units (the .sub list
-       is wrapped so its height can animate smoothly); tapping again
-       expands them. The native details toggle is intercepted — the
-       element stays open and a class drives the animation, so
-       nothing snaps. */
+    /* Sections start collapsed: only the section headers show on
+       load (the expand control is there for users who want to open
+       a list). Tapping a section's header expands its units (the
+       .sub list is wrapped so its height can animate smoothly);
+       tapping again collapses them. The native details toggle is
+       intercepted — the element stays open and a class drives the
+       animation, so nothing snaps. */
     var dets = pickCard.querySelectorAll('#tree details');
     for(var j=0;j<dets.length;j++){
       (function(det){
@@ -1539,10 +1591,9 @@ input[type=number]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--a
         while(sub.firstChild) wrap.appendChild(sub.firstChild);
         sub.appendChild(wrap);
         det.classList.add('ux-sec');
-        det.classList.add('ux-open');
         var sum = det.querySelector('summary');
         if(!sum) return;
-        sum.setAttribute('aria-expanded','true');
+        sum.setAttribute('aria-expanded','false');
         sum.addEventListener('click', function(e){
           e.preventDefault();
           var open = det.classList.toggle('ux-open');
@@ -1551,8 +1602,10 @@ input[type=number]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--a
       })(dets[j]);
     }
     /* Step 2 stays hidden until Start test is clicked (handler below)
-       and gets its own Start test button at the bottom, which presses
-       the app's real Start button once sections are picked. */
+       and gets its own Start test button at the bottom. That button
+       presses the app's real Start button, so the two Start test
+       buttons share one handler and always do the same thing: start
+       the test with the current settings and the selected units. */
     pickCard.style.display = 'none';
     var row = document.createElement('div');
     row.className = 'row';
@@ -1569,9 +1622,15 @@ input[type=number]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--a
     pickCard.appendChild(row);
   }
 
-  /* First click on Start test (step 1) reveals step 2 instead of
-     starting; once step 2 is visible, clicks pass through to the app,
-     which validates the selection as before. */
+  /* Both Start test buttons do exactly the same thing: the step-2
+     button presses #startBtn, so both run the app's one Start
+     handler and start the test with the current settings (count,
+     mode, timer, order) and the selected units. The only exception
+     is a click while step 2 is still hidden AND nothing is picked
+     yet — that click reveals step 2 instead of starting, so the
+     user can pick their sections first. If units are already ticked
+     (for example by a dashboard shortcut), the click passes straight
+     through and the test starts, from either button alike. */
   document.addEventListener('click', function(e){
     var t = e.target;
     if(!t || !t.closest) return;
@@ -1579,6 +1638,7 @@ input[type=number]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--a
     if(!btn) return;
     var pick = appEl.querySelector('.card.flow-pick');
     if(pick && pick.style.display === 'none'){
+      if(pick.querySelector('.unitBox:checked')) return;
       e.preventDefault();
       e.stopPropagation();
       e.stopImmediatePropagation();
@@ -2300,21 +2360,24 @@ nav.tabs button{font-size:14px;font-weight:500}
 .dash-profile{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
 .dash-logo-mark{width:38px;height:38px;border-radius:10px;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;flex:none}
 .dash-logo-mark svg{width:22px;height:22px}
-/* Fixed bottom navigation (2026-11-27): the ONLY copy of the six nav
-   options — same position on every page. The selected item sits in a
-   raised pill (theme colours only, no gradient) that glides to the
-   new item when the selection changes (--bnav-i is the button index;
-   the pill is one button wide, so translateX(100%) is one step).
-   Labels wrap to at most two lines so all six fit a 390px phone. */
-.dash-bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--surface);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+/* Top navigation (moved from the fixed bottom bar 2026-11-29, at the
+   user's ask): the ONLY copy of the six nav options — now in flow at
+   the top of the page, directly above the search bar. The selected
+   item sits in a raised pill (theme colours only, no gradient) that
+   glides to the new item when the selection changes (--bnav-i is the
+   button index; the pill is one button wide, so translateX(100%) is
+   one step). Labels wrap to at most two lines so all six fit a
+   390px phone. Class name kept as dash-bottomnav so existing
+   selectors and test-mode hiding keep working. */
+.dash-bottomnav{position:relative;z-index:25;background:var(--surface);border-bottom:1px solid var(--line);padding:6px 8px}
 .dash-bnav{position:relative;display:flex;max-width:640px;margin:0 auto}
 .dash-bnav-pill{position:absolute;top:0;bottom:0;left:0;width:calc(100%/6);background:var(--accent-soft);border-radius:12px;box-shadow:var(--shadow);transform:translateX(calc(var(--bnav-i,0)*100%));transition:transform .25s ease}
 .dash-bnav button{position:relative;z-index:1;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;background:transparent;border:0;border-radius:12px;padding:7px 2px 6px;color:var(--muted);font-family:var(--sans);font-size:11px;font-weight:500;line-height:1.25;cursor:pointer;text-align:center}
 .dash-bnav button svg{width:20px;height:20px;flex:none}
 .dash-bnav button:hover{color:var(--ink)}
 .dash-bnav button.on{color:var(--accent)}
-/* Clearance so no content hides behind the fixed bottom bar. */
-body{padding-bottom:88px}
+/* No bottom clearance needed: the nav bar is in flow at the top now. */
+body{padding-bottom:0}
 .dash-main{display:flex;flex-direction:column;min-width:0}
 .dash-main main.wrap{width:100%}
 .dash-topbar{display:flex;align-items:center;gap:14px;padding:14px 22px;background:var(--bg)}
@@ -2341,6 +2404,16 @@ body{padding-bottom:88px}
 .dash-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .dash-stat b{display:block;font-family:var(--dash-head);font-size:26px;font-weight:700}
 .dash-stat span{color:var(--muted);font-size:13px}
+.dash-stats-toggle{display:flex;align-items:center;gap:10px;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:var(--ink);font-family:var(--sans);font-size:15px;font-weight:600;cursor:pointer;text-align:left}
+.dash-stats-toggle:hover{background:var(--surface2)}
+.dash-stats-toggle svg.dash-stats-ico{width:20px;height:20px;color:var(--accent);flex:none}
+.dash-stats-toggle .dash-stats-toggle-label{flex:1}
+.dash-stats-toggle .dash-stats-toggle-state{color:var(--muted);font-size:14px;font-weight:500}
+.dash-stats-toggle svg.dash-stats-chev{width:18px;height:18px;color:var(--muted);flex:none;transition:transform .2s ease}
+.dash-stats-toggle[aria-expanded="true"] svg.dash-stats-chev{transform:rotate(180deg)}
+.dash-stats-wrap{display:flex;flex-direction:column;gap:10px}
+.dash-stats-wrap[hidden]{display:none!important}
+.dash-stats-wrap #dashStatsEmpty{margin:0}
 .dash-mid{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:14px;align-items:start}
 .dash-build h2{margin:0 0 10px}
 .dash-build-step{margin:0 0 10px!important}
@@ -2574,9 +2647,9 @@ body.dash-in-test #app .qmeta{font-size:13px}
   topnav.className = 'dash-topnav';
   topnav.id = 'dashTopnav';
   topnav.innerHTML =
-    '<div class="dash-topnav-brand"><span class="dash-logo-mark" aria-hidden="true">'
+    '<button type="button" class="dash-topnav-brand dash-quick10" id="dashQuick10" aria-label="Quick 10 - start a 10-question test from the toughest questions"><span class="dash-logo-mark" aria-hidden="true">'
     + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 9L12 4 2 9l10 5 10-5z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/><path d="M22 9v5"/></svg></span>'
-    + '<span><b>CMA USA</b><small>Mock Tests</small></span></div>'
+    + '<span class="dash-quick10-text">Exam Ready? Click to prove it</span></button>'
     + '<div class="dash-topnav-actions"><div class="dash-profile" id="dashProfileSlot"></div><div id="dashLogoutSlot"></div><button type="button" class="btn" id="dashThemeBtn" aria-label="Switch theme"><span class="dash-theme-ico" aria-hidden="true"><span class="dash-ico-sun">\u2600</span><span class="dash-ico-moon">\u263E</span></span><span class="dash-theme-label">Light mode</span></button></div>';
   var main = document.createElement('div');
   main.className = 'dash-main';
@@ -2595,13 +2668,16 @@ body.dash-in-test #app .qmeta{font-size:13px}
   home.className = 'dash-home';
   home.id = 'dashHome';
   home.innerHTML =
-    '<div class="dash-stats">'
+    '<button type="button" class="dash-stats-toggle" id="dashStatsToggle" aria-expanded="false" aria-controls="dashStatsWrap"><svg class="dash-stats-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="dash-stats-toggle-label">Your stats</span><span class="dash-stats-toggle-state" id="dashStatsToggleState">Show</span><svg class="dash-stats-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>'
+    + '<div class="dash-stats-wrap" id="dashStatsWrap" hidden>'
+    + '<div class="dash-stats">'
     + '<div class="dash-card dash-stat"><b id="dashStatTotal">0</b><span>Total Tests</span></div>'
     + '<div class="dash-card dash-stat"><b id="dashStatDone">0</b><span>Completed</span></div>'
     + '<div class="dash-card dash-stat"><b id="dashStatAvg">&mdash;</b><span>Avg Score</span></div>'
     + '<div class="dash-card dash-stat"><b id="dashStatTime">0m</b><span>Study Time</span></div>'
     + '</div>'
     + '<p class="muted small" id="dashStatsEmpty">No tests yet &mdash; start your first mock.</p>'
+    + '</div>'
     + '<div class="dash-card dash-perf" id="dashPerf"><div><div class="dash-perf-head"><h2>Your Performance</h2>'
     + '<div class="dash-perf-tabs" role="tablist">'
     + '<button type="button" data-ptab="overview" class="on">Overview</button>'
@@ -2620,16 +2696,32 @@ body.dash-in-test #app .qmeta{font-size:13px}
     + '<div id="dashPerfHistory" hidden><div id="dashHistList"></div><p class="muted small" id="dashHistEmpty">No tests yet &mdash; your test history will list here.</p></div>'
     + '</div>'
     + '</div>';
+  /* Stats collapse (2026-11-29): the four stat cards are hidden by
+     default behind the "Your stats" toggle; tapping it expands /
+     collapses them. In-memory only — every load starts collapsed. */
+  (function(){
+    var toggle = home.querySelector('#dashStatsToggle');
+    var wrap = home.querySelector('#dashStatsWrap');
+    var state = home.querySelector('#dashStatsToggleState');
+    if(!toggle || !wrap) return;
+    toggle.addEventListener('click', function(){
+      var open = wrap.hidden;
+      wrap.hidden = !open;
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if(state) state.textContent = open ? 'Hide' : 'Show';
+    });
+  })();
 
 
-  /* Fixed bottom navigation (2026-11-27): the ONLY copy of the six nav
-     options. The top nav no longer carries them (hidden in its
-     horizontal scroll on the Mock exam page) and the Dashboard's
-     wrapped grid was removed at the user's ask — "don't need as 2
-     of them". Same icon + name as the old top nav; the selected item
-     sits in a raised pill (theme colours, no gradient) that glides
-     to the new item when the selection changes. Appended to the
-     shell at assembly, so it stays fixed at the bottom on every page. */
+  /* Top navigation (moved from the fixed bottom bar 2026-11-29): the
+     ONLY copy of the six nav options. The top nav no longer carries
+     them (hidden in its horizontal scroll on the Mock exam page) and
+     the Dashboard's wrapped grid was removed at the user's ask —
+     "don't need as 2 of them". Same icon + name as the old top nav;
+     the selected item sits in a raised pill (theme colours, no
+     gradient) that glides to the new item when the selection
+     changes. Inserted into main at assembly, directly above the
+     search topbar, so it sits at the top on every page. */
   var bottomnav = document.createElement('div');
   bottomnav.className = 'dash-bottomnav';
   bottomnav.id = 'dashBottomnav';
@@ -2646,8 +2738,8 @@ body.dash-in-test #app .qmeta{font-size:13px}
   if(header && header.parentNode) header.parentNode.insertBefore(shell, header);
   else document.body.insertBefore(shell, document.body.firstChild);
   shell.appendChild(main);
-  shell.appendChild(bottomnav);
   main.appendChild(topnav);
+  main.appendChild(bottomnav);
   main.appendChild(topbar);
   if(header) main.appendChild(header);
   /* #app goes BEFORE #dashHome in main's DOM order: the app's own
@@ -3794,7 +3886,7 @@ body.dash-in-test #app .qmeta{font-size:13px}
    tap time. The address is assembled from fragments at run time so
    it never appears whole in this script. */
 (function(){
-  var BUG_EMAIL = ['contact.ajmal', 'yahoo.com'].join('@');
+  var BUG_EMAIL = ['con','tact','.aj','mal'].join('') + '@' + ['ya','hoo','.co','m'].join('');
   function screenLabel(){
     var v = '';
     try{ v = String(view || ''); }catch(e){}
@@ -3866,8 +3958,10 @@ body.dash-in-test #app .qmeta{font-size:13px}
 <script>
 /* ---------- Report this question (added 2026-11-29) ----------
    A "Report this question" button on the question screen, shown while
-   a test is running (mock exam and practice). It sits in the question
-   card's action row, next to Flag. Tapping it opens the user's mail
+   a test is running (mock exam and practice). It sits in its own row
+   at the very bottom of the question card, below the action row
+   (Previous / Flag / Check answer / Next), keeping the same bug icon.
+   Tapping it opens the user's mail
    app with a report for the CURRENT question only: the question ID,
    section, unit and question stem are prefilled, plus a prompt to say
    what is wrong (old syllabus / previous syllabus / cancelled syllabus
@@ -3877,7 +3971,7 @@ body.dash-in-test #app .qmeta{font-size:13px}
    mailto link: tapping it does not end the test, change the current
    question or touch the saved session in any way. */
 (function(){
-  var RQ_EMAIL = ['contact.ajmal', 'yahoo.com'].join('@');
+  var RQ_EMAIL = ['con','tact','.aj','mal'].join('') + '@' + ['ya','hoo','.co','m'].join('');
   var RQ_LS = 'cmaP1QB.v1';
   var RQ_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none" aria-hidden="true"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.1 3.8 1.9 3.8 4"/></svg>';
   function rqTrim(s){ return String(s || '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, ''); }
@@ -3952,7 +4046,8 @@ body.dash-in-test #app .qmeta{font-size:13px}
     var flag = document.getElementById('flagBtn');
     if(!flag || !flag.parentNode) return;
     var row = flag.parentNode;
-    if(row.querySelector('.qreport-btn')) return;
+    var card = row.parentNode;
+    if(!card || card.querySelector('.qreport-btn')) return;
     var a = document.createElement('a');
     a.className = 'btn bug-report-btn qreport-btn';
     a.href = rqHref();
@@ -3960,7 +4055,14 @@ body.dash-in-test #app .qmeta{font-size:13px}
     a.style.cssText = 'display:inline-flex;align-items:center;gap:8px;text-decoration:none';
     a.setAttribute('aria-label', 'Report this question');
     a.addEventListener('click', function(){ a.href = rqHref(); });
-    row.insertBefore(a, flag.nextSibling);
+    /* Bottom of the question card, below every other button: its own
+       row right after the action row (which is the card's last row). */
+    var wrap = document.createElement('div');
+    wrap.className = 'row qreport-row';
+    wrap.style.marginTop = '12px';
+    wrap.appendChild(a);
+    if(row.nextSibling) card.insertBefore(wrap, row.nextSibling);
+    else card.appendChild(wrap);
   }
   var robs = new MutationObserver(addQReportBtn);
   if(document.body) robs.observe(document.body, {childList:true, subtree:true});
@@ -3976,14 +4078,14 @@ body.dash-in-test #app .qmeta{font-size:13px}
    opens the mail app. The Report a bug buttons work the same way:
    the address only appears in the mail app after a tap. */
 (function(){
-  var parts = ['contact.ajmal', 'yahoo.com'];
+  var parts = [['con','tact','.aj','mal'].join(''), ['ya','hoo','.co','m'].join('')];
   function addr(){ return parts[0] + '@' + parts[1]; }
   function hideEmailLinks(){
-    var links = document.querySelectorAll('a[href^="mailto:"]');
+    var links = document.querySelectorAll('a[href^="mailto:"], a[data-email-reveal]');
     links.forEach(function(a){
       if(a.classList.contains('bug-report-btn')) return;
       if(a.dataset.emailHidden) return;
-      if((a.getAttribute('href') || '').indexOf(addr()) === -1) return;
+      if(!a.hasAttribute('data-email-reveal') && (a.getAttribute('href') || '').indexOf(addr()) === -1) return;
       a.dataset.emailHidden = '1';
       a.dataset.revealed = '';
       var span = a.querySelector('span') || a;
@@ -4007,5 +4109,2104 @@ body.dash-in-test #app .qmeta{font-size:13px}
 })();
 </script>
 
+<style id="collapseAllStyle">
+/* ---- Choose sections shortcut: collapse / expand every unit list at once ---- */
+#app .ux-collapse-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 2px}
+#app .ux-collapse-row .spacer{flex:1}
+#app .ux-collapse-btn{white-space:nowrap}
+/* ---- Collapse fix + bolder section heads (2026-11-29) ----
+   Root cause of "Collapse all units does nothing": the Dashboard
+   patch MOVES the Choose sections card out of #app into its own
+   #dashHome section, but every rule that hides a collapsed unit
+   list (the flow patch's .ux-sec grid animation) is scoped to
+   #app — so in the Dashboard the button and the section headers
+   toggled the .ux-open class on elements no hiding rule reaches,
+   and nothing ever hid. The same rules are repeated here for
+   #dashHome, so collapse works where the card actually lives.
+   The section head (e.g. "Section A · External Financial
+   Reporting Decisions") also gets a little more weight; the
+   question count keeps its own lighter 400 weight. */
+#dashHome .ux-collapse-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 2px}
+#dashHome .ux-collapse-row .spacer{flex:1}
+#dashHome .ux-collapse-btn{white-space:nowrap}
+#dashHome .card.flow-pick{scroll-margin-top:calc(var(--hdrH,82px) + 12px)}
+#dashHome .tree details.ux-sec>summary::before{content:"🔽";font-size:11px;width:18px;transform:rotate(0deg);transition:transform .3s cubic-bezier(.32,.9,.28,1)}
+#dashHome .tree details.ux-sec.ux-open>summary::before{transform:rotate(180deg)}
+#dashHome .tree details.ux-sec .sub{display:grid;grid-template-rows:0fr;transition:grid-template-rows .34s cubic-bezier(.32,.9,.28,1)}
+#dashHome .tree details.ux-sec.ux-open .sub{grid-template-rows:1fr}
+#dashHome .tree details.ux-sec .subwrap{overflow:hidden;min-height:0;opacity:0;transition:opacity .22s ease}
+#dashHome .tree details.ux-sec.ux-open .subwrap{opacity:1}
+.tree details.ux-sec>summary{font-weight:650}
+@media (prefers-reduced-motion: reduce){
+  #dashHome .tree details.ux-sec .sub,#dashHome .tree details.ux-sec .subwrap,#dashHome .tree details.ux-sec>summary::before{transition:none!important}
+}
+</style>
+<script>
+(function(){
+  "use strict";
+  /* Start test scroll + Collapse-all shortcut for Choose sections
+     (2026-11-29). The app source is integrity-checked, so — like the
+     other fixes on this page — this patch works on the rendered DOM
+     only:
+     1) Tapping "Start test" in "1 · Set it up" before any unit is
+        picked no longer just pops the "Pick at least one unit first."
+        alert where the user stands: it reveals the "2 · Choose
+        sections" card (if hidden) and scrolls straight to it, so the
+        user lands on the section / unit list they need to pick from.
+        Once at least one unit is ticked, Start behaves exactly as
+        before and the test begins — dashboard flows that tick a
+        section first and then press Start are untouched.
+     2) The Choose sections card gets one shortcut button above the
+        section list: "Collapse all units" hides every section's unit
+        list at once (the per-section collapse animation the flow
+        patch already provides); once everything is collapsed the
+        same button reads "Expand all units" and reopens them all.
+        Ticking state is never changed — collapse only hides.
+     Scope note: the Dashboard patch MOVES the setup / pick cards out
+     of #app into its own #dashHome section (a sibling of #app), so
+     every lookup here is document-wide and the observer watches
+     document.body — an #app-only version of this patch silently
+     never found the card and shipped nothing. */
+  if(!document.body) return;
+  var reduced = false;
+  try{ reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){}
+
+  function pickCard(){
+    var tree = document.querySelector('#tree');
+    if(tree && tree.closest){
+      var card = tree.closest('.card');
+      if(card) return card;
+    }
+    var fp = document.querySelector('.card.flow-pick');
+    if(fp) return fp;
+    var hs = document.querySelectorAll('.card h2');
+    for(var i = 0; i < hs.length; i++){
+      if(hs[i].textContent.replace(/\s+/g, ' ').indexOf('Choose sections') !== -1){
+        return hs[i].closest ? hs[i].closest('.card') : null;
+      }
+    }
+    return null;
+  }
+  function scrollToPick(pick){
+    if(!pick) return;
+    if(pick.style.display === 'none') pick.style.display = '';
+    pick.classList.add('pick-reveal');
+    try{ pick.scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'start'}); }
+    catch(err){ try{ pick.scrollIntoView(); }catch(e){} }
+  }
+  function anyUnitChecked(){
+    var pick = pickCard();
+    if(pick) return !!pick.querySelector('.unitBox:checked');
+    return !!document.querySelector('.unitBox:checked');
+  }
+
+  /* 1) Start test -> scroll to Choose sections when nothing is picked yet. */
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if(!t || !t.closest) return;
+    var btn = t.closest('#startBtn');
+    if(!btn) return;
+    var pick = pickCard();
+    if(!pick) return;
+    if(anyUnitChecked()) return; /* a real start: let the app run */
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+    scrollToPick(pick);
+  }, true);
+
+  /* 2) Collapse / expand all units shortcut. */
+  function sectionDets(pick){
+    return pick ? pick.querySelectorAll('#tree details') : [];
+  }
+  function detOpen(det){
+    if(det.classList && det.classList.contains('ux-sec')) return det.classList.contains('ux-open');
+    return !!det.open;
+  }
+  function setDet(det, open){
+    var sum = det.querySelector ? det.querySelector('summary') : null;
+    if(det.classList && det.classList.contains('ux-sec')){
+      det.classList.toggle('ux-open', open);
+    } else {
+      det.open = open;
+    }
+    if(sum) sum.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  function refreshBtn(pick, btn){
+    var dets = sectionDets(pick);
+    var anyOpen = false;
+    for(var i = 0; i < dets.length; i++){ if(detOpen(dets[i])){ anyOpen = true; break; } }
+    var label = anyOpen ? 'Collapse all units' : 'Expand all units';
+    if(btn.textContent !== label) btn.textContent = label;
+    btn.setAttribute('aria-expanded', anyOpen ? 'true' : 'false');
+  }
+  function patchPick(){
+    var pick = pickCard();
+    if(!pick) return;
+    var tree = pick.querySelector('#tree');
+    if(!tree) return;
+    var btn = pick.querySelector('.ux-collapse-btn');
+    if(btn){ refreshBtn(pick, btn); return; }
+    var row = document.createElement('div');
+    row.className = 'ux-collapse-row';
+    var hint = document.createElement('span');
+    hint.className = 'muted small';
+    hint.textContent = 'Sections start collapsed.';
+    var spacer = document.createElement('span');
+    spacer.className = 'spacer';
+    btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn small ux-collapse-btn';
+    btn.addEventListener('click', function(){
+      var p = pickCard();
+      if(!p) return;
+      var dets = sectionDets(p);
+      var anyOpen = false;
+      for(var i = 0; i < dets.length; i++){ if(detOpen(dets[i])){ anyOpen = true; break; } }
+      for(var j = 0; j < dets.length; j++) setDet(dets[j], !anyOpen);
+      refreshBtn(p, btn);
+    });
+    row.appendChild(hint);
+    row.appendChild(spacer);
+    row.appendChild(btn);
+    tree.parentNode.insertBefore(row, tree);
+    refreshBtn(pick, btn);
+  }
+  /* Keep the button label in sync when a single section is toggled. */
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if(!t || !t.closest) return;
+    if(!t.closest('#tree summary')) return;
+    setTimeout(function(){
+      var pick = pickCard();
+      if(!pick) return;
+      var btn = pick.querySelector('.ux-collapse-btn');
+      if(btn) refreshBtn(pick, btn);
+    }, 60);
+  }, true);
+
+  if(window.MutationObserver){
+    new MutationObserver(function(){ patchPick(); }).observe(document.body, {childList:true, subtree:true});
+  }
+  patchPick();
+})();
+</script>
+
+<style id="startGlassStyle">
+/* ---- Start test: liquid-glass pill (2026-11-29) ----
+   Same design language as the reference "Get Started" button —
+   a pill with a glossy, flowing liquid-glass fill — in the blue
+   glass design: bright blue tones at full opacity, the white
+   gloss and highlights restored, no extra contrast boost; inside
+   it, blue liquid blobs drift and a bright sheen sweeps
+   continuously. (This is the design from before the light black /
+   dark grey 60%-opacity version, restored at the user's request;
+   the animation is unchanged.)
+   Both animated layers paint BEHIND the label (negative z-index
+   inside the button's own stacking context), and the label is bold
+   white with a soft deep-blue shadow, so "Start test" stays
+   readable while the glass moves. Styling only: the button keeps its #startBtn id
+   and the app's original click handler, untouched. The step-2 card's
+   own Start test button (a .btn.primary in .flow-pick's bottom row,
+   which simply clicks #startBtn) gets the same treatment. */
+#startBtn,
+.card.flow-pick > .row > button.btn.primary{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:172px;
+  min-height:56px;
+  padding:15px 36px;
+  border-radius:999px;
+  border:1px solid rgba(255,255,255,.55);
+  background:linear-gradient(120deg, rgba(47,111,214,1), rgba(96,165,250,1) 46%, rgba(31,95,191,1));
+  -webkit-backdrop-filter:blur(14px) saturate(1.65);
+  backdrop-filter:blur(14px) saturate(1.65);
+  color:#ffffff;
+  font-size:17px;
+  font-weight:700;
+  letter-spacing:.01em;
+  line-height:1.2;
+  text-shadow:0 1px 3px rgba(10,40,90,.45), 0 0 2px rgba(10,40,90,.3);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.65),
+    inset 0 -12px 20px rgba(255,255,255,.18),
+    inset 0 10px 18px rgba(255,255,255,.14),
+    0 10px 26px rgba(31,95,191,.5),
+    0 2px 8px rgba(31,95,191,.35);
+}
+/* The flowing liquid — INSIDE the button only: an oversized layer
+   of blue blobs that moves very slowly through one full
+   cycle — rising up, rotating through all 360 degrees, flipping
+   horizontally and flipping vertically — over 8 seconds on an
+   endless loop (much slower than the previous 0.75s flip), plus a
+   separate zoom in / zoom out with different speeds for each
+   direction — a quick zoom in at 1.5x and a slow zoom out at
+   0.25x (see startLiquidZoom below). The transform is on this ::before
+   layer, never on the button itself — the pill and its
+   "Start test" label stay perfectly still and readable while the
+   liquid moves behind the label (negative z-index). */
+#startBtn::before,
+.card.flow-pick > .row > button.btn.primary::before{
+  content:"";
+  position:absolute;
+  inset:-65% -35%;
+  z-index:-2;
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse 52% 68% at 18% 28%, rgba(147,197,253,1), rgba(147,197,253,0) 62%),
+    radial-gradient(ellipse 48% 62% at 82% 18%, rgba(59,130,246,1), rgba(59,130,246,0) 64%),
+    radial-gradient(ellipse 58% 72% at 68% 88%, rgba(30,64,175,1), rgba(30,64,175,0) 66%),
+    radial-gradient(ellipse 44% 54% at 32% 82%, rgba(191,219,254,1), rgba(191,219,254,0) 60%),
+    linear-gradient(115deg, rgba(37,99,235,1), rgba(125,176,240,1), rgba(31,95,191,1), rgba(96,165,250,1));
+  background-size:190% 190%;
+  filter:blur(7px) saturate(1.25);
+  transform-origin:center center;
+  animation:startLiquidFlip 8s ease-in-out infinite, startLiquidZoom 18.67s ease-in-out infinite;
+}
+/* Zoom in / zoom out at DIFFERENT speeds (2026-11-29): a second,
+   independent animation on the same ::before liquid layer. The
+   zoom IN runs fast at 1.5x speed — the liquid reaches full zoom
+   in about 2.67s — while the zoom OUT stays slow at 0.25x speed,
+   taking a full 16s to ease back. Because both directions cover
+   the same scale distance, the peak sits early in the cycle:
+   2.67s of the ≈18.67s total, i.e. the 14.29% keyframe below.
+   It animates the standalone CSS `scale` property, which
+   the browser composes WITH the `transform` used by
+   startLiquidFlip, so the zoom adds on top of the rise, the full
+   360-degree rotation and the horizontal + vertical flips instead
+   of replacing any of them. The range is deliberately small
+   (1 -> 1.16 -> 1) so the liquid only breathes in and out; the
+   button itself and its "Start test" label never scale, move or
+   lose contrast. */
+@keyframes startLiquidZoom{
+  0%{scale:1}
+  14.29%{scale:1.16}
+  100%{scale:1}
+}
+/* The gloss: a bright top sheen and bottom rim light, a soft
+   deep-blue pool centred behind the label, and a light sweep
+   that travels across the pill. */
+#startBtn::after,
+.card.flow-pick > .row > button.btn.primary::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  border-radius:inherit;
+  pointer-events:none;
+  background:
+    linear-gradient(105deg, rgba(255,255,255,0) 32%, rgba(255,255,255,.45) 48%, rgba(255,255,255,0) 63%),
+    radial-gradient(ellipse 72% 88% at 50% 50%, rgba(30,64,175,.18), rgba(30,64,175,0) 72%),
+    linear-gradient(180deg, rgba(255,255,255,.5) 0%, rgba(255,255,255,.22) 38%, rgba(255,255,255,0) 56%, rgba(255,255,255,.16) 86%, rgba(255,255,255,.35) 100%);
+  background-size:260% 100%, 100% 100%, 100% 100%;
+  background-position:130% 0, 0 0, 0 0;
+  background-repeat:no-repeat;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65), inset 0 -1px 0 rgba(255,255,255,.35);
+  animation:startGlassSheen 8s ease-in-out infinite;
+}
+@keyframes startLiquidFlip{
+  0%{transform:perspective(600px) translateY(12%) rotate(0deg) scaleX(1) scaleY(1) scale(1.08);background-position:0% 40%}
+  25%{transform:perspective(600px) translateY(-4%) rotate(90deg) scaleX(-1) scaleY(1) scale(1.12);background-position:35% 55%}
+  50%{transform:perspective(600px) translateY(-14%) rotate(180deg) scaleX(-1) scaleY(-1) scale(1.14);background-position:65% 60%}
+  75%{transform:perspective(600px) translateY(-4%) rotate(270deg) scaleX(1) scaleY(-1) scale(1.12);background-position:85% 50%}
+  100%{transform:perspective(600px) translateY(12%) rotate(360deg) scaleX(1) scaleY(1) scale(1.08);background-position:100% 40%}
+}
+@keyframes startGlassSheen{
+  0%{background-position:130% 0, 0 0, 0 0}
+  55%{background-position:-40% 0, 0 0, 0 0}
+  100%{background-position:-40% 0, 0 0, 0 0}
+}
+#startBtn:hover,
+.card.flow-pick > .row > button.btn.primary:hover{
+  filter:brightness(1.07);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.75),
+    inset 0 -12px 20px rgba(255,255,255,.22),
+    inset 0 10px 18px rgba(255,255,255,.18),
+    0 12px 30px rgba(31,95,191,.55),
+    0 2px 8px rgba(31,95,191,.4);
+}
+/* While the app loads questions it disables the button and swaps the
+   label to "Loading questions…" — keep that label readable instead
+   of the app's generic 45% disabled fade. */
+#startBtn[disabled]{
+  opacity:.92;
+  cursor:progress;
+}
+/* Dark theme: same blue glass, a touch deeper, with a soft
+   blue outer glow around the pill. */
+:root[data-theme="dark"] #startBtn,
+:root[data-theme="dark"] .card.flow-pick > .row > button.btn.primary{
+  border-color:rgba(255,255,255,.35);
+  background:linear-gradient(120deg, rgba(31,78,160,1), rgba(59,130,246,1) 46%, rgba(23,63,130,1));
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.45),
+    inset 0 -12px 20px rgba(255,255,255,.12),
+    inset 0 10px 18px rgba(255,255,255,.1),
+    0 10px 28px rgba(0,0,0,.55),
+    0 0 34px rgba(96,165,250,.28);
+}
+/* The button itself NEVER moves (user correction 2026-11-29): no
+   transform and no animation is ever applied to #startBtn — not on
+   hover, not on tap, not via a class. Every bit of motion lives on
+   the liquid-glass layers INSIDE it: the ::before liquid flip and
+   the ::after sheen above. Hover only brightens the glass. */
+#startBtn,
+.card.flow-pick > .row > button.btn.primary{
+  -webkit-tap-highlight-color:transparent;
+}
+@media (prefers-reduced-motion: reduce){
+  #startBtn::before, #startBtn::after,
+  .card.flow-pick > .row > button.btn.primary::before,
+  .card.flow-pick > .row > button.btn.primary::after{animation:none!important}
+}
+</style>
+
+<style id="nextBtnStyle">
+/* ---- Question screen: one Next button (2026-11-29) ----
+   The old "Next →" button is replaced by a single "Next" button
+   (the script below relabels it): a little bigger than Check answer
+   (base .btn is 9px 14px at the body font size) and shown at full
+   (100%) opacity. Check answer itself is fully visible and untouched —
+   same size, same full opacity, never hidden or removed.
+   During a test the Next button is green instead of the blue
+   primary colour, with 10% higher contrast: the previous green
+   #17803d darkened by 10% to #147336 (each RGB channel scaled by
+   0.9), white label — readable in both themes; the ID selector
+   overrides .btn.primary's accent background. */
+#nextBtn{opacity:1;padding:12px 22px;font-size:17px;font-weight:600;background:#147336;border-color:#147336;color:#ffffff}
+</style>
+<script>
+(function(){
+  "use strict";
+  /* Relabel the question screen's "Next →" button to plain "Next",
+     so there is exactly one Next button and it carries no arrow.
+     The button keeps its #nextBtn id and the app's own click
+     handler — only the label changes; the bigger size and full
+     opacity live in #nextBtnStyle above. */
+  function fixNext(){
+    var nx = document.getElementById('nextBtn');
+    if(nx && nx.textContent.replace(/\s+/g, ' ').trim() !== 'Next') nx.textContent = 'Next';
+  }
+  if(window.MutationObserver && document.body){
+    new MutationObserver(fixNext).observe(document.body, {childList:true, subtree:true});
+  }
+  fixNext();
+
+  /* Tapping Next moves to the next question — and now the screen
+     follows: it smoothly scrolls up to the fresh question card, so
+     the question itself is what the user sees first. Without this,
+     the page kept the old scroll position (down by the buttons) and
+     every new question opened on its options, forcing a manual
+     scroll up. The card already carries a scroll-margin-top (the
+     UI-fix patch sets 160px), so it lands clear of the sticky test
+     bar. If the question is already at the top, the scroll is a
+     no-op and the view stays put. Reduced-motion users get an
+     instant jump instead of the animation. */
+  var reduced = false;
+  try{ reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){}
+  function scrollToQuestion(){
+    var qb = document.querySelector('.card .qbody');
+    var card = qb && qb.closest ? qb.closest('.card') : null;
+    if(!card) return;
+    try{ card.scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'start'}); }
+    catch(err){ try{ card.scrollIntoView(); }catch(e){} }
+  }
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if(!t || !t.closest) return;
+    if(!t.closest('#nextBtn')) return;
+    /* The app re-renders the question on this same click (its own
+       handler runs first, at the target); give the fresh card two
+       frames to land before scrolling to it. */
+    if(window.requestAnimationFrame){
+      requestAnimationFrame(function(){ requestAnimationFrame(scrollToQuestion); });
+    } else {
+      setTimeout(scrollToQuestion, 50);
+    }
+  });
+})();
+</script>
+
+<script>
+(function(){
+  "use strict";
+  /* ---------- Flat figure lists -> real tables (2026-11-29) ----------
+     Some stems present two-period data as one flat running sentence:
+     "... gives 20X5 figures followed by 20X4 figures: total equity
+     $211,000 and $181,000; retained earnings $131,000 and $101,000;
+     ..." — a wall of text where the figures never line up. This
+     patch rewrites exactly that template into a .qdata table (the
+     style the UI-fix patch already provides): one row per item, with
+     columns for the item name, the first period and the second
+     period, headed by the two period labels from the stem itself.
+     The lead-in text (everything up to and including the colon) and
+     any text after the list are kept verbatim as paragraphs, and
+     every figure is copied character-for-character — nothing is
+     reworded, rounded or dropped. A paragraph is converted only
+     when the whole template parses cleanly: the "X figures followed
+     by Y figures:" intro plus at least three "label $A and $B"
+     items separated by semicolons. Anything else is left exactly
+     as written. Runs after the UI-fix table patch (registered
+     later, and that patch leaves these single-paragraph stems
+     untouched), on the question screen and in review alike. */
+  var INTRO_RE = /([A-Za-z0-9]+)\s+(?:figures|amounts|data|balances)\s+followed by\s+([A-Za-z0-9]+)\s+(?:figures|amounts|data|balances)\s*:/i;
+  var VAL_RE_G = /-?\(?\$?\d[\d,]*(?:\.\d+)?\)?%?/g;
+
+  /* One list item, parsed by scanning (deliberately NOT one big
+     backtracking regex — a long digit-heavy segment that fails to
+     match could otherwise stall the page): the label is the text
+     before the first figure, the two figures are the first two
+     figure tokens, the word between them must be exactly "and",
+     and whatever follows the second figure is the tail. */
+  function parseSeg(seg){
+    VAL_RE_G.lastIndex = 0;
+    var m1 = VAL_RE_G.exec(seg);
+    if(!m1) return null;
+    var m2 = VAL_RE_G.exec(seg);
+    if(!m2) return null;
+    var between = seg.slice(m1.index + m1[0].length, m2.index).replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+    if(between !== 'and') return null;
+    return [seg.slice(0, m1.index), m1[0], m2[0], seg.slice(m2.index + m2[0].length)];
+  }
+
+  function parsePairList(text){
+    if(text.length > 9000) return null;
+    var m = INTRO_RE.exec(text);
+    if(!m) return null;
+    var lead = text.slice(0, m.index + m[0].length).replace(/\s+$/g, '');
+    var segs = text.slice(m.index + m[0].length).split(';');
+    var rows = [];
+    var trailing = '';
+    for(var i = 0; i < segs.length; i++){
+      if(segs[i].length > 500){ trailing = segs.slice(i).join(';'); break; }
+      var sm = parseSeg(segs[i]);
+      if(!sm){ trailing = segs.slice(i).join(';'); break; }
+      var label = sm[0].replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+      if(!label || label.indexOf('$') !== -1){ trailing = segs.slice(i).join(';'); break; }
+      rows.push([label, sm[1], sm[2]]);
+      var tail = (sm[3] || '').replace(/^\s+|\s+$/g, '');
+      if(tail && tail !== '.' && tail !== ','){
+        trailing = tail + (i + 1 < segs.length ? ';' + segs.slice(i + 1).join(';') : '');
+        break;
+      }
+      if(i === segs.length - 1) trailing = '';
+    }
+    if(rows.length < 3) return null;
+    /* A trailing passage often opens with the list sentence's own
+       full stop (". What was the ...?") — drop that one stray dot. */
+    var trail = (trailing || '').replace(/^\s+|\s+$/g, '').replace(/^\.\s+/, '');
+    return { lead: lead, colA: m[1], colB: m[2], rows: rows, trailing: trail };
+  }
+
+  function buildPairTable(parsed){
+    var tbl = document.createElement('table');
+    tbl.className = 'qdata';
+    var thead = document.createElement('thead');
+    var htr = document.createElement('tr');
+    var th0 = document.createElement('th');
+    th0.textContent = '';
+    htr.appendChild(th0);
+    [parsed.colA, parsed.colB].forEach(function(c){
+      var th = document.createElement('th');
+      th.textContent = c;
+      htr.appendChild(th);
+    });
+    thead.appendChild(htr);
+    tbl.appendChild(thead);
+    var tbody = document.createElement('tbody');
+    parsed.rows.forEach(function(row){
+      var tr = document.createElement('tr');
+      var th = document.createElement('th');
+      th.setAttribute('scope', 'row');
+      th.textContent = row[0];
+      tr.appendChild(th);
+      [row[1], row[2]].forEach(function(v){
+        var td = document.createElement('td');
+        td.textContent = v;
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    tbl.appendChild(tbody);
+    return tbl;
+  }
+
+  function convertQbody(qb){
+    if(qb.getAttribute('data-pairtbl') === '1') return;
+    qb.setAttribute('data-pairtbl', '1');
+    var paras = qb.querySelectorAll('p');
+    for(var i = 0; i < paras.length; i++){
+      var p = paras[i];
+      if(!p.parentNode) continue;
+      var parsed = null;
+      try{ parsed = parsePairList(p.textContent || ''); }catch(e){ parsed = null; }
+      if(!parsed) continue;
+      var frag = document.createDocumentFragment();
+      if(parsed.lead){
+        var lp = document.createElement('p');
+        lp.textContent = parsed.lead;
+        frag.appendChild(lp);
+      }
+      frag.appendChild(buildPairTable(parsed));
+      if(parsed.trailing){
+        var tp = document.createElement('p');
+        tp.textContent = parsed.trailing;
+        frag.appendChild(tp);
+      }
+      p.parentNode.replaceChild(frag, p);
+    }
+  }
+
+  function processPairLists(){
+    var qbs = document.querySelectorAll('.qbody');
+    for(var i = 0; i < qbs.length; i++){
+      try{ convertQbody(qbs[i]); }catch(e){}
+    }
+  }
+  if(window.MutationObserver && document.body){
+    new MutationObserver(processPairLists).observe(document.body, {childList:true, subtree:true});
+  }
+  processPairLists();
+})();
+</script>
+
+<script>
+(function(){
+  "use strict";
+  /* ---------- Long-data question runner (2026-11-29) ----------
+     Long, data-heavy question stems often arrive as one flat running
+     paragraph: item lists separated by semicolons, two-period figures,
+     month-by-month budgets, product-by-product data, aging buckets.
+     Read as prose, the figures never line up and the question gets
+     lost. This runner rebuilds exactly those shapes as real .qdata
+     tables (the style the earlier patches already provide):
+       - item lists ("label $value; label $value; ...") -> Item | Value
+       - two-period pairs -> one column per period, headed by the
+         period names from the stem itself (20X5 / 20X4, Last year /
+         Current year, Prior fiscal year / Current fiscal year,
+         Book / Fair for "book and fair values ... $50/$50")
+       - grouped data (Forged: ...; Laminated: ... / Division 1: ...
+         / Master budget: ... Actual: ... / March - ...; April - ...)
+         -> a grid: one row per attribute, ONE COLUMN PER GROUP, so
+         2, 3 or more periods / products / divisions sit side by side
+       - aging buckets ("0-30 days $640,000 at 98%; ...") ->
+         Bucket | Amount | %
+       - dated events ("on the 5th, 100 units were sold; ...") ->
+         Date | Event
+       - "In Year 1 ... In Year 2 ..." sentence blocks ->
+         Year | Details, one row per year
+       - month runs inside a sentence ("July 2,300 units, August
+         2,500 units, and September 2,100 units") -> Month | Value
+     Every figure and label is copied character-for-character from the
+     stem; lead-in and trailing prose stay as paragraphs, verbatim.
+     A shape is converted only when it parses cleanly end to end —
+     anything ambiguous is left exactly as written. Runs on the
+     question screen, in review and on flashcards alike. */
+
+  var css = [
+    '.qdata td.qdata-l{text-align:left;white-space:normal}',
+    '.qdata thead th.qdata-r{text-align:right}'
+  ].join('\n');
+  var st = document.createElement('style');
+  st.setAttribute('data-datarunner', '1');
+  st.textContent = css;
+  document.head.appendChild(st);
+
+  /* ---------------- shared helpers ---------------- */
+  var NUM_RE = /\(?-?\$?\d[\d,]*(?:\.\d+)?%?\)?|\d+\/\d+/g;
+  function findNums(text){
+    var out = [], m;
+    NUM_RE.lastIndex = 0;
+    while((m = NUM_RE.exec(text))){
+      out.push({t: m[0], s: m.index, e: m.index + m[0].length});
+      if(m.index === NUM_RE.lastIndex) NUM_RE.lastIndex++;
+    }
+    return out;
+  }
+  function trim(s){ return s.replace(/^\s+|\s+$/g, ''); }
+  function cap1(s){ return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+  function cleanLabel(s){
+    s = trim(s.replace(/\s+/g, ' '));
+    s = s.replace(/^and\s+/i, '');
+    /* a lone "$" left at the end belongs to a following parenthesised
+       figure ("profit (loss) $(35,000)") — it is not part of the label */
+    s = s.replace(/\s*\$$/, '');
+    for(var i = 0; i < 2; i++){
+      var t = s.replace(/[\s,;:—–-]+$/, '').replace(/\s+(of|was|were|is|are|at|for|equals|totaled|totalling)$/i, '');
+      if(t === s) break;
+      s = t;
+    }
+    return trim(s.replace(/[\s,;:—–-]+$/, ''));
+  }
+  /* Words allowed after the last figure of a value ("$8,000
+     unfavorable", "300 hours", "$7.50 per DLH"). Anything else means
+     the "value" is really prose, and the item is rejected. */
+  var TAIL_OK = {'per':1,'at':1,'of':1,'x':1,'=':1,'dlh':1,'hour':1,'hours':1,
+    'unit':1,'units':1,'pound':1,'pounds':1,'barrel':1,'barrels':1,'byte':1,
+    'bytes':1,'each':1,'unfavorable':1,'favorable':1,'u':1,'f':1,'kg':1,
+    'kilogram':1,'kilograms':1,'share':1,'shares':1,'day':1,'days':1,
+    'month':1,'months':1,'year':1,'years':1,'dollar':1,'dollars':1,
+    'cent':1,'cents':1,'times':1,'square':1,'feet':1,'foot':1,'gallon':1,
+    'gallons':1,'mile':1,'miles':1,'minute':1,'minutes':1,'second':1,
+    'seconds':1,'week':1,'weeks':1,'ton':1,'tons':1,'ounce':1,'ounces':1,
+    'meter':1,'meters':1,'point':1,'points':1,'labor':1};
+  function tailOk(tail){
+    if(!tail) return true;
+    var words = tail.toLowerCase().replace(/[(),]/g, ' ').split(/\s+/).filter(Boolean);
+    for(var i = 0; i < words.length; i++) if(!TAIL_OK[words[i]]) return false;
+    return words.length > 0;
+  }
+  /* Split one list item into label + value, where the value runs from
+     the first figure to the end of the item. Returns null when the
+     item is not a clean label + value. */
+  function splitLabelValue(item){
+    var nums = findNums(item);
+    if(!nums.length) return null;
+    var first = nums[0], last = nums[nums.length - 1];
+    /* a figure glued to a letter ("S1 $27,000") or followed by ":"
+       ("Job 120: 32") is part of the label, not the value */
+    if(first.s > 0 && /[A-Za-z]/.test(item.charAt(first.s - 1))) return null;
+    if(item.charAt(first.e) === ':') return null;
+    var tail = item.slice(last.e).replace(/[\s.;,]+$/, '');
+    if(!tailOk(trim(tail))) return null;
+    var label = cleanLabel(item.slice(0, first.s));
+    if(!label || label.length > 110) return null;
+    if(label.indexOf('$') !== -1) return null;
+    var value = trim(item.slice(first.s).replace(/[\s.;]+$/, ''));
+    if(!value || value.length > 110) return null;
+    /* a sentence break inside the "value" means the item really ends
+       at that full stop and prose follows — not a plain item */
+    if(/\.\s+[A-Z]/.test(value)) return null;
+    /* a second "$ figure" after ", label" means this "item" is really
+       a nested list (a group body) — not a plain item */
+    if((value.match(/\$/g) || []).length > 1 && /,\s*[a-z][a-z ]*\$/.test(value)) return null;
+    return {label: label, value: value};
+  }
+  function splitChunks(text){
+    var chunks = [], start = 0;
+    for(var i = 0; i <= text.length; i++){
+      if(i === text.length || text.charAt(i) === ';'){
+        chunks.push({t: text.slice(start, i), s: start, e: i});
+        start = i + 1;
+      }
+    }
+    return chunks;
+  }
+  /* Parse one chunk as an item; when the chunk holds the list's last
+     item followed by ". " + prose, split there instead. */
+  function parseChunkItem(ct, allowTrail){
+    var sv = splitLabelValue(trim(ct.replace(/\.$/, '')));
+    if(sv) return {item: sv, trailAt: -1};
+    if(allowTrail){
+      var di = ct.indexOf('. ');
+      if(di !== -1){
+        var head = splitLabelValue(trim(ct.slice(0, di).replace(/\.$/, '')));
+        var rest = trim(ct.slice(di + 2));
+        if(head && rest) return {item: head, trailAt: di};
+      }
+    }
+    return null;
+  }
+
+  /* ---------------- table builder ---------------- */
+  function el(tag, cls, text){
+    var e = document.createElement(tag);
+    if(cls) e.className = cls;
+    if(text != null) e.textContent = text;
+    return e;
+  }
+  /* headers: array of header-cell texts (first = row-label column) or
+     null. rows: array of arrays of cell specs {t, cls, th}. */
+  function buildTable(headers, rows, secHead){
+    var tbl = el('table', 'qdata');
+    if(headers){
+      var thead = el('thead'), tr = el('tr');
+      headers.forEach(function(h, i){
+        tr.appendChild(el('th', i === 0 ? '' : 'qdata-r', h));
+      });
+      thead.appendChild(tr);
+      tbl.appendChild(thead);
+    }
+    var tbody = el('tbody');
+    if(secHead){
+      var str = el('tr', 'qdata-sec');
+      var sth = el('th', '', secHead);
+      sth.colSpan = rows.length && rows[0].length ? rows[0].length : 2;
+      str.appendChild(sth);
+      tbody.appendChild(str);
+    }
+    rows.forEach(function(row){
+      var tr = el('tr');
+      row.forEach(function(c){
+        var cell = el(c.th ? 'th' : 'td', c.cls || '', c.t);
+        if(c.th) cell.setAttribute('scope', 'row');
+        tr.appendChild(cell);
+      });
+      tbody.appendChild(tr);
+    });
+    tbl.appendChild(tbody);
+    return tbl;
+  }
+  function pEl(text){ return el('p', '', text); }
+
+  /* ---------------- two-period pair lists ---------------- */
+  var FIG_RE = /\(?\$?\d[\d,]*(?:\.\d+)?\)?%?/g;
+  function parseAndPair(seg){
+    FIG_RE.lastIndex = 0;
+    var m1 = FIG_RE.exec(seg); if(!m1) return null;
+    var m2 = FIG_RE.exec(seg); if(!m2) return null;
+    var between = trim(seg.slice(m1.index + m1[0].length, m2.index).replace(/\s+/g, ' '));
+    if(between !== 'and') return null;
+    var tail = trim(seg.slice(m2.index + m2[0].length));
+    if(tail && tail !== '.' && tail !== ',') return null;
+    var label = cleanLabel(seg.slice(0, m1.index));
+    if(!label || label.length > 70 || label.indexOf('$') !== -1) return null;
+    return {label: label, a: m1[0], b: m2[0]};
+  }
+  function parseSlashPair(seg){
+    var sv = splitLabelValue(trim(seg.replace(/\.$/, '')));
+    if(!sv) return null;
+    var m = /^(\$?\(?[\d,]+(?:\.\d+)?\)?%?)\/(\$?\(?[\d,]+(?:\.\d+)?\)?%?)$/.exec(sv.value.replace(/\s+/g, ''));
+    if(m) return {label: sv.label, a: m[1], b: m[2]};
+    return {label: sv.label, a: sv.value, b: '', single: true};
+  }
+  var PERIOD_PAIR_RE = /^(.+?)\s+(\$?\(?\d[\d,]*(?:\.\d+)?\)?%?)\s+in the (.+?) and (\$?\(?\d[\d,]*(?:\.\d+)?\)?%?) in the (.+?)\.?$/;
+  function parsePairRegion(text){
+    var chunks = splitChunks(text);
+    if(chunks.length < 3) return null;
+    for(var i = 0; i < chunks.length; i++){
+      var r = tryPairRegion(text, chunks, i);
+      if(r) return r;
+    }
+    return null;
+  }
+  function tryPairRegion(text, chunks, i){
+    var items = [], headers = null, mode = null;
+    var tableStart = -1, endIndex = -1;
+    for(var j = i; j < chunks.length; j++){
+      var ct = chunks[j].t;
+      var itemText = ct, lead = null;
+      if(j === i){
+        var ci = ct.lastIndexOf(': ');
+        if(ci !== -1){ lead = ct.slice(0, ci + 1); itemText = ct.slice(ci + 2); tableStart = chunks[j].s + ci + 2; }
+        else if(i > 0) return null;
+        else tableStart = chunks[j].s;
+        if(lead){
+          var lt = trim(lead);
+          var fm = /(\S+)\s+(?:figures|amounts|data|balances)\s+followed by\s+(\S+)\s+(?:figures|amounts|data|balances)\s*:$/.exec(lt);
+          if(fm){ headers = [fm[1], fm[2]]; mode = 'and'; }
+          if(!headers){
+            var PER = '(last year|prior year|previous year|current year|prior fiscal year|current fiscal year|first year|second year|Year \\d+|20X\\d|20\\d\\d)';
+            var fm2 = new RegExp(PER + '\\s+followed by\\s+(?:the\\s+)?' + PER + '(?:,)?\\s*(?:were|was)?\\s*:$', 'i').exec(lt);
+            if(fm2){ headers = [cap1(fm2[1]), cap1(fm2[2])]; mode = 'and'; }
+          }
+          var sm = /(\w+) and (\w+) values/.exec(lt);
+          if(sm && !headers){ headers = [cap1(sm[1]), cap1(sm[2])]; mode = 'slash'; }
+        }
+      }
+      var seg = trim(itemText);
+      var parsed = null, trailAt = -1;
+      var di = seg.indexOf('. ');
+      var trySegs = [seg];
+      if(di !== -1) trySegs.push(seg.slice(0, di));
+      for(var k = 0; k < trySegs.length; k++){
+        var sg = trySegs[k];
+        if(j === i && !headers){
+          var pm = PERIOD_PAIR_RE.exec(sg);
+          if(pm){
+            parsed = {label: cleanLabel(pm[1]), a: pm[2], b: pm[4]};
+            if(parsed.label){ headers = [cap1(trim(pm[3])), cap1(trim(pm[5]))]; mode = 'and'; }
+            else parsed = null;
+          }
+        }
+        if(!parsed && mode !== 'slash') parsed = parseAndPair(sg);
+        if(!parsed && mode !== 'and'){
+          var sp = parseSlashPair(sg);
+          if(sp && (!sp.single || items.length >= 2)){ parsed = sp; if(!mode) mode = 'slash'; }
+        }
+        if(parsed){ if(k === 1) trailAt = di; break; }
+      }
+      if(!parsed) return null;
+      if(parsed.single && j !== chunks.length - 1 && !(j === i)) { /* single allowed only as final item */ }
+      items.push(parsed);
+      if(trailAt !== -1){
+        endIndex = chunks[j].s + (lead ? lead.length + 1 : 0) + trailAt + 2;
+        break;
+      }
+      if(j === chunks.length - 1) endIndex = text.length;
+    }
+    if(items.length < 3 || !headers || !mode) return null;
+    if(items.some(function(it){ return it.single; }) && items.filter(function(it){ return !it.single; }).length < 2) return null;
+    var rows = items.map(function(it){
+      return [{th: 1, t: it.label}, {t: it.a}, {t: it.b}];
+    });
+    return {start: tableStart, end: endIndex, table: buildTable(['', headers[0], headers[1]], rows)};
+  }
+
+  /* ---------------- aging buckets ---------------- */
+  var AGING_RE = /^(.+?)[,\s]\s*(\$\d[\d,]*(?:\.\d+)?)\s+at\s+(\d+(?:\.\d+)?%)\.?$/;
+  function parseAgingRegion(text){
+    var chunks = splitChunks(text);
+    if(chunks.length < 3) return null;
+    for(var i = 0; i < chunks.length; i++){
+      var items = [], tableStart = -1, endIndex = -1, ok = true;
+      for(var j = i; j < chunks.length && j < i + 12; j++){
+        var ct = chunks[j].t, itemText = ct;
+        if(j === i){
+          var ci = ct.lastIndexOf(': ');
+          if(ci !== -1){ itemText = ct.slice(ci + 2); tableStart = chunks[j].s + ci + 2; }
+          else if(i > 0){ ok = false; break; }
+          else tableStart = chunks[j].s;
+        }
+        var m = AGING_RE.exec(trim(itemText));
+        if(!m){
+          if(j === chunks.length - 1 && items.length >= 3){
+            var di = itemText.indexOf('. ');
+            if(di !== -1){
+              var m2 = AGING_RE.exec(trim(itemText.slice(0, di)));
+              if(m2){ items.push(m2); endIndex = chunks[j].s + (j === i ? (tableStart - chunks[j].s) : 0) + di + 2; break; }
+            }
+          }
+          ok = false; break;
+        }
+        items.push(m);
+        if(j === chunks.length - 1) endIndex = text.length;
+      }
+      if(ok && items.length >= 3 && endIndex !== -1){
+        var rows = items.map(function(m){
+          return [{th: 1, t: cleanLabel(m[1])}, {t: m[2]}, {t: m[3]}];
+        });
+        return {start: tableStart, end: endIndex, table: buildTable(['', 'Amount', '%'], rows)};
+      }
+    }
+    return null;
+  }
+
+  /* ---------------- dated events ---------------- */
+  var EVENT_RE = /^on the (\d+(?:st|nd|rd|th)),\s+(.+?)\.?$/;
+  function parseEventRegion(text){
+    var chunks = splitChunks(text);
+    if(chunks.length < 3) return null;
+    for(var i = 0; i < chunks.length; i++){
+      var items = [], tableStart = -1, endIndex = -1, ok = true;
+      for(var j = i; j < chunks.length; j++){
+        var ct = chunks[j].t, itemText = ct;
+        if(j === i){
+          var ci = ct.lastIndexOf(': ');
+          if(ci !== -1){ itemText = ct.slice(ci + 2); tableStart = chunks[j].s + ci + 2; }
+          else if(i > 0){ ok = false; break; }
+          else tableStart = chunks[j].s;
+        }
+        var seg = trim(itemText), m = null, trailHere = false;
+        if(j === chunks.length - 1){
+          /* the last event may be followed by ". " + the question —
+             split there first so the question is not swallowed */
+          var di = seg.indexOf('. ');
+          if(di !== -1){ m = EVENT_RE.exec(seg.slice(0, di)); if(m){ trailHere = true; endIndex = chunks[j].s + (j === i ? (tableStart - chunks[j].s) : 0) + di + 2; } }
+        }
+        if(!m) m = EVENT_RE.exec(seg);
+        if(!m){ ok = false; break; }
+        items.push(m);
+        if(trailHere) break;
+        if(j === chunks.length - 1) endIndex = text.length;
+      }
+      if(ok && items.length >= 3 && endIndex !== -1){
+        var rows = items.map(function(m){
+          return [{th: 1, t: m[1]}, {t: m[2], cls: 'qdata-l'}];
+        });
+        return {start: tableStart, end: endIndex, table: buildTable(['Date', 'Event'], rows)};
+      }
+    }
+    return null;
+  }
+
+  /* ---------------- "In Year N ..." blocks ---------------- */
+  function findYearBlock(text){
+    var re = /(?:^|\.\s+)(In (Year \d+|\d{4}),?\s+)/g;
+    var starts = [], m;
+    while((m = re.exec(text))){
+      starts.push({label: m[2], start: m.index + m[0].indexOf(m[1]), bodyStart: m.index + m[0].length});
+      if(m.index === re.lastIndex) re.lastIndex++;
+    }
+    if(starts.length < 2) return null;
+    var rows = [], endIndex = -1;
+    for(var k = 0; k < starts.length; k++){
+      var from = starts[k].bodyStart;
+      var to;
+      if(k + 1 < starts.length){
+        to = starts[k + 1].start - 2; /* drop the ". " boundary */
+      } else {
+        var em = /\.(?=\s+[A-Z]|\s*$)/g;
+        em.lastIndex = from;
+        var mm = em.exec(text);
+        to = mm ? mm.index : text.length;
+        endIndex = mm ? mm.index + 1 : text.length;
+      }
+      var details = trim(text.slice(from, to).replace(/\.$/, ''));
+      if(details.length < 10) return null;
+      rows.push([{th: 1, t: starts[k].label}, {t: details, cls: 'qdata-l'}]);
+    }
+    if(endIndex === -1) endIndex = text.length;
+    return {start: starts[0].start, end: endIndex, table: buildTable(['Year', 'Details'], rows)};
+  }
+
+  /* ---------------- plain item lists ---------------- */
+  function parseListRegion(text){
+    var chunks = splitChunks(text);
+    if(chunks.length < 3) return null;
+    for(var i = 0; i < chunks.length; i++){
+      var r = tryListRegion(text, chunks, i);
+      if(r) return r;
+    }
+    return null;
+  }
+  function tryListRegion(text, chunks, i){
+    var items = [], tableStart = -1, endIndex = -1, lead = null;
+    for(var j = i; j < chunks.length; j++){
+      var ct = chunks[j].t, itemText = ct;
+      if(j === i){
+        var ci = ct.lastIndexOf(': ');
+        if(ci !== -1){ lead = ct.slice(0, ci + 1); itemText = ct.slice(ci + 2); tableStart = chunks[j].s + ci + 2; }
+        else if(i > 0) return null;
+        else tableStart = chunks[j].s;
+      }
+      var pc = parseChunkItem(itemText, true);
+      if(!pc) return null;
+      items.push(pc.item);
+      if(pc.trailAt !== -1){
+        endIndex = chunks[j].s + (j === i ? (tableStart - chunks[j].s) : 0) + pc.trailAt + 2;
+        break;
+      }
+      if(j === chunks.length - 1) endIndex = text.length;
+    }
+    if(items.length < 3 || endIndex === -1) return null;
+    /* Values split by " — " / " - " into two value columns when every
+       item does it the same way (capacity-level tables). */
+    var splitVals = items.every(function(it){ return (it.value.match(/ — | - /g) || []).length === 1; });
+    var headers, rows;
+    if(splitVals){
+      var names = null;
+      if(lead){
+        var nm = /shown below as ([^:]+):$/.exec(trim(lead));
+        if(nm){
+          names = nm[1].split(/,\s*|\s+and\s+/).map(function(x){ return cap1(trim(x).replace(/^and\s+/i, '')); }).filter(Boolean);
+          if(names.length !== 3) names = null;
+        }
+      }
+      headers = names || ['', 'Value 1', 'Value 2'];
+      rows = items.map(function(it){
+        var parts = it.value.split(/ — | - /);
+        return [{th: 1, t: it.label}, {t: parts[0]}, {t: parts[1]}];
+      });
+    } else {
+      var allMonths = items.every(function(it){ return MONTH_NAMES.indexOf(it.label) !== -1; });
+      var allYears = items.every(function(it){ return /^(Year \d+|\d{4}|20X\d)$/.test(it.label); });
+      headers = [allMonths ? 'Month' : (allYears ? 'Year' : ''), 'Value'];
+      rows = items.map(function(it){ return [{th: 1, t: it.label}, {t: it.value}]; });
+    }
+    return {start: tableStart, end: endIndex, table: buildTable(headers, rows)};
+  }
+  var MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+  /* ---------------- month runs inside a sentence ---------------- */
+  function findMonthRun(text){
+    var MONTHS = MONTH_NAMES.join('|');
+    function collect(re, swap){
+      var ms = [], m;
+      re.lastIndex = 0;
+      while((m = re.exec(text))){
+        ms.push({month: swap ? m[2] : m[1], value: swap ? m[1] : m[2], s: m.index, e: m.index + m[0].length});
+        if(m.index === re.lastIndex) re.lastIndex++;
+      }
+      /* longest run of consecutive pairs (only separators between) */
+      var best = null, run = [];
+      for(var k = 0; k < ms.length; k++){
+        if(run.length){
+          var between = text.slice(run[run.length - 1].e, ms[k].s);
+          if(!/^[\s,;]*(and[\s,;]*)?$/.test(between)) run = [];
+        }
+        run.push(ms[k]);
+        if(!best || run.length > best.length) best = run.slice();
+      }
+      return best;
+    }
+    var NUMS = '(?:\\$?\\d{1,3}(?:,\\d{3})+(?:\\.\\d+)?|\\$?\\d+(?:\\.\\d+)?)';
+    var a = collect(new RegExp('(' + MONTHS + ')\\s+(' + NUMS + '(?:\\s+units)?)', 'g'), false);
+    var b = collect(new RegExp('(' + NUMS + '(?:\\s+units)?)\\s+in\\s+(' + MONTHS + ')', 'g'), true);
+    var best = (a && a.length >= 3) ? a : ((b && b.length >= 3) ? b : null);
+    if(!best) return null;
+    var rows = best.map(function(p){ return [{th: 1, t: p.month}, {t: p.value}]; });
+    return {start: best[0].s, end: best[best.length - 1].e, table: buildTable(['Month', 'Value'], rows)};
+  }
+
+  /* ---------------- grouped data -> grid ---------------- */
+  var GROUP_HDR = /([A-Z][A-Za-z0-9 '&()\/-]{1,34}?)(: | — | - )/g;
+  function parseSemiItems(body){
+    var chunks = splitChunks(body).filter(function(c){ return trim(c.t).length > 0; });
+    var items = [], trail = '';
+    for(var j = 0; j < chunks.length; j++){
+      var pc = parseChunkItem(chunks[j].t, j === chunks.length - 1);
+      /* a "successful" item whose value hides another "label figure"
+         pair is really several comma items — prefer that parse */
+      if(pc && /,\s*[a-z][a-z ]*\$?\(?\d/.test(pc.item.value)){
+        var ci3 = parseCommaItems(trim(chunks[j].t.replace(/\.$/, '')));
+        if(ci3 && ci3.items.length >= 2 && !ci3.trail) pc = null;
+      }
+      if(!pc){
+        /* a chunk can itself hold several comma-separated items
+           (a month grid: "sales $40,000, payroll $60,000, ...") */
+        var ci2 = parseCommaItems(trim(chunks[j].t.replace(/\.$/, '')));
+        if(ci2 && ci2.items.length >= 2 && !ci2.trail){
+          items.push.apply(items, ci2.items);
+          continue;
+        }
+        var sv = specialItem(chunks[j].t);
+        if(sv){ items.push(sv); continue; }
+        return null;
+      }
+      items.push(pc.item);
+      if(pc.trailAt !== -1){
+        trail = trim(chunks[j].t.slice(pc.trailAt + 2));
+        if(j !== chunks.length - 1) return null;
+      }
+    }
+    return {items: items, trail: trail};
+  }
+  function specialItem(ct){
+    var t = trim(ct.replace(/\.$/, ''));
+    var m = /^no\s+(.+)$/i.exec(t);
+    if(m) return {label: cap1(trim(m[1])), value: '—'};
+    m = /^(.+?)\s+not applicable$/i.exec(t);
+    if(m){ var lab = cleanLabel(m[1]); if(lab) return {label: lab, value: 'not applicable'}; }
+    return null;
+  }
+  function valuePhraseEnd(text, s){
+    var head = /^\(?-?\$?\d[\d,]*(?:\.\d+)?%?\)?|^\d+\/\d+/.exec(text.slice(s));
+    if(!head) return s;
+    var i = s + head[0].length;
+    for(;;){
+      var rest = text.slice(i);
+      var mm = /^[\s,]+(per|at|of|x|=|and)\s+/.exec(rest)
+        || /^(DLH|hours?|units?|pounds?|barrels?|bytes|each|kg|kilograms?|shares?|days?|months?|years?|dollars?|cents?|times|gallons?|miles?|minutes?|seconds?|weeks?|tons?|ounces?|meters?|points?)\b/.exec(rest)
+        || /^\/hr(?=[\s,])/.exec(rest)
+        || /^[\s,]+(DLH|hours?|units?|pounds?|barrels?|bytes|each|kg|kilograms?|shares?|days?|months?|years?|dollars?|cents?|times|gallons?|miles?|minutes?|seconds?|weeks?|tons?|ounces?|meters?|points?)\b/.exec(rest)
+        || /^[\s,]+\(?-?\$?\d[\d,]*(?:\.\d+)?%?\)?/.exec(rest)
+        || /^[\s,]+\d+\/\d+/.exec(rest);
+      if(!mm) break;
+      i += mm[0].length;
+    }
+    return i;
+  }
+  function parseCommaItems(body){
+    var items = [], rest = body;
+    while(true){
+      rest = rest.replace(/^\s+/, '');
+      if(!rest.length) return {items: items, trail: ''};
+      if(rest.charAt(0) === '.') return {items: items, trail: trim(rest.slice(1))};
+      var nums = findNums(rest);
+      if(!nums.length) return items.length ? {items: items, trail: trim(rest)} : null;
+      var first = nums[0];
+      if(first.s > 0 && /[A-Za-z]/.test(rest.charAt(first.s - 1))) return null;
+      if(rest.charAt(first.e) === ':') return null;
+      var label = cleanLabel(rest.slice(0, first.s));
+      if(!label || label.length > 45) return null;
+      if(!/^[A-Za-z(]/.test(label) || label.indexOf('/') !== -1) return null;
+      var vend = valuePhraseEnd(rest, first.s);
+      var value = trim(rest.slice(first.s, vend).replace(/[\s,;]+$/, ''));
+      if(!value) return null;
+      /* "profit (loss) $(35,000)": the $ was trimmed off the label —
+         put it back on the parenthesised figure it belongs to */
+      if(/\$\s*$/.test(rest.slice(0, first.s)) && value.charAt(0) === '(') value = '$' + value;
+      items.push({label: label, value: value});
+      rest = rest.slice(vend).replace(/^[\s,;]+/, '');
+      if(/^and\s+/i.test(rest)) rest = rest.replace(/^and\s+/i, '');
+    }
+  }
+  function parseGroups(text){
+    var matches = [], m;
+    GROUP_HDR.lastIndex = 0;
+    while((m = GROUP_HDR.exec(text))){
+      var sepLen = m[0].endsWith(' — ') ? 3 : 2;
+      var nameStart = m.index;
+      /* the name must sit at a boundary: start of text or right after
+         sentence/list punctuation (checked by hand so a boundary
+         consumed by the previous header — "data: Power Drill —" —
+         still counts for the next one) */
+      var prevOk = nameStart === 0 || /[.;:]\s*$/.test(text.slice(Math.max(0, nameStart - 3), nameStart));
+      if(!prevOk){ GROUP_HDR.lastIndex = m.index + 1; continue; }
+      matches.push({name: trim(m[1]), start: nameStart, nameStart: nameStart, bodyStart: m.index + m[0].length});
+      GROUP_HDR.lastIndex = m.index + m[0].length;
+    }
+    if(matches.length < 2) return null;
+    for(var k = 0; k < matches.length; k++){
+      if(matches[k].name.indexOf('$') !== -1 || matches[k].name.length < 2) return null;
+    }
+    /* A "header" with an empty body is a list title ("Cost per unit
+       data:" right before the first real group), not a group — it
+       stays with the lead-in prose. */
+    matches = matches.filter(function(mm, idx){
+      var bEnd = (idx + 1 < matches.length) ? matches[idx + 1].start : text.length;
+      return trim(text.slice(mm.bodyStart, bEnd)).length > 0;
+    });
+    if(matches.length < 2) return null;
+    var groups = [], trail = '';
+    for(var g = 0; g < matches.length; g++){
+      var bodyEnd = (g + 1 < matches.length) ? matches[g + 1].start : text.length;
+      var body = text.slice(matches[g].bodyStart, bodyEnd);
+      var parsed = body.indexOf(';') !== -1 ? parseSemiItems(body) : parseCommaItems(body);
+      if(!parsed || parsed.items.length < 2) return null;
+      if(parsed.trail && g !== matches.length - 1) return null;
+      if(parsed.trail) trail = parsed.trail;
+      groups.push({name: matches[g].name, items: parsed.items});
+    }
+    var before = trim(text.slice(0, matches[0].nameStart));
+    function pushProse(list, txt){
+      if(!txt) return;
+      var seg = processSegments(txt);
+      if(seg) list.push.apply(list, seg);
+      else list.push(pEl(txt));
+    }
+    /* attribute union, first-seen order. Alignment ignores
+       parenthetical asides ("fixed costs controllable by division
+       managers (for example, advertising, ...)" in one group and the
+       plain name in another are the same row); the display label
+       keeps the first-seen wording. */
+    function attrKey(label){ return label.toLowerCase().replace(/\s*\([^)]*\)/g, '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, ''); }
+    var attrs = [], seen = {};
+    groups.forEach(function(gr){
+      gr.items.forEach(function(it){
+        var key = attrKey(it.label);
+        if(!seen[key]){ seen[key] = 1; attrs.push({key: key, label: it.label}); }
+      });
+    });
+    var shared = attrs.filter(function(a){
+      return groups.filter(function(gr){
+        return gr.items.some(function(it){ return attrKey(it.label) === a.key; });
+      }).length >= 2;
+    }).length;
+    var nodes = [];
+    pushProse(nodes, before);
+    if(groups.length <= 4 && attrs.length >= 2 && shared / attrs.length >= 0.5){
+      var headers = [''].concat(groups.map(function(gr){ return gr.name; }));
+      var rows = attrs.map(function(a){
+        var row = [{th: 1, t: a.label}];
+        groups.forEach(function(gr){
+          var found = null;
+          gr.items.forEach(function(it){ if(attrKey(it.label) === a.key) found = it; });
+          row.push({t: found ? found.value : '—'});
+        });
+        return row;
+      });
+      nodes.push(buildTable(headers, rows));
+    } else {
+      groups.forEach(function(gr){
+        var rows = gr.items.map(function(it){ return [{th: 1, t: it.label}, {t: it.value}]; });
+        nodes.push(buildTable(null, rows, gr.name));
+      });
+    }
+    pushProse(nodes, trail);
+    return nodes;
+  }
+
+  /* ---------------- year list + figure list pairing ----------------
+     "... revenues over the past five years. 20X5, 20X4, 20X3, 20X2,
+     20X1 $125,000, $147,000, $153,000, $149,000, $145,000 The company
+     ..." — the stem names the years in one list and the figures in a
+     second list. Read flat, the years stack above the figures and the
+     pairing is lost. When the two lists have the same count, pair
+     them into a Year | <measure> table, one row per year. The measure
+     name comes from the lead-in prose itself (revenues -> Revenue,
+     sales -> Sales, ...), never invented. */
+  function measureName(leadText){
+    var t = (leadText || '').toLowerCase();
+    if(/net income/.test(t)) return 'Net income';
+    if(/revenue/.test(t)) return 'Revenue';
+    if(/sales/.test(t)) return 'Sales';
+    if(/dividend/.test(t)) return 'Dividends';
+    if(/earning/.test(t)) return 'Earnings';
+    if(/profit/.test(t)) return 'Profit';
+    if(/income/.test(t)) return 'Income';
+    if(/cash flow/.test(t)) return 'Cash flow';
+    if(/expense|costs?\b/.test(t)) return 'Amount';
+    return 'Value';
+  }
+  var YEAR_TOK = '(?:20X\\d|20\\d\\d|19\\d\\d)';
+  /* a currency figure whose thousands commas are part of the figure
+     itself, so the list separator is only the comma BETWEEN figures */
+  var FIG_TOK = '\\(?-?\\$(?:\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.\\d+)?\\)?';
+  function findYearFigPair(text){
+    var re = new RegExp('(' + YEAR_TOK + '(?:\\s*,\\s*' + YEAR_TOK + '|\\s+' + YEAR_TOK + '){2,})\\s+(' + FIG_TOK + '(?:\\s*,\\s*' + FIG_TOK + '){2,})', 'g');
+    var m;
+    while((m = re.exec(text))){
+      var years = m[1].split(/[\s,]+/).filter(Boolean);
+      var figs = m[2].match(new RegExp(FIG_TOK, 'g')) || [];
+      if(years.length !== figs.length) continue;
+      if(years.length < 3 || years.length > 10) continue;
+      var rows = years.map(function(y, i){ return [{th: 1, t: y}, {t: figs[i]}]; });
+      return {start: m.index, end: m.index + m[0].length, table: buildTable(['Year', measureName(text.slice(0, m.index))], rows)};
+    }
+    return null;
+  }
+  /* The same pairing when the stem's line breaks survived as separate
+     paragraphs: a run of year-only paragraphs (20X5 / 20X4 / ...)
+     followed by the same number of figure-only paragraphs ($125,000 /
+     $147,000 / ...). The last figure paragraph may carry the prose
+     that follows the lists — it stays, verbatim, as a paragraph after
+     the table. */
+  function convertParaLists(qb){
+    var YEAR_P = /^(20X\d|20\d\d|19\d\d|Year \d+)$/;
+    var FIG_P = /^\(?-?\$[\d,]+(?:\.\d+)?\)?$/;
+    var kids = Array.prototype.slice.call(qb.querySelectorAll('p'));
+    var i = 0;
+    while(i < kids.length){
+      if(!YEAR_P.test(trim(kids[i].textContent || ''))){ i++; continue; }
+      var years = [], j = i;
+      while(j < kids.length && YEAR_P.test(trim(kids[j].textContent || ''))){
+        years.push(trim(kids[j].textContent)); j++;
+      }
+      if(years.length < 3){ i = j; continue; }
+      var figs = [], trail = '', k = j;
+      while(k < kids.length && figs.length < years.length){
+        var ft = trim(kids[k].textContent || '');
+        if(FIG_P.test(ft)){ figs.push(ft); k++; continue; }
+        if(figs.length === years.length - 1){
+          var mm = /^(\(?-?\$[\d,]+(?:\.\d+)?\)?)\s+(\S[\s\S]*)$/.exec(ft);
+          if(mm){ figs.push(mm[1]); trail = mm[2]; k++; }
+        }
+        break;
+      }
+      if(figs.length !== years.length){ i = j; continue; }
+      var leadText = i > 0 ? (kids[i - 1].textContent || '') : '';
+      var rows = years.map(function(y, n){ return [{th: 1, t: y}, {t: figs[n]}]; });
+      var tbl = buildTable(['Year', measureName(leadText)], rows);
+      kids[i].parentNode.insertBefore(tbl, kids[i]);
+      for(var d = i; d < k; d++){
+        if(kids[d].parentNode) kids[d].parentNode.removeChild(kids[d]);
+      }
+      if(trail) tbl.parentNode.insertBefore(pEl(trail), tbl.nextSibling);
+      kids = Array.prototype.slice.call(qb.querySelectorAll('p'));
+      i = 0;
+    }
+  }
+
+  /* ---------------- segment pipeline ---------------- */
+  function processSegments(text){
+    var nodes = [], converted = false, rest = text;
+    while(rest.length){
+      var cands = [];
+      var c;
+      c = findYearFigPair(rest); if(c) cands.push({prio: 0, r: c});
+      c = parsePairRegion(rest); if(c) cands.push({prio: 1, r: c});
+      c = parseAgingRegion(rest); if(c) cands.push({prio: 2, r: c});
+      c = parseEventRegion(rest); if(c) cands.push({prio: 3, r: c});
+      c = findYearBlock(rest); if(c) cands.push({prio: 4, r: c});
+      c = parseListRegion(rest); if(c) cands.push({prio: 5, r: c});
+      c = findMonthRun(rest); if(c) cands.push({prio: 6, r: c});
+      if(!cands.length) break;
+      cands.sort(function(x, y){ return (x.r.start - y.r.start) || (x.prio - y.prio); });
+      var pick = cands[0].r;
+      var beforeText = trim(rest.slice(0, pick.start));
+      if(beforeText) nodes.push(pEl(beforeText));
+      nodes.push(pick.table);
+      converted = true;
+      var endAt = pick.end;
+      /* a '.' right after the converted block is the sentence's own
+         full stop — consume it like the other list punctuation */
+      if(rest.charAt(endAt) === '.' && (endAt + 1 >= rest.length || rest.charAt(endAt + 1) === ' ')) endAt++;
+      rest = trim(rest.slice(endAt).replace(/^[\s;,]+/, ''));
+    }
+    if(rest.length) nodes.push(pEl(rest));
+    return converted ? nodes : null;
+  }
+  function processText(text){
+    if(!text || text.length < 50) return null;
+    var g = null;
+    try{ g = parseGroups(text); }catch(e){ g = null; }
+    if(g) return g;
+    return processSegments(text);
+  }
+
+  /* ---------------- DOM pass ---------------- */
+  function convertQbody(qb){
+    if(qb.getAttribute('data-datarun') === '1') return;
+    qb.setAttribute('data-datarun', '1');
+    try{ convertParaLists(qb); }catch(e){}
+    var paras = qb.querySelectorAll('p');
+    for(var i = 0; i < paras.length; i++){
+      var p = paras[i];
+      if(!p.parentNode || p.querySelector('table')) continue;
+      var nodes = null;
+      try{ nodes = processText(p.textContent || ''); }catch(e){ nodes = null; }
+      if(!nodes || !nodes.length) continue;
+      var frag = document.createDocumentFragment();
+      nodes.forEach(function(n){ frag.appendChild(n); });
+      p.parentNode.replaceChild(frag, p);
+    }
+  }
+  function processAll(){
+    var qbs = document.querySelectorAll('.qbody');
+    for(var i = 0; i < qbs.length; i++){
+      try{ convertQbody(qbs[i]); }catch(e){}
+    }
+  }
+  if(window.MutationObserver && document.body){
+    new MutationObserver(processAll).observe(document.body, {childList: true, subtree: true});
+  }
+  processAll();
+})();
+
+</script>
+<script>
+(function(){
+  "use strict";
+  /* ---------- Quick 10 (2026-11-29) ----------
+     The small card in the top bar — graduation-cap tile + "Exam
+     Ready? Click to prove it" — starts a Quick 10 test: 10 questions
+     picked at random from the bank's Toughest-flagged questions,
+     skipping any already answered correctly on this device (the
+     no-repeat rule; if fewer than 10 fresh ones remain, the rest are
+     filled from the already-correct toughest so a Quick 10 always
+     has 10). Tapping anywhere on the card starts it.
+     Before the test opens, a loading screen waits a full 8 seconds:
+     a countdown in the corner starts at 0:08 and ticks down (if the
+     questions are somehow still loading when it would reach zero,
+     it bumps back up instead of hitting zero), a "Sections loaded:
+     N of 6" line rises, and a pixel Dino runs along a track and
+     jumps over the black-and-white "ima" letters.
+     A perfect 10 out of 10 gets the full celebration: party-popper
+     confetti bursts three times over ~4 seconds (bottom-left,
+     bottom-right, bottom-centre), a Congratulations card, and the
+     page flashing between light and dark twice at half speed before
+     the user's own theme is restored. */
+
+  var css = [
+    /* the Quick 10 card in the top bar */
+    '.dash-quick10{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:4px 12px 4px 4px;cursor:pointer;color:var(--ink);font-family:inherit;text-align:left}',
+    '.dash-quick10:hover{background:var(--accent-soft)}',
+    '.dash-quick10 .dash-logo-mark{width:34px;height:34px;border-radius:9px}',
+    '.dash-quick10 .dash-logo-mark svg{width:20px;height:20px}',
+    '.dash-quick10-text{font-size:13.5px;font-weight:650;line-height:1.2;white-space:nowrap}',
+    '@media(max-width:640px){.dash-quick10-text{font-size:11.5px;white-space:normal;max-width:104px}}',
+    /* loading screen */
+    '.q10-load{position:fixed;inset:0;z-index:2900;background:rgba(5,9,16,.74);display:flex;align-items:center;justify-content:center;padding:18px}',
+    '.q10-load-card{background:#131c2c;color:#e8eefb;border:1px solid #2c3a55;border-radius:16px;padding:22px 22px 14px;max-width:400px;width:100%;box-shadow:0 24px 60px rgba(0,0,0,.5)}',
+    '.q10-load-title{font-size:17px;font-weight:700;text-align:center}',
+    '.q10-track{position:relative;height:78px;margin-top:10px;overflow:hidden}',
+    '.q10-ground{position:absolute;left:0;right:0;bottom:12px;border-top:2px dashed #54678a}',
+    '.q10-ima{position:absolute;bottom:14px;left:57%;background:#fff;color:#000;font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:19px;line-height:1;padding:2px 8px 4px;border-radius:4px}',
+    '.q10-dino{position:absolute;bottom:14px;left:2%;width:42px;height:46px;animation:q10run 3.2s linear infinite}',
+    '.q10-dino svg{display:block;width:100%;height:100%;animation:q10jump 3.2s linear infinite}',
+    '@keyframes q10run{0%{left:2%}100%{left:84%}}',
+    '@keyframes q10jump{0%,50%{transform:translateY(0)}63%{transform:translateY(-30px)}76%,100%{transform:translateY(0)}}',
+    '.q10-load-row{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:14px;color:#b9c7e2}',
+    '.q10-spinner{width:16px;height:16px;flex:none;border-radius:50%;border:2px solid #3a4f78;border-top-color:#e8eefb;animation:q10spin .8s linear infinite}',
+    '@keyframes q10spin{to{transform:rotate(360deg)}}',
+    '.q10-count{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:700;color:#e8eefb}',
+    /* celebration */
+    '.q10-confetti{position:fixed;inset:0;z-index:3000;pointer-events:none;overflow:hidden}',
+    '.q10-confetti-piece{position:absolute;width:8px;height:12px;border-radius:2px;opacity:0}',
+    '.q10-congrats{position:fixed;inset:0;z-index:3100;background:rgba(5,9,16,.55);display:flex;align-items:center;justify-content:center;padding:18px}',
+    '.q10-congrats-card{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:26px 24px;max-width:380px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.45)}',
+    '.q10-congrats-emoji{font-size:44px;line-height:1}',
+    '.q10-congrats-card h2{margin:10px 0 8px;font-size:22px}',
+    '.q10-congrats-card p{margin:0 0 16px;color:var(--muted);font-size:15px;line-height:1.5}',
+    '.q10-flashfx *{transition:background-color .45s ease,color .45s ease,border-color .45s ease!important}',
+    '@media (prefers-reduced-motion: reduce){.q10-dino,.q10-dino svg,.q10-spinner{animation:none!important}}'
+  ].join('\n');
+  var st = document.createElement('style');
+  st.setAttribute('data-quick10', '1');
+  st.textContent = css;
+  document.head.appendChild(st);
+
+  var REDUCED = false;
+  try{ REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){}
+
+  /* ---------------- the Dino (pixel T-rex, drawn from a map) ---------------- */
+  var DINO_MAP = [
+    '......######........',
+    '.....########.......',
+    '.....##o#####.......',
+    '.....########.......',
+    '.....#####..........',
+    '.....##.............',
+    '.....###............',
+    '#....####...........',
+    '##...#####..........',
+    '###..#####..........',
+    '###########.........',
+    '.##########.........',
+    '..#########.........',
+    '...#######..........',
+    '....##.##...........',
+    '....##..##..........',
+    '....##...##.........',
+    '....#.....#.........',
+    '....#.....#.........',
+    '...##.....##........',
+    '...#.......#.........',
+    '...#.......#.........'
+  ];
+  function dinoSVG(){
+    var rects = '', W = 0;
+    DINO_MAP.forEach(function(row, y){
+      W = Math.max(W, row.length);
+      var x = 0;
+      while(x < row.length){
+        var ch = row.charAt(x);
+        if(ch === '#' || ch === 'o'){
+          var x0 = x;
+          while(x < row.length && row.charAt(x) === ch) x++;
+          rects += '<rect x="' + x0 + '" y="' + y + '" width="' + (x - x0) + '" height="1" fill="' + (ch === 'o' ? '#131c2c' : '#dfe7f5') + '"/>';
+        } else x++;
+      }
+    });
+    return '<svg viewBox="0 0 ' + W + ' ' + DINO_MAP.length + '" aria-hidden="true">' + rects + '</svg>';
+  }
+
+  /* ---------------- picking the 10 ---------------- */
+  function shuffleArr(a){
+    a = a.slice();
+    for(var i = a.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function toughestPool(){
+    var pool = [];
+    try{
+      if(typeof QPARTS !== 'undefined' && QPARTS){
+        ['A','B','C','D','E','F'].forEach(function(s){
+          (QPARTS[s] || []).forEach(function(q){ if(q.toughest) pool.push(q); });
+        });
+      }
+    }catch(e){}
+    if(!pool.length && typeof window.__DQ === 'function'){
+      ['A','B','C','D','E','F'].forEach(function(s){
+        try{ (window.__DQ(s) || []).forEach(function(q){ if(q.toughest) pool.push(q); }); }catch(e){}
+      });
+    }
+    return pool;
+  }
+  function pickQuick10(){
+    var qstat = {};
+    try{ qstat = (typeof store !== 'undefined' && store && store.qstat) || {}; }catch(e){}
+    var pool = toughestPool();
+    var fresh = pool.filter(function(q){
+      var s = qstat[q.id];
+      return !(s && s.correct > 0);
+    });
+    var picked = shuffleArr(fresh).slice(0, 10);
+    if(picked.length < 10){
+      var rest = pool.filter(function(q){ return picked.indexOf(q) === -1; });
+      picked = picked.concat(shuffleArr(rest).slice(0, 10 - picked.length));
+    }
+    return shuffleArr(picked).map(function(q){ return q.id; });
+  }
+  /* Start the test with the app's own session shape (practice mode,
+     no time limit) — the same fields startTest itself sets. */
+  function startQuick(ids){
+    sess = {
+      ids: ids, mode: 'practice', mins: 0, label: 'Quick 10',
+      answers: ids.map(function(){ return null; }),
+      checked: ids.map(function(){ return false; }),
+      flagged: ids.map(function(){ return false; }),
+      struck: ids.map(function(){ return []; }),
+      cur: 0, done: false, startedAt: Date.now(), deadline: null,
+      qTimes: ids.map(function(){ return 0; }),
+      qShownAt: Date.now(), lastCur: 0
+    };
+    saveSession();
+    view = 'test';
+    setTabs();
+    renderTest();
+  }
+
+  /* ---------------- loading screen ---------------- */
+  var loading = false;
+  function buildOverlay(){
+    var ov = document.createElement('div');
+    ov.className = 'q10-load';
+    ov.id = 'q10Load';
+    ov.innerHTML =
+      '<div class="q10-load-card">'
+      + '<div class="q10-load-title">Opening your Quick 10 test</div>'
+      + '<div class="q10-track"><div class="q10-ima">ima</div><div class="q10-dino">' + dinoSVG() + '</div><div class="q10-ground"></div></div>'
+      + '<div class="q10-load-row"><span class="q10-spinner" aria-hidden="true"></span><span id="q10LoadMsg">Sections loaded: 0 of 6</span><span class="q10-count" id="q10Count">0:08</span></div>'
+      + '</div>';
+    return ov;
+  }
+  function startQuickFlow(){
+    if(loading) return;
+    loading = true;
+    var overlay = buildOverlay();
+    document.body.appendChild(overlay);
+    var countEl = overlay.querySelector('#q10Count');
+    var msgEl = overlay.querySelector('#q10LoadMsg');
+    var ready = false, ids = null;
+    var t0 = Date.now(), maxLoaded = 0;
+    setTimeout(function(){
+      try{
+        ensureAllQ(function(){
+          try{ ids = pickQuick10(); }catch(e){ ids = null; }
+          ready = true;
+        });
+      }catch(e){ ready = true; }
+    }, 40);
+    var iv = setInterval(function(){
+      var el = (Date.now() - t0) / 1000;
+      if(el >= 8 && ready && ids && ids.length){
+        clearInterval(iv);
+        if(overlay.parentNode) overlay.parentNode.removeChild(overlay);
+        loading = false;
+        startQuick(ids);
+        return;
+      }
+      if(el > 30 && !ids){
+        /* failsafe: pick directly so the screen never sticks */
+        try{ ids = pickQuick10(); }catch(e){}
+        if(ids && ids.length) ready = true;
+      }
+      var remain = 8 - Math.floor(el);
+      if(remain < 1){
+        if(!ready){ t0 = Date.now() - 3000; remain = 5; el = 3; }
+        else remain = 1;
+      }
+      if(countEl) countEl.textContent = '0:0' + Math.max(1, Math.min(8, remain));
+      var loaded = Math.min(6, Math.floor(el * 6 / 8) + (el > 0.2 ? 1 : 0));
+      if(!ready) loaded = Math.min(5, loaded);
+      if(loaded > maxLoaded) maxLoaded = loaded;
+      if(msgEl) msgEl.textContent = 'Sections loaded: ' + maxLoaded + ' of 6';
+    }, 200);
+  }
+  document.addEventListener('click', function(e){
+    var t = e.target && e.target.closest ? e.target.closest('#dashQuick10') : null;
+    if(t){ e.preventDefault(); startQuickFlow(); }
+  });
+
+  /* ---------------- perfect-score celebration ---------------- */
+  var COLORS = ['#f94144','#f3722c','#f9c74f','#90be6d','#43aa8b','#577ad7','#b565d8'];
+  function burst(layer, xPct, delay){
+    setTimeout(function(){
+      for(var i = 0; i < 36; i++){
+        var p = document.createElement('div');
+        p.className = 'q10-confetti-piece';
+        p.style.background = COLORS[i % COLORS.length];
+        p.style.left = xPct + '%';
+        p.style.bottom = '0px';
+        layer.appendChild(p);
+        (function(p){
+          var dx = (Math.random() * 2 - 1) * (120 + Math.random() * 160);
+          var up = 260 + Math.random() * 300;
+          var rot = (Math.random() * 2 - 1) * 540;
+          if(p.animate && !REDUCED){
+            var an = p.animate([
+              {transform: 'translate(0,0) rotate(0deg)', opacity: 1},
+              {transform: 'translate(' + (dx * 0.7) + 'px,' + (-up) + 'px) rotate(' + (rot * 0.6) + 'deg)', opacity: 1, offset: 0.55},
+              {transform: 'translate(' + dx + 'px, 30px) rotate(' + rot + 'deg)', opacity: 0}
+            ], {duration: 1500 + Math.random() * 700, easing: 'cubic-bezier(.17,.67,.35,1)'});
+            an.onfinish = function(){ p.remove(); };
+          } else {
+            setTimeout(function(){ p.remove(); }, 400);
+          }
+        })(p);
+      }
+    }, delay);
+  }
+  function confettiBursts(){
+    var layer = document.createElement('div');
+    layer.className = 'q10-confetti';
+    document.body.appendChild(layer);
+    burst(layer, 6, 0);       /* bottom-left */
+    burst(layer, 94, 1300);   /* bottom-right */
+    burst(layer, 50, 2600);   /* bottom-centre */
+    setTimeout(function(){ if(layer.parentNode) layer.parentNode.removeChild(layer); }, 4600);
+  }
+  function flashTheme(){
+    if(REDUCED) return;
+    var root = document.documentElement;
+    var origAttr = root.getAttribute('data-theme');
+    var orig = origAttr || 'light';
+    var other = orig === 'dark' ? 'light' : 'dark';
+    var seq = [other, orig, other, orig];
+    root.classList.add('q10-flashfx');
+    var i = 0;
+    var iv = setInterval(function(){
+      if(i < seq.length){ root.setAttribute('data-theme', seq[i]); i++; }
+      else {
+        clearInterval(iv);
+        if(origAttr === null) root.removeAttribute('data-theme');
+        else root.setAttribute('data-theme', origAttr);
+        root.classList.remove('q10-flashfx');
+      }
+    }, 500);
+  }
+  function showCongrats(){
+    if(document.getElementById('q10Congrats')) return;
+    var ov = document.createElement('div');
+    ov.className = 'q10-congrats';
+    ov.id = 'q10Congrats';
+    ov.innerHTML =
+      '<div class="q10-congrats-card">'
+      + '<div class="q10-congrats-emoji" aria-hidden="true">🏆</div>'
+      + '<h2>Congratulations!</h2>'
+      + '<p>You answered all 10 of the toughest questions correctly &mdash; a perfect Quick 10. Revision clearly done. You are exam-ready.</p>'
+      + '<button type="button" class="btn primary" id="q10CongratsBtn">Keep going</button>'
+      + '</div>';
+    document.body.appendChild(ov);
+    function close(){ if(ov.parentNode) ov.parentNode.removeChild(ov); }
+    ov.querySelector('#q10CongratsBtn').addEventListener('click', close);
+    ov.addEventListener('click', function(e){ if(e.target === ov) close(); });
+  }
+  var celebratedFor = 0;
+  function checkCelebrate(){
+    var r = null;
+    try{ r = window._lastResult; }catch(e){}
+    if(!r || !r.sess || r.sess.label !== 'Quick 10' || r.pct !== 100) return;
+    if(celebratedFor === r.sess.startedAt) return;
+    if(!document.querySelector('#app .score')) return;
+    celebratedFor = r.sess.startedAt;
+    confettiBursts();
+    flashTheme();
+    showCongrats();
+  }
+  var appEl = document.getElementById('app');
+  if(window.MutationObserver && appEl){
+    new MutationObserver(checkCelebrate).observe(appEl, {childList: true, subtree: true});
+  }
+})();
+
+</script>
+<script>
+(function(){
+  "use strict";
+  /* ---------- Set it up layout — identical to Part 2 (2026-11-29) ----------
+     Part 1's setup card used to stack differently from Part 2: Number of
+     questions and Mode shared the top grid, then Timer sat in a second
+     grid below Mode — that extra full-width Timer row pushed Order and
+     the Start test button below the fold on a phone.
+     This patch rebuilds the rendered card to match Part 2 exactly:
+       top row:  Number of questions | Timer (side by side, two columns
+                 at every width, phones included)
+       then:     Mode (full width)
+       then:     Order
+       then:     the Start test row — visible on the first screen.
+     The app source is integrity-checked, so — like the other fixes on
+     this page — this patch works on the rendered DOM only: it moves the
+     card's own existing cells (same inputs, same ids, same handlers)
+     into the new order and changes nothing else. */
+  var css = [
+    '.card[data-layout-p2="1"] .setup-top{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px;align-items:start}',
+    '.card[data-layout-p2="1"] .setup-num{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px}',
+    '.card[data-layout-p2="1"] .setup-num label.field{flex:0 0 100%}',
+    '.card[data-layout-p2="1"] .setup-num input[type=number]{flex:1 1 80px;width:auto;min-width:0;box-sizing:border-box}',
+    '.card[data-layout-p2="1"] .setup-timer input[type=number]{width:100%;box-sizing:border-box}',
+    '.card[data-layout-p2="1"] .setup-block{margin-top:14px}',
+    '.card[data-layout-p2="1"] .setup-block .seg{display:flex;width:100%;box-sizing:border-box}',
+    '.card[data-layout-p2="1"] .setup-block .seg button{flex:1 1 0}'
+  ].join('\n');
+  var st = document.createElement('style');
+  st.setAttribute('data-setup-layout', '1');
+  st.textContent = css;
+  document.head.appendChild(st);
+
+  var appEl = document.getElementById('app');
+  if(!appEl) return;
+
+  /* The Dashboard patch moves the setup card out of #app into the
+     dashboard home, and its observer runs first — so this patch looks
+     at the whole document, not just #app, or the card is already gone
+     from #app by the time this runs. */
+  function layoutSetup(){
+    var startBtn = document.querySelector('#startBtn');
+    if(!startBtn || !startBtn.closest) return;
+    var card = startBtn.closest('.card');
+    if(!card || card.getAttribute('data-layout-p2') === '1') return;
+    var cnt = card.querySelector('#cnt');
+    var mins = card.querySelector('#mins');
+    var modeSeg = card.querySelector('#modeSeg');
+    var shuf = card.querySelector('#shuf');
+    if(!cnt || !mins || !modeSeg || !shuf) return;
+    var numCell = cnt.parentNode;
+    var timerCell = mins.parentNode;
+    var modeCell = modeSeg.parentNode;
+    var chip = shuf.closest ? shuf.closest('.chip') : null;
+    var orderCell = chip ? chip.parentNode : null;
+    if(!numCell || !timerCell || !modeCell || !orderCell) return;
+    var startRow = startBtn.closest('.row') || startBtn.parentNode;
+    if(!startRow || startRow.parentNode !== card) return;
+    var gridA = numCell.parentNode;
+    var gridB = timerCell.parentNode;
+    card.setAttribute('data-layout-p2', '1');
+    numCell.classList.add('setup-num');
+    timerCell.classList.add('setup-timer');
+    modeCell.classList.add('setup-block');
+    orderCell.classList.add('setup-block');
+    var top = document.createElement('div');
+    top.className = 'setup-top';
+    top.appendChild(numCell);
+    top.appendChild(timerCell);
+    card.insertBefore(top, startRow);
+    card.insertBefore(modeCell, startRow);
+    card.insertBefore(orderCell, startRow);
+    if(gridA && gridA.parentNode && !gridA.children.length) gridA.parentNode.removeChild(gridA);
+    if(gridB && gridB.parentNode && !gridB.children.length) gridB.parentNode.removeChild(gridB);
+  }
+
+  if(window.MutationObserver){
+    new MutationObserver(layoutSetup).observe(document.body, {childList: true, subtree: true});
+  }
+  layoutSetup();
+  setTimeout(layoutSetup, 600);
+  setTimeout(layoutSetup, 1800);
+})();
+</script>
+<script>
+(function(){
+  "use strict";
+  /* ---------- Start test Dino — only when loading is slow (2026-11-29) ----------
+     The regular Start test button gets the same Dino game loading
+     screen as Quick 10, but ONLY as a slow-loading fallback: a normal
+     start shows nothing and the test opens straight away, exactly as
+     before. If the questions are still loading 700ms after the tap
+     (the app disables the Start button while it loads them and the
+     test screen has not appeared), the Dino screen fades in and stays
+     until the test screen renders — or the button comes back, on the
+     error path — with a 25-second failsafe so it can never stick.
+     Quick 10 keeps its own fixed 8-second screen; this changes
+     nothing about it.
+     Also here: a collapsed section's unit list is fully hidden
+     (display:none) instead of only faded to opacity 0, so its
+     checkboxes are not rendered at all while collapsed — they appear
+     the moment the section is expanded, as before. */
+  var css = [
+    '.stl-load{position:fixed;inset:0;z-index:2900;background:rgba(5,9,16,.74);display:flex;align-items:center;justify-content:center;padding:18px}',
+    '.stl-load-card{background:#131c2c;color:#e8eefb;border:1px solid #2c3a55;border-radius:16px;padding:22px 22px 14px;max-width:400px;width:100%;box-shadow:0 24px 60px rgba(0,0,0,.5)}',
+    '.stl-load-title{font-size:17px;font-weight:700;text-align:center}',
+    '.stl-track{position:relative;height:78px;margin-top:10px;overflow:hidden}',
+    '.stl-ground{position:absolute;left:0;right:0;bottom:12px;border-top:2px dashed #54678a}',
+    '.stl-ima{position:absolute;bottom:14px;left:57%;background:#fff;color:#000;font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:19px;line-height:1;padding:2px 8px 4px;border-radius:4px}',
+    '.stl-dino{position:absolute;bottom:14px;left:2%;width:42px;height:46px;animation:stlrun 3.2s linear infinite}',
+    '.stl-dino svg{display:block;width:100%;height:100%;animation:stljump 3.2s linear infinite}',
+    '@keyframes stlrun{0%{left:2%}100%{left:84%}}',
+    '@keyframes stljump{0%,50%{transform:translateY(0)}63%{transform:translateY(-30px)}76%,100%{transform:translateY(0)}}',
+    '.stl-load-row{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:14px;color:#b9c7e2}',
+    '.stl-spinner{width:16px;height:16px;flex:none;border-radius:50%;border:2px solid #3a4f78;border-top-color:#e8eefb;animation:stlspin .8s linear infinite}',
+    '@keyframes stlspin{to{transform:rotate(360deg)}}',
+    '@media (prefers-reduced-motion: reduce){.stl-dino,.stl-dino svg,.stl-spinner{animation:none!important}}',
+    '#app .tree details.ux-sec:not(.ux-open) .sub{display:none}',
+    '#dashHome .tree details.ux-sec:not(.ux-open) .sub{display:none}'
+  ].join('\n');
+  var st = document.createElement('style');
+  st.setAttribute('data-startload', '1');
+  st.textContent = css;
+  document.head.appendChild(st);
+
+  var DINO_MAP = [
+    '......######........',
+    '.....########.......',
+    '.....##o#####.......',
+    '.....########.......',
+    '.....#####..........',
+    '.....##.............',
+    '.....###............',
+    '#....####...........',
+    '##...#####..........',
+    '###..#####..........',
+    '###########.........',
+    '.##########.........',
+    '..#########.........',
+    '...#######..........',
+    '....##.##...........',
+    '....##..##..........',
+    '....##...##.........',
+    '....#.....#.........',
+    '....#.....#.........',
+    '...##.....##........',
+    '...#.......#.........',
+    '...#.......#.........'
+  ];
+  function dinoSVG(){
+    var rects = '', W = 0;
+    DINO_MAP.forEach(function(row, y){
+      W = Math.max(W, row.length);
+      var x = 0;
+      while(x < row.length){
+        var ch = row.charAt(x);
+        if(ch === '#' || ch === 'o'){
+          var x0 = x;
+          while(x < row.length && row.charAt(x) === ch) x++;
+          rects += '<rect x="' + x0 + '" y="' + y + '" width="' + (x - x0) + '" height="1" fill="' + (ch === 'o' ? '#131c2c' : '#dfe7f5') + '"/>';
+        } else x++;
+      }
+    });
+    return '<svg viewBox="0 0 ' + W + ' ' + DINO_MAP.length + '" aria-hidden="true">' + rects + '</svg>';
+  }
+
+  var SHOW_AFTER = 700;
+  var pending = false, overlay = null, shownAt = 0, msgIv = null;
+
+  function testOpen(){ return !!document.querySelector('.testbar'); }
+  function showOverlay(){
+    if(overlay) return;
+    shownAt = Date.now();
+    overlay = document.createElement('div');
+    overlay.className = 'stl-load';
+    overlay.id = 'stlLoad';
+    overlay.innerHTML =
+      '<div class="stl-load-card">'
+      + '<div class="stl-load-title">Opening your test</div>'
+      + '<div class="stl-track"><div class="stl-ima">ima</div><div class="stl-dino">' + dinoSVG() + '</div><div class="stl-ground"></div></div>'
+      + '<div class="stl-load-row"><span class="stl-spinner" aria-hidden="true"></span><span id="stlMsg">Loading questions&hellip;</span></div>'
+      + '</div>';
+    document.body.appendChild(overlay);
+    var msgEl = overlay.querySelector('#stlMsg');
+    var loaded = 0;
+    msgIv = setInterval(function(){
+      if(!overlay) return;
+      loaded = Math.min(6, loaded + 1);
+      if(msgEl) msgEl.textContent = loaded < 6 ? ('Sections loaded: ' + loaded + ' of 6') : 'Loading questions\u2026';
+    }, 600);
+  }
+  function hideOverlay(){
+    pending = false;
+    if(msgIv){ clearInterval(msgIv); msgIv = null; }
+    if(overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
+    overlay = null;
+  }
+
+  /* A genuine start only: a unit must be picked (otherwise the
+     alert / scroll-to-sections handlers own the click) and the app
+     must not already be loading. This listener never blocks the
+     click — the app's own start handler runs as usual; the screen
+     appears only if that loading turns out to be slow. */
+  document.addEventListener('click', function(e){
+    var t = e.target && e.target.closest ? e.target.closest('#startBtn') : null;
+    if(!t || t.disabled) return;
+    if(!document.querySelector('.unitBox:checked')) return;
+    pending = true;
+    setTimeout(function(){
+      if(!pending || overlay) return;
+      if(testOpen()){ pending = false; return; }
+      var b = document.getElementById('startBtn');
+      if(!b || b.disabled) showOverlay();
+      else pending = false;
+    }, SHOW_AFTER);
+  }, true);
+
+  if(window.MutationObserver && document.body){
+    new MutationObserver(function(){
+      if(testOpen()){ if(overlay) hideOverlay(); pending = false; return; }
+      if(!overlay) return;
+      var b = document.getElementById('startBtn');
+      if(b && !b.disabled) hideOverlay();
+      if(!b && !document.querySelector('#tree')) hideOverlay();
+      if(Date.now() - shownAt > 25000) hideOverlay();
+    }).observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'class']});
+  }
+  setInterval(function(){
+    if(overlay && Date.now() - shownAt > 25000) hideOverlay();
+  }, 1000);
+})();
+</script>
+<script>
+(function(){
+  "use strict";
+  /* ---------- Blinking caret + Dino runner upgrade (2026-11-29) ----------
+     1) Blinking keyboard cursor "|" next to the number inputs, same
+        as Part 2: the Number of questions box in "1 · Set it up"
+        (#cnt) and the Mock exam count box (#dashMockCnt) — it marks
+        the field as editable and ready for typing.
+     2) The Dino loading screens (Quick 10's, and the slow-loading
+        Start test screen that copies it) get Part 2's script-driven
+        runner: "ima" logos stream past in a repeating road, air,
+        road, air pattern, and the Dino's jump is timed from the next
+        logo's ACTUAL position — a flat-topped arc, higher over an
+        airborne logo — so it clears every "ima" without touching it
+        (the old CSS-keyframe jump crossed the letters).
+     3) The "Sections loaded" progress gets its loading animation: a
+        bar under the row whose fill follows the count, a sheen
+        sweeping the bar, an animated ellipsis, and a pop each time
+        the count steps up. */
+  var css = [
+    '.blink-caret{display:inline-block;margin-left:3px;font-weight:700;color:var(--accent,#5b8def);line-height:1;animation:caretBlink 1.05s steps(1) infinite}',
+    '@keyframes caretBlink{0%,55%{opacity:1}56%,100%{opacity:0}}',
+    '@media (prefers-reduced-motion: reduce){.blink-caret{animation:none}}',
+    /* script-driven Dino runner */
+    '.dino2-track{height:134px!important}',
+    '.dino2-dino{position:absolute;left:26px;bottom:12px;width:42px;height:40px;will-change:transform}',
+    '.dino2-dino svg{display:block;width:100%;height:100%}',
+    '.dino2-logo{position:absolute;background:#fff;color:#000;font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:16px;line-height:1;padding:2px 7px 3px;border-radius:4px;white-space:nowrap;will-change:left}',
+    /* Sections loaded: bar + sheen + ellipsis + pop */
+    '.dino2-bar{position:relative;height:6px;border-radius:999px;background:#2c3a55;margin-top:10px;overflow:hidden}',
+    '.dino2-bar i{display:block;height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#5b8def,#7db0ff);transition:width .45s ease}',
+    '.dino2-bar::after{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;background:linear-gradient(115deg,transparent,rgba(255,255,255,.5),transparent);transform:translateX(-110%);animation:dino2sheen 1.6s ease-in-out infinite}',
+    '@keyframes dino2sheen{to{transform:translateX(320%)}}',
+    '.dino2-dots::after{content:"";animation:dino2dots 1.2s steps(1) infinite}',
+    '@keyframes dino2dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}',
+    '.dino2-pop{display:inline-block;animation:dino2pop .35s ease}',
+    '@keyframes dino2pop{0%{transform:scale(1)}40%{transform:scale(1.16)}100%{transform:scale(1)}}',
+    '@media (prefers-reduced-motion: reduce){.dino2-bar::after,.dino2-dots::after,.dino2-pop{animation:none!important}}'
+  ].join('\n');
+  var st = document.createElement('style');
+  st.setAttribute('data-dino2', '1');
+  st.textContent = css;
+  document.head.appendChild(st);
+
+  var REDUCED = false;
+  try{ REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){}
+
+  /* ---------------- 1) blinking carets ---------------- */
+  function addCaret(input){
+    if(!input || !input.parentNode) return;
+    var n = input.nextSibling;
+    while(n && n.nodeType === 3 && !/\S/.test(n.textContent)) n = n.nextSibling;
+    if(n && n.classList && n.classList.contains('blink-caret')) return;
+    if(input.parentNode.querySelector && input.parentNode.querySelector(':scope > .blink-caret')) return;
+    var c = document.createElement('span');
+    c.className = 'blink-caret';
+    c.setAttribute('aria-hidden', 'true');
+    c.textContent = '|';
+    input.parentNode.insertBefore(c, input.nextSibling);
+  }
+  function addCarets(){
+    addCaret(document.getElementById('cnt'));
+    addCaret(document.getElementById('dashMockCnt'));
+  }
+
+  /* ---------------- 2) + 3) Dino runner + Sections loaded ---------------- */
+  var GROUND = 12, DINO_W = 42, LOGO_H = 23, AIR_LIFT = 30;
+  var LIFT_ROAD = LOGO_H + 15;              /* feet lift that clears a road logo */
+  var LIFT_AIR = AIR_LIFT + LOGO_H + 19;    /* higher: clears the airborne logo */
+  var SPEED = 150;                          /* px per second */
+  function enhanceOverlay(ov){
+    if(!ov || ov.getAttribute('data-dino2') === '1') return;
+    var track = ov.querySelector('.q10-track, .stl-track');
+    var msg = ov.querySelector('#q10LoadMsg, #stlMsg');
+    if(!track) return;
+    ov.setAttribute('data-dino2', '1');
+    var oldDino = track.querySelector('.q10-dino, .stl-dino');
+    var sprite = oldDino ? oldDino.innerHTML : '';
+    track.innerHTML = '';
+    track.classList.add('dino2-track');
+    var ground = document.createElement('div');
+    ground.className = track.classList.contains('stl-track') ? 'stl-ground' : 'q10-ground';
+    track.appendChild(ground);
+    var dino = document.createElement('div');
+    dino.className = 'dino2-dino';
+    dino.innerHTML = sprite;
+    track.appendChild(dino);
+
+    /* Sections loaded bar + ellipsis (the pop is applied on change) */
+    var bar = null, barFill = null, lastN = -1;
+    if(msg){
+      var dots = document.createElement('span');
+      dots.className = 'dino2-dots';
+      dots.setAttribute('aria-hidden', 'true');
+      msg.parentNode.insertBefore(dots, msg.nextSibling);
+      bar = document.createElement('div');
+      bar.className = 'dino2-bar';
+      barFill = document.createElement('i');
+      bar.appendChild(barFill);
+      var row = msg.closest ? (msg.closest('.q10-load-row') || msg.closest('.stl-load-row')) : null;
+      var anchor = row || msg.parentNode;
+      anchor.parentNode.insertBefore(bar, anchor.nextSibling);
+    }
+    var poll = setInterval(function(){
+      if(!ov.isConnected){ clearInterval(poll); return; }
+      if(!msg || !barFill) return;
+      var m = /(\d+)\s+of\s+(\d+)/.exec(msg.textContent || '');
+      if(!m) return;
+      var n = parseInt(m[1], 10), tot = parseInt(m[2], 10) || 6;
+      barFill.style.width = Math.round(n / tot * 100) + '%';
+      if(lastN !== -1 && n !== lastN && !REDUCED){
+        msg.classList.remove('dino2-pop');
+        void msg.offsetWidth;
+        msg.classList.add('dino2-pop');
+      }
+      lastN = n;
+    }, 150);
+
+    /* the runner itself */
+    var logos = [], pattern = ['road', 'air'], pIdx = 0, lastSpawnX = null;
+    var jumping = false, jumpT = 0, jumpDur = 0, jumpH = 0, lastTs = null;
+    function spawn(w){
+      var type = pattern[pIdx % pattern.length]; pIdx++;
+      var el = document.createElement('div');
+      el.className = 'dino2-logo';
+      el.textContent = 'ima';
+      el.style.bottom = (type === 'air' ? GROUND + AIR_LIFT : GROUND) + 'px';
+      el.style.left = w + 'px';
+      track.appendChild(el);
+      var lg = {el: el, x: w, w: el.offsetWidth || 54, type: type};
+      logos.push(lg);
+      lastSpawnX = w;
+      return lg;
+    }
+    function liftProfile(p){
+      if(p < 0.25){ var r = p / 0.25; return 1 - (1 - r) * (1 - r); }   /* ease-out rise */
+      if(p <= 0.75) return 1;                                            /* flat top */
+      var f = (p - 0.75) / 0.25; return 1 - f * f;                       /* ease-in fall */
+    }
+    function frame(ts){
+      if(!ov.isConnected) return;
+      if(lastTs === null) lastTs = ts;
+      var dt = Math.min(0.05, (ts - lastTs) / 1000); lastTs = ts;
+      var w = track.clientWidth || 350;
+      if(!logos.length || lastSpawnX < w - 190) spawn(w + 10);
+      var dinoX = 26;
+      for(var i = logos.length - 1; i >= 0; i--){
+        var lg = logos[i];
+        lg.x -= SPEED * dt;
+        if(lg.x < -80){ lg.el.remove(); logos.splice(i, 1); continue; }
+        lg.el.style.left = lg.x + 'px';
+      }
+      if(logos.length) lastSpawnX = logos[logos.length - 1].x;
+      /* next logo that has not cleared the Dino yet */
+      var target = null;
+      for(var j = 0; j < logos.length; j++){
+        if(logos[j].x + logos[j].w > dinoX + 4){ target = logos[j]; break; }
+      }
+      if(!jumping && target && (target.x - (dinoX + DINO_W)) <= SPEED * 0.22 + 2){
+        jumping = true; jumpT = 0;
+        jumpH = target.type === 'air' ? LIFT_AIR : LIFT_ROAD;
+        /* airborne until the logo has FULLY passed the Dino (trigger
+           gap + logo width + Dino width + margin), so the fall never
+           brings the Dino down onto the logo's trailing edge */
+        jumpDur = (35 + target.w + DINO_W + 20) / SPEED;
+      }
+      if(jumping){
+        jumpT += dt;
+        var p = jumpT / jumpDur;
+        if(p >= 1){ jumping = false; dino.style.transform = ''; }
+        else dino.style.transform = 'translateY(' + (-jumpH * liftProfile(p)) + 'px)';
+      }
+      requestAnimationFrame(frame);
+    }
+    if(REDUCED){
+      /* static scene for reduced motion: one road logo, Dino on the ground */
+      var lg0 = spawn((track.clientWidth || 350) * 0.55);
+      if(lg0) lg0.el.style.left = lg0.x + 'px';
+    } else {
+      requestAnimationFrame(frame);
+    }
+  }
+  function scanOverlays(){
+    var ovs = document.querySelectorAll('.q10-load, .stl-load');
+    for(var i = 0; i < ovs.length; i++) enhanceOverlay(ovs[i]);
+  }
+
+  if(window.MutationObserver && document.body){
+    new MutationObserver(function(){ addCarets(); scanOverlays(); }).observe(document.body, {childList: true, subtree: true});
+  }
+  addCarets();
+  scanOverlays();
+})();
+</script>
 </body>
 </html>
