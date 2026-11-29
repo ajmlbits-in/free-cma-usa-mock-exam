@@ -3864,6 +3864,111 @@ body.dash-in-test #app .qmeta{font-size:13px}
 </script>
 
 <script>
+/* ---------- Report this question (added 2026-11-29) ----------
+   A "Report this question" button on the question screen, shown while
+   a test is running (mock exam and practice). It sits in the question
+   card's action row, next to Flag. Tapping it opens the user's mail
+   app with a report for the CURRENT question only: the question ID,
+   section, unit and question stem are prefilled, plus a prompt to say
+   what is wrong (old syllabus / previous syllabus / cancelled syllabus
+   / out of syllabus / wrong answer / typo). The support address is
+   assembled from fragments at tap time, the same way the Report a bug
+   button does, and never appears on the page. The button is a plain
+   mailto link: tapping it does not end the test, change the current
+   question or touch the saved session in any way. */
+(function(){
+  var RQ_EMAIL = ['contact.ajmal', 'yahoo.com'].join('@');
+  var RQ_LS = 'cmaP1QB.v1';
+  var RQ_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none" aria-hidden="true"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.1 3.8 1.9 3.8 4"/></svg>';
+  function rqTrim(s){ return String(s || '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, ''); }
+  function rqSession(){
+    try{
+      var v = localStorage.getItem(RQ_LS);
+      var s = v ? JSON.parse(v) : null;
+      return (s && s.session && !s.session.done) ? s.session : null;
+    }catch(e){ return null; }
+  }
+  function rqInfo(){
+    var info = {id:'', sec:'', unit:'', stem:'', num:'', total:'', mode:''};
+    var tb = document.querySelector('.testbar');
+    if(tb){
+      var qmEl = tb.querySelector('.qmeta');
+      var hm = /Question\s+(\d+)\s+of\s+(\d+)/.exec(qmEl ? (qmEl.textContent || '') : '');
+      if(hm){ info.num = hm[1]; info.total = hm[2]; }
+    }
+    var card = null;
+    var qbs = document.querySelectorAll('.qbody');
+    for(var i = 0; i < qbs.length; i++){
+      var c = qbs[i].closest ? qbs[i].closest('.card') : null;
+      if(c && c.querySelector('#flagBtn')){ card = c; break; }
+    }
+    if(card){
+      var qm = card.querySelector('.qmeta');
+      if(qm){
+        var parts = String(qm.textContent || '').split('\u00b7');
+        for(var j = 0; j < parts.length; j++) parts[j] = rqTrim(parts[j]);
+        for(var k = 0; k < parts.length; k++){
+          var m = /^Section\s+([A-F])$/.exec(parts[k]);
+          if(m){
+            info.sec = 'Section ' + m[1] + (parts[k + 1] ? ' \u00b7 ' + parts[k + 1] : '');
+            info.unit = parts[k + 2] || '';
+            break;
+          }
+        }
+      }
+      var qb = card.querySelector('.qbody');
+      if(qb) info.stem = rqTrim(qb.textContent).slice(0, 600);
+    }
+    var sess = rqSession();
+    if(sess){
+      info.mode = sess.mode === 'practice' ? 'Practice' : (sess.mode === 'exam' ? 'Mock exam' : String(sess.mode || ''));
+      var idx = (typeof sess.cur === 'number') ? sess.cur : (info.num ? parseInt(info.num, 10) - 1 : -1);
+      if(sess.ids && idx >= 0 && sess.ids[idx] != null) info.id = String(sess.ids[idx]);
+    }
+    return info;
+  }
+  function rqHref(){
+    var d = rqInfo();
+    var subject = 'Question report - CMA Part 1 Mock Exam' + (d.id ? ' - Q ' + d.id : '');
+    var body = [
+      'Hi, I am reporting a problem with this question in the FREE MOCK EXAM FOR PART 1 app.',
+      '',
+      'What is wrong with it? (for example: old syllabus / previous syllabus / cancelled syllabus / out of syllabus / wrong answer / typo)',
+      '',
+      '',
+      '- Question details (filled in automatically - please keep them) -',
+      'Question ID: ' + (d.id || '(not shown)'),
+      'Section: ' + d.sec,
+      'Unit: ' + d.unit,
+      d.num ? 'Position in this test: Question ' + d.num + ' of ' + d.total : '',
+      d.mode ? 'Mode: ' + d.mode : '',
+      'Question text: ' + d.stem,
+      'Device / browser: ' + (navigator.userAgent || '')
+    ].join('\n');
+    return 'mailto:' + RQ_EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  }
+  function addQReportBtn(){
+    if(!document.querySelector('.testbar')) return;
+    var flag = document.getElementById('flagBtn');
+    if(!flag || !flag.parentNode) return;
+    var row = flag.parentNode;
+    if(row.querySelector('.qreport-btn')) return;
+    var a = document.createElement('a');
+    a.className = 'btn bug-report-btn qreport-btn';
+    a.href = rqHref();
+    a.innerHTML = RQ_ICON + '<span>Report this question</span>';
+    a.style.cssText = 'display:inline-flex;align-items:center;gap:8px;text-decoration:none';
+    a.setAttribute('aria-label', 'Report this question');
+    a.addEventListener('click', function(){ a.href = rqHref(); });
+    row.insertBefore(a, flag.nextSibling);
+  }
+  var robs = new MutationObserver(addQReportBtn);
+  if(document.body) robs.observe(document.body, {childList:true, subtree:true});
+  addQReportBtn();
+})();
+</script>
+
+<script>
 /* ---------- Hidden email - reveal on tap (added 2026-11-29) ----------
    The contact email is not shown anywhere on the page. In About >
    Contact me the Email button reads "tap to show address"; only
