@@ -3326,6 +3326,466 @@ body.dash-in-test #app .qmeta{font-size:13px}
   }catch(e){}
 })();
 </script>
+<script>
+/* ---------- Part 1 UI fixes (2026-11-28) ----------
+   Same long-question layout as Part 2, for both parts:
+   1) Long / data-heavy questions: tables embedded in a stem (year-wise
+      cash flows, financial statements, factor tables) were flattened into
+      one long vertical list. They now render as real tables with columns,
+      and the question area scrolls on its own so the data stays visible
+      while you answer. Only tables that parse cleanly are rebuilt; anything
+      ambiguous is left exactly as it was. (Part 1's stems are single
+      paragraphs with inline data, so the table step is a no-op here — the
+      scroll and text-size steps still apply.)
+   2) Text size: A− / A / A+ buttons in the test header change the question
+      text size (14–22 px, default 18 px, never below 14 px so it stays
+      readable). The choice is saved on the device and applies to every
+      question, including review. */
+(function(){
+  function $(s, r){ return (r || document).querySelector(s); }
+  function $all(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function escT(s){ return String(s == null ? '' : s); }
+
+  /* ---------- shared CSS (theme-aware: uses the app's own variables) ---------- */
+  var css = [
+    /* Data tables inside a question stem. */
+    '.qdata{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px;line-height:1.45}',
+    '.qdata th,.qdata td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}',
+    '.qdata thead th{background:var(--surface2);font-weight:600;white-space:nowrap}',
+    '.qdata thead th.qdata-span{text-align:center}',
+    '.qdata tbody th{font-weight:600;white-space:nowrap}',
+    '.qdata tbody td{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}',
+    '.qdata tbody td:first-child{text-align:left}',
+    '.qdata tr.qdata-sec th{background:var(--surface2);font-weight:600;text-align:left}',
+    /* The question area scrolls on its own (Hock-like): the stem + data
+       stay in view while the options and buttons stay put below it. The
+       sticky top bar no longer clips the stem when the page scrolls. */
+    '#app .card:not(.flash):not(.review-q) .qbody{max-height:max(calc(100vh - 340px),180px);overflow-y:auto;overscroll-behavior:auto;padding-right:4px}',
+    '#app .card:not(.flash):not(.review-q){scroll-margin-top:160px}',
+    '.qbody .qdata{display:table}',
+    /* Text-size buttons in the test header: compact, same height as the
+       other header buttons. */
+    '.qfont-btn{padding:6px 9px!important;min-width:36px;font-weight:700;text-align:center}',
+    '.qfont-btn:disabled{opacity:.45;cursor:default}'
+  ].join('\n');
+  var st = document.createElement('style');
+  st.setAttribute('data-p1uifix', '1');
+  st.textContent = css;
+  document.head.appendChild(st);
+
+  /* ---------- 1) DATA TABLES IN QUESTION STEMS ---------- */
+  /* Port of the validated Python parser (416 of 5,421 Part 2 stems carry a
+     cleanly parseable table; the rest are left untouched). A table is a
+     run of rows, each row = a label + exactly C data values, where C is
+     the length of the first run of >= 2 consecutive values. Lone values
+     (< C) inside a label are part of that label ("0% Bonds payable",
+     "2,400 shares, $10 par"). Anything ambiguous is rejected. */
+  var VALUE_RE = /^\(?\$?-?[\d,]+(?:\.\d+)?%?\)?$/;
+  var NUM_RE = /^\d+$/;
+  function isValue(tok){ return VALUE_RE.test(tok); }
+  function isYearTok(t){
+    return /^Year\s+\d+$/i.test(t) || /^\d+\s+years?$/i.test(t);
+  }
+  /* Tokenize the stem's paragraphs. Each token records its paragraph index
+     and its character span inside that paragraph (for exact reconstruction). */
+  function tokenizeParas(paras){
+    var toks = [];
+    for(var pi = 0; pi < paras.length; pi++){
+      var text = paras[pi];
+      var words = text.split(/\s+/).filter(function(w){ return w.length > 0; });
+      var cursor = 0;
+      var i = 0;
+      while(i < words.length){
+        var w = words[i];
+        var start = text.indexOf(w, cursor);
+        if(start < 0) start = cursor;
+        var end = start + w.length;
+        /* "$ 500,000" (dollar sign separated from the number) is one value. */
+        if(w === '$' && i + 1 < words.length && /^-?[\d,]+(?:\.\d+)?%?$/.test(words[i+1])){
+          var w2 = words[i+1];
+          var end2 = text.indexOf(w2, end);
+          if(end2 < 0) end2 = end;
+          end2 = end2 + w2.length;
+          toks.push({kind:'val', text:'$' + w2, para:pi, s:start, e:end2});
+          cursor = end2; i += 2; continue;
+        }
+        /* "Year N" header/label: capital "Year" + number. */
+        if(w === 'Year' && i + 1 < words.length && NUM_RE.test(words[i+1])){
+          var w2b = words[i+1];
+          var end2b = text.indexOf(w2b, end);
+          if(end2b < 0) end2b = end;
+          end2b = end2b + w2b.length;
+          toks.push({kind:'lab', text:w + ' ' + w2b, para:pi, s:start, e:end2b});
+          cursor = end2b; i += 2; continue;
+        }
+        /* "N year(s)" row label: number + LOWERCASE "year"/"years", not
+           preceded by "and" (so "...and 6 Year 6..." does not glue the
+           tail of one phrase to the next "Year N" header). */
+        if(NUM_RE.test(w) && i + 1 < words.length &&
+           (words[i+1] === 'year' || words[i+1] === 'years') &&
+           (i === 0 || words[i-1].toLowerCase() !== 'and')){
+          var w2c = words[i+1];
+          var end2c = text.indexOf(w2c, end);
+          if(end2c < 0) end2c = end;
+          end2c = end2c + w2c.length;
+          toks.push({kind:'lab', text:w + ' ' + w2c, para:pi, s:start, e:end2c});
+          cursor = end2c; i += 2; continue;
+        }
+        toks.push({kind: isValue(w) ? 'val' : 'lab', text:w, para:pi, s:start, e:end});
+        cursor = end; i += 1;
+      }
+    }
+    return toks;
+  }
+  function valueRuns(toks){
+    var runs = [];
+    var i = 0;
+    while(i < toks.length){
+      if(toks[i].kind === 'val'){
+        var j = i;
+        while(j < toks.length && toks[j].kind === 'val') j++;
+        runs.push([i, j]);
+        i = j;
+      } else i++;
+    }
+    return runs;
+  }
+  function headerHasBadValue(headerToks){
+    for(var i = 0; i < headerToks.length; i++){
+      if(headerToks[i].kind === 'val' && headerToks[i].text !== '$1') return true;
+    }
+    return false;
+  }
+  function splitHeaderNames(headerToks, C){
+    var texts = headerToks.map(function(t){ return t.text; });
+    var years = texts.filter(function(t){ return /^Year\s+\d+$/i.test(t); });
+    if(years.length === C && texts.length === C) return years;
+    if(texts.length < C || texts.length % C !== 0) return null;
+    var g = texts.length / C;
+    var groups = [];
+    for(var i = 0; i < C; i++) groups.push(texts.slice(i*g, (i+1)*g).join(' '));
+    for(var k = 0; k < groups.length; k++){
+      var grp = groups[k];
+      var open = (grp.match(/\(/g) || []).length, close = (grp.match(/\)/g) || []).length;
+      if(open !== close) return null;
+      var ws = grp.split(' ');
+      for(var w = 0; w < ws.length; w++) if(isValue(ws[w])) return null;
+      var c0 = grp.charAt(0);
+      if(!(c0 >= 'A' && c0 <= 'Z') && !(c0 >= '0' && c0 <= '9')) return null;
+    }
+    return groups;
+  }
+  function parseTable(toks, start){
+    var C = null, runS = null, runE = null;
+    var runs = valueRuns(toks);
+    for(var ri = 0; ri < runs.length; ri++){
+      var s = runs[ri][0], e = runs[ri][1];
+      if(s < start) continue;
+      if(e - s >= 2 && e - s <= 6){ C = e - s; runS = s; runE = e; break; }
+      if(e - s > 6) return null;
+    }
+    if(C === null) return null;
+    /* Walk back collecting the pre-run tokens (label + header). Lone
+       value-runs (< C) are label/header content; a value-run >= C or a
+       token ending with '.' stops the walk. */
+    var pre = [];
+    var k = runS - 1;
+    while(k >= start){
+      if(toks[k].kind === 'lab' && toks[k].text.charAt(toks[k].text.length - 1) !== '.'){
+        pre.push(toks[k]); k--;
+      } else if(toks[k].kind === 'val'){
+        var r = k;
+        while(r >= start && toks[r].kind === 'val') r--;
+        if(k - r < C){
+          while(k > r){ pre.push(toks[k]); k--; }
+        } else break;
+      } else break;
+    }
+    pre.reverse();
+    if(!pre.length) return null;
+    /* Split pre into header + first-row label. */
+    var headerToks = null, labelToks = null;
+    var yearRuns = [];
+    var i = 0;
+    while(i < pre.length){
+      if(isYearTok(pre[i].text) && pre[i].text.toLowerCase().indexOf('year') === 0){
+        var j = i;
+        while(j < pre.length && isYearTok(pre[j].text) && pre[j].text.toLowerCase().indexOf('year') === 0) j++;
+        yearRuns.push([i, j]);
+        i = j;
+      } else i++;
+    }
+    var goodRuns = yearRuns.filter(function(r){ return r[1] - r[0] >= 2; });
+    var sectionHead = null;
+    if(goodRuns.length){
+      var gr = goodRuns[goodRuns.length - 1];
+      headerToks = pre.slice(gr[0], gr[1]);
+      var rest = pre.slice(gr[1]);
+      var ci = -1;
+      for(var idx = 0; idx < rest.length; idx++){
+        if(rest[idx].text.charAt(rest[idx].text.length - 1) === ':'){ ci = idx; break; }
+      }
+      /* A leading section header ("Current assets:") belongs to the table,
+         not to the first row's label — keep it as a spanning divider row
+         instead of dropping it. */
+      if(ci !== -1 && ci + 1 < rest.length){
+        sectionHead = rest.slice(0, ci + 1).map(function(t){ return t.text; }).join(' ');
+        rest = rest.slice(ci + 1);
+      }
+      labelToks = rest;
+    } else if(pre.length && isYearTok(pre[pre.length - 1].text)){
+      labelToks = [pre[pre.length - 1]];
+      headerToks = pre.slice(0, pre.length - 1);
+    } else if(pre.length <= 6){
+      labelToks = pre;
+      headerToks = [];
+    } else return null;
+    if(!labelToks || !labelToks.length || labelToks.length > 6) return null;
+    /* Trim the header: it starts after the last token ending with ':' or
+       '.' (an introductory clause such as "...are as follows:" is prose,
+       not a column name). */
+    if(headerToks && headerToks.length){
+      var cut = -1;
+      for(var hi = 0; hi < headerToks.length; hi++){
+        var last = headerToks[hi].text.charAt(headerToks[hi].text.length - 1);
+        if(last === ':' || last === '.') cut = hi;
+      }
+      if(cut !== -1) headerToks = headerToks.slice(cut + 1);
+    }
+    if(headerToks && headerToks.length && headerHasBadValue(headerToks)) return null;
+    var rows = [[labelToks.map(function(t){ return t.text; }).join(' '),
+                 toks.slice(runS, runE).map(function(t){ return t.text; })]];
+    var j = runE, lastEnd = runE;
+    while(j < toks.length){
+      var lab = [];
+      while(j < toks.length){
+        if(toks[j].kind === 'lab'){
+          if(toks[j].text.charAt(toks[j].text.length - 1) === '.' && lab.length) break;
+          lab.push(toks[j]); j++;
+        } else if(toks[j].kind === 'val'){
+          var rr = j;
+          while(rr < toks.length && toks[rr].kind === 'val') rr++;
+          if(rr - j === C) break;
+          if(rr - j > C) return null;
+          while(j < rr){ lab.push(toks[j]); j++; }
+        } else break;
+      }
+      if(!lab.length || lab.length > 12) break;
+      if(j >= toks.length || toks[j].kind !== 'val') break;
+      var rr2 = j;
+      while(rr2 < toks.length && toks[rr2].kind === 'val') rr2++;
+      if(rr2 - j !== C) break;
+      rows.push([lab.map(function(t){ return t.text; }).join(' '),
+                 toks.slice(j, rr2).map(function(t){ return t.text; })]);
+      lastEnd = rr2;
+      j = rr2;
+    }
+    if(rows.length < 2) return null;
+    for(var ri2 = 0; ri2 < rows.length; ri2++){
+      if(/\bunknown\b/i.test(rows[ri2][0])) return null;
+    }
+    var names = (headerToks && headerToks.length) ? splitHeaderNames(headerToks, C) : null;
+    return {
+      header: headerToks ? headerToks.map(function(t){ return t.text; }) : [],
+      names: names, rows: rows, C: C, sectionHead: sectionHead,
+      tokStart: toks.indexOf(headerToks && headerToks.length ? headerToks[0] : labelToks[0]),
+      tokEnd: lastEnd
+    };
+  }
+  function findTables(toks){
+    var found = [];
+    var pos = 0;
+    while(pos < toks.length){
+      var r = parseTable(toks, pos);
+      if(r){ found.push(r); pos = r.tokEnd; }
+      else {
+        var advanced = false;
+        var runs = valueRuns(toks);
+        for(var i = 0; i < runs.length; i++){
+          if(runs[i][0] >= pos){ pos = runs[i][1]; advanced = true; break; }
+        }
+        if(!advanced) break;
+      }
+    }
+    return found;
+  }
+
+  /* ---------- DOM rebuild: turn a parsed table into a real <table> ---------- */
+  function buildTableEl(table){
+    var tbl = document.createElement('table');
+    tbl.className = 'qdata';
+    var C = table.C;
+    if(table.header && table.header.length){
+      var thead = document.createElement('thead');
+      var tr = document.createElement('tr');
+      var th0 = document.createElement('th');
+      th0.textContent = '';
+      tr.appendChild(th0);
+      if(table.names){
+        table.names.forEach(function(n){
+          var th = document.createElement('th');
+          th.textContent = n;
+          tr.appendChild(th);
+        });
+      } else {
+        var thS = document.createElement('th');
+        thS.className = 'qdata-span';
+        thS.colSpan = C;
+        thS.textContent = table.header.join(' ');
+        tr.appendChild(thS);
+      }
+      thead.appendChild(tr);
+      tbl.appendChild(thead);
+    }
+    var tbody = document.createElement('tbody');
+    if(table.sectionHead){
+      var secTr = document.createElement('tr');
+      secTr.className = 'qdata-sec';
+      var secTh = document.createElement('th');
+      secTh.colSpan = C + 1;
+      secTh.textContent = table.sectionHead;
+      secTr.appendChild(secTh);
+      tbody.appendChild(secTr);
+    }
+    table.rows.forEach(function(row){
+      var tr = document.createElement('tr');
+      var th = document.createElement('th');
+      th.setAttribute('scope', 'row');
+      th.textContent = row[0];
+      tr.appendChild(th);
+      row[1].forEach(function(v){
+        var td = document.createElement('td');
+        td.textContent = v;
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    tbl.appendChild(tbody);
+    return tbl;
+  }
+  /* Text in the paragraph range [fromPara/fromChar, toPara/toChar), sliced
+     from the ORIGINAL paragraph text so nothing is lost or reworded. */
+  function textRange(paraTexts, fromPara, fromChar, toPara, toChar){
+    var out = [];
+    if(fromPara > toPara) return out;
+    for(var p = fromPara; p <= toPara; p++){
+      var s = (p === fromPara) ? fromChar : 0;
+      var e = (p === toPara) ? toChar : paraTexts[p].length;
+      if(e <= s) continue;
+      var txt = paraTexts[p].slice(s, e).trim();
+      if(!txt) continue;
+      var pel = document.createElement('p');
+      pel.textContent = txt;
+      out.push(pel);
+    }
+    return out;
+  }
+  function rebuildQbody(qbody){
+    if(qbody.getAttribute('data-p1tbl') === '1') return;
+    qbody.setAttribute('data-p1tbl', '1');
+    var paras = $all('p', qbody);
+    if(!paras.length) return;
+    var paraTexts = paras.map(function(p){ return p.textContent; });
+    var toks = tokenizeParas(paraTexts);
+    var tables = findTables(toks);
+    if(!tables.length) return;
+    var nodes = [];
+    var curPara = 0, curChar = 0;
+    tables.forEach(function(t){
+      var st = toks[t.tokStart], en = toks[t.tokEnd - 1];
+      if(!st || !en) return;
+      nodes.push.apply(nodes, textRange(paraTexts, curPara, curChar, st.para, st.s));
+      nodes.push(buildTableEl(t));
+      curPara = en.para; curChar = en.e;
+    });
+    nodes.push.apply(nodes, textRange(paraTexts, curPara, curChar,
+      paraTexts.length - 1, paraTexts[paraTexts.length - 1].length));
+    while(qbody.firstChild) qbody.removeChild(qbody.firstChild);
+    nodes.forEach(function(n){ qbody.appendChild(n); });
+  }
+  function processQbodies(){
+    $all('.qbody').forEach(function(qb){
+      if(qb.getAttribute('data-p1tbl') === '1') return;
+      try{ rebuildQbody(qb); }catch(e){}
+    });
+  }
+
+  /* ---------- 2) VARIABLE QUESTION FONT SIZE ---------- */
+  /* A− / A / A+ buttons in the test header. Readable floor: never below
+     14 px. The size is saved on the device and applied to every question
+     and its answer options (and to the review), so it survives reloads
+     and new questions. */
+  var FONT_MIN = 14, FONT_MAX = 22, FONT_DEF = 18;
+  var FONT_KEY = 'cmaP1QB.qfont';
+  function qfont(){
+    try{
+      var n = parseInt(localStorage.getItem(FONT_KEY), 10);
+      if(!isNaN(n)) return Math.max(FONT_MIN, Math.min(FONT_MAX, n));
+    }catch(e){}
+    return FONT_DEF;
+  }
+  function fontQbodies(){
+    return $all('.qbody').filter(function(qb){
+      return !qb.closest('.flash');
+    });
+  }
+  function applyQfont(){
+    var n = qfont();
+    fontQbodies().forEach(function(qb){ qb.style.fontSize = n + 'px'; });
+    /* Answer options scale with the question text, same 14–22 range. */
+    $all('.opt').forEach(function(o){ o.style.fontSize = n + 'px'; });
+    /* Table text scales with the question text (a touch smaller). */
+    $all('.qdata').forEach(function(t){ t.style.fontSize = (n - 3) + 'px'; });
+    $all('.qfont-btn').forEach(function(b){
+      var d = b.getAttribute('data-qfont');
+      b.disabled = (d === '-' && n <= FONT_MIN) || (d === '+' && n >= FONT_MAX);
+    });
+  }
+  function setQfont(n){
+    n = Math.max(FONT_MIN, Math.min(FONT_MAX, n));
+    try{ localStorage.setItem(FONT_KEY, String(n)); }catch(e){}
+    applyQfont();
+  }
+  function addFontButtons(){
+    var tb = document.querySelector('.testbar');
+    if(!tb) return;
+    var row = tb.querySelector('.row');
+    if(!row) return;
+    if(row.querySelector('.qfont-btn')) return;
+    var endBtn = document.getElementById('endBtn');
+    [['-', 'A−', 'Smaller text'], ['0', 'A', 'Default text size'], ['+', 'A+', 'Larger text']].forEach(function(cfg){
+      var b = document.createElement('button');
+      b.className = 'btn qfont-btn';
+      b.type = 'button';
+      b.setAttribute('data-qfont', cfg[0]);
+      b.textContent = cfg[1];
+      b.title = cfg[2];
+      b.setAttribute('aria-label', cfg[2]);
+      b.onclick = function(){
+        if(cfg[0] === '-') setQfont(qfont() - 1);
+        else if(cfg[0] === '+') setQfont(qfont() + 1);
+        else setQfont(FONT_DEF);
+      };
+      if(endBtn && endBtn.parentNode) endBtn.parentNode.insertBefore(b, endBtn);
+      else row.appendChild(b);
+    });
+    applyQfont();
+  }
+
+  /* ---------- observers + init ---------- */
+  var p1obs = new MutationObserver(function(){
+    processQbodies();
+    addFontButtons();
+    applyQfont();
+  });
+  if(document.body) p1obs.observe(document.body, {childList:true, subtree:true});
+  processQbodies();
+  addFontButtons();
+  applyQfont();
+})();
+</script>
+
+
 
 </body>
 </html>
