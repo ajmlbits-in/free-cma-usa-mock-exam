@@ -1935,7 +1935,10 @@ input[type=number]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--a
      The app source is integrity-checked, so — like the other fixes on
      this page — this patch works on the rendered DOM only: it finds
      the "Effort behind this project" card each time About renders and
-     appends the Donate button once, linking to the same support link. */
+     appends the Donate button once, linking to the same support link.
+     It also fills in the effort hours (user, 2026-11-29): the app's
+     card still carries the "Built over ___ hours" placeholder; the
+     finished figure is 410 hours. */
   var appEl = document.getElementById('app');
   if(!appEl) return;
 
@@ -1949,6 +1952,13 @@ input[type=number]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--a
       }
     }
     if(!card) return;
+    var ps = card.querySelectorAll('p');
+    for(var pi=0; pi<ps.length; pi++){
+      if(ps[pi].textContent.indexOf('___ hours') !== -1){
+        ps[pi].innerHTML = 'Built over <b>410 hours</b>.';
+        break;
+      }
+    }
     if(card.querySelector('.effort-donate-btn')) return;
     var wrap = document.createElement('div');
     wrap.style.marginTop = '14px';
@@ -4254,7 +4264,21 @@ body.dash-on{padding-bottom:0}
       year's figures stand apart instead of running together in one
       wall of text. Verified against the full bank: 12 more stems
       gain a table, and every stem that already had one renders
-      byte-identically. */
+      byte-identically.
+   9) Year rows (2026-11-29): a table whose columns are years (Year 1,
+      20X4, 2005 — whatever years the question uses) is turned around:
+      each year becomes its own row, with that year's figures beside
+      it in the same row and the items as the column headers, so a
+      year's data is never split away from its year. Every year table
+      turns, however many items it has; a turned table wider than six
+      columns sits in its own sideways-scrolling strip so the page
+      itself never scrolls sideways. A run of years the parsers left
+      stranded in the prose just above a headerless table (the Lisa,
+      Inc. balance sheet: "20X4 / 20X3" on their own lines above the
+      figures) is attached as that table's headers first, and a split
+      statement's continuation table inherits the same years, so the
+      continuation turns too. Verified against the full bank: 55
+      stems change, every other stem renders byte-identically. */
 (function(){
   function $(s, r){ return (r || document).querySelector(s); }
   function $all(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
@@ -4280,6 +4304,10 @@ body.dash-on{padding-bottom:0}
     '.dash-test .card:not(.review-q) .qbody{max-height:max(calc(100vh - 340px),180px);overflow-y:auto;overscroll-behavior:auto;padding-right:4px}',
     '.dash-test .card{scroll-margin-top:84px}',
     '.qbody .qdata{display:table}',
+    /* A turned year table wider than the screen scrolls sideways
+       inside its own strip; the page itself never scrolls sideways. */
+    '.qdata-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;margin:10px 0}',
+    '.qdata-scroll .qdata{margin:0}',
     /* "Options ↓" jump button: shown only when the question box actually
        scrolls, so the options are always one tap away even on browsers
        whose nested touch scrolling does not chain to the page. */
@@ -4289,7 +4317,16 @@ body.dash-on{padding-bottom:0}
     /* Text-size buttons in the test header: compact, same height as the
        other header buttons. */
     '.qfont-btn{padding:6px 9px!important;min-width:36px;font-weight:700;text-align:center}',
-    '.qfont-btn:disabled{opacity:.45;cursor:default}'
+    '.qfont-btn:disabled{opacity:.45;cursor:default}',
+    /* Collapsed section groups in the test picker: the app's collapse
+       animation only fades the unit list out (opacity / visibility),
+       which leaves its tick boxes present but invisible — controls a
+       phone user cannot see or operate. Hide a closed group's list
+       outright instead; the boxes return, fully operable, the moment
+       the group is opened. Costs the open/close slide animation, but
+       no control is ever left invisible on the page. */
+    '#app .tree details.ux-sec:not(.ux-open) .subwrap{display:none}',
+    '.card.flow-pick .tree details.ux-sec:not(.ux-open) .subwrap{display:none}'
   ].join('\n');
   var st = document.createElement('style');
   st.setAttribute('data-p2uifix', '1');
@@ -4685,7 +4722,113 @@ body.dash-on{padding-bottom:0}
         p = r2.tokEnd;
       }
     });
-    return found.concat(extra).sort(function(a, b){ return a.tokStart - b.tokStart; });
+    var all = found.concat(extra).sort(function(a, b){ return a.tokStart - b.tokStart; });
+    /* Year layout (fix 9): years belong with their data. Attach any
+       year headers left stranded in the prose above a table, turn
+       year-column tables into year-row tables, and let a split
+       statement's continuation table inherit its years. */
+    attachYearHeaders(all, toks);
+    inheritYearHeaders(all, toks);
+    all = all.map(transposeYearTable);
+    return all;
+  }
+
+  /* ---------- Year rows (fix 9) ---------- */
+  /* A year as it appears in a table header or a stranded header line:
+     a 20X-style year, a "Year N" header, or a plain calendar year —
+     whatever years the question itself uses. */
+  function isYearName(s){
+    return /^20X\d$/i.test(s) || /^Year\s+\d+$/i.test(s) || /^(19|20)\d{2}$/.test(s);
+  }
+  /* The table's year columns, when every column is a year: the names
+     either carry a corner cell (length C + 1) or are the years alone
+     (length C). Anything else is not a year table. */
+  function yearColsOf(t){
+    if(!t || t.C < 2 || !t.names) return null;
+    if(t.names.length === t.C + 1 && t.names.slice(1).every(isYearName)) return t.names.slice(1);
+    if(t.names.length === t.C && t.names.every(isYearName)) return t.names.slice();
+    return null;
+  }
+  /* A headerless multi-column table whose years were left in the
+     prose just above it (the Lisa, Inc. pattern: "20X4" and "20X3"
+     on their own lines, then the figures as an unlabelled table):
+     look back from the table's first token for a run of exactly C
+     year tokens, with at most a short ':'-ended heading ("Assets
+     Current assets:") between the years and the table. The years
+     become the column headers, the heading becomes the section row,
+     and the year lines are consumed into the table — never left
+     stranded above it and never shown twice. */
+  function attachYearHeaders(tables, toks){
+    var prevEnd = 0;
+    tables.forEach(function(t){
+      if(t.C >= 2 && !t.kv && !t.grid && !t.pair && (!t.names || !t.names.length) && !t.sectionHead){
+        var j = t.tokStart - 1, between = [];
+        while(j >= prevEnd && toks[j].kind === 'lab' && !isYearName(toks[j].text) && between.length < 6 && !/[.]$/.test(toks[j].text)){
+          between.unshift(toks[j]); j--;
+        }
+        var cnt = 0, runStart = j + 1;
+        while(j >= prevEnd && isYearName(toks[j].text)){ cnt++; j--; runStart = j + 1; }
+        if(cnt === t.C && cnt >= 2){
+          var betweenText = between.map(function(x){ return x.text; }).join(' ');
+          if(!between.length || /:$/.test(betweenText)){
+            var years = toks.slice(runStart, runStart + cnt).map(function(x){ return x.text; });
+            t.names = [''].concat(years);
+            t.header = years.slice();
+            if(between.length) t.sectionHead = betweenText;
+            t.tokStart = runStart;
+          }
+        }
+      }
+      if(t.tokEnd > prevEnd) prevEnd = t.tokEnd;
+    });
+    return tables;
+  }
+  /* Turn a year-column table around: one row per year, that year's
+     figures beside it in the same row, the items as column headers.
+     Every year table turns, however many items it has; a turned
+     table with more than six columns is marked wide and the rebuild
+     puts it in its own sideways-scrolling strip, so the page itself
+     never scrolls sideways. A section heading stays as the table's
+     spanning row. The one shape that cannot turn is a table whose
+     item list is split by in-row divider rows — turning it would
+     misalign the figures — and no stem in the bank has one. */
+  function transposeYearTable(t){
+    var years = yearColsOf(t);
+    if(!years) return t;
+    if(t.rows.length < 1) return t;
+    for(var i = 0; i < t.rows.length; i++){
+      if(t.rows[i][2] === 'sec' || !t.rows[i][1] || t.rows[i][1].length !== t.C) return t;
+    }
+    var items = t.rows.map(function(r){ return r[0]; });
+    var newRows = years.map(function(y, yi){
+      return [y, t.rows.map(function(r){ return r[1][yi]; })];
+    });
+    return { header: items, names: ['Year'].concat(items), rows: newRows, C: t.rows.length,
+             sectionHead: t.sectionHead || null, tokStart: t.tokStart, tokEnd: t.tokEnd,
+             grid: true, wide: t.rows.length + 1 > 6 };
+  }
+  /* A statement the parsers split into two tables (a long label in
+     the middle would not parse as a row) keeps the same years on
+     its continuation table: a later headerless table with the same
+     column count, close behind a year table and with no years of
+     its own in between, inherits that table's year headers. */
+  function inheritYearHeaders(tables, toks){
+    var prevEnd = 0, lastYears = null;
+    tables.forEach(function(t){
+      var yrs = yearColsOf(t);
+      if(yrs){ lastYears = { C: t.C, years: yrs }; }
+      else if(lastYears && t.C === lastYears.C && t.C >= 2 && !t.kv && !t.grid && !t.pair
+              && (!t.names || !t.names.length) && t.tokStart - prevEnd <= 40){
+        var gapHasYear = false;
+        for(var g = prevEnd; g < t.tokStart; g++){ if(isYearName(toks[g].text)) gapHasYear = true; }
+        if(!gapHasYear){
+          t.names = [''].concat(lastYears.years);
+          t.header = lastYears.years.slice();
+        }
+      }
+      if(t.tokEnd > prevEnd) prevEnd = t.tokEnd;
+    });
+    return tables;
   }
 
   /* ---------- Two-column label / value lists ---------- */
@@ -5246,7 +5389,13 @@ body.dash-on{padding-bottom:0}
       var st = toks[t.tokStart], en = toks[t.tokEnd - 1];
       if(!st || !en) return;
       nodes.push.apply(nodes, textRange(paraTexts, curPara, curChar, st.para, st.s));
-      nodes.push(buildTableEl(t));
+      var tblEl = buildTableEl(t);
+      if(t.wide){
+        var wrapEl = document.createElement('div');
+        wrapEl.className = 'qdata-scroll';
+        wrapEl.appendChild(tblEl);
+        nodes.push(wrapEl);
+      } else nodes.push(tblEl);
       curPara = en.para; curChar = en.e;
     });
     nodes.push.apply(nodes, textRange(paraTexts, curPara, curChar,
