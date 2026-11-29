@@ -2564,8 +2564,24 @@ nav.tabs button[aria-current="page"]::before{display:none}
       var same = true;
       for(var m=0;m<4;m++){ if(cur[m] !== want[m]){ same = false; break; } }
       if(same) continue;
+      /* Reorder by TARGET letter, not by perm indices into the current
+         arrangement. Applying perm as indices only lands on `want` when
+         the list currently sits in A,B,C,D order; when the stem text
+         changes after an earlier shuffle — the Part 2 table rebuild
+         rewrites .qbody, which changes this key and draws a new perm —
+         the list is sitting in the OLD perm's order, the index-based
+         reorder then cycles without ever reaching `want`, and every
+         move re-fires the MutationObserver: an endless loop that froze
+         the test view on data-table questions (88% of perm pairs never
+         converge). Picking each <li> by its letter reaches `want` in
+         one pass from any starting order, and the `same` check above
+         then leaves the list alone for good. */
+      var byL = {};
+      var dup = false;
+      for(var q=0;q<4;q++){ if(byL[cur[q]]) dup = true; byL[cur[q]] = arr[q]; }
+      if(dup) continue; /* letters not unique -- cannot reorder safely */
       var frag = document.createDocumentFragment();
-      for(var n=0;n<4;n++){ frag.appendChild(arr[perm[n]]); }
+      for(var n=0;n<4;n++){ frag.appendChild(byL[want[n]]); }
       ul.appendChild(frag);
     }
   }
@@ -4965,6 +4981,251 @@ body.dash-on{padding-bottom:88px}
     new MutationObserver(patchBugButtons).observe(document.body, {childList:true});
   }
   patchBugButtons();
+})();
+
+</script>
+<script>
+
+(function(){
+  "use strict";
+  /* "Report this question" button on the live question screen (mock
+     test and practice). It sits next to the Flag button in the
+     question card's action row and is re-added by an observer every
+     time the core re-renders the question, exactly like the other
+     patch-layer fixes on this page. Tapping it opens a reveal panel
+     for the CURRENT question only: the question's ID, section,
+     unit/topic and stem are read at tap time (from the core's own
+     session state, with a scrape of what the screen already shows
+     as a fallback) and are prefilled into the report email, along
+     with a prompt asking what is wrong — old syllabus / previous
+     syllabus / cancelled syllabus / out of syllabus / wrong answer.
+     The support address stays hidden until the tap, same as the
+     "Report a bug" panel: it is assembled from char codes at tap
+     time, is not written anywhere on the question screen, and no
+     mailto link exists in the DOM before the tap. The panel is a
+     plain overlay appended to the body — it never calls the core's
+     render, save or finish functions, so the test keeps running
+     underneath with its progress and current question untouched.
+     Patch layer only: the sealed core (xs1) and the encrypted
+     question payloads are not modified. */
+  function supportEmail(){
+    return String.fromCharCode(99,111,110,116,97,99,116,46,97,106,109,97,108,64,121,97,104,111,111,46,99,111,109);
+  }
+  var FLAG_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></svg>';
+
+  function cleanText(s){
+    return String(s == null ? '' : s).replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').replace(/^\s+|\s+$/g, '');
+  }
+
+  /* Read the question on screen right now. Primary source is the
+     core's own session state (sess / curQ are globals of the core
+     script); if that is unavailable, scrape the same details from
+     the rendered question card instead. */
+  function currentQuestion(){
+    var info = { id:'', section:'', sectionTitle:'', unit:'', stem:'', label:'', pos:'' };
+    try{
+      if(typeof sess !== 'undefined' && sess && typeof curQ === 'function'){
+        var q = curQ();
+        if(q){
+          info.id = String(q.id || '');
+          info.section = String(q.section || '');
+          info.unit = String(q.unit || '');
+          info.stem = cleanText(q.q || '');
+          if(typeof secOf === 'function'){
+            var s = secOf(q);
+            if(s && s.title) info.sectionTitle = String(s.title);
+          }
+          info.label = String(sess.label || '');
+          if(sess.ids && typeof sess.cur === 'number') info.pos = 'Question ' + (sess.cur + 1) + ' of ' + sess.ids.length;
+        }
+      }
+    }catch(e){}
+    if(!info.stem || !info.unit){
+      var card = document.querySelector('#app .card:not(.review-q)');
+      var qb = card ? card.querySelector('.qbody') : null;
+      if(qb && !info.stem) info.stem = cleanText(qb.textContent || '');
+      var meta = card ? card.querySelector('.qmeta') : null;
+      if(meta){
+        var m = /Section\s+([A-F])\s*·\s*([^·]+)·\s*(.+)/.exec((meta.textContent || '').replace(/\s+/g, ' '));
+        if(m){
+          if(!info.section) info.section = m[1];
+          if(!info.sectionTitle) info.sectionTitle = m[2].replace(/^\s+|\s+$/g, '');
+          if(!info.unit) info.unit = m[3].replace(/\s*·\s*Toughest question\s*$/, '').replace(/^\s+|\s+$/g, '');
+        }
+      }
+      var tb = document.querySelector('.testbar .qmeta');
+      if(tb){
+        var t = (tb.textContent || '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+        if(!info.pos){
+          var pm = /(Question\s+\d+\s+of\s+\d+)/.exec(t);
+          if(pm) info.pos = pm[1];
+        }
+        if(!info.label) info.label = t.replace(/\s*·\s*Question\s+\d+\s+of\s+\d+\s*$/, '');
+      }
+    }
+    return info;
+  }
+
+  function questionReportHref(info){
+    var stem = info.stem || '';
+    if(stem.length > 800) stem = stem.slice(0, 800) + '\u2026';
+    var secLine = info.section ? ('Section ' + info.section + (info.sectionTitle ? ' \u2014 ' + info.sectionTitle : '')) : '';
+    var body = 'Hi, I want to report a question in the FREE MOCK EXAM FOR PART 2 app.\n\n'
+      + 'Question ID: ' + (info.id || '(not shown on screen)') + '\n'
+      + (secLine ? secLine + '\n' : '')
+      + 'Unit / topic: ' + (info.unit || '') + '\n'
+      + 'Test: ' + (info.label || '') + (info.pos ? ' \u00b7 ' + info.pos : '') + '\n\n'
+      + 'Question text:\n' + stem + '\n\n'
+      + 'What is wrong with this question?\n'
+      + '(Say which one applies and add any detail: old syllabus / previous syllabus / cancelled syllabus / out of syllabus / wrong answer / wrong explanation / typo / other)\n\n\n'
+      + '\u2014 \u2014 \u2014\n'
+      + 'Device / browser: ' + navigator.userAgent + '\n'
+      + 'Screen size: ' + window.innerWidth + ' x ' + window.innerHeight + '\n\n'
+      + '(If you can, attach a screenshot of the question to this email.)';
+    var subject = 'Question report \u2014 Part 2' + (info.id ? ' \u2014 ' + info.id : '');
+    return 'mailto:' + supportEmail()
+      + '?subject=' + encodeURIComponent(subject)
+      + '&body=' + encodeURIComponent(body);
+  }
+
+  function closeQPanel(ov){
+    if(ov && ov.parentNode) ov.parentNode.removeChild(ov);
+  }
+
+  /* The reveal: only created, and only showing the address, after
+     the "Report this question" button is tapped. Closing it leaves
+     the running test exactly as it was. */
+  function showQuestionPanel(info){
+    var old = document.querySelector('.qreport-modal');
+    if(old) closeQPanel(old);
+    var addr = supportEmail();
+    var ov = document.createElement('div');
+    ov.className = 'modal qreport-modal';
+    ov.setAttribute('role', 'dialog');
+    ov.setAttribute('aria-modal', 'true');
+    ov.setAttribute('aria-label', 'Report this question');
+    var box = document.createElement('div');
+    box.className = 'box';
+    var h = document.createElement('h2');
+    h.textContent = 'Report this question';
+    h.style.margin = '0 0 10px';
+    h.style.fontSize = '20px';
+    box.appendChild(h);
+    var sum = document.createElement('div');
+    sum.style.margin = '0 0 12px';
+    var idLine = document.createElement('p');
+    idLine.style.margin = '0 0 4px';
+    var idB = document.createElement('b');
+    idB.textContent = 'Question ID: ' + (info.id || '(not shown on screen)');
+    idLine.appendChild(idB);
+    if(info.pos){
+      var posSpan = document.createElement('span');
+      posSpan.className = 'muted small';
+      posSpan.textContent = '  \u00b7  ' + (info.label ? info.label + ' \u00b7 ' : '') + info.pos;
+      idLine.appendChild(posSpan);
+    }
+    sum.appendChild(idLine);
+    var secLine = document.createElement('p');
+    secLine.className = 'muted small';
+    secLine.style.margin = '0 0 4px';
+    secLine.textContent = (info.section ? 'Section ' + info.section + (info.sectionTitle ? ' \u2014 ' + info.sectionTitle : '') + '  \u00b7  ' : '') + (info.unit || '');
+    sum.appendChild(secLine);
+    if(info.stem){
+      var stemEl = document.createElement('p');
+      stemEl.className = 'small';
+      stemEl.style.margin = '6px 0 0';
+      stemEl.style.overflowWrap = 'anywhere';
+      stemEl.textContent = info.stem.length > 260 ? info.stem.slice(0, 260) + '\u2026' : info.stem;
+      sum.appendChild(stemEl);
+    }
+    box.appendChild(sum);
+    var prompt = document.createElement('p');
+    prompt.style.margin = '0 0 10px';
+    prompt.textContent = 'Is this question from the old or cancelled syllabus, out of syllabus, or is the answer wrong? Send the report below and say what is wrong \u2014 the full question text is already included in the email.';
+    box.appendChild(prompt);
+    var p = document.createElement('p');
+    p.style.margin = '0 0 10px';
+    p.textContent = 'Send your report to this email address:';
+    box.appendChild(p);
+    var addrEl = document.createElement('p');
+    addrEl.style.margin = '0 0 14px';
+    addrEl.style.fontWeight = '700';
+    addrEl.style.fontSize = '17px';
+    addrEl.style.overflowWrap = 'anywhere';
+    addrEl.textContent = addr;
+    box.appendChild(addrEl);
+    var row = document.createElement('div');
+    row.className = 'row';
+    row.style.gap = '8px';
+    var openBtn = document.createElement('a');
+    openBtn.className = 'btn primary';
+    openBtn.textContent = 'Open in email app';
+    openBtn.href = questionReportHref(info);
+    openBtn.setAttribute('aria-label', 'Open in email app to report this question');
+    row.appendChild(openBtn);
+    var copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'btn';
+    copyBtn.textContent = 'Copy email';
+    copyBtn.onclick = function(){
+      function done(){ copyBtn.textContent = 'Copied'; setTimeout(function(){ copyBtn.textContent = 'Copy email'; }, 1800); }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(addr).then(done, done);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = addr;
+        ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try{ document.execCommand('copy'); }catch(e){}
+        ta.remove(); done();
+      }
+    };
+    row.appendChild(copyBtn);
+    var closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'btn';
+    closeBtn.textContent = 'Close';
+    closeBtn.onclick = function(){ closeQPanel(ov); };
+    row.appendChild(closeBtn);
+    box.appendChild(row);
+    var note = document.createElement('p');
+    note.className = 'muted small';
+    note.style.margin = '12px 0 0';
+    note.textContent = 'Your test keeps running \u2014 closing this panel takes you straight back to this question.';
+    box.appendChild(note);
+    ov.appendChild(box);
+    ov.addEventListener('click', function(e){ if(e.target === ov) closeQPanel(ov); });
+    document.body.appendChild(ov);
+  }
+
+  /* Insert the button into the question card's action row, right
+     after the Flag button (the testbar's End button is the fallback
+     anchor). renderTest() rebuilds the card on every navigation, so
+     the observer below re-adds the button for each new question. */
+  function addQuestionReportButton(){
+    var flagBtn = document.getElementById('flagBtn');
+    var anchor = flagBtn || document.getElementById('endBtn');
+    if(!anchor || !anchor.parentNode) return;
+    var row = anchor.parentNode;
+    if(row.querySelector('.qreport-btn')) return;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn qreport-btn';
+    b.setAttribute('aria-label', 'Report this question \u2014 old or out of syllabus, wrong answer, or another problem');
+    b.innerHTML = FLAG_SVG + '<span>Report this question</span>';
+    b.style.display = 'inline-flex';
+    b.style.alignItems = 'center';
+    b.style.gap = '6px';
+    b.onclick = function(){ showQuestionPanel(currentQuestion()); };
+    if(flagBtn) row.insertBefore(b, flagBtn.nextSibling);
+    else row.insertBefore(b, anchor);
+  }
+
+  var appEl = document.getElementById('app');
+  if(window.MutationObserver && appEl){
+    new MutationObserver(addQuestionReportButton).observe(appEl, {childList:true, subtree:true});
+  }
+  addQuestionReportButton();
 })();
 
 </script>
