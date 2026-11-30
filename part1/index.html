@@ -8154,5 +8154,152 @@ body.dash-in-test #app .qmeta{font-size:13px}
   processAll();
 })();
 </script>
+<script>
+(function(){
+  "use strict";
+  /* ---------- Search filters the section / unit list (2026-11-30) ----------
+     The dashboard search box ("Search tests and topics") only ever
+     filtered the Mock exam page's section cards — on the Build test
+     home, where the section / unit list actually lives, typing did
+     nothing and Enter did nothing. This patch wires the same box to
+     the Build tree (#tree): as the user types, unit rows that do not
+     match are hidden, a section with no matching unit is hidden, and
+     a section with a match opens so the matches are visible. When a
+     section's own title matches, all of its units show. If nothing
+     matches anywhere, a short "No sections or units match" line
+     appears in the picker card. Clearing the box restores every row
+     and the open / closed state the sections had before the search
+     started. Enter scrolls the first match into view. Ticking is
+     never touched — a hidden unit keeps its state, exactly like the
+     collapse shortcut — and the Mock exam cards keep their own
+     filter in the dashboard patch; both listen to the same box. */
+  var input = document.getElementById('dashSearch');
+  if(!input) return;
+  var savedOpen = null; /* section open states from before the search */
+
+  function norm(s){ return String(s || '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '').toLowerCase(); }
+  function detOpen(det){
+    if(det.classList && det.classList.contains('ux-sec')) return det.classList.contains('ux-open');
+    return !!det.open;
+  }
+  function setDet(det, open){
+    var sum = det.querySelector ? det.querySelector('summary') : null;
+    if(det.classList && det.classList.contains('ux-sec')) det.classList.toggle('ux-open', open);
+    else det.open = open;
+    if(sum) sum.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  function pickCard(tree){
+    return tree && tree.closest ? tree.closest('.card') : null;
+  }
+  function noteEl(tree){
+    var card = pickCard(tree);
+    if(!card) return null;
+    var n = card.querySelector('#uxSearchEmpty');
+    if(!n){
+      n = document.createElement('p');
+      n.className = 'muted';
+      n.id = 'uxSearchEmpty';
+      n.style.margin = '10px 0 0';
+      n.hidden = true;
+      if(tree.nextSibling) card.insertBefore(n, tree.nextSibling);
+      else card.appendChild(n);
+    }
+    return n;
+  }
+  function sectionHaystack(det){
+    var sum = det.querySelector('summary');
+    var t = sum ? (sum.textContent || '') : '';
+    return norm(t.replace(/\d[\d,]*\s+questions/g, ''));
+  }
+  function applySearch(){
+    var tree = document.getElementById('tree');
+    var q = norm(input.value);
+    if(!tree){
+      savedOpen = null;
+      return;
+    }
+    var note = noteEl(tree);
+    if(!q){
+      /* restore: every row back, section open states as they were */
+      var dets0 = tree.querySelectorAll('details');
+      for(var d0 = 0; d0 < dets0.length; d0++){
+        dets0[d0].style.display = '';
+        var labs0 = dets0[d0].querySelectorAll('label');
+        for(var l0 = 0; l0 < labs0.length; l0++) labs0[l0].style.display = '';
+        if(savedOpen && savedOpen[d0] != null) setDet(dets0[d0], savedOpen[d0]);
+      }
+      savedOpen = null;
+      if(note) note.hidden = true;
+      tree.removeAttribute('data-uxsearch');
+      return;
+    }
+    var card = pickCard(tree);
+    if(card && card.style.display === 'none'){
+      card.style.display = '';
+      card.classList.add('pick-reveal');
+    }
+    var dets = tree.querySelectorAll('details');
+    if(!savedOpen){
+      savedOpen = [];
+      for(var s = 0; s < dets.length; s++) savedOpen.push(detOpen(dets[s]));
+    }
+    var anyOverall = false;
+    for(var d = 0; d < dets.length; d++){
+      var det = dets[d];
+      var secMatch = sectionHaystack(det).indexOf(q) !== -1;
+      var labels = det.querySelectorAll('label');
+      var any = false;
+      for(var l = 0; l < labels.length; l++){
+        var lab = labels[l];
+        var box = lab.querySelector('.unitBox');
+        if(!box){ lab.style.display = ''; continue; } /* "All of Section X" row stays */
+        var name = norm(box.getAttribute('data-unit') || lab.textContent);
+        var hit = secMatch || name.indexOf(q) !== -1;
+        lab.style.display = hit ? '' : 'none';
+        if(hit) any = true;
+      }
+      det.style.display = any ? '' : 'none';
+      if(any){ anyOverall = true; setDet(det, true); }
+    }
+    if(note){
+      note.textContent = 'No sections or units match "' + String(input.value || '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '') + '".';
+      note.hidden = anyOverall;
+    }
+    tree.setAttribute('data-uxsearch', q);
+  }
+  input.addEventListener('input', applySearch);
+  input.addEventListener('keydown', function(e){
+    if(e.key !== 'Enter' && e.keyCode !== 13) return;
+    e.preventDefault();
+    applySearch();
+    var tree = document.getElementById('tree');
+    if(!tree) return;
+    var dets = tree.querySelectorAll('details');
+    for(var d = 0; d < dets.length; d++){
+      if(dets[d].style.display === 'none') continue;
+      var labels = dets[d].querySelectorAll('label');
+      for(var l = 0; l < labels.length; l++){
+        if(labels[l].style.display !== 'none' && labels[l].querySelector('.unitBox')){
+          try{ labels[l].scrollIntoView({block: 'center'}); }catch(err){ labels[l].scrollIntoView(); }
+          return;
+        }
+      }
+    }
+  });
+  /* The app re-renders the Build view (tab switches, dashboard moves):
+     a fresh tree arrives unfiltered — re-apply the current query. The
+     stamp keeps this from looping: our own changes are style / class
+     only, and the one node we insert makes the stamp match. */
+  if(window.MutationObserver && document.body){
+    new MutationObserver(function(){
+      var q = norm(input.value);
+      if(!q) return;
+      var tree = document.getElementById('tree');
+      if(tree && tree.getAttribute('data-uxsearch') !== q) applySearch();
+    }).observe(document.body, {childList: true, subtree: true});
+  }
+  applySearch();
+})();
+</script>
 </body>
 </html>
