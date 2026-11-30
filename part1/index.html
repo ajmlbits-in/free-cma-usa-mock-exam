@@ -8191,6 +8191,25 @@ body.dash-in-test #app .qmeta{font-size:13px}
   function pickCard(tree){
     return tree && tree.closest ? tree.closest('.card') : null;
   }
+  /* Keep the collapse shortcut's label honest (2026-11-30): this patch
+     opens sections while filtering and restores their saved states on
+     clear, but the toggle button's label is only recomputed by the
+     collapse patch on its own clicks — so after a search the button
+     could still read "Collapse all units" with every section closed
+     (and vice versa). Recompute it here, from the sections' actual
+     open state, with the same rule the collapse patch uses. */
+  function syncToggle(tree){
+    var card = pickCard(tree);
+    if(!card) return;
+    var btn = card.querySelector('.ux-collapse-btn');
+    if(!btn) return;
+    var dets = tree.querySelectorAll('details');
+    var anyOpen = false;
+    for(var i = 0; i < dets.length; i++){ if(detOpen(dets[i])){ anyOpen = true; break; } }
+    var label = anyOpen ? 'Collapse all units' : 'Expand all units';
+    if(btn.textContent !== label) btn.textContent = label;
+    btn.setAttribute('aria-expanded', anyOpen ? 'true' : 'false');
+  }
   function noteEl(tree){
     var card = pickCard(tree);
     if(!card) return null;
@@ -8231,6 +8250,7 @@ body.dash-in-test #app .qmeta{font-size:13px}
       savedOpen = null;
       if(note) note.hidden = true;
       tree.removeAttribute('data-uxsearch');
+      syncToggle(tree);
       return;
     }
     var card = pickCard(tree);
@@ -8266,6 +8286,7 @@ body.dash-in-test #app .qmeta{font-size:13px}
       note.hidden = anyOverall;
     }
     tree.setAttribute('data-uxsearch', q);
+    syncToggle(tree);
   }
   input.addEventListener('input', applySearch);
   input.addEventListener('keydown', function(e){
