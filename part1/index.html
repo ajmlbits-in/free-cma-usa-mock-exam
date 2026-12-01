@@ -5466,6 +5466,142 @@ body.dash-in-test #app .qmeta{font-size:13px}
 })();
 </script>
 
+<script>
+/* ---------- Mailto fallback message (added 2026-12-01) ----------
+   Bug fix: the "Report a bug" and "Report this question" buttons are
+   plain mailto links. On a device with no mail app configured,
+   tapping one did nothing visible at all - no dialog, no toast, no
+   navigation. This patch watches mailto taps without ever blocking
+   them: the mail app still opens exactly as before when one is
+   configured (the page losing focus or hiding as the app comes to
+   the front is what tells us it opened). If nothing has taken focus
+   after a short wait, an in-page message appears with the support
+   email address, so the user can still send the report from any
+   mail service. Patch layer only: it does not touch the test, the
+   timer, the palette or any saved data. */
+(function(){
+  var MF_EMAIL = ['con','tact','.aj','mal'].join('') + '@' + ['ya','hoo','.co','m'].join('');
+  var mfTimer = null, mfOpened = false, mfHref = '';
+
+  function mfMarkOpened(){
+    mfOpened = true;
+    if(mfTimer){ clearTimeout(mfTimer); mfTimer = null; }
+  }
+  window.addEventListener('blur', mfMarkOpened);
+  window.addEventListener('pagehide', mfMarkOpened);
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden) mfMarkOpened();
+  });
+
+  function mfClose(modal){
+    if(modal && modal.parentNode) modal.parentNode.removeChild(modal);
+    document.removeEventListener('keydown', mfEsc);
+  }
+  function mfEsc(e){
+    if(e.key === 'Escape' || e.keyCode === 27){
+      mfClose(document.getElementById('mailtoFallbackModal'));
+    }
+  }
+
+  function mfShow(){
+    if(document.getElementById('mailtoFallbackModal')) return;
+    var modal = document.createElement('div');
+    modal.className = 'modal';
+    modal.id = 'mailtoFallbackModal';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    var box = document.createElement('div');
+    box.className = 'box';
+
+    var head = document.createElement('p');
+    head.style.cssText = 'margin:0 0 8px;font-weight:700';
+    head.textContent = 'Your mail app didn\u2019t open';
+    var body = document.createElement('p');
+    body.style.margin = '0';
+    body.appendChild(document.createTextNode('It looks like no mail app is set up on this device, so the report could not be started. You can still send it from any email service (Gmail, Outlook, Yahoo Mail and so on) to:'));
+    var addr = document.createElement('p');
+    addr.style.cssText = 'margin:10px 0 0;font-weight:700;overflow-wrap:anywhere';
+    addr.textContent = MF_EMAIL;
+
+    var row = document.createElement('div');
+    row.className = 'row';
+    row.style.marginTop = '16px';
+
+    var copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'btn primary';
+    copyBtn.textContent = 'Copy email address';
+    copyBtn.addEventListener('click', function(){
+      function done(){ copyBtn.textContent = 'Copied'; setTimeout(function(){ copyBtn.textContent = 'Copy email address'; }, 2000); }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(MF_EMAIL).then(done, function(){ mfCopyFallback(done); });
+      } else { mfCopyFallback(done); }
+    });
+
+    var again = document.createElement('button');
+    again.type = 'button';
+    again.className = 'btn';
+    again.textContent = 'Try mail app again';
+    again.addEventListener('click', function(){
+      var href = mfHref || ('mailto:' + MF_EMAIL);
+      mfOpened = false;
+      if(mfTimer) clearTimeout(mfTimer);
+      mfTimer = setTimeout(function(){
+        mfTimer = null;
+        if(!mfOpened && !document.hidden) mfShow();
+      }, 1800);
+      mfClose(modal);
+      window.location.assign(href);
+    });
+
+    var closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'btn';
+    closeBtn.textContent = 'Close';
+    closeBtn.addEventListener('click', function(){ mfClose(modal); });
+
+    row.appendChild(copyBtn);
+    row.appendChild(again);
+    row.appendChild(closeBtn);
+    box.appendChild(head);
+    box.appendChild(body);
+    box.appendChild(addr);
+    box.appendChild(row);
+    modal.appendChild(box);
+    modal.addEventListener('click', function(e){ if(e.target === modal) mfClose(modal); });
+    document.body.appendChild(modal);
+    document.addEventListener('keydown', mfEsc);
+    try{ closeBtn.focus(); }catch(e){}
+  }
+  function mfCopyFallback(done){
+    try{
+      var ta = document.createElement('textarea');
+      ta.value = MF_EMAIL;
+      ta.style.cssText = 'position:fixed;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      done();
+    }catch(e){}
+  }
+
+  document.addEventListener('click', function(e){
+    if(e.defaultPrevented) return; /* e.g. the first tap that only reveals the hidden email address */
+    var t = e.target;
+    var a = (t && typeof t.closest === 'function') ? t.closest('a[href^="mailto:"]') : null;
+    if(!a) return;
+    mfOpened = false;
+    mfHref = a.getAttribute('href') || '';
+    if(mfTimer) clearTimeout(mfTimer);
+    mfTimer = setTimeout(function(){
+      mfTimer = null;
+      if(!mfOpened && !document.hidden) mfShow();
+    }, 1800);
+  }, false);
+})();
+</script>
+
 <style id="collapseAllStyle">
 /* ---- Choose sections shortcut: collapse / expand every unit list at once ---- */
 #app .ux-collapse-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 2px}
