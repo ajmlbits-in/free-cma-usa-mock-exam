@@ -209,11 +209,11 @@
   .visits img { vertical-align: middle; }
   .visitors-card {
     display: flex; align-items: center; justify-content: center; gap: 10px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 12px 20px;
-    box-shadow: var(--shadow-sm);
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 6px 0;
+    box-shadow: none;
     max-width: 420px; margin: 0 auto 22px;
     font-weight: 700; font-size: 15px; color: var(--text-2);
   }
@@ -223,15 +223,24 @@
     animation: pulse-dot 1.6s ease-in-out infinite;
     flex-shrink: 0;
   }
-  .visitors-card img { height: 26px; width: auto; vertical-align: middle; }
-  /* Badge text is white on a transparent pill: on a light card, turn it dark so it reads as plain text on the card. */
-  @media (prefers-color-scheme: light) {
-    .visitors-card img { filter: brightness(0); }
+  .visitors-card .dot.live-red {
+    background: #ef4444;
+  }
+  .visitors-card img { height: 26px; width: auto; vertical-align: middle; filter: url(#badgeGreenDark); }
+  /* Badge text is white on a transparent pill: recolour it green so it reads as plain green text on the card. */
+  @media (prefers-color-scheme: dark) {
+    .visitors-card img { filter: url(#badgeGreenLight); }
   }
 </style>
 </head>
 <body>
 <main>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <filter id="badgeGreenDark"><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0.459  0 0 0 0 0.345  0 0 0 1 0"/></filter>
+      <filter id="badgeGreenLight"><feColorMatrix type="matrix" values="0 0 0 0 0.102  0 0 0 0 0.827  0 0 0 0 0.643  0 0 0 1 0"/></filter>
+    </defs>
+  </svg>
   <header>
     <h1>FREE CMA MOCK EXAMS</h1>
     <p class="tagline">CMA USA Part 1 &amp; Part 2 — practice questions, flashcards, revision notes and mock exams, free for every student.</p>
@@ -239,9 +248,8 @@
   </header>
 
   <div class="visitors-card">
-    <span class="dot" aria-hidden="true"></span>
     <img id="visitorsBadge" src="https://visitor-badge.laobi.icu/badge?page_id=ajmlbits-in.github.io.free-cma-usa-mock-exam&amp;left_color=transparent&amp;right_color=transparent" alt="Visitors today">
-    <span class="dot" aria-hidden="true"></span>
+    <span class="dot live-red" aria-hidden="true"></span>
   </div>
 
   <p class="picker-label">Choose an exam</p>
@@ -318,11 +326,11 @@
         var target=parseInt(el.textContent.replace(/[^0-9]/g,''),10);
         if(!target) return;
         if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=fmt(target);return;}
-        var dur=1500, start=null;
+        var dur=5000, start=null;
         function tick(ts){
           if(!start) start=ts;
           var t=Math.min((ts-start)/dur,1);
-          var eased=1-Math.pow(1-t,3);
+          var eased=(t===1)?1:1-Math.pow(2,-10*t);
           el.textContent=fmt(Math.round(target*eased));
           if(t<1) requestAnimationFrame(tick);
           else el.textContent=fmt(target);
