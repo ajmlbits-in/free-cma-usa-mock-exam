@@ -236,7 +236,7 @@
 
   <div class="visitors-card">
     <span class="dot" aria-hidden="true"></span>
-    <img src="https://visitor-badge.laobi.icu/badge?page_id=ajmlbits-in.github.io.free-cma-usa-mock-exam&amp;left_color=%23007558&amp;right_color=%23007558" alt="Total visitors">
+    <img id="visitorsBadge" src="https://visitor-badge.laobi.icu/badge?page_id=ajmlbits-in.github.io.free-cma-usa-mock-exam&amp;left_color=%23007558&amp;right_color=%23007558" alt="Visitors today">
   </div>
 
   <p class="picker-label">Choose an exam</p>
@@ -325,8 +325,18 @@
         requestAnimationFrame(tick);
       }
       function run(){document.querySelectorAll('.pick-num').forEach(jackpot);}
-      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',run);
-      else run();
+      // Daily visitors reset: the badge counter lives on the badge provider's
+      // server with no reset button, so each day we ask for a fresh badge
+      // keyed to today's date — a new counter every day, starting from zero.
+      function dailyBadge(){
+        var badge=document.getElementById('visitorsBadge');
+        if(!badge) return;
+        var d=new Date();
+        var day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+        badge.src='https://visitor-badge.laobi.icu/badge?page_id=ajmlbits-in.github.io.free-cma-usa-mock-exam-'+day+'&left_color=%23007558&right_color=%23007558';
+      }
+      if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){run();dailyBadge();});
+      else {run();dailyBadge();}
     })();
   </script>
 </body>
