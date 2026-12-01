@@ -327,13 +327,23 @@
         if(!target) return;
         if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=fmt(target);return;}
         var dur=5000, start=null;
+        // Fast start, then slow, then slowest: the last 10 numbers tick one by one.
+        var tail=10, tailMs=180, tailTotal=tail*tailMs, headDur=dur-tailTotal, base=target-tail;
         function tick(ts){
           if(!start) start=ts;
-          var t=Math.min((ts-start)/dur,1);
-          var eased=(t===1)?1:1-Math.pow(2,-10*t);
-          el.textContent=fmt(Math.round(target*eased));
-          if(t<1) requestAnimationFrame(tick);
-          else el.textContent=fmt(target);
+          var el2=ts-start;
+          if(el2<headDur){
+            var t=el2/headDur;
+            var eased=(t===1)?1:1-Math.pow(2,-10*t);
+            el.textContent=fmt(Math.round(base*eased));
+            requestAnimationFrame(tick);
+          } else if(el2<dur){
+            var idx=Math.min(tail-1,Math.floor((el2-headDur)/tailMs));
+            el.textContent=fmt(base+1+idx);
+            requestAnimationFrame(tick);
+          } else {
+            el.textContent=fmt(target);
+          }
         }
         requestAnimationFrame(tick);
       }
