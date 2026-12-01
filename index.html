@@ -224,6 +224,10 @@
     flex-shrink: 0;
   }
   .visitors-card img { height: 26px; width: auto; vertical-align: middle; }
+  /* Badge text is white on a transparent pill: on a light card, turn it dark so it reads as plain text on the card. */
+  @media (prefers-color-scheme: light) {
+    .visitors-card img { filter: brightness(0); }
+  }
 </style>
 </head>
 <body>
@@ -236,7 +240,8 @@
 
   <div class="visitors-card">
     <span class="dot" aria-hidden="true"></span>
-    <img id="visitorsBadge" src="https://visitor-badge.laobi.icu/badge?page_id=ajmlbits-in.github.io.free-cma-usa-mock-exam&amp;left_color=%23007558&amp;right_color=%23007558" alt="Visitors today">
+    <img id="visitorsBadge" src="https://visitor-badge.laobi.icu/badge?page_id=ajmlbits-in.github.io.free-cma-usa-mock-exam&amp;left_color=transparent&amp;right_color=transparent" alt="Visitors today">
+    <span class="dot" aria-hidden="true"></span>
   </div>
 
   <p class="picker-label">Choose an exam</p>
@@ -333,7 +338,7 @@
         if(!badge) return;
         var d=new Date();
         var day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-        badge.src='https://visitor-badge.laobi.icu/badge?page_id=ajmlbits-in.github.io.free-cma-usa-mock-exam-'+day+'&left_color=%23007558&right_color=%23007558';
+        badge.src='https://visitor-badge.laobi.icu/badge?page_id=ajmlbits-in.github.io.free-cma-usa-mock-exam-'+day+'&left_color=transparent&right_color=transparent';
       }
       if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){run();dailyBadge();});
       else {run();dailyBadge();}
