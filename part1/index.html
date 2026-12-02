@@ -8699,5 +8699,248 @@ body.dash-in-test #app .qmeta{font-size:13px}
   }
 })();
 </script>
+<style id="twoStepFlowStyle">
+/* ---- Two-step Start test flow (2026-12-02) ----
+   Step 1 hint inside "Choose sections" (shown only while nothing is
+   ticked) and the Step 2 dialog box. The dialog reuses the app's own
+   .modal / .box glass styling, so it reads in light and dark mode
+   exactly like the app's own alerts; only the input, error line and
+   hint get rules here, all driven by the theme variables. */
+.twostep-hint{margin:0 0 10px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--accent-soft);color:var(--ink);border-radius:0 8px 8px 0;font-size:13.5px;line-height:1.45}
+#qcountModal .box{max-width:420px}
+#qcountModal h2{font-size:18px;line-height:1.35}
+.qcount-input{width:120px;font-size:18px;text-align:center;padding:10px 12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;font-family:inherit}
+.qcount-input:focus{outline:2px solid var(--accent);outline-offset:2px;border-color:var(--accent)}
+.qcount-err{color:#e5484d;font-weight:600;font-size:13.5px}
+@media (max-width:420px){
+  #qcountModal .box{padding:18px}
+  #qcountModal h2{font-size:17px}
+}
+</style>
+<script>
+(function(){
+  "use strict";
+  /* ---------- Two-step Start test flow (2026-12-02) ----------
+     User ask, with the Dec 2 correction: the default question count
+     changes from 20 to 0, and Step 2 is a DIALOG BOX, not a scroll up.
+     Patch layer only — works on the rendered DOM, never touches the
+     sealed core (pk / xs1 / qm), never changes questions or counts.
+     Step 1: Start test with no unit ticked is already handled by the
+       flow/scroll patches (reveal + smooth scroll to Choose sections);
+       this patch adds the short hint "Pick your units, then tap Start
+       test again." inside the Choose sections card, shown only while
+       nothing is ticked.
+     Step 2: Start test with units ticked opens a dialog box asking
+       "Please select how many questions you want" with a number input.
+       The entered number is written into the app's own #cnt field
+       immediately before the real Start handler runs, so it is the
+       source of truth for the launched test — the count field was seen
+       resetting to a unit's size when units were ticked, and that
+       quirk can no longer silently override what the user typed.
+     Default count is now 0 (was 20): #cnt is zeroed at render time.
+     Programmatic starts (dashboard section starts, mock-window starts)
+     click Start with .click() — untrusted events — and pass straight
+     through untouched, so they never see the dialog. Only a real user
+     tap (a trusted click) opens it.
+     Validation: empty / below 1 -> inline error, the dialog stays
+       open; above the selected units' bank total -> clamped to that
+       total and the test starts. */
+  var OVERALL_TOTAL = 1831; /* live bank; the sealed manifest still says 1791 */
+  var modal = null, input = null, errEl = null, ofEl = null;
+  var bypass = false;    /* set while re-firing Start after the dialog */
+  var lastCntEl = null;  /* track #cnt identity: zero only fresh renders */
+  function $(s){ return document.querySelector(s); }
+  function anyUnitChecked(){ return !!document.querySelector('.unitBox:checked'); }
+
+  /* Bank total for the units currently ticked, from the sealed
+     manifest's per-unit counts. If every unit is ticked the live bank
+     total is 1831 (the manifest still says 1791 — the 40 extra
+     Section D hard questions are in the bank but not the manifest). */
+  function bankMax(){
+    var meta = null;
+    try{ meta = window.__QM || null; }catch(e){}
+    var boxes = document.querySelectorAll('.unitBox');
+    if(meta && meta.units && boxes.length){
+      var sum = 0, checked = 0, total = 0;
+      boxes.forEach(function(cb){
+        var pair = (meta.units[cb.dataset.sec] || []).find(function(p){ return p[0] === cb.dataset.unit; });
+        var n = pair ? pair[1] : 0;
+        total += n;
+        if(cb.checked){ sum += n; checked++; }
+      });
+      if(checked === boxes.length) sum = Math.max(sum, OVERALL_TOTAL);
+      if(sum > 0) return sum;
+    }
+    var cnt = $('#cnt');
+    if(cnt && +cnt.max > 0) return +cnt.max;
+    var all = $('#cntAll');
+    if(all){ var m = /of\s+(\d+)/.exec(all.textContent || ''); if(m) return +m[1]; }
+    return OVERALL_TOTAL;
+  }
+
+  /* ---- Default count 0: zero #cnt whenever a fresh build view renders.
+     Identity-gated on purpose: the value is only ever written when the
+     #cnt ELEMENT itself is new (a render), never on value changes, so
+     this can never clobber a count a start is already in flight with
+     (a programmatic start sets #cnt and clicks Start synchronously,
+     and the dialog sets #cnt synchronously right before re-firing). */
+  function zeroCount(){
+    var cnt = $('#cnt');
+    if(!cnt){ lastCntEl = null; return; }
+    if(cnt !== lastCntEl){ lastCntEl = cnt; cnt.value = '0'; }
+  }
+  /* Leaving a test for the builder reuses the old #cnt element (no
+     re-render), so its stale value would stay visible — reset it to
+     the 0 default. Only ever called on a test -> builder transition
+     (see the observer below), never while a start is still loading. */
+  function forceZeroCount(){
+    var cnt = $('#cnt');
+    if(cnt){ cnt.value = '0'; lastCntEl = cnt; }
+  }
+  function zeroAfterRender(){ zeroCount(); setTimeout(zeroCount, 0); ensureHint(); }
+  try{
+    var _renderBuild = window.renderBuild;
+    if(typeof _renderBuild === 'function'){
+      window.renderBuild = function(){ _renderBuild(); zeroAfterRender(); };
+    }
+  }catch(e){}
+
+  /* ---- Step 1 hint: "Pick your units, then tap Start test again." ---- */
+  function ensureHint(){
+    var tree = $('#tree');
+    if(!tree) return;
+    if(!$('#twostepHint')){
+      var hint = document.createElement('div');
+      hint.id = 'twostepHint';
+      hint.className = 'twostep-hint';
+      hint.textContent = 'Pick your units, then tap Start test again.';
+      tree.parentNode.insertBefore(hint, tree);
+    }
+    refreshHint();
+  }
+  function refreshHint(){
+    var hint = $('#twostepHint');
+    if(!hint) return;
+    hint.style.display = anyUnitChecked() ? 'none' : '';
+  }
+  document.addEventListener('change', function(e){
+    var t = e.target;
+    if(t && t.classList && (t.classList.contains('unitBox') || t.classList.contains('secBox'))){
+      setTimeout(refreshHint, 0);
+    }
+  });
+
+  /* ---- Step 2 dialog ---- */
+  function buildModal(){
+    if(modal) return;
+    modal = document.createElement('div');
+    modal.className = 'modal';
+    modal.id = 'qcountModal';
+    modal.style.display = 'none';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-labelledby', 'qcountTitle');
+    modal.innerHTML =
+      '<div class="box">'
+      + '<h2 id="qcountTitle" style="margin:0 0 6px">Please select how many questions you want</h2>'
+      + '<p class="muted" style="margin:0 0 14px">Enter how many questions you want in this test.</p>'
+      + '<div class="row" style="align-items:center;gap:10px"><input type="number" id="qcountInput" class="qcount-input" min="1" inputmode="numeric" placeholder="0" aria-label="Number of questions"><span class="muted small" id="qcountOf"></span></div>'
+      + '<p class="qcount-err" id="qcountErr" style="display:none;margin:10px 0 0"></p>'
+      + '<div class="row" style="margin-top:16px"><button class="btn primary" id="qcountGo" type="button">Start test</button><button class="btn" id="qcountCancel" type="button">Cancel</button></div>'
+      + '</div>';
+    document.body.appendChild(modal);
+    input = modal.querySelector('#qcountInput');
+    errEl = modal.querySelector('#qcountErr');
+    ofEl = modal.querySelector('#qcountOf');
+    modal.querySelector('#qcountGo').addEventListener('click', confirmDialog);
+    modal.querySelector('#qcountCancel').addEventListener('click', closeDialog);
+    modal.addEventListener('click', function(e){ if(e.target === modal) closeDialog(); });
+    input.addEventListener('keydown', function(e){
+      if(e.key === 'Enter'){ e.preventDefault(); confirmDialog(); }
+    });
+  }
+  function openDialog(){
+    buildModal();
+    var max = bankMax();
+    input.setAttribute('max', String(max));
+    input.value = '';
+    input.placeholder = '0';
+    ofEl.textContent = 'of ' + max + ' selected';
+    errEl.style.display = 'none';
+    errEl.textContent = '';
+    modal.style.display = 'grid';
+    setTimeout(function(){ try{ input.focus(); }catch(e){} }, 30);
+  }
+  function closeDialog(){ if(modal) modal.style.display = 'none'; }
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && modal && modal.style.display === 'grid') closeDialog();
+  });
+  function confirmDialog(){
+    var raw = (input.value || '').trim();
+    var n = parseInt(raw, 10);
+    if(raw === '' || isNaN(n) || n < 1){
+      errEl.textContent = 'Enter at least 1 question.';
+      errEl.style.display = '';
+      try{ input.focus(); }catch(e){}
+      return;
+    }
+    var max = bankMax();
+    if(n > max) n = max; /* clamp to the selected units' bank total */
+    var btn = $('#startBtn');
+    if(!btn){ closeDialog(); return; }
+    var cnt = $('#cnt');
+    if(cnt) cnt.value = String(n); /* dialog value is the source of truth */
+    closeDialog();
+    bypass = true;
+    try{ btn.click(); }catch(e){ bypass = false; }
+  }
+
+  /* The step-2 Start button (the flow patch's own button at the bottom
+     of the Choose sections card) has no id; it is the .btn.primary in
+     the pick card's bottom row whose label is exactly "Start test". */
+  function isStep2Btn(t){
+    if(!t || !t.closest) return false;
+    var b = t.closest('button');
+    if(!b || b.id === 'startBtn' || b.id === 'mockBtn') return false;
+    if(b.textContent.replace(/\s+/g, ' ').trim() !== 'Start test') return false;
+    var card = b.closest ? b.closest('.card') : null;
+    return !!(card && card.classList.contains('flow-pick'));
+  }
+  /* Capture-phase, registered after the flow/scroll/Dino listeners, so
+     when nothing is ticked those handlers already own the click (reveal
+     + scroll) and this one never runs; when units are ticked they pass
+     the click through and this one opens the dialog instead of letting
+     the sealed handler start the test. */
+  document.addEventListener('click', function(e){
+    if(bypass){ bypass = false; return; } /* our own re-fired Start */
+    if(!e.isTrusted) return; /* programmatic starts pass through untouched */
+    var t = e.target;
+    if(!t || !t.closest) return;
+    var isStart = !!t.closest('#startBtn');
+    if(!isStart && !isStep2Btn(t)) return;
+    if(!anyUnitChecked()) return; /* step 1: existing patches reveal + scroll */
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+    openDialog();
+  }, true);
+
+  var wasInTest = false;
+  if(window.MutationObserver && document.body){
+    new MutationObserver(function(){
+      zeroCount();
+      if(!document.getElementById('twostepHint') && document.getElementById('tree')) ensureHint();
+      /* Test -> builder transition (see forceZeroCount): the test view
+         does not exist yet while a start is still loading, so this
+         can only fire after a test was actually on screen. */
+      var inTest = !!document.querySelector('.testbar');
+      if(inTest){ wasInTest = true; }
+      else if(wasInTest){ wasInTest = false; forceZeroCount(); }
+    }).observe(document.body, {childList: true, subtree: true});
+  }
+  zeroCount();
+  ensureHint();
+})();
+</script>
 </body>
 </html>
