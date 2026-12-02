@@ -4754,12 +4754,30 @@ body.dash-in-test #app .qmeta{font-size:13px}
       if(fresh.length===ids.length) return _startTest(ids, mode, mins, label);
       var have={}; fresh.forEach(function(id){ have[id]=1; });
       var pool=[];
+      /* Top-up pool first choice: fresh questions from the SAME UNITS as
+         the questions that were picked, derived from the questions
+         themselves. The old code read the units off the picker tree's
+         ticked boxes, which silently finds nothing whenever the tree is
+         not the live one (dashboard start, a re-rendered picker), and
+         the test then started short with no word to the user. */
       try{
-        document.querySelectorAll('.unitBox:checked').forEach(function(cb){
-          (QPARTS[cb.dataset.sec]||[]).filter(function(q){ return q.unit===cb.dataset.unit; }).forEach(function(q){ pool.push(q); });
+        var unitSeen={};
+        ids.forEach(function(id){ var q=qById(id); if(q) unitSeen[q.section+'|'+q.unit]=1; });
+        Object.keys(unitSeen).forEach(function(k){
+          var sec=k.split('|')[0];
+          (QPARTS[sec]||[]).forEach(function(q){
+            if(unitSeen[q.section+'|'+q.unit] && !isCorrect(q.id) && !have[q.id]) pool.push(q);
+          });
         });
       }catch(e){}
-      pool = pool.filter(function(q){ return !isCorrect(q.id) && !have[q.id]; });
+      if(!pool.length){
+        try{
+          document.querySelectorAll('.unitBox:checked').forEach(function(cb){
+            (QPARTS[cb.dataset.sec]||[]).filter(function(q){ return q.unit===cb.dataset.unit; }).forEach(function(q){ pool.push(q); });
+          });
+        }catch(e){}
+        pool = pool.filter(function(q){ return !isCorrect(q.id) && !have[q.id]; });
+      }
       try{ pool = shuffle(pool); }catch(e){}
       for(var i=0;i<pool.length && fresh.length<ids.length;i++) fresh.push(pool[i].id);
       try{ fresh = shuffle(fresh); }catch(e){}
@@ -4770,9 +4788,106 @@ body.dash-in-test #app .qmeta{font-size:13px}
         if(af) af('You have already answered every question in these units correctly. Pick other units to keep practising, or clear your saved progress from the Progress tab to try these again.');
         return;
       }
+      if(fresh.length<ids.length){
+        /* The picked units hold fewer new questions than were asked for
+           (the rest are already answered correctly). Never shrink the
+           test silently: say how many new questions there are and let
+           the user choose before anything starts. */
+        var cf=null; try{ if(typeof inPageConfirm==='function') cf=inPageConfirm; }catch(e){}
+        var b2=null; try{ b2=document.getElementById('startBtn'); }catch(e){}
+        if(b2){ b2.disabled=false; b2.textContent='Start test'; }
+        if(cf){
+          cf('Only '+fresh.length+' new question'+(fresh.length===1?'':'s')+' can be built from the units you picked — the rest of the '+ids.length+' are questions you have already answered correctly. Start a '+fresh.length+'-question test instead?', function(){ _startTest(fresh, mode, mins, label); });
+          return;
+        }
+      }
       return _startTest(fresh, mode, mins, label);
     };
   }catch(e){}
+  /* 3) Builder counts (2026-12-02): the picker advertised bank totals
+     (54 for Preparing the Budget) while this no-repeat rule could only
+     deliver the questions not yet answered correctly (42) — the test
+     started short and said nothing. The picker now counts what a new
+     test can actually deliver: each unit row shows its still-new count
+     ("42 new of 54") once that section is loaded, and the pool note,
+     the "of N selected" label and the count box all use the same
+     available numbers, so the advertised size and the delivered size
+     agree. Sections load lazily, so a returning user (the only one who
+     can have mastered questions) gets every part loaded in the
+     background once and the counts recounted when they arrive; until
+     then the bank totals show, exactly as before. */
+  var honestLoadStarted = false;
+  function bankOf(cb){
+    try{
+      var pair = QMETA.units[cb.dataset.sec].find(function(p){ return p[0]===cb.dataset.unit; });
+      return pair ? pair[1] : 0;
+    }catch(e){ return 0; }
+  }
+  function availOf(cb){
+    var part = null;
+    try{ part = QPARTS[cb.dataset.sec]; }catch(e){}
+    if(!part) return null;
+    var n = 0;
+    for(var i=0;i<part.length;i++){
+      if(part[i].unit===cb.dataset.unit && !isCorrect(part[i].id)) n++;
+    }
+    return n;
+  }
+  function honestCounts(){
+    var boxes = document.querySelectorAll('.unitBox');
+    if(!boxes.length) return;
+    boxes.forEach(function(cb){
+      var av = availOf(cb);
+      if(av === null){ delete cb.dataset.avail; return; }
+      cb.dataset.avail = av;
+      var total = bankOf(cb);
+      var lab = cb.closest ? cb.closest('label') : null;
+      var span = lab ? lab.querySelector('.count') : null;
+      if(span) span.textContent = (av < total) ? (av + ' new of ' + total) : String(total);
+    });
+    var n = 0;
+    document.querySelectorAll('.unitBox:checked').forEach(function(cb){
+      n += (cb.dataset.avail !== undefined ? +cb.dataset.avail : bankOf(cb));
+    });
+    var note = document.getElementById('poolNote');
+    var all = document.getElementById('cntAll');
+    var cnt = document.getElementById('cnt');
+    if(note) note.textContent = n + ' questions in the selected sections.';
+    if(all) all.textContent = 'of ' + n + ' selected';
+    if(cnt){
+      cnt.max = Math.max(1, n);
+      if(+cnt.value > n) cnt.value = Math.max(1, n);
+    }
+  }
+  function honestAfterRender(){
+    honestCounts();
+    var hasMastered = false;
+    try{
+      var qs = qstat();
+      for(var k in qs){ if(qs[k] && qs[k].correct > 0){ hasMastered = true; break; } }
+    }catch(e){}
+    if(!hasMastered || honestLoadStarted) return;
+    honestLoadStarted = true;
+    try{ ensureAllQ(function(){ honestCounts(); }); }catch(e){}
+    setTimeout(honestCounts, 400);
+    setTimeout(honestCounts, 1500);
+  }
+  try{
+    var _renderBuild = window.renderBuild;
+    if(typeof _renderBuild === 'function'){
+      window.renderBuild = function(){ _renderBuild(); honestAfterRender(); };
+    }
+  }catch(e){}
+  /* The app's own change handlers were assigned during renderBuild, so
+     this listener (added later, on the document) recounts after them
+     whenever units are ticked or unticked, on the home picker and on
+     the Dashboard copy alike. */
+  document.addEventListener('change', function(e){
+    var t = e.target;
+    if(t && t.classList && (t.classList.contains('unitBox') || t.classList.contains('secBox'))){
+      setTimeout(honestCounts, 0);
+    }
+  });
 })();
 </script>
 <script>
@@ -6591,7 +6706,7 @@ body.dash-in-test #app .qmeta{font-size:13px}
           if(names.length !== 3) names = null;
         }
       }
-      headers = names || ['', 'Value 1', 'Value 2'];
+      headers = names || ['Item', 'Value 1', 'Value 2'];
       rows = items.map(function(it){
         var parts = it.value.split(/ — | - /);
         return [{th: 1, t: it.label}, {t: parts[0]}, {t: parts[1]}];
@@ -6599,7 +6714,7 @@ body.dash-in-test #app .qmeta{font-size:13px}
     } else {
       var allMonths = items.every(function(it){ return MONTH_NAMES.indexOf(it.label) !== -1; });
       var allYears = items.every(function(it){ return /^(Year \d+|\d{4}|20X\d)$/.test(it.label); });
-      headers = [allMonths ? 'Month' : (allYears ? 'Year' : ''), 'Value'];
+      headers = [allMonths ? 'Month' : (allYears ? 'Year' : 'Item'), 'Value'];
       rows = items.map(function(it){ return [{th: 1, t: it.label}, {t: it.value}]; });
     }
     return {start: tableStart, end: endIndex, table: buildTable(headers, rows)};
@@ -8456,6 +8571,78 @@ body.dash-in-test #app .qmeta{font-size:13px}
     }).observe(document.body, {childList: true, subtree: true});
   }
   applySearch();
+})();
+</script>
+<script>
+(function(){
+  "use strict";
+  /* ---------- Acronym expansion cleanup (2026-12-02) ----------
+     Question text reaches the screen with its acronym expansions
+     already written in, but an earlier expansion pass doubled many of
+     them up and repeated the rest at every mention:
+       "chief audit executive (CAE (Chief Audit Executive))"
+       "cost of goods sold (COGS (Cost of Goods Sold))"
+       "ROI (Return on Investment) ... ROI (Return on Investment) ...
+        ROI (Return on Investment)" — four times in one stem.
+     This patch tidies the RENDERED text only — the stored questions
+     are never touched:
+       1) "(CAE (Chief Audit Executive))" becomes "(CAE)": when a
+          parenthesised acronym contains nothing but its own
+          expansion, the inner expansion is dropped. Formula
+          parentheses that hold anything more ("(AP (Actual Price)
+          minus SP (Standard Price))") are left exactly as written.
+       2) Inside one block of question text, an acronym's expansion is
+          kept at its first mention; later mentions of the same
+          acronym with the same expansion render as the bare acronym.
+     Runs wherever question text is shown — the question screen, the
+     review screen, flashcards and the saved-misses list (.qbody /
+     .opts / .expl / .uiP-rev). Idempotent: a second pass changes
+     nothing, so the observer cannot loop. */
+  var NESTED = /\(([A-Z][A-Z0-9&.\-]{0,13}) \(([A-Z][^()]{1,60})\)\)/g;
+  var EXP = /(^|[^\w&.\-])([A-Z][A-Z0-9&.\-]{0,13}) \(([A-Z][^()]{1,60})\)/g;
+  function cleanText(text, seen){
+    /* A collapsed nested expansion still counts as the acronym's first
+       mention — it did spell the expansion out — so a later standalone
+       repeat in the same block is deduped against it. */
+    var out = text.replace(NESTED, function(m, acr, full){
+      seen[acr + '|' + full] = 1;
+      return '(' + acr + ')';
+    });
+    out = out.replace(EXP, function(m, pre, acr, full){
+      var key = acr + '|' + full;
+      if(seen[key]) return pre + acr;
+      seen[key] = 1;
+      return m;
+    });
+    return out;
+  }
+  var busy = false;
+  function process(){
+    if(busy) return;
+    var blocks = document.querySelectorAll('#app .qbody, #app .opts, #app .expl, #app .uiP-rev');
+    if(!blocks.length) return;
+    busy = true;
+    try{
+      blocks.forEach(function(block){
+        var seen = {};
+        var walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT, null);
+        var nodes = [], nd;
+        while((nd = walker.nextNode())) nodes.push(nd);
+        for(var i = 0; i < nodes.length; i++){
+          var v = nodes[i].nodeValue;
+          if(!v || v.indexOf('(') === -1) continue;
+          var nv = cleanText(v, seen);
+          if(nv !== v) nodes[i].nodeValue = nv;
+        }
+      });
+    }catch(e){}
+    busy = false;
+  }
+  process();
+  if(window.MutationObserver){
+    var rootEl = document.getElementById('app') || document.body;
+    if(rootEl) new MutationObserver(function(){ process(); }).observe(rootEl, {childList: true, subtree: true});
+  }
 })();
 </script>
 </body>
