@@ -4878,6 +4878,60 @@ body.dash-in-test #app .qmeta{font-size:13px}
       window.renderBuild = function(){ _renderBuild(); honestAfterRender(); };
     }
   }catch(e){}
+  /* 4) First-paint recount (2026-12-02 follow-up): the wrap above only
+     helps on RE-renders. The core boots with go('build') from its own
+     script, which runs BEFORE this patch script executes, so the builder
+     the user actually lands on was rendered by the unwrapped
+     renderBuild and nothing ever recounted it — the Expand-all shortcut
+     only opens the section lists (no render, no change event), so the
+     rows kept the bank totals indefinitely (live check: still "54" at
+     1 s, 15 s and 30 s after Expand-all, pool note and count-box max
+     likewise). Kick the recount for the builder already on screen, and
+     keep watching for later re-renders by other patches: recount
+     whenever a visible label disagrees with the available count. The
+     disagreement check keeps the watcher idle once the labels are
+     right, so it cannot loop on its own writes. */
+  function honestStale(){
+    var boxes = document.querySelectorAll('.unitBox');
+    for(var i=0;i<boxes.length;i++){
+      var av = availOf(boxes[i]);
+      if(av === null) continue;
+      if(boxes[i].dataset.avail !== String(av)) return true;
+      var total = bankOf(boxes[i]);
+      var lab = boxes[i].closest ? boxes[i].closest('label') : null;
+      var span = lab ? lab.querySelector('.count') : null;
+      var want = (av < total) ? (av + ' new of ' + total) : String(total);
+      if(span && span.textContent !== want) return true;
+    }
+    var n = 0, anyLoaded = false;
+    document.querySelectorAll('.unitBox:checked').forEach(function(cb){
+      if(cb.dataset.avail !== undefined){ anyLoaded = true; n += +cb.dataset.avail; }
+      else n += bankOf(cb);
+    });
+    if(anyLoaded){
+      var note = document.getElementById('poolNote');
+      if(note && note.textContent !== n + ' questions in the selected sections.') return true;
+      var all = document.getElementById('cntAll');
+      if(all && all.textContent !== 'of ' + n + ' selected') return true;
+      var cnt = document.getElementById('cnt');
+      if(cnt && +cnt.max !== Math.max(1, n)) return true;
+    }
+    return false;
+  }
+  var honestObsTimer = null;
+  function honestWatch(){
+    if(honestObsTimer) return;
+    honestObsTimer = setTimeout(function(){
+      honestObsTimer = null;
+      try{ if(honestStale()) honestAfterRender(); }catch(e){}
+    }, 250);
+  }
+  try{
+    new MutationObserver(honestWatch).observe(document.body, {childList:true, subtree:true});
+  }catch(e){}
+  honestAfterRender();
+  setTimeout(honestAfterRender, 600);
+  setTimeout(honestAfterRender, 2000);
   /* The app's own change handlers were assigned during renderBuild, so
      this listener (added later, on the document) recounts after them
      whenever units are ticked or unticked, on the home picker and on
