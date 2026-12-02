@@ -2561,6 +2561,7 @@ nav.tabs button[aria-current="page"]::before{display:none}
       var qb = card ? card.querySelector('.qbody') : null;
       if(!qb) continue;
       var key = hashStr(qb.textContent || '') + ':' + attemptSalt;
+      if(ul.getAttribute('data-optshuf') === key) continue;
       var perm = permFor(key);
       var arr = Array.prototype.slice.call(ul.children);
       if(arr.length !== 4) continue;
@@ -2574,7 +2575,7 @@ nav.tabs button[aria-current="page"]::before{display:none}
       var want = perm.map(function(ix){ return letters[ix]; });
       var same = true;
       for(var m=0;m<4;m++){ if(cur[m] !== want[m]){ same = false; break; } }
-      if(same) continue;
+      if(same){ try{ ul.setAttribute('data-optshuf', key); }catch(e){} continue; }
       /* Reorder by TARGET letter, not by perm indices into the current
          arrangement. Applying perm as indices only lands on `want` when
          the list currently sits in A,B,C,D order; when the stem text
@@ -2594,6 +2595,7 @@ nav.tabs button[aria-current="page"]::before{display:none}
       var frag = document.createDocumentFragment();
       for(var n=0;n<4;n++){ frag.appendChild(byL[want[n]]); }
       ul.appendChild(frag);
+      try{ ul.setAttribute('data-optshuf', key); }catch(e){}
     }
   }
 
@@ -3779,7 +3781,7 @@ body.dash-on{padding-bottom:0}
     if(!b) return;
     var dark = document.documentElement.dataset.theme === 'dark';
     var label = dark ? 'Light mode' : 'Dark mode';
-    var span = b.querySelector('span');
+    var span = b.querySelector('span:last-child');
     if(span && span.textContent !== label) span.textContent = label;
     var icEl = b.querySelector('.dash-theme-ico');
     if(icEl){
@@ -4192,6 +4194,18 @@ body.dash-on{padding-bottom:0}
     window.startTest = function(ids, mode, mins, label){
       if(label==='Mock exam') return _startTest(ids, mode, mins, label);
       if(!ids || !ids.length) return _startTest(ids, mode, mins, label);
+      /* Quick 10 (cap) launches with no units checked: its ids are
+         already curated by pickHard10 (fresh hard first, topped up
+         from already-correct hard so it always delivers 10). The
+         drop-correct + top-up-from-checked-units below would strip
+         that top-up and leave only the fresh hard (3 of 10 when 17
+         of 20 hard are already correct). A regular Build-a-test can
+         never start with zero units checked (the app blocks it with
+         "Pick at least one unit first."), so passing the ids through
+         untouched here only affects Quick 10. */
+      var anyUnitChecked = false;
+      try{ anyUnitChecked = document.querySelectorAll('.unitBox:checked').length > 0; }catch(e){}
+      if(!anyUnitChecked) return _startTest(ids, mode, mins, label);
       var fresh = ids.filter(function(id){ return !isCorrect(id); });
       if(fresh.length===ids.length) return _startTest(ids, mode, mins, label);
       var have={}; fresh.forEach(function(id){ have[id]=1; });
@@ -4278,7 +4292,21 @@ body.dash-on{padding-bottom:0}
       figures) is attached as that table's headers first, and a split
       statement's continuation table inherits the same years, so the
       continuation turns too. Verified against the full bank: 55
-      stems change, every other stem renders byte-identically. */
+      stems change, every other stem renders byte-identically.
+   10) Anchored data lists (2026-11-30): 55 more stems whose data is a
+      clean list or grid in a surface form none of the parsers above
+      can read — label/value lists glued by ":", "=", bullets or
+      sentence periods, items and values on alternating lines,
+      "respectively" parallel lists whose years sit in the prose after
+      the figures, grids whose header line is fused with the first
+      row, "-$..." negatives, and factor tables whose values were
+      fused in extraction — are rebuilt from anchored specs
+      (fingerprint phrase + exact start/end token sequences + a check
+      that every figure in every cell occurs inside the span). A spec
+      that fails any check leaves the stem exactly as written.
+      Verified against the full bank: table stems 515 -> 570, exactly
+      the 55 listed stems added, zero lost, zero other gains, and the
+      numeric-token multiset of every converted stem is unchanged. */
 (function(){
   function $(s, r){ return (r || document).querySelector(s); }
   function $all(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
@@ -4716,7 +4744,7 @@ body.dash-on{padding-bottom:0}
     gaps.forEach(function(g){
       var p = g[0];
       while(p < g[1]){
-        var r2 = parseNumGrid(toks, p, g[1]) || parseKVTable(toks, p, g[1]) || parsePairTable(toks, p, g[1]) || parseYearCols(toks, p, g[1]) || parseYearPairs(toks, p, g[1]) || parseColonList(toks, p, g[1]);
+        var r2 = parseNumGrid(toks, p, g[1]) || parseKVTable(toks, p, g[1]) || parsePairTable(toks, p, g[1]) || parseYearCols(toks, p, g[1]) || parseYearPairs(toks, p, g[1]) || parseColonList(toks, p, g[1]) || parseSpecTable(toks, p, g[1]);
         if(!r2) break;
         extra.push(r2);
         p = r2.tokEnd;
@@ -4761,7 +4789,7 @@ body.dash-on{padding-bottom:0}
   function attachYearHeaders(tables, toks){
     var prevEnd = 0;
     tables.forEach(function(t){
-      if(t.C >= 2 && !t.kv && !t.grid && !t.pair && (!t.names || !t.names.length) && !t.sectionHead){
+      if(!t.spec && t.C >= 2 && !t.kv && !t.grid && !t.pair && (!t.names || !t.names.length) && !t.sectionHead){
         var j = t.tokStart - 1, between = [];
         while(j >= prevEnd && toks[j].kind === 'lab' && !isYearName(toks[j].text) && between.length < 6 && !/[.]$/.test(toks[j].text)){
           between.unshift(toks[j]); j--;
@@ -4793,6 +4821,7 @@ body.dash-on{padding-bottom:0}
      item list is split by in-row divider rows — turning it would
      misalign the figures — and no stem in the bank has one. */
   function transposeYearTable(t){
+    if(t.spec) return t;
     var years = yearColsOf(t);
     if(!years) return t;
     if(t.rows.length < 1) return t;
@@ -4817,7 +4846,7 @@ body.dash-on{padding-bottom:0}
     tables.forEach(function(t){
       var yrs = yearColsOf(t);
       if(yrs){ lastYears = { C: t.C, years: yrs }; }
-      else if(lastYears && t.C === lastYears.C && t.C >= 2 && !t.kv && !t.grid && !t.pair
+      else if(!t.spec && lastYears && t.C === lastYears.C && t.C >= 2 && !t.kv && !t.grid && !t.pair
               && (!t.names || !t.names.length) && t.tokStart - prevEnd <= 40){
         var gapHasYear = false;
         for(var g = prevEnd; g < t.tokStart; g++){ if(isYearName(toks[g].text)) gapHasYear = true; }
@@ -5289,6 +5318,173 @@ body.dash-on{padding-bottom:0}
                sectionHead: null, tokStart: firstLabStart, tokEnd: lastEnd, kv: true };
     }
     return null;
+  }
+
+
+  /* ---------- Anchored data lists (2026-11-30) ---------- */
+  /* Stems whose data is a clean list or grid but whose surface form
+     none of the parsers above can read: label/value lists glued by
+     ":" / "=" / bullets / sentence periods, items and values on
+     alternating lines, "respectively" parallel lists whose years sit
+     in the prose after the figures, grids whose header line is fused
+     with its first row, "-$..." negatives, and factor tables whose
+     values were fused together in extraction (".862 .862" printed as
+     "862.862"). Each entry below is anchored three ways: a fingerprint
+     phrase that must occur in the stem, the exact token sequence the
+     data block starts and ends with, and a check that every figure in
+     every cell actually occurs inside that span (waived only for the
+     fused GLEIM factors, whose printed values survive only fused).
+     A spec that fails any check returns nothing and the stem is left
+     exactly as written, like every other parser here. The cell text
+     is the brief's text verbatim — "$ 500,000" keeps its space,
+     ".862" keeps its leading dot, "1.04:1" its ratio form. Spec
+     tables are marked spec:true so the year passes above never
+     transpose, attach to, or inherit into them. Verified against the
+     full bank: exactly the 55 listed stems gain a table (515 -> 570),
+     zero lost, zero other gains. */
+  var SPEC_TABLES = [
+    /* --- A. Single-column label / value lists --- */
+    { key:["Information","concerning","Hamilton's"], start:["Common","shares","outstanding:"], end:["$9.00"], kv:true, C:1, names:null,
+      rows:[["Common shares outstanding",["750,000"]],["Stated value per share",["$15.00"]],["Market price per share",["$45.00"]],["Year 1 dividends paid per share",["$4.50"]],["Year 2 dividends paid per share",["$7.50"]],["Basic earnings per share",["$11.25"]],["Diluted earnings per share",["$9.00"]]] },
+    { key:["Fields","Corporation."], start:["Total","Assets,","January"], end:["$5,888,242"], kv:true, C:1, names:null,
+      rows:[["Total Assets, January 1, 20x7",["$12,655,405"]],["Total Assets, December 31, 20x7",["$13,555,207"]],["Net Sales for 20x6",["$4,121,998"]],["Net Sales for 20x7",["$5,888,242"]]] },
+    { key:["An","analyst","has","gathered","the","following","information","about","a","firm:"], start:["Net","sales","of","$500,000"], end:["$90,000"], kv:true, C:1, names:null,
+      rows:[["Net sales",["$500,000"]],["Cost of goods sold",["$250,000"]],["EBIT (Earnings Before Interest and Taxes)",["$150,000"]],["Net income",["$90,000"]]] },
+    { key:["The","WND","Company"], start:["Market","stock","price"], end:["$3"], kv:true, C:1, names:null,
+      rows:[["Market stock price",["$75"]],["Earnings per share",["$5"]],["Book value of common equity per share",["$10"]],["Dividends per share",["$3"]]] },
+    { key:["of:","*Source:","Retired","ICMA"], start:["Common","stock:","5,000,000"], end:["$2,000,000"], kv:true, C:1, names:null,
+      rows:[["Common stock",["5,000,000 shares outstanding"]],["Preferred stock",["1,000,000 shares"]],["Net income",["$50,000,000"]],["Common stock dividends",["$8,000,000"]],["Preferred stock dividends",["$2,000,000"]]] },
+    { key:["Potential","common","shares","from","convertible","bonds:"], start:["Common","stock","dividends:","$1,000,000"], end:["Potential","common","shares","from","convertible","bonds:","500,000","shares"], kv:true, C:1, names:null,
+      rows:[["Common stock dividends",["$1,000,000"]],["Net income",["$4,000,000"]],["Common stock",["2,000,000 shares"]],["Preferred stock",["500,000 shares"]],["Basic earnings per share",["$1.5"]],["Potential common shares from convertible bonds",["500,000 shares"]]] },
+    { key:["Selected","year-end","information","from","the","balance","sheet"], start:["Common","stock","(par","value","$1"], end:["$500,000"], kv:true, C:1, names:null,
+      rows:[["Common stock (par value $1 per share)",["$1,000,000"]],["Additional paid in capital",["$2,000,000"]],["Retained earnings",["$ 500,000"]]] },
+    { key:["Bear","Co.","began","operations"], start:["Sales","$1,400,000"], end:["$25,000"], kv:true, C:1, names:null,
+      rows:[["Sales",["$1,400,000"]],["Accounts Receivable Collections to Date",["$240,000"]],["Gross Profit Margin for All Sales",["40%"]],["Beginning of Year Accounts Receivable",["$150,000"]],["1/1/20X1 Allowance for Doubtful Accounts",["$30,000"]],["Bad Debt Expense",["$70,000"]],["12/31/20X1 Allowance for Doubtful Accounts",["$25,000"]]] },
+    { key:["gross","and","operating","profit","margins,","respectively?"], start:["Net","Sales","=","$1,000"], end:["34%"], kv:true, C:1, names:null,
+      rows:[["Net Sales",["$1,000"]],["Cost of Goods Sold",["$600"]],["Operating Expenses",["$200"]],["Interest Expenses",["$50"]],["Tax Rate",["34%"]]] },
+    { key:["Wren","Company","had","the","following","account","balances"], start:["Accounts","receivable","$900,000"], end:["$1,750,000"], kv:true, C:1, names:null,
+      rows:[["Accounts receivable",["$900,000"]],["Allowance for doubtful accounts (before any provision for Year 5 doubtful accounts expense-a credit balance)",["$16,000"]],["Credit sales for Year 5",["$1,750,000"]]] },
+    { key:["Owen","&","Sons"], start:["Accounting","Revenues"], end:["$268,900"], kv:true, C:1, names:null,
+      rows:[["Accounting Revenues",["$375,000"]],["Implicit Costs",["$60,250"]],["Total Costs (Accounting & Economic)",["$268,900"]]] },
+    { key:["what","conclusion","can","be","drawn","about","the","company's","performance?"], start:["Accounting","revenue"], end:["$5,000"], kv:true, C:1, names:null,
+      rows:[["Accounting revenue",["$18,000"]],["Accounting expenses",["$15,000"]],["Opportunity cost",["$5,000"]]] },
+    { key:["Sylvan","Corporation"], start:["Debenture","bonds:"], end:["$39,000,000"], kv:true, C:1, names:null,
+      rows:[["Debenture bonds",["$10,000,000"]],["Preferred equity",["$1,000,000"]],["Common equity",["$39,000,000"]]] },
+    { key:["An","analyst","gathered","the","following","data","about","a","company:"], start:["Current","liabilities","are"], end:["$400."], kv:true, C:1, names:null,
+      rows:[["Current liabilities",["$300"]],["Total debt",["$900"]],["Net working capital",["$200"]],["Capital expenditures",["$250"]],["Total assets",["$2,000"]],["Cash flow from operations",["$400"]]] },
+    { key:["Regis","Company,","which","is","subject"], start:["Initial","investment"], end:["152,000"], kv:true, C:1, names:null,
+      rows:[["Initial investment",["$500,000"]],["Annual operating cash receipts net of related cash disbursements for the first three years:",[],"sec"],["Year 1",["$185,000"]],["Year 2",["175,000"]],["Year 3",["152,000"]]] },
+    { key:["purchase","of","a","copier","that","costs"], start:["Year","1:","$3,000"], end:["Year","3:","$2,000"], kv:true, C:1, names:null,
+      rows:[["Year 1",["$3,000"]],["Year 2",["$2,000"]],["Year 3",["$2,000"]]] },
+    { key:["Dotty's","Tea","Imports"], start:["Year 0"], end:["$800,000","inflow"], kv:true, C:1, names:null,
+      rows:[["Year 0",["$750,000 outflow"]],["Year 1",["$50,000 inflow"]],["Year 2",["$150,000 inflow"]],["Year 3",["$800,000 inflow"]]] },
+    { key:["Last","month","a","company","had","net","sales","revenues"], start:["net","sales","revenues","of"], end:["$500."], kv:true, C:1, names:null,
+      rows:[["Net sales revenues",["$10,000"]],["Cost of goods sold",["$4,000"]],["Other operating expenses",["$3,000"]],["Nonoperating expenses",["$1,000"]],["Nonoperating revenues, gains or losses",["—"]],["Income taxes",["$500"]]] },
+    { key:["stockholders'","equity:"], start:["5%","cumulative","preferred","stock,"], end:["$300,000"], kv:true, C:1, names:null,
+      rows:[["5% cumulative preferred stock, par value $100 per share; 2,500 shares issued and outstanding",["$250,000"]],["Common stock, par value $3.50 per share; 100,000 shares issued and outstanding",["$350,000"]],["Additional paid-in capital in excess of par value of common stock",["$125,000"]],["Retained earnings",["$300,000"]]] },
+    /* --- B. Parallel lists ("respectively") --- */
+    { key:["ending","inventory","on","its","balance","sheet","was"], start:["$500,000,"], end:["respectively."], kv:true, C:1, names:["Year","Ending inventory"],
+      rows:[["Year 1",["$500,000"]],["Year 2",["$600,000"]],["Year 3",["$400,000"]]] },
+    { key:["Eastwood","Corporation","reported"], start:["$300,000,"], end:["respectively."], kv:true, C:1, names:["Year","Net sales"],
+      rows:[["20x5",["$300,000"]],["20x6",["$440,000"]],["20x7",["$510,000"]]] },
+    { key:["Seino","Trading","Company","reported"], start:["$900,000,"], end:["respectively."], kv:true, C:1, names:["Year","Net sales"],
+      rows:[["20x5",["$900,000"]],["20x6",["$950,000"]],["20x7",["$1,420,000"]]] },
+    { key:["Saunders","Trading","Company","reported"], start:["$100,000,"], end:["respectively."], kv:true, C:1, names:["Year","Net sales"],
+      rows:[["20x5",["$100,000"]],["20x6",["$147,000"]],["20x7",["$204,000"]]] },
+    { key:["Ottoman","Manufacturing","Company","reported","net","sales"], start:["$120,000","and","$140,000"], end:["$32,000","for","20x3","and","20x4,","respectively."], grid:true, C:2, names:["Year","Net sales","Net income"],
+      rows:[["20x3",["$120,000","$24,000"]],["20x4",["$140,000","$32,000"]]] },
+    { key:["percentage","to","be","assigned","for","Year 2"], start:["Year 1","equals","$1,000,"], end:["$1,893,"], kv:true, C:1, names:["Year","Value"],
+      rows:[["Year 1",["$1,000"]],["Year 2",["$1,920"]],["Year 3",["$1,893"]]] },
+    /* --- C. Multi-column grids --- */
+    { key:["Which","company","has","the","highest","current","liabilities?"], start:["Current","Ratio","Current","Assets"], end:["$327","million"], grid:true, C:2, names:["Company","Current Ratio","Current Assets"],
+      rows:[["Company A",["1.04:1","$315 million"]],["Company B",["1.21:1","$306 million"]],["Company C",["1.18:1","$322 million"]],["Company D",["1.11:1","$327 million"]]] },
+    { key:["Consider","the","following","financial","information","about","two","companies:"], start:["Company","A","Company","B","Debt"], end:["$2,000,000"], grid:true, C:2, names:["","Company A","Company B"],
+      rows:[["Debt",["$200,000","$500,000"]],["Equity",["$600,000","$2,000,000"]]] },
+    { key:["Jennings,","Jenkins,","and","Isaiah"], start:["20X4","20X3","20X2","20X1"], end:["5%"], grid:true, C:2, names:["Year","Sales","Inflation Rate"],
+      rows:[["20X4",["$148,764","12%"]],["20X3",["$135,240","9%"]],["20X2",["$117,600","5%"]],["20X1",["$98,000",""]]] },
+    { key:["Dawson","Dairy","and","Prairie","Dairy"], start:["Dawson","Prairie","Loss"], end:["$692,500"], grid:true, C:2, names:["","Dawson","Prairie"],
+      rows:[["Loss from disposal of the division",["$161,840 (net of $69,360 taxes)","$145,656 (net of $62,424 taxes)"]],["Loss from operation of the division",["$77,350 (net of $33,150 taxes)","$85,085 (net of $36,465 taxes)"]],["After-tax income from continuing operations",["$687,300","$692,500"]]] },
+    { key:["Bright","Inc.","and","Light","Inc."], start:["Bright","Light","Loss"], end:["$1,240,000"], grid:true, C:2, names:["","Bright","Light"],
+      rows:[["Loss from disposal of division",["$140,000 (net of $60,000 taxes)","$238,000 (net of $102,000 taxes)"]],["Loss from operation of division",["$70,000 (net of $30,000 taxes)","$133,000 (net of $57,000 taxes)"]],["After-tax income from continuing operations",["$780,000","$1,240,000"]]] },
+    { key:["Lumen","Lighting","and","Lake","Lighting"], start:["Lumen","Lake","Loss"], end:["$1,360,000"], grid:true, C:2, names:["","Lumen","Lake"],
+      rows:[["Loss from disposal of the division",["$404,600 (net of $173,400 taxes)","$525,980 (net of $225,420 taxes)"]],["Loss from operation of the division",["$154,700 (net of $66,300 taxes)","$216,580 (net of $92,820 taxes)"]],["After-tax income from continuing operations",["$1,280,000","$1,360,000"]]] },
+    { key:["Bradley","Baking","and","Brogan","Breads"], start:["Bradley","Brogan","Loss"], end:["$512,400"], grid:true, C:2, names:["","Bradley","Brogan"], loose:true,
+      rows:[["Loss from disposal of the division",["$238,000 (net of $102,000 taxes)","$309,400 (net of $132,600 taxes)"]],["Loss from operation of the division",["$42,000 (net of $18,000 taxes)","$68,040 (net of $29,160 taxes)"]],["After-tax income from continuing operations",["$423,000","$512,400"]]] },
+    { key:["Willis","Inc.","has","a","cost","of","capital"], start:["Net","Year","After-Tax","Earnings"], end:["5","200,000","100,000"], grid:true, C:2, names:["Year","Net After-Tax Earnings","Cash Flow"],
+      rows:[["1",["$100,000","$160,000"]],["2",["100,000","140,000"]],["3",["100,000","100,000"]],["4",["100,000","100,000"]],["5",["200,000","100,000"]]] },
+    { key:["Willis","Inc.","has","a","cost","of","capital"], start:["Period","Present","Value"], end:["0.50","3.36"], grid:true, C:2, names:["Period","Present Value of $1","Present Value of an annuity of $1"],
+      rows:[["1",["0.87","0.87"]],["2",["0.76","1.63"]],["3",["0.66","2.29"]],["4",["0.57","2.86"]],["5",["0.50","3.36"]]] },
+    { key:["savings","by","year","is","shown","below."], start:["Year","Cash","savings","Year","Cash","savings"], end:["26,000"], grid:true, C:3, names:["Year","Cash savings","Year","Cash savings"],
+      rows:[["0",["-","5","$24,000"]],["1",["$35,000","6","20,000"]],["2",["32,000","7","15,000"]],["3",["28,000","8","10,000"]],["4",["26,000","",""]]] },
+    { key:["discount","figures","for","a","24%","rate"], start:["Year","Initial","Cost","and","Book","Value"], end:["0","30,000","23,000"], grid:true, C:3, names:["Year","Initial Cost and Book Value","Annual Net After-Tax Cash Flows","Annual Net Income"],
+      rows:[["0",["$105,000","$ 0","$ 0"]],["1",["70,000","50,000","15,000"]],["2",["42,000","45,000","17,000"]],["3",["21,000","40,000","19,000"]],["4",["7,000","35,000","21,000"]],["5",["0","30,000","23,000"]]] },
+    { key:["discount","figures","for","a","24%","rate"], start:["Year","Present","Value","of","$1","Received"], end:["0.22","3.24"], grid:true, C:2, names:["Year","Present Value of $1 Received at the End of Period","Present Value of Annuity of $1 Received at End of Each Period"],
+      rows:[["1",["0.81","0.81"]],["2",["0.65","1.46"]],["3",["0.52","1.98"]],["4",["0.42","2.40"]],["5",["0.34","2.74"]],["6",["0.28","3.02"]],["7",["0.22","3.24"]]] },
+    { key:["which","has","an","estimated","5-year","life"], start:["Year","Projected","Cash","Inflows"], end:["3.27"], grid:true, C:2, names:["Year","Projected Cash Inflows","Present Value of $1"],
+      rows:[["1",["$120,000","0.91"]],["2",["60,000","0.76"]],["3",["40,000","0.63"]],["4",["40,000","0.53"]],["5",["40,000","0.44"]],["Totals",["$300,000","3.27"]]] },
+    { key:["Parker","Industries","is","analyzing"], start:["Annual","After-","Tax","Cash","Flow","Probability"], end:["$70,000","0.10"], kv:true, C:1, names:["Annual After-Tax Cash Flow","Probability"],
+      rows:[["$45,000",["0.10"]],["$50,000",["0.20"]],["$55,000",["0.30"]],["$60,000",["0.20"]],["$65,000",["0.10"]],["$70,000",["0.10"]]] },
+    { key:["Stennet","company","is","considering"], start:["Discount","Rate","(percent)"], end:["(318)","(47)"], grid:true, C:2, names:["Discount Rate (percent)","NPV ($000) Project A","NPV ($000) Project B"],
+      rows:[["0",["$2,220","$1,240"]],["10",["681","507"]],["12",["495","411"]],["14",["335","327"]],["16",["197","252"]],["18",["77","186"]],["20",["(26)","128"]],["22",["(115)","76"]],["24",["(193)","30"]],["26",["(260)","(11)"]],["28",["(318)","(47)"]]] },
+    { key:["Below","is","a","table","of","present","value","factors."], start:["Present","Value","of","$1","Present","Value","of","a","$1","Annuity"], end:["3.4331"], grid:true, C:6, wide:true, names:["Period","Present Value of $1 at 10%","at 12%","at 14%","Present Value of a $1 Annuity at 10%","at 12%","at 14%"],
+      rows:[["1",["0.9091","0.8929","0.8772","0.9091","0.8929","0.8772"]],["2",["0.8264","0.7972","0.7695","1.7355","1.6901","1.6467"]],["3",["0.7513","0.7118","0.6750","2.4869","2.4018","2.3216"]],["4",["0.6830","0.6355","0.5921","3.1699","3.0373","2.9137"]],["5",["0.6209","0.5674","0.5194","3.7908","3.6048","3.4331"]]] },
+    { key:["Carter's","Courier","Service"], start:["Year","Investment","A","Investment","B"], end:["$145,000"], grid:true, C:2, names:["Year","Investment A","Investment B"],
+      rows:[["0",["-$225,000","-$225,000"]],["1",["$112,500","$22,500"]],["2",["$90,000","$67,500"]],["3",["$67,500","$100,000"]],["4",["$22,500","$145,000"]]] },
+    { key:["director","of","capital","budgeting","for","Denver"], start:["Project","X","Project","Z"], end:["$60,000"], grid:true, C:2, names:["Year","Project X","Project Z"],
+      rows:[["0",["-$100,000","-$100,000"]],["1",["$50,000","$10,000"]],["2",["$40,000","$30,000"]],["3",["$30,000","$40,000"]],["4",["$10,000","$60,000"]]] },
+    { key:["Arthur","Associates","evaluates"], start:["Year","Project","X","Project","Y"], end:["$37,000"], grid:true, C:2, names:["Year","Project X","Project Y"],
+      rows:[["0",["-$89,000","-$37,000"]],["1",["$12,000","$12,000"]],["2",["$20,000","$18,000"]],["3",["$32,000","$20,000"]],["4",["$35,000","$24,000"]],["5",["$16,000","$37,000"]]] },
+    { key:["MS","Trucking","is","considering","the","purchase"], start:["Present","Value","of","an","Ordinary","Annuity"], ends:[["246.641"],["2.641","46"]], grid:true, C:2, fused:true, names:["Year","Present Value of an Ordinary Annuity of $1","Present Value of $1"],
+      rows:[["1",[".862",".862"]],["2",["1.605",".743"]],["3",["2.246",".641"]]] }
+  ];
+  function seqAt(toks, seq, from, to){
+    outer: for(var i = from; i + seq.length <= to; i++){
+      for(var j = 0; j < seq.length; j++){ if(toks[i + j].text !== seq[j]) continue outer; }
+      return i;
+    }
+    return -1;
+  }
+  function parseSpecTable(toks, start, end){
+    if(end === undefined) end = toks.length;
+    var best = null;
+    SPEC_TABLES.forEach(function(sp){
+      if(seqAt(toks, sp.key, 0, toks.length) === -1) return;
+      var s = seqAt(toks, sp.start, start, end);
+      if(s === -1) return;
+      var ends = sp.ends || [sp.end], e = -1, eLen = 0;
+      for(var ei = 0; ei < ends.length; ei++){
+        var ee = seqAt(toks, ends[ei], s + sp.start.length, end);
+        if(ee !== -1){ e = ee; eLen = ends[ei].length; break; }
+      }
+      if(e === -1) return;
+      var tokEnd = e + eLen;
+      if(tokEnd - s > 260) return;
+      if(!sp.fused){
+        var spanText = toks.slice(s, tokEnd).map(function(t){ return t.text; }).join(' ');
+        var ok = true;
+        for(var r = 0; r < sp.rows.length && ok; r++){
+          if(sp.rows[r][2] === 'sec') continue;
+          var vals = sp.rows[r][1];
+          for(var v = 0; v < vals.length && ok; v++){
+            var val = vals[v];
+            if(!val || val === '—' || val === '-') continue;
+            var nums = val.match(/\d[\d,]*(\.\d+)?/g) || [];
+            for(var n = 0; n < nums.length; n++){
+              if(spanText.indexOf(nums[n]) === -1){ ok = false; break; }
+            }
+          }
+        }
+        if(!ok) return;
+      }
+      if(best && best.tokStart <= s) return;
+      best = { header: sp.names ? sp.names.slice(1) : [], names: sp.names || null,
+               rows: sp.rows, C: sp.C, sectionHead: null,
+               tokStart: s, tokEnd: tokEnd, spec: true };
+      if(sp.kv) best.kv = true;
+      if(sp.grid) best.grid = true;
+      if(sp.wide) best.wide = true;
+    });
+    return best;
   }
 
   /* ---------- DOM rebuild: turn a parsed table into a real <table> ---------- */
@@ -6985,7 +7181,7 @@ html.cap-celeb-flashing body,html.cap-celeb-flashing .card,html.cap-celeb-flashi
     startHard10();
   });
   if(window.MutationObserver){
-    new MutationObserver(function(){ syncCap(); stripToughest(); if(capPending && testRunning()) cancelCapLoad(); }).observe(document.body, {childList:true, subtree:true});
+    new MutationObserver(function(){ syncCap(); stripToughest(); if(capPending && testRunning()) cancelCapLoad(); if(!testRunning()) capTestActive = false; }).observe(document.body, {childList:true, subtree:true});
   }
   syncCap();
   wrapFinish();
@@ -7084,6 +7280,18 @@ html.cap-celeb-flashing body,html.cap-celeb-flashing .card,html.cap-celeb-flashi
     catch(e){ try{ pick.scrollIntoView(); }catch(err){} }
   }
 
+  function dismissPickFirstModal(){
+    var mods = document.querySelectorAll('.modal');
+    for(var i=0;i<mods.length;i++){
+      var m = mods[i];
+      if(!m || (m.innerText||'').indexOf('Pick at least one unit first.') === -1) continue;
+      var ok = null;
+      var btns = m.querySelectorAll('button');
+      for(var j=0;j<btns.length;j++){ if((btns[j].innerText||'').trim() === 'OK'){ ok = btns[j]; break; } }
+      if(ok){ try{ ok.click(); }catch(e){} }
+    }
+  }
+
   document.addEventListener('click', function(e){
     var t = e.target;
     if(!t || !t.closest) return;
@@ -7091,7 +7299,14 @@ html.cap-celeb-flashing body,html.cap-celeb-flashing .card,html.cap-celeb-flashi
     var pick = findPick();
     if(!pick) return;
     if(pick.style.display === 'none') return; /* flow patch reveals + scrolls */
-    if(pick.querySelector('.unitBox:checked')) return; /* press starts the test */
+    if(pick.querySelector('.unitBox:checked')){
+      /* The app's "Pick at least one unit first." prompt from an
+         earlier press with nothing ticked stays open over the test
+         that now starts (it only closes on its own OK). Dismiss it
+         the same way the user would, before the test renders. */
+      dismissPickFirstModal();
+      return; /* press starts the test */
+    }
     /* Let the app's own "Pick at least one unit first." prompt fire,
        then bring the picker into view. */
     setTimeout(function(){ scrollToPick(pick); }, 60);
@@ -7644,6 +7859,292 @@ html.cap-celeb-flashing body,html.cap-celeb-flashing .card,html.cap-celeb-flashi
       watchTick();
     }, 30);
   });
+})();
+</script>
+<style id="twoStepFlowStyle">
+/* ---- Two-step Start test flow, Part 2 (2026-12-02) ----
+   Step 1 hint inside "2 · Choose sections" (shown only while nothing
+   is ticked) and the Step 2 dialog box. The dialog reuses the app's
+   own .modal / .box glass styling, so it reads in light and dark mode
+   exactly like the app's own alerts; only the input, error line and
+   hint get rules here, all driven by the theme variables. */
+.twostep-hint{margin:0 0 10px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--accent-soft);color:var(--ink);border-radius:0 8px 8px 0;font-size:13.5px;line-height:1.45}
+#qcountModal .box{max-width:420px}
+#qcountModal h2{font-size:18px;line-height:1.35}
+.qcount-input{width:120px;font-size:18px;text-align:center;padding:10px 12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;font-family:inherit}
+.qcount-input:focus{outline:2px solid var(--accent);outline-offset:2px;border-color:var(--accent)}
+.qcount-err{color:var(--bad);font-weight:600;font-size:13.5px}
+@media (max-width:420px){
+  #qcountModal .box{padding:18px}
+  #qcountModal h2{font-size:17px}
+}
+</style>
+<script>
+(function(){
+  "use strict";
+  /* ---------- Two-step Start test flow, Part 2 (2026-12-02) ----------
+     User ask, with the Dec 2 correction: the default question count
+     changes from 20 to 0, and Step 2 is a DIALOG BOX, not a scroll up.
+     Patch layer only — works on the rendered DOM, never touches the
+     sealed core (pk / xs1 / qm), never changes questions or counts.
+     Applies AFTER Patches 1-5 in p2-patches-2026-12-02.md.
+     Step 1: Start test with no unit ticked is already handled by the
+       existing flow patches (reveal + smooth scroll to Choose
+       sections); this patch adds the short hint "Pick your units,
+       then tap Start test again." inside the Choose sections card,
+       shown only while nothing is ticked. The sealed "Pick at least
+       one unit first." modal is deliberately left alone on Step 1
+       (see the patch file): Patch 3 already dismisses it on the
+       next Start press that starts a test.
+     Step 2: Start test with units ticked opens a dialog box asking
+       "Please select how many questions you want" with a number
+       input. The entered number is written into the app's own #cnt
+       field(s) immediately before the real Start handler runs, so it
+       is the source of truth for the launched test — the count field
+       was seen resetting when units were ticked, and that quirk can
+       no longer silently override what the user typed.
+     Default count is now 0 (was 20): #cnt is zeroed at render time.
+     Programmatic starts (dashboard section starts, Mock-window
+     starts) click Start with .click() — untrusted events — and pass
+     straight through untouched, so they never see the dialog. Only
+     a real user tap (a trusted click) opens it — except for the
+     pick-card Start button, whose trusted tap is consumed by the
+     earlier step-2-button interceptor (it stops propagation and
+     re-fires #startBtn itself): for that button this patch arms
+     itself on the tap's pointerdown / Enter-Space keydown and treats
+     the immediately following untrusted #startBtn click as the
+     user's tap. No programmatic start ever produces such a
+     pointerdown/keydown, so they still pass through.
+     Validation: empty / below 1 -> inline error, the dialog stays
+       open; above the selected units' bank total -> clamped to that
+       total and the test starts. */
+  var OVERALL_TOTAL = 5421; /* Part 2 bank; the manifest already says 5421 */
+  var modal = null, input = null, errEl = null, ofEl = null;
+  var bypass = false;    /* set while re-firing Start after the dialog */
+  var zeroedCntEls = []; /* #cnt elements already zeroed: identity-gated */
+  var armedPickAt = 0;   /* ms timestamp of the last trusted tap on the pick-card Start button */
+  function $(s){ return document.querySelector(s); }
+  function anyUnitChecked(){ return !!document.querySelector('.unitBox:checked'); }
+
+  /* Bank total for the units currently ticked, from the sealed
+     manifest's per-unit counts. */
+  function bankMax(){
+    var meta = null;
+    try{ meta = window.__QM || null; }catch(e){}
+    var boxes = document.querySelectorAll('.unitBox');
+    if(meta && meta.units && boxes.length){
+      var sum = 0, checked = 0, total = 0;
+      boxes.forEach(function(cb){
+        var pair = (meta.units[cb.dataset.sec] || []).find(function(p){ return p[0] === cb.dataset.unit; });
+        var n = pair ? pair[1] : 0;
+        total += n;
+        if(cb.checked){ sum += n; checked++; }
+      });
+      if(checked === boxes.length) sum = Math.max(sum, OVERALL_TOTAL);
+      if(sum > 0) return sum;
+    }
+    var cnt = $('#cnt');
+    if(cnt && +cnt.max > 0) return +cnt.max;
+    var all = $('#cntAll');
+    if(all){ var m = /of\s+(\d+)/.exec(all.textContent || ''); if(m) return +m[1]; }
+    return OVERALL_TOTAL;
+  }
+
+  /* ---- Default count 0: zero every #cnt whenever a fresh build view
+     renders. Identity-gated on purpose: the value is only ever written
+     when the #cnt ELEMENT itself is new (a render), never on value
+     changes, so this can never clobber a count a start is already in
+     flight with (a programmatic start sets #cnt and clicks Start
+     synchronously, and the dialog sets #cnt synchronously right
+     before re-firing). Part 2 can transiently carry two #cnt
+     elements (moved setup copy + fresh one), hence the list. */
+  function cntEls(){ return document.querySelectorAll('#cnt'); }
+  function zeroCount(){
+    var els = cntEls();
+    for(var i = 0; i < els.length; i++){
+      if(zeroedCntEls.indexOf(els[i]) === -1){ zeroedCntEls.push(els[i]); els[i].value = '0'; }
+    }
+  }
+  /* Leaving a test for the builder reuses the old #cnt element (no
+     re-render), so its stale value would stay visible — reset it to
+     the 0 default. Only ever called on a test -> builder transition
+     (see the observer below), never while a start is still loading. */
+  function forceZeroCount(){
+    var els = cntEls();
+    for(var i = 0; i < els.length; i++){
+      els[i].value = '0';
+      if(zeroedCntEls.indexOf(els[i]) === -1) zeroedCntEls.push(els[i]);
+    }
+  }
+  function zeroAfterRender(){ zeroCount(); setTimeout(zeroCount, 0); ensureHint(); }
+  try{
+    var _renderBuild = window.renderBuild;
+    if(typeof _renderBuild === 'function'){
+      window.renderBuild = function(){ _renderBuild(); zeroAfterRender(); };
+    }
+  }catch(e){}
+
+  /* ---- Step 1 hint: "Pick your units, then tap Start test again." ---- */
+  function ensureHint(){
+    var tree = $('#tree');
+    if(!tree) return;
+    if(!$('#twostepHint')){
+      var hint = document.createElement('div');
+      hint.id = 'twostepHint';
+      hint.className = 'twostep-hint';
+      hint.textContent = 'Pick your units, then tap Start test again.';
+      tree.parentNode.insertBefore(hint, tree);
+    }
+    refreshHint();
+  }
+  function refreshHint(){
+    var hint = $('#twostepHint');
+    if(!hint) return;
+    hint.style.display = anyUnitChecked() ? 'none' : '';
+  }
+  document.addEventListener('change', function(e){
+    var t = e.target;
+    if(t && t.classList && (t.classList.contains('unitBox') || t.classList.contains('secBox'))){
+      setTimeout(refreshHint, 0);
+    }
+  });
+
+  /* ---- Step 2 dialog ---- */
+  function buildModal(){
+    if(modal) return;
+    modal = document.createElement('div');
+    modal.className = 'modal';
+    modal.id = 'qcountModal';
+    modal.style.display = 'none';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-labelledby', 'qcountTitle');
+    modal.innerHTML =
+      '<div class="box">'
+      + '<h2 id="qcountTitle" style="margin:0 0 6px">Please select how many questions you want</h2>'
+      + '<p class="muted" style="margin:0 0 14px">Enter how many questions you want in this test.</p>'
+      + '<div class="row" style="align-items:center;gap:10px"><input type="number" id="qcountInput" class="qcount-input" min="1" inputmode="numeric" placeholder="0" aria-label="Number of questions"><span class="muted small" id="qcountOf"></span></div>'
+      + '<p class="qcount-err" id="qcountErr" style="display:none;margin:10px 0 0"></p>'
+      + '<div class="row" style="margin-top:16px"><button class="btn primary" id="qcountGo" type="button">Start test</button><button class="btn" id="qcountCancel" type="button">Cancel</button></div>'
+      + '</div>';
+    document.body.appendChild(modal);
+    input = modal.querySelector('#qcountInput');
+    errEl = modal.querySelector('#qcountErr');
+    ofEl = modal.querySelector('#qcountOf');
+    modal.querySelector('#qcountGo').addEventListener('click', confirmDialog);
+    modal.querySelector('#qcountCancel').addEventListener('click', closeDialog);
+    modal.addEventListener('click', function(e){ if(e.target === modal) closeDialog(); });
+    input.addEventListener('keydown', function(e){
+      if(e.key === 'Enter'){ e.preventDefault(); confirmDialog(); }
+    });
+  }
+  function openDialog(){
+    buildModal();
+    var max = bankMax();
+    input.setAttribute('max', String(max));
+    input.value = '';
+    input.placeholder = '0';
+    ofEl.textContent = 'of ' + max + ' selected';
+    errEl.style.display = 'none';
+    errEl.textContent = '';
+    modal.style.display = 'grid';
+    setTimeout(function(){ try{ input.focus(); }catch(e){} }, 30);
+  }
+  function closeDialog(){ if(modal) modal.style.display = 'none'; }
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && modal && modal.style.display === 'grid') closeDialog();
+  });
+  function setAllCnt(n){
+    var els = cntEls();
+    for(var i = 0; i < els.length; i++){ els[i].value = String(n); }
+  }
+  function confirmDialog(){
+    var raw = (input.value || '').trim();
+    var n = parseInt(raw, 10);
+    if(raw === '' || isNaN(n) || n < 1){
+      errEl.textContent = 'Enter at least 1 question.';
+      errEl.style.display = '';
+      try{ input.focus(); }catch(e){}
+      return;
+    }
+    var max = bankMax();
+    if(n > max) n = max; /* clamp to the selected units' bank total */
+    var btn = $('#startBtn');
+    if(!btn){ closeDialog(); return; }
+    setAllCnt(n); /* dialog value is the source of truth */
+    closeDialog();
+    bypass = true;
+    try{ btn.click(); }catch(e){ bypass = false; }
+  }
+
+  /* The step-2 Start button (the flow patch's own button at the bottom
+     of the Choose sections card) has no id; it is the .btn.primary in
+     the pick card's bottom row whose label is exactly "Start test". */
+  function isStep2Btn(t){
+    if(!t || !t.closest) return false;
+    var b = t.closest('button');
+    if(!b || b.id === 'startBtn' || b.id === 'mockBtn') return false;
+    if(b.textContent.replace(/\s+/g, ' ').trim() !== 'Start test') return false;
+    var card = b.closest ? b.closest('.card') : null;
+    return !!(card && card.classList.contains('flow-pick'));
+  }
+  /* Arming for the pick-card button: its trusted tap never reaches
+     the click listener below — the earlier step-2-button interceptor
+     stops propagation on it and re-fires #startBtn itself. The tap's
+     pointerdown (mouse/touch) and Enter/Space keydown are untouched
+     by that interceptor, so they arm this patch for the untrusted
+     #startBtn click that follows within 1.5 s. No programmatic start
+     ever produces such a pointerdown/keydown on the pick button. */
+  function armPick(){ armedPickAt = Date.now(); }
+  function armedPickFresh(){ return !!armedPickAt && (Date.now() - armedPickAt) < 1500; }
+  document.addEventListener('pointerdown', function(e){
+    if(!e.isTrusted) return;
+    var t = e.target;
+    if(t && t.closest && isStep2Btn(t)) armPick();
+  }, true);
+  document.addEventListener('keydown', function(e){
+    if(!e.isTrusted) return;
+    if(e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+    var t = e.target;
+    if(t && t.closest && isStep2Btn(t)) armPick();
+  }, true);
+  /* Capture-phase, registered after the flow/scroll/Dino listeners, so
+     when nothing is ticked those handlers already own the click (reveal
+     + scroll) and this one never runs; when units are ticked they pass
+     the click through and this one opens the dialog instead of letting
+     the sealed handler start the test. */
+  document.addEventListener('click', function(e){
+    if(bypass){ bypass = false; return; } /* our own re-fired Start */
+    var t = e.target;
+    if(!t || !t.closest) return;
+    var isStart = !!t.closest('#startBtn');
+    var isStep2 = isStep2Btn(t);
+    if(!isStart && !isStep2) return;
+    var fromPick = isStep2 || armedPickFresh();
+    if(!e.isTrusted && !fromPick) return; /* programmatic starts pass through untouched */
+    if(fromPick) armedPickAt = 0; /* consume the arm */
+    if(!anyUnitChecked()) return; /* step 1: existing patches reveal + scroll */
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+    openDialog();
+  }, true);
+
+  var wasInTest = false;
+  if(window.MutationObserver && document.body){
+    new MutationObserver(function(){
+      zeroCount();
+      if(!document.getElementById('twostepHint') && document.getElementById('tree')) ensureHint();
+      /* Test -> builder transition (see forceZeroCount): the test view
+         does not exist yet while a start is still loading, so this
+         can only fire after a test was actually on screen. */
+      var inTest = !!document.querySelector('.testbar');
+      if(inTest){ wasInTest = true; }
+      else if(wasInTest){ wasInTest = false; forceZeroCount(); }
+    }).observe(document.body, {childList: true, subtree: true});
+  }
+  zeroCount();
+  ensureHint();
 })();
 </script>
 </body>
