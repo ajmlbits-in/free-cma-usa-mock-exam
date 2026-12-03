@@ -8743,8 +8743,9 @@ body.dash-in-test #app .qmeta{font-size:13px}
      through untouched, so they never see the dialog. Only a real user
      tap (a trusted click) opens it.
      Validation: empty / below 1 -> inline error, the dialog stays
-       open; above the selected units' bank total -> clamped to that
-       total and the test starts. */
+       open; above the selected units' drawable pool (the same
+       "of N selected" the setup panel shows) -> clamped to that
+       pool and the test starts. */
   var OVERALL_TOTAL = 1831; /* live bank; the sealed manifest still says 1791 */
   var modal = null, input = null, errEl = null, ofEl = null;
   var bypass = false;    /* set while re-firing Start after the dialog */
@@ -8752,24 +8753,53 @@ body.dash-in-test #app .qmeta{font-size:13px}
   function $(s){ return document.querySelector(s); }
   function anyUnitChecked(){ return !!document.querySelector('.unitBox:checked'); }
 
-  /* Bank total for the units currently ticked, from the sealed
-     manifest's per-unit counts. If every unit is ticked the live bank
-     total is 1831 (the manifest still says 1791 — the 40 extra
-     Section D hard questions are in the bank but not the manifest). */
+  /* Pool size for the units currently ticked — the SAME number the
+     home setup panel shows as "of N selected" (bug fix 2026-12-04).
+     A new test only draws questions not yet answered correctly (the
+     no-repeat rule), and the setup panel already counts that
+     drawable pool: per ticked unit, its still-new questions once the
+     section is loaded, else the manifest's per-unit bank count. This
+     function used to total the raw bank counts from the manifest, so
+     once some questions had been answered the dialog disagreed with
+     the panel (panel "of 329 selected" vs dialog "of 353 selected"
+     for Section A). Count it the panel's way so both always agree,
+     and clamp the entered count to that same pool. */
+  function isMastered(id){
+    try{
+      var qs = (typeof store !== 'undefined' && store && store.qstat) || {};
+      var st = qs[id];
+      return !!(st && st.correct > 0);
+    }catch(e){ return false; }
+  }
   function bankMax(){
     var meta = null;
     try{ meta = window.__QM || null; }catch(e){}
     var boxes = document.querySelectorAll('.unitBox');
-    if(meta && meta.units && boxes.length){
-      var sum = 0, checked = 0, total = 0;
+    if(boxes.length){
+      var sum = 0, checked = 0, anyLoaded = false;
       boxes.forEach(function(cb){
-        var pair = (meta.units[cb.dataset.sec] || []).find(function(p){ return p[0] === cb.dataset.unit; });
-        var n = pair ? pair[1] : 0;
-        total += n;
-        if(cb.checked){ sum += n; checked++; }
+        if(!cb.checked) return;
+        checked++;
+        var part = null;
+        try{ part = QPARTS[cb.dataset.sec]; }catch(e){}
+        if(part){
+          anyLoaded = true;
+          for(var i = 0; i < part.length; i++){
+            if(part[i].unit === cb.dataset.unit && !isMastered(part[i].id)) sum++;
+          }
+        } else if(meta && meta.units){
+          var pair = (meta.units[cb.dataset.sec] || []).find(function(p){ return p[0] === cb.dataset.unit; });
+          sum += pair ? pair[1] : 0;
+        }
       });
-      if(checked === boxes.length) sum = Math.max(sum, OVERALL_TOTAL);
-      if(sum > 0) return sum;
+      if(checked){
+        /* Bank-total path only (nothing loaded yet): if every unit is
+           ticked the live bank total is 1831 (the sealed manifest
+           still says 1791 — the 40 extra Section D hard questions
+           are in the bank but not the manifest). */
+        if(!anyLoaded && checked === boxes.length) sum = Math.max(sum, OVERALL_TOTAL);
+        return sum;
+      }
     }
     var cnt = $('#cnt');
     if(cnt && +cnt.max > 0) return +cnt.max;
@@ -8885,7 +8915,7 @@ body.dash-in-test #app .qmeta{font-size:13px}
       return;
     }
     var max = bankMax();
-    if(n > max) n = max; /* clamp to the selected units' bank total */
+    if(n > max) n = max; /* clamp to the selected units' drawable pool */
     var btn = $('#startBtn');
     if(!btn){ closeDialog(); return; }
     var cnt = $('#cnt');
@@ -8940,6 +8970,136 @@ body.dash-in-test #app .qmeta{font-size:13px}
   }
   zeroCount();
   ensureHint();
+})();
+</script>
+<script>
+(function(){
+  "use strict";
+  /* ---------- Timer pauses while a test is exited (2026-12-04) ----------
+     Bug: the sealed test engine measures elapsed time as
+     Date.now() - sess.startedAt, so the time spent on the home page
+     between Exit and Resume counted towards the test timer and the
+     "Avg ... / question" pace, and a timed test's deadline kept
+     draining while the test was exited.
+     Patch layer only — the sealed core is untouched and startedAt is
+     never rewritten (other patches key session identity on it: the
+     option shuffle keeps a test's option order stable across a
+     resume precisely because startedAt does not change). Instead:
+       - When the test screen goes away with a resumable session
+         still saved (Exit via the tabs / bottom bar, or the page
+         itself unloading), the exit moment is stamped on the
+         session (sess.pausedAt) and saved.
+       - When the test screen comes back for that session, the away
+         gap is added to sess.pausedTotal and to the deadline (a
+         countdown test keeps the same time left it had at Exit),
+         the current question's clock restarts (qShownAt — the
+         per-question times the results screen totals already
+         exclude the gap), and the stamp is cleared.
+       - While such a resumed test is on screen, the header's
+         elapsed / pace / countdown readouts are corrected by the
+         accumulated paused total after every render and timer tick,
+         so they show in-test time only.
+     Sessions saved before this patch have no stamp and resume
+     exactly as before; no saved data is renamed or removed. */
+  var appEl = document.getElementById('app');
+  if(!appEl) return;
+  function curSess(){ try{ return (typeof sess !== 'undefined') ? sess : null; }catch(e){ return null; } }
+  function curStore(){ try{ return (typeof store !== 'undefined') ? store : null; }catch(e){ return null; } }
+  function persist(){
+    try{ if(typeof saveSession === 'function'){ saveSession(); return; } }catch(e){}
+    try{ if(typeof saveStore === 'function') saveStore(); }catch(e){}
+  }
+  function fmtT(sec){
+    try{ if(typeof fmtTime === 'function') return fmtTime(sec); }catch(e){}
+    sec = Math.max(0, Math.floor(sec));
+    var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+    return (h ? h + ':' : '') + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  }
+  function fmtS(sec){
+    try{ if(typeof fmtShort === 'function') return fmtShort(sec); }catch(e){}
+    sec = Math.max(0, Math.round(sec));
+    if(sec < 60) return sec + 's';
+    var m = Math.floor(sec / 60), s = sec % 60;
+    if(m < 60) return m + 'm ' + String(s).padStart(2, '0') + 's';
+    var h = Math.floor(m / 60);
+    return h + 'h ' + String(m % 60).padStart(2, '0') + 'm';
+  }
+  function stampExit(){
+    var s = curSess(), st = curStore();
+    if(!s || s.done || !st || !st.session) return;
+    if(!s.pausedAt) s.pausedAt = Date.now();
+    persist();
+  }
+  function applyResume(){
+    var s = curSess();
+    if(!s || s.done || !s.pausedAt) return;
+    var gap = Date.now() - s.pausedAt;
+    delete s.pausedAt;
+    if(gap > 0){
+      s.pausedTotal = (s.pausedTotal || 0) + gap;
+      if(s.deadline) s.deadline += gap;
+    }
+    s.qShownAt = Date.now();
+    persist();
+    fixDisplay();
+  }
+  var fixing = false;
+  function fixDisplay(){
+    if(fixing) return;
+    var s = curSess();
+    if(!s || s.done || !s.pausedTotal) return;
+    if(!appEl.querySelector('.testbar')) return;
+    fixing = true;
+    try{
+      var elapsed = (Date.now() - s.startedAt - s.pausedTotal) / 1000;
+      var el = document.getElementById('elapsedEl');
+      if(el){ var t = fmtT(elapsed); if(el.textContent !== t) el.textContent = t; }
+      var pe = document.getElementById('paceEl');
+      if(pe){
+        var ansN = s.answers ? s.answers.filter(function(a){ return a !== null; }).length : 0;
+        var pt = '';
+        if(ansN > 0) pt = 'Avg ' + fmtS(elapsed / ansN) + ' / question';
+        if(s.deadline){
+          var rq = (s.ids ? s.ids.length : 0) - ansN;
+          var rs = Math.max(0, (s.deadline - Date.now()) / 1000);
+          if(rq > 0) pt += (pt ? ' &middot; ' : '') + fmtS(rs / rq) + ' left / question';
+        }
+        if(pe.innerHTML !== pt) pe.innerHTML = pt;
+      }
+      var tel = document.getElementById('timerEl');
+      if(tel && s.deadline){
+        var left = s.deadline - Date.now();
+        var tt = fmtT(left / 1000);
+        if(tel.textContent !== tt) tel.textContent = tt;
+        tel.classList.toggle('low', left < 10 * 60000);
+      }
+    }catch(e){}
+    fixing = false;
+  }
+  var wasInTest = !!appEl.querySelector('.testbar');
+  function check(){
+    var inTest = !!appEl.querySelector('.testbar');
+    if(inTest === wasInTest){ if(inTest) fixDisplay(); return; }
+    wasInTest = inTest;
+    if(inTest) applyResume(); else stampExit();
+  }
+  if(window.MutationObserver){
+    new MutationObserver(check).observe(appEl, {childList: true, subtree: true, characterData: true});
+  }
+  /* The sealed timer rewrites the header readouts on its own 500 ms
+     tick from startedAt; the observer above corrects each write, and
+     this interval re-corrects between ticks so the displayed clock
+     keeps advancing with the paused total subtracted. */
+  setInterval(fixDisplay, 250);
+  /* Leaving the page entirely (close / reload while a test is open)
+     pauses too: bank the current question's time and stamp the exit
+     before the page goes, so a later Resume excludes the time away. */
+  window.addEventListener('pagehide', function(){
+    if(!appEl.querySelector('.testbar')) return;
+    try{ if(typeof bankTime === 'function') bankTime(); }catch(e){}
+    stampExit();
+  });
+  check();
 })();
 </script>
 </body>
