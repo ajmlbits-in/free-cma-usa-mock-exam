@@ -253,7 +253,7 @@
     </div>
   </div>
 
-  <h2>Where your support goes</h2>
+  <h2 id="where-support-goes">Where your support goes</h2>
   <ul class="goes">
     <li>Keeping every question bank, note and mock free &mdash; forever.</li>
     <li>Adding more questions, revision notes and mocks for both parts.</li>
@@ -304,5 +304,21 @@
     <p class="live"><span class="dot"></span>Support page is live &mdash; <a href="https://buymeatea.in/thatloyalguy">buymeatea.in/thatloyalguy</a></p>
   </section>
 </main>
+<script>
+  // When someone opens this page, gently scroll down to "Where your support goes".
+  // Skipped when the URL already carries a #hash, and respects reduced-motion.
+  (function () {
+    if (location.hash) return;
+    var target = document.getElementById('where-support-goes');
+    if (!target) return;
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) document.documentElement.style.scrollBehavior = 'auto';
+    function go() {
+      target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    }
+    if (document.readyState === 'complete') { setTimeout(go, 600); }
+    else { window.addEventListener('load', function () { setTimeout(go, 600); }); }
+  })();
+</script>
 </body>
 </html>
