@@ -124,11 +124,17 @@
   }
   .pick-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); border-color: var(--primary); }
   .pick-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .pick-wrap { position: relative; }
+  .pick-wrap .pick-card { height: 100%; }
   .pick-icon {
-    width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0;
+    position: absolute; top: 22px; right: 22px; z-index: 1;
+    width: 42px; height: 42px; border-radius: 12px;
     display: grid; place-items: center;
     background: var(--primary-soft); color: var(--primary);
+    text-decoration: none;
+    transition: transform .15s ease, filter .15s ease;
   }
+  .pick-icon:hover { transform: translateY(-2px); filter: brightness(.92); }
   .pick-title { font-weight: 800; font-size: 1.12rem; line-height: 1.25; letter-spacing: -0.01em; }
   .pick-num { font-size: 34px; font-weight: 800; line-height: 1.1; letter-spacing: -0.5px; }
   .pick-lbl { font-size: 14px; color: var(--muted); margin-top: 2px; }
@@ -254,12 +260,10 @@
 
   <p class="picker-label">Choose an exam</p>
   <div class="picker-grid">
+    <div class="pick-wrap">
     <a class="pick-card" href="part1/">
       <div class="pick-top">
         <div class="pick-title">CMA USA Part 1</div>
-        <div class="pick-icon" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-        </div>
       </div>
       <div>
         <div class="pick-num-row"><div class="pick-num">1,831</div><span class="update-tag"><span class="dot"></span>Updating</span></div>
@@ -273,12 +277,14 @@
       </div>
       <span class="start-btn"><span>Take Part 1 mock exam</span></span>
     </a>
+    <a class="pick-icon" href="https://drive.google.com/drive/folders/11wz4OKAsob_fEUiTeqMgRi9opK-JdqhR" target="_blank" rel="noopener" aria-label="Open Part 1 study material on Google Drive">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="9" x2="11" y2="9"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+    </a>
+    </div>
+    <div class="pick-wrap">
     <a class="pick-card" href="part2/">
       <div class="pick-top">
         <div class="pick-title">CMA USA Part 2</div>
-        <div class="pick-icon" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-        </div>
       </div>
       <div>
         <div class="pick-num-row"><div class="pick-num">5,421</div><span class="update-tag"><span class="dot"></span>Updating</span></div>
@@ -292,6 +298,10 @@
       </div>
       <span class="start-btn"><span>Take Part 2 mock exam</span></span>
     </a>
+    <a class="pick-icon" href="https://drive.google.com/drive/folders/1wawBF5HW8iEoFLgk3yDOxeqap90Vi1p-" target="_blank" rel="noopener" aria-label="Open Part 2 study material on Google Drive">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="9" x2="11" y2="9"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+    </a>
+    </div>
   </div>
 
   <section>
