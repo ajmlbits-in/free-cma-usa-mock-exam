@@ -9045,7 +9045,17 @@ body.dash-in-test #app .qmeta{font-size:13px}
          accumulated paused total after every render and timer tick,
          so they show in-test time only.
      Sessions saved before this patch have no stamp and resume
-     exactly as before; no saved data is renamed or removed. */
+     exactly as before; no saved data is renamed or removed.
+     Avg pace fix (2026-12-06): fixDisplay now runs for EVERY test
+     on screen (not only resumed ones) and its "Avg ... / question"
+     divides elapsed time by the TOTAL questions in the test,
+     matching the results screen — previously both the sealed
+     engine and this patch divided by ANSWERED questions, so a
+     5-question test with 1 answered at 69s showed "Avg 1m 09s"
+     live but "Avg 14s" on results. The sealed core is still
+     untouched; this patch corrects its pace readout after every
+     render and timer tick, including while the End-test dialog
+     is open (the test bar stays on screen behind it). */
   var appEl = document.getElementById('app');
   if(!appEl) return;
   function curSess(){ try{ return (typeof sess !== 'undefined') ? sess : null; }catch(e){ return null; } }
@@ -9092,20 +9102,28 @@ body.dash-in-test #app .qmeta{font-size:13px}
   function fixDisplay(){
     if(fixing) return;
     var s = curSess();
-    if(!s || s.done || !s.pausedTotal) return;
+    if(!s || s.done) return;
     if(!appEl.querySelector('.testbar')) return;
     fixing = true;
     try{
-      var elapsed = (Date.now() - s.startedAt - s.pausedTotal) / 1000;
+      var elapsed = (Date.now() - s.startedAt - (s.pausedTotal || 0)) / 1000;
       var el = document.getElementById('elapsedEl');
       if(el){ var t = fmtT(elapsed); if(el.textContent !== t) el.textContent = t; }
       var pe = document.getElementById('paceEl');
       if(pe){
         var ansN = s.answers ? s.answers.filter(function(a){ return a !== null; }).length : 0;
+        var totN = s.ids ? s.ids.length : 0;
         var pt = '';
-        if(ansN > 0) pt = 'Avg ' + fmtS(elapsed / ansN) + ' / question';
+        /* Avg pace fix (2026-12-06): divide elapsed by the TOTAL
+           questions in the test, matching the results screen
+           (totalTimeSec / total) — the sealed engine and this patch
+           previously divided by ANSWERED questions, so the same test
+           showed two different averages live vs on results. The
+           "left / question" part still divides remaining time by
+           remaining questions, unchanged. */
+        if(ansN > 0 && totN > 0) pt = 'Avg ' + fmtS(elapsed / totN) + ' / question';
         if(s.deadline){
-          var rq = (s.ids ? s.ids.length : 0) - ansN;
+          var rq = totN - ansN;
           var rs = Math.max(0, (s.deadline - Date.now()) / 1000);
           if(rq > 0) pt += (pt ? ' &middot; ' : '') + fmtS(rs / rq) + ' left / question';
         }
