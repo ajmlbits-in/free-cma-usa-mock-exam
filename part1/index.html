@@ -4751,36 +4751,76 @@ body.dash-in-test #app .qmeta{font-size:13px}
       if(label==='Mock exam') return _startTest(ids, mode, mins, label);
       if(!ids || !ids.length) return _startTest(ids, mode, mins, label);
       var fresh = ids.filter(function(id){ return !isCorrect(id); });
-      if(fresh.length===ids.length) return _startTest(ids, mode, mins, label);
-      var have={}; fresh.forEach(function(id){ have[id]=1; });
-      var pool=[];
-      /* Top-up pool first choice: fresh questions from the SAME UNITS as
-         the questions that were picked, derived from the questions
-         themselves. The old code read the units off the picker tree's
-         ticked boxes, which silently finds nothing whenever the tree is
-         not the live one (dashboard start, a re-rendered picker), and
-         the test then started short with no word to the user. */
+      /* The same question twice under two ids (identical stem) must
+         force the rebuild below too, even when nothing picked is
+         mastered yet — a test must never contain the same question
+         twice. */
+      var stemOf = function(q){ return String((q && q.q) || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); };
+      var dupStem = false;
       try{
-        var unitSeen={};
-        ids.forEach(function(id){ var q=qById(id); if(q) unitSeen[q.section+'|'+q.unit]=1; });
-        Object.keys(unitSeen).forEach(function(k){
-          var sec=k.split('|')[0];
-          (QPARTS[sec]||[]).forEach(function(q){
-            if(unitSeen[q.section+'|'+q.unit] && !isCorrect(q.id) && !have[q.id]) pool.push(q);
+        var stemSeen = {};
+        for(var si=0; si<ids.length; si++){
+          var sq = null; try{ sq = qById(ids[si]); }catch(e){}
+          if(!sq) continue;
+          var sk = stemOf(sq);
+          if(sk && stemSeen[sk]){ dupStem = true; break; }
+          if(sk) stemSeen[sk] = 1;
+        }
+      }catch(e){}
+      if(fresh.length===ids.length && !dupStem) return _startTest(ids, mode, mins, label);
+      /* Draw rebuild (fix 2026-12-06). The old top-up iterated the
+         whole section part once per picked unit and pushed every
+         eligible question once per unit, then topped the test up
+         from that multiplied pool without marking what it had
+         already taken — so with two units picked, one question
+         could be topped up twice (the same question twice in one
+         test), squeezing a pool question out of a full-pool draw.
+         It also shuffled the finished draw unconditionally, so an
+         unticked "Shuffle questions" box was ignored whenever any
+         picked question was already mastered. Build the drawable
+         pool ONCE instead: every still-new question in the picked
+         units (derived from the picked questions themselves, so it
+         works for dashboard starts and re-rendered pickers alike),
+         in bank order, each question at most once by id and by
+         stem — the same new-question pool the builder counts
+         advertise. Shuffle only when the Shuffle box is ticked;
+         unticked, the draw is the pool's first questions in bank
+         order, identical on every identical build, and asking for
+         the whole pool returns every question in it. */
+      var rebuilt = null;
+      try{
+        var unitOrder = [], unitSeen2 = {};
+        ids.forEach(function(id){
+          var q = null; try{ q = qById(id); }catch(e){}
+          if(q){
+            var k2 = q.section + '|' + q.unit;
+            if(!unitSeen2[k2]){ unitSeen2[k2] = 1; unitOrder.push([q.section, q.unit]); }
+          }
+        });
+        var drawPool = [], idSeen = {}, poolStems = {};
+        var complete = unitOrder.length > 0;
+        unitOrder.forEach(function(pair){
+          var part = null;
+          try{ part = QPARTS[pair[0]]; }catch(e){}
+          if(!part){ complete = false; return; }
+          part.forEach(function(q){
+            if(q.unit !== pair[1] || isCorrect(q.id) || idSeen[q.id]) return;
+            var sk = stemOf(q);
+            if(sk && poolStems[sk]) return;
+            idSeen[q.id] = 1;
+            if(sk) poolStems[sk] = 1;
+            drawPool.push(q);
           });
         });
+        if(complete){
+          var shuffleOn = true;
+          var shEl = document.getElementById('shuf');
+          if(shEl) shuffleOn = !!shEl.checked;
+          var ordered = shuffleOn ? shuffle(drawPool.slice()) : drawPool;
+          rebuilt = ordered.slice(0, ids.length).map(function(q){ return q.id; });
+        }
       }catch(e){}
-      if(!pool.length){
-        try{
-          document.querySelectorAll('.unitBox:checked').forEach(function(cb){
-            (QPARTS[cb.dataset.sec]||[]).filter(function(q){ return q.unit===cb.dataset.unit; }).forEach(function(q){ pool.push(q); });
-          });
-        }catch(e){}
-        pool = pool.filter(function(q){ return !isCorrect(q.id) && !have[q.id]; });
-      }
-      try{ pool = shuffle(pool); }catch(e){}
-      for(var i=0;i<pool.length && fresh.length<ids.length;i++) fresh.push(pool[i].id);
-      try{ fresh = shuffle(fresh); }catch(e){}
+      if(rebuilt) fresh = rebuilt;
       if(!fresh.length){
         var b=null; try{ b=document.getElementById('startBtn'); }catch(e){}
         if(b){ b.disabled=false; b.textContent='Start test'; }
