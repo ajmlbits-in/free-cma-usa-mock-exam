@@ -5000,7 +5000,12 @@ body.dash-in-test #app .qmeta{font-size:13px}
      "2,400 shares, $10 par"). Anything ambiguous is rejected. */
   var VALUE_RE = /^\(?\$?-?[\d,]+(?:\.\d+)?%?\)?$/;
   var NUM_RE = /^\d+$/;
-  function isValue(tok){ return VALUE_RE.test(tok); }
+  function isValue(tok){
+    if(!VALUE_RE.test(tok)) return false;
+    var opens = (tok.match(/\(/g) || []).length;
+    var closes = (tok.match(/\)/g) || []).length;
+    return opens === closes;
+  }
   function isYearTok(t){
     return /^Year\s+\d+$/i.test(t) || /^\d+\s+years?$/i.test(t);
   }
