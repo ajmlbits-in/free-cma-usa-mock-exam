@@ -2269,6 +2269,1247 @@ go('build');
   }catch(e){}
 })();
 </script>
+<script id="bHardMeta">
+(function(){
+  "use strict";
+  /* Section B hard questions B-H01 to B-H40 (2026-12-08) — patch layer.
+     The question data core (xs1) is integrity-sealed, so these 40
+     Toughest questions (20 practical + 20 theory, imported verbatim
+     from the verified Section B hard set) are added from OUTSIDE the
+     sealed core: this script runs after the dHardMeta script (which
+     has already lifted the manifest total to 1831) but before the
+     loader script that reads it, and refreshes the bank metadata
+     (totals, the Section B count, the Section B unit counts and the
+     question order string) so every count the app shows includes
+     the new questions. The companion script bHardPatch, placed just
+     after dHardPatch, appends the questions themselves to the
+     Section B part whenever the app decrypts it. Nothing in the
+     sealed core, the key, or the encrypted payloads is touched. */
+  window.__BHARD = [
+ {
+  "id": "B-H01",
+  "section": "B",
+  "unit": "Forecasting and Regression Analysis",
+  "q": "A company collected five months of data on machine hours (in thousands) and maintenance cost (in thousands of dollars): (1, $6), (2, $8), (3, $11), (4, $13), (5, $17). Using least-squares regression, what is the predicted maintenance cost when machine hours are 6,000?",
+  "options": {
+   "A": "$19,100",
+   "B": "$19,750",
+   "C": "$21,800",
+   "D": "$11,000"
+  },
+  "correct": "A",
+  "correct_explanation": "First find the regression line y = a + bx. Mean of x = 3, mean of y = 11. Slope b = sum((x - xbar)(y - ybar)) / sum((x - xbar)^2) = (10 + 3 + 0 + 2 + 12) / (4 + 1 + 0 + 1 + 4) = 27 / 10 = 2.7. Intercept a = ybar - b*xbar = 11 - 2.7 x 3 = 2.9. So the line is y = 2.9 + 2.7x (in thousands). At x = 6: y = 2.9 + 2.7 x 6 = 19.1, or $19,100. The slope means each extra 1,000 machine hours adds about $2,700 of maintenance cost, and the $2,900 intercept is the fixed cost when hours are zero. (Hock 2025-26, SU 7, p. 263.)",
+  "wrong": {
+   "B": {
+    "text": "$19,750",
+    "why": "This comes from a slope of 2.75 and intercept of 3.25, found by drawing a line through only the first and last points: (17 - 6) / (5 - 1) = 2.75. The trap is using two points instead of least squares, which uses all five observations."
+   },
+   "C": {
+    "text": "$21,800",
+    "why": "This is 2.9 + 2.7 x 7 = 21.8, the prediction for 7,000 hours, not 6,000. The trap is plugging in the wrong x value — always match the activity level the question asks for."
+   },
+   "D": {
+    "text": "$11,000",
+    "why": "This is the mean of y ($11,000). Plugging the mean of x (3) into the regression line always returns the mean of y, so $11,000 is the prediction for 3,000 hours, not for 6,000 hours."
+   }
+  },
+  "toughest": true,
+  "kind": "Practical"
+ },
+ {
+  "id": "B-H02",
+  "section": "B",
+  "unit": "Forecasting and Regression Analysis",
+  "q": "A product's forecast demand for June was 500 units, but actual June demand was 560 units. The company uses exponential smoothing with a smoothing constant (alpha) of 0.3. What is the forecast demand for July?",
+  "options": {
+   "B": "518 units",
+   "C": "542 units",
+   "D": "560 units",
+   "A": "530 units"
+  },
+  "correct": "B",
+  "correct_explanation": "Exponential smoothing: new forecast = old forecast + alpha x (actual - old forecast) = 500 + 0.3 x (560 - 500) = 500 + 0.3 x 60 = 500 + 18 = 518 units. Only 30% of the forecast error is built into the next forecast, which is what makes smoothing smoother than simply using the latest actual. (Hock 2025-26, SU 7, p. 263.)",
+  "wrong": {
+   "C": {
+    "text": "542 units",
+    "why": "This is 560 - 0.3 x 60 = 542 — it subtracts the adjustment instead of adding it. The actual (560) was HIGHER than the forecast (500), so the next forecast must move up, not down."
+   },
+   "D": {
+    "text": "560 units",
+    "why": "This is the naive forecast — just repeating the latest actual. Exponential smoothing adjusts the old forecast by only a fraction (alpha) of the error, it does not replace the forecast with the actual."
+   },
+   "A": {
+    "text": "530 units",
+    "why": "This is 500 + 0.5 x 60 = 530 — it uses an alpha of 0.5 instead of the given 0.3. The trap is using the wrong smoothing constant."
+   }
+  },
+  "toughest": true,
+  "kind": "Practical"
+ },
+ {
+  "id": "B-H03",
+  "section": "B",
+  "unit": "Learning Curves",
+  "q": "A new product is subject to an 80% learning curve. The first unit takes 100 hours to produce. Using the cumulative average time method, what is the total time required to produce the first 8 units?",
+  "options": {
+   "C": "409.6 hours",
+   "D": "512 hours",
+   "A": "640 hours",
+   "B": "800 hours"
+  },
+  "correct": "C",
+  "correct_explanation": "Each doubling of cumulative output cuts the cumulative average time per unit to 80% of what it was. First unit: 100 hours. After 1 doubling (2 units): average 100 x 0.80 = 80 hours. After 2 doublings (4 units): average 80 x 0.80 = 64 hours. After 3 doublings (8 units): average 64 x 0.80 = 51.2 hours per unit. Total time for 8 units = 8 x 51.2 = 409.6 hours. (Hock 2025-26, SU 8, p. 271.)",
+  "wrong": {
+   "D": {
+    "text": "512 hours",
+    "why": "This is 8 x 64 = 512 — it uses the cumulative average for 4 units (64 hours) instead of for 8 units (51.2 hours). The trap is stopping one doubling too early."
+   },
+   "A": {
+    "text": "640 hours",
+    "why": "This is 8 x 80 = 640 — it uses the cumulative average for 2 units (80 hours). The trap is stopping two doublings too early; 8 units means three doublings from the first unit."
+   },
+   "B": {
+    "text": "800 hours",
+    "why": "This is 8 x 100 = 800 — eight units at the first unit's time, with no learning at all. A learning curve means later units take less time than the first."
+   }
+  },
+  "toughest": true,
+  "kind": "Practical"
+ },
+ {
+  "id": "B-H04",
+  "section": "B",
+  "unit": "Learning Curves",
+  "q": "A worker is subject to a 90% learning curve and takes 50 hours to complete the first unit. How long will the 4th unit take?",
+  "options": {
+   "D": "40.5 hours",
+   "A": "45 hours",
+   "B": "36.45 hours",
+   "C": "50 hours"
+  },
+  "correct": "D",
+  "correct_explanation": "Under a learning curve, the time for a unit doubles in number each time output doubles, and each doubling multiplies the time by the learning rate. The 2nd unit takes 50 x 0.90 = 45 hours (one doubling). The 4th unit takes 45 x 0.90 = 40.5 hours (two doublings from the first unit: 50 x 0.90^2 = 40.5). (Hock 2025-26, SU 8, p. 271.)",
+  "wrong": {
+   "A": {
+    "text": "45 hours",
+    "why": "This is the time for the 2nd unit (50 x 0.90), not the 4th. The trap is applying the learning rate once when the 4th unit needs two doublings from the first unit."
+   },
+   "B": {
+    "text": "36.45 hours",
+    "why": "This is the time for the 8th unit (50 x 0.90^3 = 36.45). The trap is applying the learning rate three times — the 4th unit is only two doublings from the first."
+   },
+   "C": {
+    "text": "50 hours",
+    "why": "This is the first unit's time, with no learning applied. By the 4th unit the worker is faster — the learning rate of 90% has applied twice."
+   }
+  },
+  "toughest": true,
+  "kind": "Practical"
+ },
+ {
+  "id": "B-H05",
+  "section": "B",
+  "unit": "Probability",
+  "q": "A company forecasts demand for a new product as follows: 1,000 units with a probability of 0.30, 1,500 units with a probability of 0.50, and 2,000 units with a probability of 0.20. What is the expected value of demand?",
+  "options": {
+   "A": "1,450 units",
+   "B": "1,500 units",
+   "C": "1,550 units",
+   "D": "2,000 units"
+  },
+  "correct": "A",
+  "correct_explanation": "Expected value = sum of (each outcome x its probability) = (1,000 x 0.30) + (1,500 x 0.50) + (2,000 x 0.20) = 300 + 750 + 400 = 1,450 units. Expected value is a probability-weighted average, not the most likely outcome and not the simple average. (Hock 2025-26, SU 9, p. 280.)",
+  "wrong": {
+   "B": {
+    "text": "1,500 units",
+    "why": "This is the most likely outcome (the mode, probability 0.50), not the expected value. Expected value weights all three outcomes, including the 1,000 and 2,000 cases."
+   },
+   "C": {
+    "text": "1,550 units",
+    "why": "This is (1,000 x 0.20) + (1,500 x 0.50) + (2,000 x 0.30) = 1,550 — it attaches the probabilities to the wrong outcomes. Always match each probability to its own outcome."
+   },
+   "D": {
+    "text": "2,000 units",
+    "why": "This is the best-case (maximum) outcome. Expected value is a weighted average of all outcomes, so it is always below the maximum when lower outcomes have any probability."
+   }
+  },
+  "toughest": true,
+  "kind": "Practical"
+ },
+ {
+  "id": "B-H06",
+  "section": "B",
+  "unit": "Probability",
+  "q": "A company must choose a supplier. Supplier A charges a certain $40,000. Supplier B charges $30,000 with a 70% probability and $60,000 with a 30% probability. What is Supplier B's expected cost, and which supplier should the company choose on expected value?",
+  "options": {
+   "B": "B: $39,000; choose B",
+   "C": "B: $45,000; choose A",
+   "D": "B: $39,000; choose A",
+   "A": "B: $30,000; choose B"
+  },
+  "correct": "B",
+  "correct_explanation": "Supplier B's expected cost = (0.70 x $30,000) + (0.30 x $60,000) = $21,000 + $18,000 = $39,000. That is $1,000 less than Supplier A's certain $40,000, so on expected value the company should choose Supplier B. Expected value is the right decision rule when the same kind of choice is made repeatedly; a one-off decision might also weigh risk, but the question asks for expected value. (Hock 2025-26, SU 9, p. 280.)",
+  "wrong": {
+   "C": {
+    "text": "B: $45,000; choose A",
+    "why": "This is the simple average ($30,000 + $60,000) / 2 = $45,000, which ignores the probabilities. The 70% outcome must carry more weight than the 30% outcome: expected value is $39,000, not $45,000."
+   },
+   "D": {
+    "text": "B: $39,000; choose A",
+    "why": "The expected cost of $39,000 is right, but the decision is wrong — $39,000 is less than Supplier A's $40,000, so expected value says choose B. The trap is letting the $60,000 worst case outweigh the weighted average."
+   },
+   "A": {
+    "text": "B: $30,000; choose B",
+    "why": "This uses Supplier B's best-case cost ($30,000) as if it were certain. It happens only 70% of the time; the 30% chance of $60,000 must be in the expected value."
+   }
+  },
+  "toughest": true,
+  "kind": "Practical"
+ },
+ {
+  "id": "B-H07",
+  "section": "B",
+  "unit": "Estimating Fixed and Variable Cost Allocation",
+  "q": "A company's total cost was $56,000 at 5,000 units of activity and $84,000 at 9,000 units. Using the high-low method, what is the estimated fixed cost?",
+  "options": {
+   "C": "$21,000",
+   "D": "$28,000",
+   "A": "$7,000",
+   "B": "$35,000"
+  },
+  "correct": "C",
+  "correct_explanation": "Variable cost per unit = change in cost / change in activity = ($84,000 - $56,000) / (9,000 - 5,000) = $28,000 / 4,000 = $7.00 per unit. Fixed cost = total cost - variable cost at either point: $84,000 - ($7.00 x 9,000) = $84,000 - $63,000 = $21,000. (Check at the low point: $56,000 - $7.00 x 5,000 = $56,000 - $35,000 = $21,000.) The high-low method uses only the two extreme observations. (Hock 2025-26, SU 13, p. 313.)",
+  "wrong": {
+   "D": {
+    "text": "$28,000",
+    "why": "This is the change in total cost ($84,000 - $56,000), not the fixed cost. The trap is stopping after the numerator of the variable-cost calculation and never dividing by the activity change or solving for fixed cost."
+   },
+   "A": {
+    "text": "$7,000",
+    "why": "This is the variable cost per unit ($7.00), not the fixed cost. The question asks for the fixed cost, which is $21,000 after the variable portion is removed."
+   },
+   "B": {
+    "text": "$35,000",
+    "why": "This is $84,000 - $7.00 x 7,000 = $35,000 — it plugs in the midpoint activity (7,000 units) instead of an actual observation. Fixed cost must be solved from a real high or low point, not from an average activity level."
+   }
+  },
+  "toughest": true,
+  "kind": "Practical"
+ },
+ {
+  "id": "B-H08",
+  "section": "B",
+  "unit": "Estimating Fixed and Variable Cost Allocation",
+  "q": "A regression analysis of a company's maintenance cost produced the equation: Total cost = $20,000 + $4.50 x machine hours. The intercept is the fixed cost and the slope is the variable cost per machine hour. What is the estimated total maintenance cost at 10,000 machine hours?",
+  "options": {
+   "D": "$65,000",
+   "A": "$45,000",
+   "B": "$85,000",
+   "C": "$60,000"
+  },
+  "correct": "D",
+  "correct_explanation": "In a regression cost equation, the intercept ($20,000) is the fixed cost and the slope ($4.50) is the variable cost per unit of activity. Total cost at 10,000 hours = $20,000 + ($4.50 x 10,000) = $20,000 + $45,000 = $65,000. (Hock 2025-26, SU 13, p. 313.)",
+  "wrong": {
+   "A": {
+    "text": "$45,000",
+    "why": "This is only the variable portion ($4.50 x 10,000). The trap is forgetting to add the $20,000 fixed cost (the intercept) — total cost is fixed plus variable."
+   },
+   "B": {
+    "text": "$85,000",
+    "why": "This is $40,000 + $45,000 — it counts the $20,000 fixed cost twice. The intercept appears once in the equation: total cost = $20,000 + $4.50 x hours."
+   },
+   "C": {
+    "text": "$60,000",
+    "why": "This is $20,000 + $4.00 x 10,000 = $60,000 — it uses a slope of $4.00 instead of the regression's $4.50. The trap is reading the wrong coefficient."
+   }
+  },
+  "toughest": true,
+  "kind": "Practical"
+ },
+ {
+  "id": "B-H09",
+  "section": "B",
+  "unit": "Budget Cycle and Budgets Produced",
+  "q": "A company budgets sales of 20,000 units for the quarter. It wants 4,000 units in ending finished goods inventory and begins the quarter with 3,000 units on hand. How many units must it produce?",
+  "options": {
+   "A": "21,000 units",
+   "B": "24,000 units",
+   "C": "17,000 units",
+   "D": "20,000 units"
+  },
+  "correct": "A",
+  "correct_explanation": "Units to produce = budgeted sales + desired ending finished goods - beginning finished goods = 20,000 + 4,000 - 3,000 = 21,000 units. Production must cover sales plus the build-up of ending inventory, less the units already on hand at the start. (Hock 2025-26, SU 11, p. 296.)",
+  "wrong": {
+   "B": {
+    "text": "24,000 units",
+    "why": "This is 20,000 + 4,000 = 24,000 — it adds the desired ending inventory but never subtracts the 3,000 units already on hand at the start of the quarter."
+   },
+   "C": {
+    "text": "17,000 units",
+    "why": "This is 20,000 - 3,000 = 17,000 — it subtracts the beginning inventory but never adds the 4,000 units that must be in ending inventory."
+   },
+   "D": {
+    "text": "20,000 units",
+    "why": "This is just budgeted sales. Production equals sales only when beginning and ending finished goods inventories are the same — here they are not."
+   }
+  },
+  "toughest": true,
+  "kind": "Practical"
+ },
+ {
+  "id": "B-H10",
+  "section": "B",
+  "unit": "Preparing the Budget",
+  "q": "A company plans to produce 21,000 units next quarter. Each unit needs 2 pounds of direct materials at $3 per pound. It wants 5,000 pounds of materials in ending inventory and begins the quarter with 8,000 pounds on hand. What is the budgeted cost of direct materials purchases for the quarter?",
+  "options": {
+   "B": "$117,000",
+   "C": "$126,000",
+   "D": "$141,000",
+   "A": "$102,000"
+  },
+  "correct": "B",
+  "correct_explanation": "Materials usage = 21,000 units x 2 lbs = 42,000 lbs. Purchases = usage + desired ending inventory - beginning inventory = 42,000 + 5,000 - 8,000 = 39,000 lbs. Budgeted purchases cost = 39,000 x $3 = $117,000. The purchases budget buys what production needs plus the change in the materials stock. (Hock 2025-26, SU 12, p. 297.)",
+  "wrong": {
+   "C": {
+    "text": "$126,000",
+    "why": "This is the cost of materials USED (42,000 lbs x $3). The trap is budgeting usage instead of purchases — purchases also adjust for the change in the materials inventory."
+   },
+   "D": {
+    "text": "$141,000",
+    "why": "This is (42,000 + 5,000) x $3 = $141,000 — it adds the ending inventory but forgets to subtract the 8,000 pounds already on hand."
+   },
+   "A": {
+    "text": "$102,000",
+    "why": "This is (42,000 - 8,000) x $3 = $102,000 — it subtracts the beginning inventory but forgets to add the 5,000 pounds that must be in ending inventory."
+   }
+  },
+  "toughest": true,
+  "kind": "Practical"
+ },
+ {
+  "id": "B-H11",
+  "section": "B",
+  "unit": "Preparing the Budget",
+  "q": "A company begins the month with $10,000 cash. Budgeted cash receipts are $180,000 and budgeted cash disbursements are $200,000. Management requires a minimum cash balance of $15,000. How much must the company borrow during the month?",
+  "options": {
+   "C": "$25,000",
+   "D": "$10,000",
+   "A": "$15,000",
+   "B": "$35,000"
+  },
+  "correct": "C",
+  "correct_explanation": "Cash before borrowing = beginning cash + receipts - disbursements = $10,000 + $180,000 - $200,000 = -$10,000 — the company would be $10,000 overdrawn. To end at the $15,000 minimum it must borrow $15,000 - (-$10,000) = $25,000. Borrowing covers both the shortfall and the required minimum balance. (Hock 2025-26, SU 12, p. 297.)",
+  "wrong": {
+   "D": {
+    "text": "$10,000",
+    "why": "This is only the cash shortfall ($10,000 overdrawn). The trap is forgetting the minimum balance — borrowing $10,000 would leave cash at $0, still $15,000 below the required minimum."
+   },
+   "A": {
+    "text": "$15,000",
+    "why": "This is the minimum balance itself, not the borrowing. Borrowing must cover the $10,000 shortfall AND reach the $15,000 minimum: $25,000 in total."
+   },
+   "B": {
+    "text": "$35,000",
+    "why": "This is $25,000 + $10,000 — it adds the shortfall twice. Borrowing = minimum balance - cash before borrowing = $15,000 - (-$10,000) = $25,000, once."
+   }
+  },
+  "toughest": true,
+  "kind": "Practical"
+ },
+ {
+  "id": "B-H12",
+  "section": "B",
+  "unit": "Preparing the Budget",
+  "q": "A company's budget is based on variable costs of $12 per unit and fixed costs of $50,000, at a planned volume of 10,000 units. Actual volume was 12,000 units. What is the total cost in the flexible budget?",
+  "options": {
+   "D": "$194,000",
+   "A": "$170,000",
+   "B": "$144,000",
+   "C": "$182,000"
+  },
+  "correct": "D",
+  "correct_explanation": "A flexible budget restates budgeted costs at the ACTUAL activity level: variable costs flex with volume, fixed costs do not. Flexible budget = (12,000 units x $12) + $50,000 = $144,000 + $50,000 = $194,000. The static budget ($170,000) stays at the planned 10,000 units and is the wrong comparison for actual performance. (Hock 2025-26, SU 12, p. 297.)",
+  "wrong": {
+   "A": {
+    "text": "$170,000",
+    "why": "This is the static budget (10,000 x $12 + $50,000). The trap is using the planned volume instead of the actual 12,000 units — a flexible budget always uses actual activity."
+   },
+   "B": {
+    "text": "$144,000",
+    "why": "This is only the variable cost at actual volume (12,000 x $12). The trap is forgetting the $50,000 of fixed costs, which stay in the flexible budget unchanged."
+   },
+   "C": {
+    "text": "$182,000",
+    "why": "This is (11,000 x $12) + $50,000 — it uses 11,000 units, the average of planned and actual volume. A flexible budget uses the actual volume (12,000), not an average."
+   }
+  },
+  "toughest": true,
+  "kind": "Practical"
+ },
+ {
+  "id": "B-H13",
+  "section": "B",
+  "unit": "Preparing the Budget",
+  "q": "Direct labor cost is $210,000 in April and was $180,000 in March. Labor is paid 80% in the month incurred and 20% in the following month. What are April's cash disbursements for direct labor?",
+  "options": {
+   "A": "$204,000",
+   "B": "$210,000",
+   "C": "$168,000",
+   "D": "$186,000"
+  },
+  "correct": "A",
+  "correct_explanation": "April's cash out is a mix of two months: 80% of April's labor (0.80 x $210,000 = $168,000) plus the 20% of March's labor paid in April (0.20 x $180,000 = $36,000). Total = $168,000 + $36,000 = $204,000. A cash budget records when cash is paid, not when the cost is incurred. (Hock 2025-26, SU 12, p. 297.)",
+  "wrong": {
+   "B": {
+    "text": "$210,000",
+    "why": "This is April's full labor cost on an accrual basis. The trap is ignoring the payment lag — 20% of April's labor ($42,000) is not paid until May."
+   },
+   "C": {
+    "text": "$168,000",
+    "why": "This is only 80% of April's labor. The trap is forgetting the 20% of March's labor ($36,000) that is paid in April."
+   },
+   "D": {
+    "text": "$186,000",
+    "why": "This is 0.80 x $180,000 + 0.20 x $210,000 = $186,000 — it swaps the two months. The 80% always applies to the current month (April) and the 20% to the prior month (March)."
+   }
+  },
+  "toughest": true,
+  "kind": "Practical"
+ },
+ {
+  "id": "B-H14",
+  "section": "B",
+  "unit": "Top-Level Planning and Analysis",
+  "q": "A company's pro forma budget shows sales of $800,000, cost of goods sold at 55% of sales, operating expenses of $240,000, and interest expense of $20,000. The tax rate is 25%. What is budgeted net income?",
+  "options": {
+   "B": "$75,000",
+   "C": "$100,000",
+   "D": "$90,000",
+   "A": "$60,000"
+  },
+  "correct": "B",
+  "correct_explanation": "Cost of goods sold = 55% x $800,000 = $440,000. Gross profit = $800,000 - $440,000 = $360,000. Earnings before tax = $360,000 - $240,000 (operating expenses) - $20,000 (interest) = $100,000. Tax = 25% x $100,000 = $25,000. Budgeted net income = $100,000 - $25,000 = $75,000. Work the pro forma income statement top to bottom, in order. (Hock 2025-26, SU 16, p. 324.)",
+  "wrong": {
+   "C": {
+    "text": "$100,000",
+    "why": "This is earnings BEFORE tax. The trap is stopping before tax — net income is after the 25% tax: $100,000 x (1 - 0.25) = $75,000."
+   },
+   "D": {
+    "text": "$90,000",
+    "why": "This is ($360,000 - $240,000) x 0.75 = $90,000 — it forgets the $20,000 interest expense. Interest comes out before tax, so it reduces net income too."
+   },
+   "A": {
+    "text": "$60,000",
+    "why": "This is $100,000 x 0.60 — it uses a 40% tax rate instead of the given 25%. The trap is applying the wrong tax rate to earnings before tax."
+   }
+  },
+  "toughest": true,
+  "kind": "Practical"
+ },
+ {
+  "id": "B-H15",
+  "section": "B",
+  "unit": "Top-Level Planning and Analysis",
+  "q": "A company has sales of $1,000,000, forecast to rise 25% next year. Assets equal 60% of sales and spontaneous liabilities equal 20% of sales. The profit margin is 8% of sales and the dividend payout ratio is 40%. How much external financing is needed next year?",
+  "options": {
+   "C": "$40,000",
+   "D": "$100,000",
+   "A": "$90,000",
+   "B": "$60,000"
+  },
+  "correct": "C",
+  "correct_explanation": "Forecast sales = $1,250,000, an increase of $250,000. Increase in assets = 60% x $250,000 = $150,000 (this must be financed). Increase in spontaneous liabilities = 20% x $250,000 = $50,000 (this finances itself). Retained earnings = 8% x $1,250,000 x (1 - 0.40) = $100,000 x 0.60 = $60,000. External financing needed = $150,000 - $50,000 - $60,000 = $40,000. The FFS formula is: EFN = increase in assets - increase in spontaneous liabilities - addition to retained earnings. (Hock 2025-26, SU 16, p. 324.)",
+  "wrong": {
+   "D": {
+    "text": "$100,000",
+    "why": "This is $150,000 - $50,000 = $100,000 — it forgets the $60,000 of retained earnings. Retained earnings are an internal source of financing that reduces the external amount needed."
+   },
+   "A": {
+    "text": "$90,000",
+    "why": "This is $150,000 - $60,000 = $90,000 — it forgets the $50,000 increase in spontaneous liabilities (such as accounts payable), which grow with sales and fund part of the asset increase."
+   },
+   "B": {
+    "text": "$60,000",
+    "why": "This is $150,000 - $50,000 - $40,000 = $60,000 — it uses the 40% payout ratio as if it were the retention rate. Retained earnings use (1 - payout) = 60%, so the addition is $60,000, not $40,000."
+   }
+  },
+  "toughest": true,
+  "kind": "Practical"
+ },
+ {
+  "id": "B-H16",
+  "section": "B",
+  "unit": "Budget Methodologies",
+  "q": "A company's static budget is $100,000 of variable cost for 5,000 units ($20 per unit). Actual volume was 5,500 units and actual variable cost was $115,500. What is the variable cost spending variance?",
+  "options": {
+   "D": "$5,500 unfavorable",
+   "A": "$5,500 favorable",
+   "B": "$15,500 unfavorable",
+   "C": "$10,000 unfavorable"
+  },
+  "correct": "D",
+  "correct_explanation": "The spending variance compares actual cost to the FLEXIBLE budget at actual activity, not to the static budget. Flexible budget = 5,500 units x $20 = $110,000. Spending variance = $115,500 - $110,000 = $5,500 unfavorable — the company spent $5,500 more than it should have for the 5,500 units it actually made. (The $10,000 difference between the flexible and static budgets is the activity variance, caused by volume alone.) (Hock 2025-26, SU 10, p. 287.)",
+  "wrong": {
+   "A": {
+    "text": "$5,500 favorable",
+    "why": "The amount is right but the direction is wrong. Actual cost ($115,500) is HIGHER than the flexible budget ($110,000), so the variance is unfavorable, not favorable."
+   },
+   "B": {
+    "text": "$15,500 unfavorable",
+    "why": "This is $115,500 - $100,000 = $15,500 — the total variance against the static budget. The trap is comparing actual cost to the static budget; the spending variance must use the flexible budget at actual activity."
+   },
+   "C": {
+    "text": "$10,000 unfavorable",
+    "why": "This is the activity variance: (5,500 - 5,000) x $20 = $10,000. It measures the cost of making 500 extra units, not how efficiently those units were made — that is the spending variance."
+   }
+  },
+  "toughest": true,
+  "kind": "Practical"
+ },
+ {
+  "id": "B-H17",
+  "section": "B",
+  "unit": "Establishing Standards",
+  "q": "The standard for one unit of a product is: 3 pounds of direct materials at $4 per pound; 0.5 direct labor hours at $18 per hour; variable overhead of $6 per direct labor hour; fixed overhead of $10 per direct labor hour. What is the standard cost per unit?",
+  "options": {
+   "A": "$29",
+   "B": "$24",
+   "C": "$26",
+   "D": "$34"
+  },
+  "correct": "A",
+  "correct_explanation": "Standard cost per unit = direct materials (3 x $4 = $12) + direct labor (0.5 x $18 = $9) + variable overhead (0.5 x $6 = $3) + fixed overhead (0.5 x $10 = $5) = $12 + $9 + $3 + $5 = $29. Both overhead rates are per direct labor hour, so each is multiplied by the 0.5 standard hours per unit. (Hock 2025-26, SU 6, p. 253.)",
+  "wrong": {
+   "B": {
+    "text": "$24",
+    "why": "This is $12 + $9 + $3 = $24 — it leaves out fixed overhead. The trap is computing a variable standard cost; the full standard cost per unit includes fixed overhead too."
+   },
+   "C": {
+    "text": "$26",
+    "why": "This is $12 + $9 + $5 = $26 — it leaves out variable overhead. The trap is counting fixed overhead but forgetting the $3 of variable overhead per unit."
+   },
+   "D": {
+    "text": "$34",
+    "why": "This is $12 + $9 + $3 + $10 = $34 — it adds the full $10 fixed overhead rate as if it were per unit. The rate is $10 per direct labor hour, and the standard is 0.5 hours, so fixed overhead per unit is $5."
+   }
+  },
+  "toughest": true,
+  "kind": "Practical"
+ },
+ {
+  "id": "B-H18",
+  "section": "B",
+  "unit": "Forecasting and Regression Analysis",
+  "q": "A company's fourth-quarter sales were $120,000. The seasonal index for the fourth quarter is 1.20, meaning fourth-quarter sales typically run 20% above the average quarter. What are deseasonalized fourth-quarter sales?",
+  "options": {
+   "B": "$100,000",
+   "C": "$144,000",
+   "D": "$120,000",
+   "A": "$96,000"
+  },
+  "correct": "B",
+  "correct_explanation": "To remove the seasonal effect, DIVIDE actual sales by the seasonal index: $120,000 / 1.20 = $100,000. The index of 1.20 says Q4 is inflated by 20% above the trend, so the underlying (deseasonalized) level is $100,000 — the amount that would have been sold in an average quarter. (Hock 2025-26, SU 7, p. 263.)",
+  "wrong": {
+   "C": {
+    "text": "$144,000",
+    "why": "This is $120,000 x 1.20 = $144,000 — it multiplies by the index instead of dividing. Multiplying would add the seasonal effect a second time; deseasonalizing removes it by dividing."
+   },
+   "D": {
+    "text": "$120,000",
+    "why": "This is the actual sales figure with no adjustment at all. The trap is forgetting that a seasonal index of 1.20 means Q4 is 20% above the underlying trend."
+   },
+   "A": {
+    "text": "$96,000",
+    "why": "This is $120,000 x 0.80 = $96,000 — it uses (1 - 0.20) as the divisor. The seasonal adjustment divides by the index itself (1.20), not by one minus the seasonal uplift."
+   }
+  },
+  "toughest": true,
+  "kind": "Practical"
+ },
+ {
+  "id": "B-H19",
+  "section": "B",
+  "unit": "Budget Cycle and Budgets Produced",
+  "q": "Budgeted sales are: January $100,000, February $120,000, March $150,000. The company collects 60% of sales in the month of sale and 40% in the following month. What are budgeted cash collections in March?",
+  "options": {
+   "C": "$138,000",
+   "D": "$150,000",
+   "A": "$90,000",
+   "B": "$132,000"
+  },
+  "correct": "C",
+  "correct_explanation": "March collections come from two months' sales: 60% of March's sales (0.60 x $150,000 = $90,000) plus 40% of February's sales (0.40 x $120,000 = $48,000). Total = $90,000 + $48,000 = $138,000. A collections budget always mixes the current month's percentage with the prior month's remaining percentage. (Hock 2025-26, SU 11, p. 296.)",
+  "wrong": {
+   "D": {
+    "text": "$150,000",
+    "why": "This is March's sales, not March's collections. The trap is assuming all sales are collected in the month of sale — 40% of March's sales ($60,000) is not collected until April."
+   },
+   "A": {
+    "text": "$90,000",
+    "why": "This is only 60% of March's sales. The trap is forgetting the 40% of February's sales ($48,000) that is collected in March."
+   },
+   "B": {
+    "text": "$132,000",
+    "why": "This is 0.60 x $120,000 + 0.40 x $150,000 = $132,000 — it swaps the two months. The 60% applies to the current month (March) and the 40% to the prior month (February)."
+   }
+  },
+  "toughest": true,
+  "kind": "Practical"
+ },
+ {
+  "id": "B-H20",
+  "section": "B",
+  "unit": "Budgeting Calculation Questions",
+  "q": "Budgeted sales are 8,000 units in May and 10,000 units in June. The company keeps ending finished goods inventory equal to 25% of the next month's sales. How many units must it produce in May?",
+  "options": {
+   "D": "8,500 units",
+   "A": "10,500 units",
+   "B": "6,000 units",
+   "C": "8,000 units"
+  },
+  "correct": "D",
+  "correct_explanation": "May's ending inventory = 25% of June's sales = 0.25 x 10,000 = 2,500 units. May's beginning inventory is April's ending inventory = 25% of May's sales = 0.25 x 8,000 = 2,000 units. Production = sales + ending inventory - beginning inventory = 8,000 + 2,500 - 2,000 = 8,500 units. When ending inventory is a percentage of next month's sales, the beginning inventory is the same percentage of this month's sales. (Hock 2025-26, SU 15, p. 321.)",
+  "wrong": {
+   "A": {
+    "text": "10,500 units",
+    "why": "This is 8,000 + 2,500 = 10,500 — it adds the desired ending inventory but never subtracts the 2,000 units already on hand at the start of May."
+   },
+   "B": {
+    "text": "6,000 units",
+    "why": "This is 8,000 - 2,000 = 6,000 — it subtracts the beginning inventory but never adds the 2,500 units that must be in ending inventory at the end of May."
+   },
+   "C": {
+    "text": "8,000 units",
+    "why": "This is just May's sales. Production equals sales only when beginning and ending inventories are equal — here ending (2,500) is larger than beginning (2,000), so production must exceed sales."
+   }
+  },
+  "toughest": true,
+  "kind": "Practical"
+ },
+ {
+  "id": "B-H21",
+  "section": "B",
+  "unit": "Overview, Mission, and Goals",
+  "q": "A company's mission statement is best described as a statement of:",
+  "options": {
+   "A": "The organization's purpose and reason for existing",
+   "B": "A vivid picture of the organization's desired future",
+   "C": "Specific, measurable targets to be achieved",
+   "D": "The organization's annual budget"
+  },
+  "correct": "A",
+  "correct_explanation": "The mission statement states why the organization exists — its purpose, what it does, and for whom. The vision is the picture of the desired future state, goals and objectives are the specific measurable targets that carry out the mission, and the budget is the financial plan for a period. Mission comes first: it gives the planning process its direction. (Hock 2025-26, SU 1, p. 210.)",
+  "wrong": {
+   "B": {
+    "text": "A vivid picture of the organization's desired future",
+    "why": "That is the VISION, not the mission. The vision describes where the organization wants to be; the mission describes why it exists right now."
+   },
+   "C": {
+    "text": "Specific, measurable targets to be achieved",
+    "why": "Those are GOALS and OBJECTIVES. They are the measurable steps that carry out the mission — the mission itself is the broader statement of purpose."
+   },
+   "D": {
+    "text": "The organization's annual budget",
+    "why": "The budget is the financial expression of the plan for one period. It is a tool of planning, not the mission statement."
+   }
+  },
+  "toughest": true,
+  "kind": "Theory"
+ },
+ {
+  "id": "B-H22",
+  "section": "B",
+  "unit": "Overview, Mission, and Goals",
+  "q": "Which of the following is NOT a characteristic of an effective goal?",
+  "options": {
+   "D": "It is specific and measurable",
+   "A": "It is achievable but challenging",
+   "B": "It is set by top management alone, with no input from the people who must achieve it",
+   "C": "It is tied to a time frame"
+  },
+  "correct": "B",
+  "correct_explanation": "Effective goals are specific, measurable, achievable yet challenging, and time-bound — and they are set with the participation of the people who must achieve them. A goal imposed from above with no input is less likely to be accepted, so commitment and motivation fall. Participation in goal-setting is part of what makes a goal work, not an optional extra. (Hock 2025-26, SU 1, p. 210.)",
+  "wrong": {
+   "D": {
+    "text": "It is specific and measurable",
+    "why": "Being specific and measurable IS a characteristic of an effective goal — it lets everyone know exactly what success looks like. The question asks for what is NOT a characteristic."
+   },
+   "A": {
+    "text": "It is achievable but challenging",
+    "why": "An effective goal stretches people without being impossible. Achievable but challenging IS a characteristic of an effective goal."
+   },
+   "C": {
+    "text": "It is tied to a time frame",
+    "why": "A deadline IS a characteristic of an effective goal — without a time frame there is no urgency and no way to judge whether the goal was met on time."
+   }
+  },
+  "toughest": true,
+  "kind": "Theory"
+ },
+ {
+  "id": "B-H23",
+  "section": "B",
+  "unit": "Analyzing External and Internal Environments",
+  "q": "In a SWOT analysis, a new competitor entering the company's market is an example of:",
+  "options": {
+   "C": "A threat",
+   "D": "A weakness",
+   "A": "An opportunity",
+   "B": "A strength"
+  },
+  "correct": "C",
+  "correct_explanation": "SWOT splits into internal factors (strengths and weaknesses — what the company itself is good or bad at) and external factors (opportunities and threats — what the environment offers or imposes). A new competitor is external and harmful, so it is a THREAT. A weakness would be something internal, such as an outdated plant or weak distribution. (Hock 2025-26, SU 2, p. 219.)",
+  "wrong": {
+   "D": {
+    "text": "A weakness",
+    "why": "A weakness is an INTERNAL factor — a shortcoming inside the company. A new competitor is outside the company, so it belongs on the external side of the SWOT."
+   },
+   "A": {
+    "text": "An opportunity",
+    "why": "An opportunity is an external factor that HELPS the company, such as a growing market. A new competitor hurts the company, so it is a threat, not an opportunity."
+   },
+   "B": {
+    "text": "A strength",
+    "why": "A strength is an INTERNAL advantage, such as a strong brand or low costs. A new competitor is neither internal nor an advantage."
+   }
+  },
+  "toughest": true,
+  "kind": "Theory"
+ },
+ {
+  "id": "B-H24",
+  "section": "B",
+  "unit": "Analyzing External and Internal Environments",
+  "q": "Which of the following is one of Porter's five forces that shape competition in an industry?",
+  "options": {
+   "D": "The bargaining power of suppliers",
+   "A": "The bargaining power of employees",
+   "B": "The threat of government regulation",
+   "C": "The power of the board of directors"
+  },
+  "correct": "D",
+  "correct_explanation": "Porter's five forces are: the threat of new entrants, the bargaining power of suppliers, the bargaining power of buyers (customers), the threat of substitute products, and rivalry among existing competitors. Together they determine how attractive and profitable an industry is. Employees, government regulation, and the board are important, but they are not among Porter's five forces. (Hock 2025-26, SU 2, p. 219.)",
+  "wrong": {
+   "A": {
+    "text": "The bargaining power of employees",
+    "why": "Employees matter to a company, but they are not one of Porter's five forces. The five are new entrants, suppliers, buyers, substitutes, and rivalry."
+   },
+   "B": {
+    "text": "The threat of government regulation",
+    "why": "Regulation can change an industry, but it is not one of Porter's five forces. The forces are new entrants, suppliers, buyers, substitutes, and rivalry."
+   },
+   "C": {
+    "text": "The power of the board of directors",
+    "why": "The board governs the company, but it is not a competitive force in the industry. Porter's five forces are new entrants, suppliers, buyers, substitutes, and rivalry."
+   }
+  },
+  "toughest": true,
+  "kind": "Theory"
+ },
+ {
+  "id": "B-H25",
+  "section": "B",
+  "unit": "Formulating and Implementing Strategies",
+  "q": "A company that wins in its industry by being the lowest-cost producer, selling a standard product at the lowest price, is following which of Porter's generic strategies?",
+  "options": {
+   "A": "Cost leadership",
+   "B": "Differentiation",
+   "C": "Focus",
+   "D": "Diversification"
+  },
+  "correct": "A",
+  "correct_explanation": "Cost leadership means winning by having the lowest costs in the industry and passing that on as the lowest price. Differentiation wins by making the product unique and charging a premium. Focus wins by serving a narrow market segment very well. Diversification is not one of Porter's generic strategies — it is a growth move into new businesses. A company must choose one generic strategy and stick to it, or it risks being stuck in the middle. (Hock 2025-26, SU 3, p. 227.)",
+  "wrong": {
+   "B": {
+    "text": "Differentiation",
+    "why": "Differentiation wins by making the product unique — better quality, features, or brand — and charging more for it. A lowest-price, standard-product strategy is cost leadership, not differentiation."
+   },
+   "C": {
+    "text": "Focus",
+    "why": "Focus wins by serving a narrow segment (a niche) better than anyone else, either by low cost or differentiation within that niche. The question describes industry-wide lowest cost, not a niche."
+   },
+   "D": {
+    "text": "Diversification",
+    "why": "Diversification is expanding into new products or markets. It is a growth strategy, not one of Porter's three generic competitive strategies (cost leadership, differentiation, focus)."
+   }
+  },
+  "toughest": true,
+  "kind": "Theory"
+ },
+ {
+  "id": "B-H26",
+  "section": "B",
+  "unit": "Formulating and Implementing Strategies",
+  "q": "Which balanced scorecard perspective measures employee training, information systems, and organizational culture?",
+  "options": {
+   "B": "Learning and growth",
+   "C": "Financial",
+   "D": "Customer",
+   "A": "Internal business process"
+  },
+  "correct": "B",
+  "correct_explanation": "The balanced scorecard has four perspectives. Learning and growth covers the capabilities that make everything else possible: employee skills and training, information systems, and culture. Financial measures results for shareholders, customer measures satisfaction and market share, and internal business process measures how well the company's key operations run. Learning and growth is the foundation — without it, the other three cannot improve. (Hock 2025-26, SU 3, p. 227.)",
+  "wrong": {
+   "C": {
+    "text": "Financial",
+    "why": "The financial perspective measures results for shareholders — profit, return on investment, revenue growth. Employee training and systems belong to learning and growth."
+   },
+   "D": {
+    "text": "Customer",
+    "why": "The customer perspective measures satisfaction, retention, and market share. Training and information systems are internal capabilities, measured under learning and growth."
+   },
+   "A": {
+    "text": "Internal business process",
+    "why": "The internal business process perspective measures how well operations run — cycle time, quality, cost. The people and systems that make those processes possible are measured under learning and growth."
+   }
+  },
+  "toughest": true,
+  "kind": "Theory"
+ },
+ {
+  "id": "B-H27",
+  "section": "B",
+  "unit": "Other Planning Tools",
+  "q": "Benchmarking, as a tool used in strategic planning, is best described as:",
+  "options": {
+   "C": "Comparing a company's processes and performance against the best performers, inside or outside its industry",
+   "D": "Setting this year's standards from last year's actual costs",
+   "A": "Copying a competitor's selling prices",
+   "B": "Auditing the budget for arithmetic errors"
+  },
+  "correct": "C",
+  "correct_explanation": "Benchmarking means measuring your own processes and results against the best — the best competitor, the best company in another industry, or the best unit inside your own company — and then closing the gap. It is a planning and improvement tool, not a costing method. Setting standards from last year's actuals is just using history; benchmarking looks outward at what is achievable. (Hock 2025-26, SU 4, p. 235.)",
+  "wrong": {
+   "D": {
+    "text": "Setting this year's standards from last year's actual costs",
+    "why": "That is using historical cost as the standard, not benchmarking. Benchmarking compares against the best performers, not against your own past."
+   },
+   "A": {
+    "text": "Copying a competitor's selling prices",
+    "why": "Benchmarking compares PROCESSES and performance to find better ways of working. Simply copying a price is not benchmarking, and it teaches nothing about how to improve."
+   },
+   "B": {
+    "text": "Auditing the budget for arithmetic errors",
+    "why": "Checking the budget's arithmetic is a control activity. Benchmarking is about comparing performance with the best to find improvement opportunities."
+   }
+  },
+  "toughest": true,
+  "kind": "Theory"
+ },
+ {
+  "id": "B-H28",
+  "section": "B",
+  "unit": "Budgeting Concepts",
+  "q": "Budgetary slack, which harms goal congruence in the budgeting process, arises when a manager:",
+  "options": {
+   "D": "Deliberately understates expected revenue or overstates expected costs to make the budget easier to achieve",
+   "A": "Sets the budget exactly at expected performance",
+   "B": "Uses zero-based budgeting",
+   "C": "Participates in setting the budget"
+  },
+  "correct": "D",
+  "correct_explanation": "Budgetary slack (also called padding) is the deliberate gap between the budget and what the manager really expects — revenue set too low or costs set too high — so the budget is easy to beat. It destroys goal congruence: the manager's goal becomes beating an easy budget instead of maximizing the company's profit, and resources are misallocated. Participation reduces slack only when top management challenges the numbers. (Hock 2025-26, SU 5, p. 241.)",
+  "wrong": {
+   "A": {
+    "text": "Sets the budget exactly at expected performance",
+    "why": "A budget set at expected performance has no slack at all — slack is the deliberate gap between the budget and the true expectation."
+   },
+   "B": {
+    "text": "Uses zero-based budgeting",
+    "why": "Zero-based budgeting actually FIGHTS slack, because every cost must be justified from zero instead of carried forward from last year."
+   },
+   "C": {
+    "text": "Participates in setting the budget",
+    "why": "Participation by itself does not create slack — in fact it usually reduces it, because managers who help set the budget commit to it. Slack comes from deliberately biasing the numbers."
+   }
+  },
+  "toughest": true,
+  "kind": "Theory"
+ },
+ {
+  "id": "B-H29",
+  "section": "B",
+  "unit": "Budgeting Concepts",
+  "q": "A division manager who controls the division's revenues and costs, but NOT its investment in assets, manages a:",
+  "options": {
+   "A": "Profit center",
+   "B": "Investment center",
+   "C": "Cost center",
+   "D": "Revenue center"
+  },
+  "correct": "A",
+  "correct_explanation": "A profit center manager is responsible for both revenues and costs, so the division is judged on profit. An investment center manager also controls the assets invested, so it is judged on return on investment. A cost center manager controls costs only, and a revenue center manager controls revenues only. The key test is what the manager controls: revenues and costs, but no assets, means a profit center. (Hock 2025-26, SU 5, p. 241.)",
+  "wrong": {
+   "B": {
+    "text": "Investment center",
+    "why": "An investment center manager controls revenues, costs, AND the assets invested. The question says the manager does NOT control assets, so it cannot be an investment center."
+   },
+   "C": {
+    "text": "Cost center",
+    "why": "A cost center manager controls costs only — not revenues. This manager controls revenues too, so the division is judged on profit, not on cost alone."
+   },
+   "D": {
+    "text": "Revenue center",
+    "why": "A revenue center manager controls revenues only — not costs. This manager controls both revenues and costs, which makes it a profit center."
+   }
+  },
+  "toughest": true,
+  "kind": "Theory"
+ },
+ {
+  "id": "B-H30",
+  "section": "B",
+  "unit": "Budgeting Concepts",
+  "q": "Which budgeting approach is most likely to improve goal congruence and commitment to the budget?",
+  "options": {
+   "B": "Participative (bottom-up) budgeting, with managers at all levels involved",
+   "C": "Imposed (top-down) budgeting, with no input from operating managers",
+   "D": "Incremental budgeting from last year's figures",
+   "A": "A budget prepared once a year and never revised"
+  },
+  "correct": "B",
+  "correct_explanation": "Participative budgeting — managers at all levels helping to build the budget — improves goal congruence and commitment, because people commit to targets they helped set, and lower-level managers bring better information about their own operations. Imposed budgets breed resentment and slack; incremental budgeting just rolls last year's numbers forward; and a never-revised budget goes stale. Participation is the approach Hock links most directly to goal congruence. (Hock 2025-26, SU 5, p. 241.)",
+  "wrong": {
+   "C": {
+    "text": "Imposed (top-down) budgeting, with no input from operating managers",
+    "why": "Imposed budgets do the opposite — managers who had no say in the target feel no ownership of it, so commitment and goal congruence fall."
+   },
+   "D": {
+    "text": "Incremental budgeting from last year's figures",
+    "why": "Incremental budgeting is about HOW the numbers are built (last year plus a change), not about WHO builds them. It says nothing about participation or commitment."
+   },
+   "A": {
+    "text": "A budget prepared once a year and never revised",
+    "why": "A fixed annual budget that is never revised becomes outdated as conditions change, which hurts its usefulness. It has nothing to do with commitment or goal congruence."
+   }
+  },
+  "toughest": true,
+  "kind": "Theory"
+ },
+ {
+  "id": "B-H31",
+  "section": "B",
+  "unit": "Establishing Standards",
+  "q": "An ideal standard differs from a practical (currently attainable) standard in that an ideal standard:",
+  "options": {
+   "C": "Assumes perfect efficiency, with no waste, spoilage, or downtime",
+   "D": "Is based on last year's actual costs",
+   "A": "Is always used for external financial reporting",
+   "B": "Includes an allowance for normal spoilage and idle time"
+  },
+  "correct": "C",
+  "correct_explanation": "An ideal standard assumes perfect conditions — no waste, no spoilage, no breakdowns, no idle time. In practice it is almost never achieved, which is why most companies use practical (currently attainable) standards instead: they allow for normal spoilage, machine downtime, and rest periods, so they are challenging but reachable. Ideal standards can motivate or demotivate depending on how they are used; practical standards are the norm for control. (Hock 2025-26, SU 6, p. 253.)",
+  "wrong": {
+   "D": {
+    "text": "Is based on last year's actual costs",
+    "why": "A standard based on last year's actual costs is a historical standard, not an ideal one. An ideal standard is built from engineering studies of what perfect efficiency would require."
+   },
+   "A": {
+    "text": "Is always used for external financial reporting",
+    "why": "Standards are an internal management tool. External reporting uses actual costs (or standard costs adjusted to actual); no particular standard type is required for external reporting."
+   },
+   "B": {
+    "text": "Includes an allowance for normal spoilage and idle time",
+    "why": "That describes a PRACTICAL standard, not an ideal one. An ideal standard allows for nothing — perfect efficiency only."
+   }
+  },
+  "toughest": true,
+  "kind": "Theory"
+ },
+ {
+  "id": "B-H32",
+  "section": "B",
+  "unit": "Forecasting and Regression Analysis",
+  "q": "A correlation coefficient of +0.92 between advertising spending and sales means that:",
+  "options": {
+   "D": "Advertising spending and sales move together very closely in the data",
+   "A": "Advertising causes 92% of sales",
+   "B": "92% of the variation in sales is explained by advertising",
+   "C": "Sales will rise 92% if advertising spending rises"
+  },
+  "correct": "D",
+  "correct_explanation": "The correlation coefficient (r) measures the strength and direction of the linear relationship between two variables: +0.92 is a very strong positive relationship — when advertising is high, sales tend to be high. It does NOT prove causation, and it is not a percentage of anything. The percentage of variation explained is R-squared = 0.92^2 = 0.85, or about 85%. (Hock 2025-26, SU 7, p. 263.)",
+  "wrong": {
+   "A": {
+    "text": "Advertising causes 92% of sales",
+    "why": "Correlation is not causation. Advertising and sales may both be driven by something else (such as the season), and 0.92 is a strength measure, not a share of sales."
+   },
+   "B": {
+    "text": "92% of the variation in sales is explained by advertising",
+    "why": "That is the meaning of R-squared, not of r. R-squared = 0.92 x 0.92 = 0.85, so about 85% of the variation in sales is explained, not 92%."
+   },
+   "C": {
+    "text": "Sales will rise 92% if advertising spending rises",
+    "why": "The correlation coefficient is not an elasticity. It says nothing about how much sales change when advertising changes — that is what the regression slope is for."
+   }
+  },
+  "toughest": true,
+  "kind": "Theory"
+ },
+ {
+  "id": "B-H33",
+  "section": "B",
+  "unit": "Forecasting and Regression Analysis",
+  "q": "What is the greatest danger in using a regression equation to forecast costs?",
+  "options": {
+   "A": "Extrapolating beyond the range of data used to build the equation (the relevant range)",
+   "B": "Using too many data points to build the equation",
+   "C": "Having a high coefficient of determination (R-squared)",
+   "D": "Including fixed costs in the equation"
+  },
+  "correct": "A",
+  "correct_explanation": "A regression line is only reliable inside the range of activity the data covered — the relevant range. Outside that range, the cost behaviour may change completely (new capacity, step costs, different technology), so the forecast can be badly wrong. More data points and a high R-squared make the equation MORE reliable, not less, and fixed costs belong in the equation as the intercept. (Hock 2025-26, SU 7, p. 263.)",
+  "wrong": {
+   "B": {
+    "text": "Using too many data points to build the equation",
+    "why": "More data points make a regression more reliable, not less — they reduce the effect of any single unusual observation. The danger is going outside the data's range."
+   },
+   "C": {
+    "text": "Having a high coefficient of determination (R-squared)",
+    "why": "A high R-squared means the equation explains the data well — that is a strength, not a danger. The danger is trusting the line where there was no data."
+   },
+   "D": {
+    "text": "Including fixed costs in the equation",
+    "why": "Fixed costs belong in the equation — they are the intercept. Leaving them out would understate total cost at every activity level."
+   }
+  },
+  "toughest": true,
+  "kind": "Theory"
+ },
+ {
+  "id": "B-H34",
+  "section": "B",
+  "unit": "Budget Methodologies",
+  "q": "Zero-based budgeting differs from incremental budgeting in that zero-based budgeting:",
+  "options": {
+   "B": "Requires every activity to be justified from zero each period",
+   "C": "Starts from last year's budget and adjusts it by a percentage",
+   "D": "Is used only for capital budgets",
+   "A": "Ignores all fixed costs"
+  },
+  "correct": "B",
+  "correct_explanation": "Under zero-based budgeting, every activity and cost must be justified from scratch each period, as if the budget were zero — nothing is carried forward automatically. Incremental budgeting starts from last year's budget and adjusts it up or down, which is faster but carries forward old waste and past mistakes. Zero-based budgeting is thorough but expensive to prepare, so companies often use it only for selected areas or every few years. (Hock 2025-26, SU 10, p. 287.)",
+  "wrong": {
+   "C": {
+    "text": "Starts from last year's budget and adjusts it by a percentage",
+    "why": "That is INCREMENTAL budgeting, not zero-based budgeting. Zero-based budgeting starts from zero and justifies everything anew."
+   },
+   "D": {
+    "text": "Is used only for capital budgets",
+    "why": "Zero-based budgeting can be used for operating budgets too — any cost can be justified from zero. It is not limited to capital budgets."
+   },
+   "A": {
+    "text": "Ignores all fixed costs",
+    "why": "Zero-based budgeting ignores no costs — fixed costs must be justified just like variable costs. That is the whole point of starting from zero."
+   }
+  },
+  "toughest": true,
+  "kind": "Theory"
+ },
+ {
+  "id": "B-H35",
+  "section": "B",
+  "unit": "Budget Methodologies",
+  "q": "A continuous (rolling) budget is one that:",
+  "options": {
+   "C": "Is updated regularly (for example, monthly) so that it always covers a fixed future period, such as 12 months",
+   "D": "Is prepared once a year and never changed",
+   "A": "Uses only fixed costs and ignores variable costs",
+   "B": "Is the same as a static budget"
+  },
+  "correct": "C",
+  "correct_explanation": "A rolling budget is kept evergreen: as each month (or quarter) passes, a new month is added at the end, so the budget always looks the same distance ahead — usually 12 months. It forces managers to plan continuously instead of once a year, and it stays current when conditions change. A budget prepared once and never changed is a fixed (static) budget, not a rolling one. (Hock 2025-26, SU 10, p. 287.)",
+  "wrong": {
+   "D": {
+    "text": "Is prepared once a year and never changed",
+    "why": "That describes a fixed annual budget. A rolling budget is the opposite — it is updated regularly so it never goes stale."
+   },
+   "A": {
+    "text": "Uses only fixed costs and ignores variable costs",
+    "why": "A rolling budget covers all costs, fixed and variable. 'Rolling' describes how often it is updated, not which costs it includes."
+   },
+   "B": {
+    "text": "Is the same as a static budget",
+    "why": "A static budget is fixed at one activity level for the whole period. A rolling budget is updated as time passes, so it is not static."
+   }
+  },
+  "toughest": true,
+  "kind": "Theory"
+ },
+ {
+  "id": "B-H36",
+  "section": "B",
+  "unit": "Budget Methodologies",
+  "q": "For performance evaluation, a flexible budget is preferred over a static budget because a flexible budget:",
+  "options": {
+   "D": "Adjusts budgeted costs to the actual level of activity, so variances reflect efficiency rather than volume",
+   "A": "Never changes once it is set",
+   "B": "Uses last year's actual costs as the budget",
+   "C": "Ignores variable costs"
+  },
+  "correct": "D",
+  "correct_explanation": "A static budget is built for one planned activity level, so comparing actual costs to it mixes two effects: how efficiently the work was done and how much work was done. A flexible budget restates budgeted costs at the actual activity level, which strips out the volume effect — the remaining variance is about efficiency and price, which is what managers should be judged on. That is why flexible budgets are the standard tool for performance evaluation. (Hock 2025-26, SU 10, p. 287.)",
+  "wrong": {
+   "A": {
+    "text": "Never changes once it is set",
+    "why": "That describes a static budget. A flexible budget changes with activity — that is its whole purpose."
+   },
+   "B": {
+    "text": "Uses last year's actual costs as the budget",
+    "why": "Using last year's actuals is a way of building a budget, not what makes it flexible. A flexible budget is defined by adjusting to actual activity."
+   },
+   "C": {
+    "text": "Ignores variable costs",
+    "why": "A flexible budget is mostly ABOUT variable costs — they are the costs that change with activity. Fixed costs stay the same in both the static and flexible budgets."
+   }
+  },
+  "toughest": true,
+  "kind": "Theory"
+ },
+ {
+  "id": "B-H37",
+  "section": "B",
+  "unit": "Ongoing Budgetary Reporting",
+  "q": "Under management by exception, a manager investigates a budget variance when:",
+  "options": {
+   "A": "It exceeds a predetermined threshold of materiality",
+   "B": "It is exactly zero",
+   "C": "It is favorable, whatever its size",
+   "D": "It appears anywhere in a budget report"
+  },
+  "correct": "A",
+  "correct_explanation": "Management by exception means managers focus only on the variances that matter — those large enough to pass a preset threshold (a dollar amount, a percentage, or both). Small variances are left alone because investigating everything would waste management time. A zero variance needs no investigation, a favorable variance is investigated only if it is large enough to pass the threshold (it may hide a problem, such as skimping on quality), and appearing in a report is not itself a reason to investigate. (Hock 2025-26, SU 14, p. 320.)",
+  "wrong": {
+   "B": {
+    "text": "It is exactly zero",
+    "why": "A zero variance means actual matched budget exactly — there is nothing to investigate. Management by exception looks at variances large enough to matter."
+   },
+   "C": {
+    "text": "It is favorable, whatever its size",
+    "why": "Favorable variances are not automatically investigated. Only variances that pass the materiality threshold are investigated — favorable or unfavorable."
+   },
+   "D": {
+    "text": "It appears anywhere in a budget report",
+    "why": "Every variance appears in a budget report. Management by exception means investigating only the ones that pass the threshold, not every line in the report."
+   }
+  },
+  "toughest": true,
+  "kind": "Theory"
+ },
+ {
+  "id": "B-H38",
+  "section": "B",
+  "unit": "Top-Level Planning and Analysis",
+  "q": "The main purpose of pro forma financial statements is to:",
+  "options": {
+   "B": "Show what the financial statements are expected to look like if the budget is achieved",
+   "C": "Report last year's actual results to shareholders",
+   "D": "Replace the audited financial statements",
+   "A": "Calculate the company's tax liability for the year"
+  },
+  "correct": "B",
+  "correct_explanation": "Pro forma statements are forecasted financial statements — the budgeted income statement, balance sheet, and cash flow statement built from the master budget. They show management (and lenders) what the company's financial position and results will look like if the plan is carried out, and they reveal whether extra financing will be needed. They are planning tools, not historical reports and not a substitute for audited statements. (Hock 2025-26, SU 16, p. 324.)",
+  "wrong": {
+   "C": {
+    "text": "Report last year's actual results to shareholders",
+    "why": "Reporting past results is the job of the actual financial statements. Pro forma statements look forward — they show what the statements are expected to look like."
+   },
+   "D": {
+    "text": "Replace the audited financial statements",
+    "why": "Pro forma statements never replace audited statements. They are internal planning forecasts; audited statements report what actually happened."
+   },
+   "A": {
+    "text": "Calculate the company's tax liability for the year",
+    "why": "Tax is computed from actual taxable income under the tax law, not from a pro forma forecast. The pro forma income statement may ESTIMATE tax, but that is not its purpose."
+   }
+  },
+  "toughest": true,
+  "kind": "Theory"
+ },
+ {
+  "id": "B-H39",
+  "section": "B",
+  "unit": "Ongoing Budgetary Reporting",
+  "q": "In responsibility accounting, a cost is controllable by a manager if:",
+  "options": {
+   "C": "The manager can significantly influence its amount in the short run",
+   "D": "It appears somewhere in the manager's budget",
+   "A": "It is a fixed cost",
+   "B": "It is allocated to the manager's department from head office"
+  },
+  "correct": "C",
+  "correct_explanation": "Controllability is about influence: a cost is controllable if the manager can significantly affect its amount, usually in the short run. A cost can appear in a manager's budget and still be uncontrollable (for example, depreciation on equipment chosen by head office, or an allocated head-office charge). Performance reports should separate controllable from uncontrollable costs, because a manager should only be judged on what they can influence. (Hock 2025-26, SU 14, p. 320.)",
+  "wrong": {
+   "D": {
+    "text": "It appears somewhere in the manager's budget",
+    "why": "Appearing in the budget does not make a cost controllable. Many budgeted costs — depreciation, allocated head-office charges — cannot be influenced by the manager."
+   },
+   "A": {
+    "text": "It is a fixed cost",
+    "why": "Fixed or variable says nothing about controllability. A fixed cost can be controllable (a manager's salary decisions) or uncontrollable (rent set by head office)."
+   },
+   "B": {
+    "text": "It is allocated to the manager's department from head office",
+    "why": "An allocated cost is the classic example of an UNCONTROLLABLE cost — the manager did not choose it and cannot change it, so it should not be used to judge their performance."
+   }
+  },
+  "toughest": true,
+  "kind": "Theory"
+ },
+ {
+  "id": "B-H40",
+  "section": "B",
+  "unit": "Other Planning Tools",
+  "q": "Contingency (scenario) planning is best described as:",
+  "options": {
+   "D": "Developing alternative plans for different possible future events, so the company can respond quickly",
+   "A": "Setting the budget from last year's actual results",
+   "B": "Forecasting costs with regression analysis",
+   "C": "Writing the company's mission statement"
+  },
+  "correct": "D",
+  "correct_explanation": "Contingency planning (also called scenario planning) means thinking through what could happen — a recession, a lost supplier, a new competitor — and preparing a response for each case in advance, so the company is not caught flat-footed. It is a planning tool for dealing with uncertainty, alongside tools such as benchmarking and the value chain. It is not a budgeting method, a forecasting technique, or a statement of purpose. (Hock 2025-26, SU 4, p. 235.)",
+  "wrong": {
+   "A": {
+    "text": "Setting the budget from last year's actual results",
+    "why": "That is incremental budgeting — rolling last year's numbers forward. Contingency planning is about preparing for different futures, not about last year's numbers."
+   },
+   "B": {
+    "text": "Forecasting costs with regression analysis",
+    "why": "Regression is a forecasting technique that estimates cost behaviour from past data. Contingency planning is a planning tool that prepares alternative responses to future events."
+   },
+   "C": {
+    "text": "Writing the company's mission statement",
+    "why": "The mission statement says why the company exists. Contingency planning is about what the company will DO if a particular future event happens."
+   }
+  },
+  "toughest": true,
+  "kind": "Theory"
+ }
+];
+  try{
+    var el = document.getElementById('qm');
+    if(el && !window.__BHARD_META){
+      var meta = JSON.parse(el.textContent);
+      if(meta && meta.qTotal === 1831 && meta.qCounts && meta.qCounts.B === 253){
+        var inc = {};
+        window.__BHARD.forEach(function(q){ inc[q.unit] = (inc[q.unit] || 0) + 1; });
+        var applied = 0;
+        (meta.units.B || []).forEach(function(pair){
+          if(inc[pair[0]]){ pair[1] += inc[pair[0]]; applied += inc[pair[0]]; }
+        });
+        if(applied === window.__BHARD.length){
+          meta.qCounts.B += window.__BHARD.length;
+          meta.qTotal += window.__BHARD.length;
+          meta.qOrder += 'B'.repeat(window.__BHARD.length);
+          el.textContent = JSON.stringify(meta);
+          window.__BHARD_META = 1;
+        }
+      }
+    }
+  }catch(e){}
+})();
+</script>
 <script>(function(){
 var M=4294967295;
 function U(t){var r=[],i=0;for(;i<t.length;i++)r.push(t.charCodeAt(i));return r}
@@ -2316,6 +3557,33 @@ var st=document.createElement(String.fromCharCode(115,116,121,108,101));st.textC
         return part;
       };
       window.__DHARD_DQ = 1;
+    }
+  }catch(e){}
+})();
+</script>
+<script id="bHardPatch">
+(function(){
+  "use strict";
+  /* Section B hard questions B-H01 to B-H40 (2026-12-08) — patch layer,
+     companion to bHardMeta above. Wraps the loader's section decryptor
+     (already wrapped once by dHardPatch) so the Section B part gains
+     the 40 Toughest questions (verbatim, flagged toughest, tagged by
+     kind) every time it is produced; the sealed payload itself is
+     never modified, and ids already present are never duplicated.
+     All other sections pass through untouched. */
+  try{
+    if(typeof window.__DQ === 'function' && !window.__BHARD_DQ){
+      var origDQ = window.__DQ;
+      window.__DQ = function(s){
+        var part = origDQ(s);
+        if(part && s === 'B' && window.__BHARD){
+          var seen = {};
+          part.forEach(function(q){ seen[q.id] = 1; });
+          window.__BHARD.forEach(function(q){ if(!seen[q.id]) part.push(q); });
+        }
+        return part;
+      };
+      window.__BHARD_DQ = 1;
     }
   }catch(e){}
 })();
@@ -8846,7 +10114,7 @@ body.dash-in-test #app .qmeta{font-size:13px}
        open; above the selected units' drawable pool (the same
        "of N selected" the setup panel shows) -> clamped to that
        pool and the test starts. */
-  var OVERALL_TOTAL = 1831; /* live bank; the sealed manifest still says 1791 */
+  var OVERALL_TOTAL = 1871; /* live bank; the sealed manifest still says 1791 */
   var modal = null, input = null, errEl = null, ofEl = null;
   var bypass = false;    /* set while re-firing Start after the dialog */
   var lastCntEl = null;  /* track #cnt identity: zero only fresh renders */
@@ -8894,9 +10162,10 @@ body.dash-in-test #app .qmeta{font-size:13px}
       });
       if(checked){
         /* Bank-total path only (nothing loaded yet): if every unit is
-           ticked the live bank total is 1831 (the sealed manifest
-           still says 1791 — the 40 extra Section D hard questions
-           are in the bank but not the manifest). */
+           ticked the live bank total is 1871 (the sealed manifest
+           still says 1791 — the 40 extra Section D and 40 extra
+           Section B hard questions are in the bank but not the
+           manifest). */
         if(!anyLoaded && checked === boxes.length) sum = Math.max(sum, OVERALL_TOTAL);
         return sum;
       }
