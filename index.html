@@ -232,6 +232,39 @@
     box-shadow: var(--shadow-sm);
   }
   .support-card p { color: var(--muted); max-width: 440px; margin: 8px auto 18px; font-size: 15px; }
+  /* Browse the free material — same folder cards as the support page,
+     recoloured through the landing theme vars so they read in both themes. */
+  .folders { display: grid; gap: 12px; margin-top: 8px; }
+  .folder {
+    display: flex; align-items: center; gap: 14px;
+    border: 1px solid var(--border); border-radius: 16px;
+    padding: 16px 18px; text-decoration: none; color: var(--text); background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    transition: border-color .15s ease, transform .15s ease;
+  }
+  .folder:hover { border-color: var(--primary); transform: translateY(-2px); }
+  .folder .folder-ico {
+    flex: 0 0 auto;
+    position: relative;
+    width: 34px; height: 34px;
+    font-size: 34px; line-height: 1;
+  }
+  .folder .folder-ico .f-ico {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .folder .folder-ico .f-closed { opacity: 1; animation: folder-closed 1.8s ease-in-out infinite; }
+  .folder .folder-ico .f-open { opacity: 0; animation: folder-open 1.8s ease-in-out infinite; }
+  @keyframes folder-closed {
+    0%, 45% { opacity: 1; }
+    55%, 100% { opacity: 0; }
+  }
+  @keyframes folder-open {
+    0%, 45% { opacity: 0; }
+    55%, 100% { opacity: 1; }
+  }
+  .folder .t { font-weight: 700; font-size: 16px; }
+  .folder .d { font-size: 14px; color: var(--muted); }
   .btn {
     display: inline-block; background: var(--donate); color: #fff !important;
     font-size: 16px; font-weight: 700; text-decoration: none;
@@ -351,6 +384,21 @@
     </a>
     </div>
   </div>
+
+  <section>
+    <h2>Browse the free material</h2>
+    <p class="sub">The full folders on Drive &mdash; questions, notes, mocks, textbooks and more, for both parts.</p>
+    <div class="folders">
+      <a class="folder" href="https://drive.google.com/drive/folders/11wz4OKAsob_fEUiTeqMgRi9opK-JdqhR" target="_blank" rel="noopener">
+        <span class="folder-ico" aria-hidden="true"><span class="f-ico f-closed">📁</span><span class="f-ico f-open">📂</span></span>
+        <span><span class="t">CMA Part 1 &mdash; full folder</span><br><span class="d">Question bank, notes, mocks, flashcards &amp; textbooks</span></span>
+      </a>
+      <a class="folder" href="https://drive.google.com/drive/folders/1wawBF5HW8iEoFLgk3yDOxeqap90Vi1p-" target="_blank" rel="noopener">
+        <span class="folder-ico" aria-hidden="true"><span class="f-ico f-closed">📁</span><span class="f-ico f-open">📂</span></span>
+        <span><span class="t">CMA Part 2 &mdash; full folder</span><br><span class="d">Question bank, notes, mocks, flashcards &amp; textbooks</span></span>
+      </a>
+    </div>
+  </section>
 
   <section>
     <div class="support-card">
