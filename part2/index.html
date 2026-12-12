@@ -4226,6 +4226,27 @@ body.dash-on{padding-bottom:0}
         if(af) af('You have already answered every question in these units correctly. Pick other units to keep practising, or clear your saved progress from the Progress tab to try these again.');
         return;
       }
+      /* Short test, stated (2026-12-08): the top-up above could not
+         refill the test to the size asked for — the units picked hold
+         fewer not-yet-correct questions than the number entered (328
+         asked for in the NPV/IRR unit, only 326 still fresh). That
+         used to start silently at the smaller size. Now the reason is
+         shown first, and the test starts when the message is closed. */
+      if(fresh.length < ids.length){
+        var droppedCorrect = ids.filter(function(id){ return isCorrect(id); }).length;
+        var msg = 'This test has ' + fresh.length + ' questions instead of the ' + ids.length + ' you asked for. '
+          + 'You have already answered ' + droppedCorrect + ' of the questions in these units correctly, so they are left out of new tests, '
+          + 'and only ' + fresh.length + ' questions you have not answered correctly yet remain in the units you picked.';
+        var af2 = alertFn();
+        var go = function(){ return _startTest(fresh, mode, mins, label); };
+        if(af2){
+          try{
+            var p = af2(msg);
+            if(p && typeof p.then === 'function'){ p.then(go, go); return; }
+          }catch(e){}
+        }
+        return go();
+      }
       return _startTest(fresh, mode, mins, label);
     };
   }catch(e){}
@@ -4306,7 +4327,30 @@ body.dash-on{padding-bottom:0}
       that fails any check leaves the stem exactly as written.
       Verified against the full bank: table stems 515 -> 570, exactly
       the 55 listed stems added, zero lost, zero other gains, and the
-      numeric-token multiset of every converted stem is unchanged. */
+      numeric-token multiset of every converted stem is unchanged.
+   11) Fused headers and "?" cells (2026-12-08): a short pre-run that
+      is a fused column header plus the first row's label ("Prior year
+      Current year Revenue" — the line break after the column names
+      was lost) is now split into its C column names under strict
+      checks (multi-word parallel names only; no name ending
+      mid-phrase or repeating a word), so the header renders as a
+      header and the first row keeps its own label; a split whose
+      header holds a stray figure falls back to the label-only table,
+      never a dropped one. And a "?" cell — a common-size statement
+      prints the figures the question asks for as "?" — counts as a
+      figure when a row is completed, so those tables render whole
+      instead of stopping at the "?" row. Verified against the full
+      bank: 23 stems change, every other stem byte-identical.
+   12) MACRS percentages + one fused grid (2026-12-08): a factor
+      grid's MACRS column prints its bare figures as percentages when
+      the column's own figures carry "%" (33% over bare 45, 15, 7 read
+      as mixed units), and the hospital payment-options table whose
+      figures fused into two tokens in extraction ("$1825",
+      "$10351045") joins the anchored specs as section D — every
+      figure is present in the stem, only fused, and the split is
+      cross-checked against the question's own explanation.
+      Verified against the full bank: 5 stems change, table stems
+      570 -> 571, zero lost. */
 (function(){
   function $(s, r){ return (r || document).querySelector(s); }
   function $all(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
@@ -4571,6 +4615,60 @@ body.dash-on{padding-bottom:0}
     }
     return groups;
   }
+  /* Try every split of a pre-run into header + first-row label where the
+     header divides into C column names and the label stays short.
+     Largest header first, so the label keeps only the words it needs.
+     A label holding a parenthesis or starting with a value means the
+     split cut through a header phrase, so it is rejected. */
+  function tryHeaderSplit(pre, C, strict){
+    for(var sp = pre.length - 1; sp >= 1; sp--){
+      var hTry = pre.slice(0, sp), lTry = pre.slice(sp);
+      if(lTry.length > 6) continue;
+      if(!lTry.length || lTry[0].kind !== 'lab') continue;
+      var lHasVal = false;
+      for(var lv = 0; lv < lTry.length; lv++) if(lTry[lv].kind === 'val') lHasVal = true;
+      if(lHasVal) continue;
+      var lText = lTry.map(function(t){ return t.text; }).join(' ');
+      if(lText.indexOf('(') !== -1) continue;
+      var fc = lTry[0].text.charAt(0);
+      if(fc >= 'a' && fc <= 'z') continue;
+      if(strict){
+        /* The strict form (short pre-runs only) asks more of the split,
+           because a short run is usually just a label: every column
+           name needs at least two words ("Prior year"), no name may end
+           mid-phrase ("Value of ...") and no name may repeat a word
+           ("Machine Machine" is two interleaved names, not one). */
+        if(hTry.length < 2 * C || hTry.length % C !== 0) continue;
+        var gBad = false;
+        var gSize = hTry.length / C;
+        for(var gi = 0; gi < C && !gBad; gi++){
+          var gWords = hTry.slice(gi * gSize, (gi + 1) * gSize).map(function(t){ return t.text; });
+          if(/^(of|the|a|an|to|in|on|for|at|by)$/i.test(gWords[gWords.length - 1])) gBad = true;
+          if(!/[A-Za-z0-9]/.test(gWords[gWords.length - 1])) gBad = true;
+          for(var gw = 1; gw < gWords.length; gw++) if(gWords[gw] === gWords[gw - 1]) gBad = true;
+        }
+        if(gBad) continue;
+      }
+      var nmTry = splitHeaderNames(hTry, C);
+      if(nmTry && nmTry.every(function(nm){ return nm.split(' ').length <= 5; })) return { headerToks: hTry, labelToks: lTry };
+    }
+    return null;
+  }
+  /* The token span of one row's figures starting at j: value tokens,
+     where a "?" token counts as a figure too — a common-size statement
+     prints the figures the question asks for as "?" (the Bisbee table:
+     "Selling and administrative expense 40% ?"), and that "?" is a cell
+     of the table, not prose. The span must hold at least one real
+     figure, so a stray "?" in prose can never pad a row on its own. */
+  function rowSpan(toks, j){
+    var n = 0, real = 0, k = j;
+    while(k < toks.length){
+      if(toks[k].kind === 'val'){ n++; real++; k++; }
+      else if(toks[k].text === '?' && n > 0){ n++; k++; }
+      else break;
+    }
+    return { end: k, n: n, real: real };
+  }
   function parseTable(toks, start){
     var C = null, runS = null, runE = null;
     var runs = valueRuns(toks);
@@ -4600,7 +4698,7 @@ body.dash-on{padding-bottom:0}
     pre.reverse();
     if(!pre.length) return null;
     /* Split pre into header + first-row label. */
-    var headerToks = null, labelToks = null;
+    var headerToks = null, labelToks = null, shortSplit = false;
     var yearRuns = [];
     var i = 0;
     while(i < pre.length){
@@ -4633,32 +4731,23 @@ body.dash-on{padding-bottom:0}
       labelToks = [pre[pre.length - 1]];
       headerToks = pre.slice(0, pre.length - 1);
     } else if(pre.length <= 6){
-      labelToks = pre;
-      headerToks = [];
+      /* A short pre-run is usually just the first row's label — but it
+         can also be a fused header plus that label ("Prior year Current
+         year Revenue": the line break after the column names was lost,
+         so the header words and the first label arrive as one run).
+         Try the header split first; only when no split divides cleanly
+         into C column names is the whole run the label. */
+      var spShort = tryHeaderSplit(pre, C, true);
+      if(spShort){ headerToks = spShort.headerToks; labelToks = spShort.labelToks; shortSplit = true; }
+      else { labelToks = pre; headerToks = []; }
     } else {
       /* A long pre-run can still be a multi-word header plus the first
          row's label ("Company A Company B Company C Total current
          assets"): try every split where the header divides into C
-         column names and the label stays short. Largest header first,
-         so the label keeps only the words it needs. A label holding a
-         parenthesis or starting with a value means the split cut
-         through a header phrase, so it is rejected. */
-      var splitOk = false;
-      for(var sp = pre.length - 1; sp >= 1 && !splitOk; sp--){
-        var hTry = pre.slice(0, sp), lTry = pre.slice(sp);
-        if(lTry.length > 6) continue;
-        if(!lTry.length || lTry[0].kind !== 'lab') continue;
-        var lHasVal = false;
-        for(var lv = 0; lv < lTry.length; lv++) if(lTry[lv].kind === 'val') lHasVal = true;
-        if(lHasVal) continue;
-        var lText = lTry.map(function(t){ return t.text; }).join(' ');
-        if(lText.indexOf('(') !== -1) continue;
-        var fc = lTry[0].text.charAt(0);
-        if(fc >= 'a' && fc <= 'z') continue;
-        var nmTry = splitHeaderNames(hTry, C);
-        if(nmTry && nmTry.every(function(nm){ return nm.split(' ').length <= 5; })){ headerToks = hTry; labelToks = lTry; splitOk = true; }
-      }
-      if(!splitOk) return null;
+         column names and the label stays short. */
+      var spLong = tryHeaderSplit(pre, C);
+      if(spLong){ headerToks = spLong.headerToks; labelToks = spLong.labelToks; }
+      else return null;
     }
     if(!labelToks || !labelToks.length || labelToks.length > 6) return null;
     /* Trim the header: it starts after the last token ending with ':' or
@@ -4672,7 +4761,15 @@ body.dash-on{padding-bottom:0}
       }
       if(cut !== -1) headerToks = headerToks.slice(cut + 1);
     }
-    if(headerToks && headerToks.length && headerHasBadValue(headerToks)) return null;
+    if(headerToks && headerToks.length && headerHasBadValue(headerToks)){
+      /* A short-split header holding a stray figure (the "January 1 /
+         December 31" dates, "Product 1 / Product 2") is not a header
+         this parser may use — but the run still parses as a label-only
+         table exactly as it did before the split was tried, so fall
+         back to that instead of dropping the table altogether. */
+      if(shortSplit){ headerToks = []; labelToks = pre; }
+      else return null;
+    }
     var rows = [[labelToks.map(function(t){ return t.text; }).join(' '),
                  toks.slice(runS, runE).map(function(t){ return t.text; })]];
     var j = runE, lastEnd = runE;
@@ -4683,22 +4780,20 @@ body.dash-on{padding-bottom:0}
           if(toks[j].text.charAt(toks[j].text.length - 1) === '.' && lab.length) break;
           lab.push(toks[j]); j++;
         } else if(toks[j].kind === 'val'){
-          var rr = j;
-          while(rr < toks.length && toks[rr].kind === 'val') rr++;
-          if(rr - j === C) break;
-          if(rr - j > C) return null;
-          while(j < rr){ lab.push(toks[j]); j++; }
+          var rs = rowSpan(toks, j);
+          if(rs.n === C && rs.real >= 1) break;
+          if(rs.n > C) return null;
+          while(j < rs.end){ lab.push(toks[j]); j++; }
         } else break;
       }
       if(!lab.length || lab.length > 12) break;
       if(j >= toks.length || toks[j].kind !== 'val') break;
-      var rr2 = j;
-      while(rr2 < toks.length && toks[rr2].kind === 'val') rr2++;
-      if(rr2 - j !== C) break;
+      var rs2 = rowSpan(toks, j);
+      if(rs2.n !== C || rs2.real < 1) break;
       rows.push([lab.map(function(t){ return t.text; }).join(' '),
-                 toks.slice(j, rr2).map(function(t){ return t.text; })]);
-      lastEnd = rr2;
-      j = rr2;
+                 toks.slice(j, rs2.end).map(function(t){ return t.text; })]);
+      lastEnd = rs2.end;
+      j = rs2.end;
     }
     if(rows.length < 2) return null;
     for(var ri2 = 0; ri2 < rows.length; ri2++){
@@ -4714,9 +4809,41 @@ body.dash-on{padding-bottom:0}
   }
   function findTables(toks){
     var found = [];
+    /* Anchored specs first (2026-12-12): a spec is an explicit,
+       human-verified table for one stem. Collect every spec in the
+       stem before the generic parser runs, so a spec can cover a
+       block the generic parser would otherwise split into a partial
+       table (Niska: the generic parser reads only the
+       income-statement rows and leaves the Year 1 / Year 2 header
+       and the first two rows flat). A spec that fails any check
+       returns nothing, exactly as before, and specs never
+       transpose or inherit years (spec:true). */
+    var sp = 0;
+    while(sp < toks.length){
+      var s = parseSpecTable(toks, sp, toks.length);
+      if(!s) break;
+      found.push(s);
+      sp = s.tokEnd;
+    }
     var pos = 0;
     while(pos < toks.length){
+      /* Skip spans a spec already claimed. */
+      var claimed = false;
+      for(var ci = 0; ci < found.length; ci++){
+        if(pos >= found[ci].tokStart && pos < found[ci].tokEnd){ pos = found[ci].tokEnd; claimed = true; break; }
+      }
+      if(claimed) continue;
       var r = parseTable(toks, pos);
+      /* A generic table that runs into a spec's span is rejected:
+         the spec owns that block, and the generic parser's
+         walk-back cannot see past the span boundary. */
+      if(r){
+        var clash = false;
+        for(var cj = 0; cj < found.length; cj++){
+          if(r.tokStart < found[cj].tokEnd && found[cj].tokStart < r.tokEnd){ clash = true; break; }
+        }
+        if(clash) r = null;
+      }
       if(r){ found.push(r); pos = r.tokEnd; }
       else {
         var advanced = false;
@@ -5122,6 +5249,20 @@ body.dash-on{padding-bottom:0}
           rows.push([toks[s + r2 * W].text,
                      toks.slice(s + r2 * W + 1, s + (r2 + 1) * W).map(function(t){ return t.text; })]);
         }
+        /* A MACRS column prints percentages, but extraction kept the
+           "%" on the first row only ("33%" over bare 45, 15, 7), so
+           the column reads as mixed units. When the column's own
+           first figures carry "%", the bare figures in that same
+           column are percentages too — print them the same way. Only
+           the MACRS column of a factor grid is touched. */
+        for(var mc = 1; mc < W; mc++){
+          if(!names || names[mc] !== 'MACRS') continue;
+          var colHasPct = false;
+          rows.forEach(function(r){ if(/%$/.test(r[1][mc - 1])) colHasPct = true; });
+          if(colHasPct) rows.forEach(function(r){
+            if(/^\d+(\.\d+)?$/.test(r[1][mc - 1])) r[1][mc - 1] = r[1][mc - 1] + '%';
+          });
+        }
         return {
           header: hToks.map(function(t){ return t.text; }), names: names,
           rows: rows, C: W - 1, sectionHead: null,
@@ -5422,6 +5563,36 @@ body.dash-on{padding-bottom:0}
       rows:[["1",["0.81","0.81"]],["2",["0.65","1.46"]],["3",["0.52","1.98"]],["4",["0.42","2.40"]],["5",["0.34","2.74"]],["6",["0.28","3.02"]],["7",["0.22","3.24"]]] },
     { key:["which","has","an","estimated","5-year","life"], start:["Year","Projected","Cash","Inflows"], end:["3.27"], grid:true, C:2, names:["Year","Projected Cash Inflows","Present Value of $1"],
       rows:[["1",["$120,000","0.91"]],["2",["60,000","0.76"]],["3",["40,000","0.63"]],["4",["40,000","0.53"]],["5",["40,000","0.44"]],["Totals",["$300,000","3.27"]]] },
+    /* --- 2026-12-12: Gleim twin of the Keego table (E-GLEIM-185, E-GLEIM-153) ---
+       The Gleim extraction fused each row's two figures into one token
+       ("$120,000.91" is $120,000 + 0.91 with the "0" dropped, and the
+       header "$1" fused with the first year into "$11"), so the generic
+       parser sees one 10-token value run and returns nothing. Every
+       figure is recovered and cross-checked: the cash inflows sum to
+       the Totals row ($300,000) and the factors sum to 3.27, and the
+       Hock twin (E-HOCK-057 / E-HOCK-102) prints the identical table.
+       fused:true waives the figure-presence check, as for the MS
+       Trucking factors and the hospital grid. */
+    { key:["Fact","Pattern:","The","Keego","Company"], start:["Projected","Year","Cash","Inflows"], end:["Totals","$300,000","3.27"], grid:true, C:2, fused:true, names:["Year","Projected Cash Inflows","Present Value of $1"],
+      rows:[["1",["$120,000","0.91"]],["2",["60,000","0.76"]],["3",["40,000","0.63"]],["4",["40,000","0.53"]],["5",["40,000","0.44"]],["Totals",["$300,000","3.27"]]] },
+    /* --- 2026-12-12: Niska Corporation (A-HOCK-011, A-GLEIM-004) ---
+       The generic parser reads only the income-statement rows: the
+       "12" of "12 months ended Year 1" stretches the value run after
+       the Market-value-of-equity row to 3 tokens (> C = 2), so the
+       first pass returns nothing for the opening block, and the
+       retry from token 28 rebuilds only Sales..Net income with no
+       Year 1 / Year 2 header and the mangled label "months ended
+       Year 2 Sales". These specs carry the whole block, both rows
+       above the "12 months ended" line and the eight below it; the
+       "12 months ended" divider row keeps the stem's own two-block
+       structure. The Hock and Gleim twins differ only in $ signs on
+       three rows, so each twin gets its own spec with its own exact
+       cell text. They fire only because findTables now collects
+       specs before the generic parser runs (see below). */
+    { key:["following","financial","information","is","given","for","Niska"], start:["Year 1","Year 2","Book","value","of","assets"], end:["Net","income","$120","$180"], grid:true, C:2, names:["","Year 1","Year 2"],
+      rows:[["Book value of assets",["$18,000","$26,000"]],["Market value of equity",["18,000","60,000"]],["12 months ended",[],"sec"],["Sales",["$1,000","$1,300"]],["Cost of goods sold",["500","700"]],["Operating income",["$500","$600"]],["Depreciation expense",["200","200"]],["Interest expense",["100","100"]],["Pretax income",["$200","$300"]],["Income tax expense",["80","120"]],["Net income",["$120","$180"]]] },
+    { key:["following","financial","information","is","given."], start:["Year 1","Year 2","Book","value","of","assets"], end:["Net","income","$120","$180"], grid:true, C:2, names:["","Year 1","Year 2"],
+      rows:[["Book value of assets",["$18,000","$26,000"]],["Market value of equity",["18,000","60,000"]],["12 months ended",[],"sec"],["Sales",["$1,000","$1,300"]],["Cost of goods sold",["500","700"]],["Operating income",["500","600"]],["Depreciation expense",["200","200"]],["Interest expense",["100","100"]],["Pretax income",["200","300"]],["Income tax expense",["80","120"]],["Net income",["$120","$180"]]] },
     { key:["Parker","Industries","is","analyzing"], start:["Annual","After-","Tax","Cash","Flow","Probability"], end:["$70,000","0.10"], kv:true, C:1, names:["Annual After-Tax Cash Flow","Probability"],
       rows:[["$45,000",["0.10"]],["$50,000",["0.20"]],["$55,000",["0.30"]],["$60,000",["0.20"]],["$65,000",["0.10"]],["$70,000",["0.10"]]] },
     { key:["Stennet","company","is","considering"], start:["Discount","Rate","(percent)"], end:["(318)","(47)"], grid:true, C:2, names:["Discount Rate (percent)","NPV ($000) Project A","NPV ($000) Project B"],
@@ -5435,7 +5606,20 @@ body.dash-on{padding-bottom:0}
     { key:["Arthur","Associates","evaluates"], start:["Year","Project","X","Project","Y"], end:["$37,000"], grid:true, C:2, names:["Year","Project X","Project Y"],
       rows:[["0",["-$89,000","-$37,000"]],["1",["$12,000","$12,000"]],["2",["$20,000","$18,000"]],["3",["$32,000","$20,000"]],["4",["$35,000","$24,000"]],["5",["$16,000","$37,000"]]] },
     { key:["MS","Trucking","is","considering","the","purchase"], start:["Present","Value","of","an","Ordinary","Annuity"], ends:[["246.641"],["2.641","46"]], grid:true, C:2, fused:true, names:["Year","Present Value of an Ordinary Annuity of $1","Present Value of $1"],
-      rows:[["1",[".862",".862"]],["2",["1.605",".743"]],["3",["2.246",".641"]]] }
+      rows:[["1",[".862",".862"]],["2",["1.605",".743"]],["3",["2.246",".641"]]] },
+    /* --- D. Payment-option grid whose figures fused into two tokens ---
+       The hospital diagnostic-equipment table (E-GLEIM-108) survives in
+       the stem only as "1 $5 $1825 $10351045 $22": every figure is there,
+       but the row labels and the $ signs fused in extraction ("$1825" is
+       $18, then Year 2's $5 with its $ lost). Split back out, the rows
+       are Year 1: $5 / $18, Year 2: $5 / $10 (option III), Year 3: $5 /
+       $10 (option III), Year 4: $5 / $22 (option IV) — option I pays $5
+       every year. Cross-checked against the question's own explanation:
+       at 8% the four options' present values are $17.89 / $18.00 /
+       $17.83 / $17.47 million, so option IV ($22 x 0.794 = $17,468,000)
+       is the most affordable, exactly as the explanation states. */
+    { key:["hospital","has","decided","to","acquire"], start:["Options","(dollars","in","millions)","Year","I","II","III","IV"], end:["$22"], grid:true, C:4, fused:true, names:["Year","I","II","III","IV"],
+      rows:[["1",["$5","$18","—","—"]],["2",["$5","—","$10","—"]],["3",["$5","—","$10","—"]],["4",["$5","—","—","$22"]]] }
   ];
   function seqAt(toks, seq, from, to){
     outer: for(var i = from; i + seq.length <= to; i++){
@@ -8042,8 +8226,23 @@ html.cap-celeb-flashing body,html.cap-celeb-flashing .card,html.cap-celeb-flashi
     buildModal();
     var max = bankMax();
     input.setAttribute('max', String(max));
-    input.value = '';
-    input.placeholder = '0';
+    /* Seed from the count already chosen: the setup panel's #cnt first
+       (a typed value, or a dashboard section/mock start's min(mockWant, pool);
+       Part 2 may carry two #cnt elements, so scan all of them), then the
+       mock window's #dashMockCnt, else the pre-Dec-2 default 20 clamped
+       to the pool. Never seed with max itself: that would launch a
+       pool-sized test (up to 1871 / 5421) on a bare Start tap. */
+    var seed = 0;
+    var cntEls = document.querySelectorAll('#cnt');
+    for (var i = 0; i < cntEls.length; i++) {
+      var v = parseInt(cntEls[i].value, 10);
+      if (v > 0) { seed = v; break; }
+    }
+    if (!seed) { var mc = document.getElementById('dashMockCnt'); if (mc) seed = parseInt(mc.value, 10) || 0; }
+    if (!seed || seed < 1) seed = Math.min(20, max);
+    if (seed > max) seed = max;
+    input.value = String(seed);
+    input.placeholder = String(seed);
     ofEl.textContent = 'of ' + max + ' selected';
     errEl.style.display = 'none';
     errEl.textContent = '';
