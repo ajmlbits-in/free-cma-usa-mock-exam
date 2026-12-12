@@ -5155,9 +5155,17 @@ body{padding-bottom:0}
 body.dash-in-test .dash-topnav,body.dash-in-test .dash-bottomnav,body.dash-in-test .dash-topbar,body.dash-in-test #dashHome,body.dash-in-test header.top,body.dash-in-test .free-strip,body.dash-in-test footer.foot{display:none!important}
 body.dash-in-test #app{display:grid;grid-template-columns:232px minmax(0,1fr);gap:16px;align-items:start}
 body.dash-in-test #app .testbar{grid-column:1/-1;position:sticky;top:0;z-index:10}
-body.dash-in-test #app>.card{grid-column:2;min-width:0}
+body.dash-in-test #app>.card{grid-column:2;grid-row:2;min-width:0}
 body.dash-in-test #palWrap .card{margin-bottom:0}
 @media(min-width:901px){body.dash-in-test #palWrap{display:block!important;grid-column:1;grid-row:2}}
+/* Palette closed via its button on desktop: the min-width rule above
+   force-shows #palWrap (persistent left column), overriding the sealed
+   inline display:none, so the collapsed class (synced in the dash
+   patch from that inline display, only on a Palette tap) hides it and
+   lets the question card span the full width. */
+body.dash-in-test #app.dash-pal-collapsed #palWrap{display:none!important}
+body.dash-in-test #app.dash-pal-collapsed{grid-template-columns:minmax(0,1fr)}
+body.dash-in-test #app.dash-pal-collapsed>.card{grid-column:1/-1;grid-row:2}
 @media(max-width:900px){body.dash-in-test #app{grid-template-columns:minmax(0,1fr)}body.dash-in-test #app>.card{grid-column:1}}
 /* ---- Focus mode, round 2 (2026-11-27): red Exit + End, compact test
    text so a question + 4 options fit one phone screen. Test-only:
@@ -5937,6 +5945,37 @@ body.dash-in-test #app .qmeta{font-size:13px}
   }, true);
 
   /* ---------- test screen (focus mode): red Exit button ---------- */
+  /* Palette close on desktop: the sealed Palette toggle only flips
+     #palWrap's inline display, which the min-width:901px patch rule
+     overrides with display:block!important (persistent left column),
+     so the palette could never be closed on desktop. A Palette tap
+     records whether the palette was actually visible (capture phase,
+     before the sealed toggle rebuilds the test screen); the #app
+     MutationObserver below then syncs the dash-pal-collapsed class
+     to the opposite. Keying off the pre-tap computed visibility —
+     not the post-tap inline display — matters on the first tap: the
+     first test render has inline display:none yet the palette is
+     intentionally force-visible, and that tap flips the inline value
+     to block, so syncing from the inline value would leave the
+     palette open and make the tap a no-op. Syncing only on a tap
+     matters for the same reason: syncing on every render would
+     wrongly hide the force-visible first render. The class lives on
+     #app, which renderTest() does not replace, so it survives
+     re-renders. */
+  var palToggleWasVisible = null;
+  document.addEventListener('click', function(e){
+    if(e.target && e.target.closest && e.target.closest('#palBtn')){
+      var pw = document.getElementById('palWrap');
+      palToggleWasVisible = pw ? getComputedStyle(pw).display !== 'none' : null;
+    }
+  }, true);
+  function syncPalCollapsed(){
+    if(palToggleWasVisible === null) return;
+    if(!document.getElementById('palWrap')) return;
+    if(palToggleWasVisible) appEl.classList.add('dash-pal-collapsed');
+    else appEl.classList.remove('dash-pal-collapsed');
+    palToggleWasVisible = null;
+  }
   function patchTest(){
     var testbar = appEl.querySelector('.testbar');
     if(!testbar) return;
@@ -6025,7 +6064,7 @@ body.dash-in-test #app .qmeta{font-size:13px}
          place, so a quick tap hits End test instead of Exit. */
       var now = !!appEl.querySelector('.testbar');
       if(now !== lastInTest){ renderDash(); return; }
-      if(now) patchTest();
+      if(now){ patchTest(); syncPalCollapsed(); }
       if(deb) clearTimeout(deb);
       deb = setTimeout(renderDash, 150);
     }).observe(appEl, {childList:true, subtree:true});
@@ -10262,8 +10301,23 @@ body.dash-in-test #app .qmeta{font-size:13px}
     buildModal();
     var max = bankMax();
     input.setAttribute('max', String(max));
-    input.value = '';
-    input.placeholder = '0';
+    /* Seed from the count already chosen: the setup panel's #cnt first
+       (a typed value, or a dashboard section/mock start's min(mockWant, pool);
+       Part 2 may carry two #cnt elements, so scan all of them), then the
+       mock window's #dashMockCnt, else the pre-Dec-2 default 20 clamped
+       to the pool. Never seed with max itself: that would launch a
+       pool-sized test (up to 1871 / 5421) on a bare Start tap. */
+    var seed = 0;
+    var cntEls = document.querySelectorAll('#cnt');
+    for (var i = 0; i < cntEls.length; i++) {
+      var v = parseInt(cntEls[i].value, 10);
+      if (v > 0) { seed = v; break; }
+    }
+    if (!seed) { var mc = document.getElementById('dashMockCnt'); if (mc) seed = parseInt(mc.value, 10) || 0; }
+    if (!seed || seed < 1) seed = Math.min(20, max);
+    if (seed > max) seed = max;
+    input.value = String(seed);
+    input.placeholder = String(seed);
     ofEl.textContent = 'of ' + max + ' selected';
     errEl.style.display = 'none';
     errEl.textContent = '';
