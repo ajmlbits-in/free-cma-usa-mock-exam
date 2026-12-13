@@ -169,16 +169,19 @@ table.data th{font-weight:600;color:var(--muted);font-size:13px}
 .notes h3{margin:18px 0 6px;font-size:16px}
 .notes h3:first-child{margin-top:0}
 .flash{min-height:220px;max-height:480px;overflow-y:auto;display:block;text-align:left;cursor:pointer;padding:20px 18px}
-#app .flash .qbody{font-family:var(--sans);font-size:17.5px;line-height:1.55;max-height:360px;overflow-y:auto}
+#app .flash .qbody{font-family:var(--sans);font-size:17.5px;line-height:1.5;max-height:360px;overflow-y:auto}
+#app .flash .qbody p{margin:0 0 .55em}
+#app .flash .qbody p:last-child{margin-bottom:0}
 .flash-font-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .flash-hidden{display:none!important}
 .flash-sec-row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
 .glass-btn:disabled{opacity:.45;cursor:default}
-.flash-rate-row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px}
-.flash-rate{border:0;border-radius:12px;color:#fff;font-weight:800;padding:10px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:58px;font-family:var(--sans)}
-.flash-rate small{font-weight:600;font-size:10.5px;opacity:.92;line-height:1.2;text-align:center}
-.flash-rate:disabled{opacity:.35;cursor:not-allowed}
-.flash-rate.sel{outline:3px solid var(--ink);outline-offset:2px}
+.flash-rate-row{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:10px}
+.flash-rate{border:0;border-radius:10px;color:#fff;font-weight:800;font-size:14px;line-height:1;padding:6px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:44px;font-family:var(--sans);opacity:.7;transition:opacity .15s ease}
+.flash-rate small{font-weight:600;font-size:9.5px;opacity:.92;line-height:1.1;text-align:center}
+.flash-rate:disabled{opacity:.7;cursor:not-allowed}
+.flash-rate.sel{opacity:1;outline:2px solid var(--ink);outline-offset:2px}
+.flash-rate.sel:disabled{opacity:1}
 .flash-rate-status{margin-top:8px;font-size:13px;color:var(--muted);font-weight:600}
 .flash-btn-green{background:#147336!important;border-color:#147336!important;color:#fff!important}
 .flash-btn-red{background:#c62828!important;border-color:#c62828!important;color:#fff!important}
@@ -187,7 +190,7 @@ table.data th{font-weight:600;color:var(--muted);font-size:13px}
 .flash-reveal:hover{filter:brightness(1.1)}
 #app .flash{background:rgba(198,40,40,.4);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 #app .flash.flash-answer{background:rgba(20,115,54,.4)}
-#app .flash.flash-answer .qbody{font-family:var(--serif);line-height:1.65}
+#app .flash.flash-answer .qbody{font-family:var(--serif);line-height:1.6}
 .workon-card tr.workon-top td{background:var(--bad-soft);font-weight:600}
 .cardselect{width:100%;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 12px;font-size:15px;color:var(--ink)}
 .cbq-case{border-top:1px solid var(--line);padding:12px 0}
@@ -5826,9 +5829,127 @@ body.dash-on{padding-bottom:0}
     /* Flashcards included: the A\u2212 / A / A+ size applies to card text too. */
     return $all('.qbody');
   }
+
+  /* ---------- Flashcards continuous text + flexible size ---------- */
+  /* Stored card text is hard-wrapped mid-sentence and the base renderer
+     turns every stored line into its own paragraph, which reads like a
+     poem. At render time only, join wrapped lines into continuous text.
+     Blank-line paragraph breaks and list-item starts stay separate.
+     Card font size flexes with text length around the saved qfont size:
+     short sides larger, long sides smaller; A- / A / A+ shift the scale. */
+  function flashNormText(s){
+    return String(s || '').replace(/\s+/g, ' ').trim();
+  }
+  function flashCompareKey(s){
+    return flashNormText(s).toLowerCase().replace(/[^a-z0-9]+/g, '');
+  }
+  function flashIsListStart(t){
+    return /^(?:[-•*▪◦–—]|\d{1,3}[.)]|\(\d{1,3}\)|[A-Za-z][.)])\s+\S/.test(t);
+  }
+  function flashAppendText(cur, next){
+    if(!cur) return next;
+    if(/-$/.test(cur) && /^[a-z]/.test(next)) return cur.slice(0, -1) + next;
+    if(/\/$/.test(cur)) return cur + next;
+    return cur + ' ' + next;
+  }
+  function flashGroupsFromRaw(raw){
+    var groups = [];
+    String(raw || '').split(/\n[ \t]*\n+/).forEach(function(para){
+      var lines = para.split(/\n+/).map(function(line){
+        return line.replace(/\s+/g, ' ').trim();
+      }).filter(Boolean);
+      lines.forEach(function(line, i){
+        if(i === 0 || flashIsListStart(line) || !groups.length){
+          groups.push(line);
+        } else {
+          groups[groups.length - 1] = flashAppendText(groups[groups.length - 1], line);
+        }
+      });
+    });
+    return groups.filter(Boolean);
+  }
+  function flashGroupsFromDom(texts){
+    /* Fallback when the raw card cannot be matched: merge fragments,
+       starting a new paragraph only for list items or after a long
+       completed sentence. Continuous text wins when in doubt. */
+    var groups = [];
+    texts.forEach(function(t){
+      var cur = groups.length ? groups[groups.length - 1] : '';
+      var newPara = !cur || flashIsListStart(t) ||
+        (cur.length >= 180 && /[.!?][”"')\]]?$/.test(cur) && /^[A-Z0-9"“'(]/.test(t));
+      if(newPara) groups.push(t);
+      else groups[groups.length - 1] = flashAppendText(cur, t);
+    });
+    return groups;
+  }
+  function currentFlashRaw(flipped){
+    try{
+      if(typeof CARDS === 'undefined' || typeof cardList !== 'function' ||
+         typeof cardIdx === 'undefined') return null;
+      var list = cardList();
+      if(!list.length) return null;
+      var c = CARDS[list[Math.min(cardIdx, list.length - 1)]];
+      if(!c) return null;
+      var useBack = (typeof cardFlip !== 'undefined') ? !!cardFlip : !!flipped;
+      return useBack ? c.back : c.front;
+    }catch(e){ return null; }
+  }
+  function patchFlashText(){
+    var fc = document.getElementById('flashCard');
+    if(!fc) return;
+    var qb = fc.querySelector('.qbody');
+    if(!qb || qb.getAttribute('data-flash-text-fixed') === '1') return;
+    var kids = Array.prototype.slice.call(qb.children || []);
+    var hasNonPara = kids.some(function(k){ return k.tagName !== 'P'; });
+    if(hasNonPara || !kids.length){
+      /* Tables/other markup: leave structure alone, still size by length. */
+      qb.setAttribute('data-flash-chars', String(flashNormText(qb.textContent).length));
+      qb.setAttribute('data-flash-text-fixed', '1');
+      return;
+    }
+    var texts = kids.map(function(p){ return flashNormText(p.textContent); }).filter(Boolean);
+    if(!texts.length){
+      qb.setAttribute('data-flash-chars', '0');
+      qb.setAttribute('data-flash-text-fixed', '1');
+      return;
+    }
+    var hint = fc.querySelector('.muted');
+    var flipped = !!(hint && /BACK/.test(hint.textContent || ''));
+    var raw = currentFlashRaw(flipped);
+    var groups = null;
+    if(raw && flashCompareKey(raw) === flashCompareKey(texts.join(' '))){
+      groups = flashGroupsFromRaw(raw);
+    }
+    if(!groups || !groups.length) groups = flashGroupsFromDom(texts);
+    qb.setAttribute('data-flash-chars', String(flashNormText(groups.join(' ')).length));
+    qb.setAttribute('data-flash-text-fixed', '1');
+    var unchanged = groups.length === texts.length &&
+      groups.every(function(g, i){ return g === texts[i]; });
+    if(unchanged) return;
+    while(qb.firstChild) qb.removeChild(qb.firstChild);
+    groups.forEach(function(g){
+      var p = document.createElement('p');
+      p.textContent = g;
+      qb.appendChild(p);
+    });
+  }
+  function flashFontSize(qb, base){
+    var len = parseInt(qb.getAttribute('data-flash-chars'), 10);
+    if(isNaN(len)) len = flashNormText(qb.textContent).length;
+    var delta = len <= 120 ? 2 : len <= 200 ? 0 : len <= 400 ? -2 :
+                len <= 700 ? -3.5 : -5;
+    return Math.max(13, base + delta);
+  }
   function applyQfont(){
     var n = qfont();
-    fontQbodies().forEach(function(qb){ qb.style.fontSize = n + 'px'; });
+    fontQbodies().forEach(function(qb){
+      if(qb.closest && qb.closest('#flashCard')){
+        patchFlashText();
+        qb.style.fontSize = flashFontSize(qb, n) + 'px';
+      } else {
+        qb.style.fontSize = n + 'px';
+      }
+    });
     /* Answer options scale with the question text — same 14–22 px range,
        so A− / A / A+ resize the answers too, not just the stem. The size
        is set on the option button and on its text span (.T, which carries
@@ -6246,8 +6367,21 @@ body.dash-on{padding-bottom:0}
         var secMatch = metaKey.match(/^Section ([A-F])/);
         map[key] = cfg[0] + (secMatch ? secMatch[1] : '');
         try{ localStorage.setItem(FLASH_CONF_KEY, JSON.stringify(map)); }catch(e){}
-        var next = document.getElementById('cardNext');
-        if(next) next.click();
+        /* Show the choice first: clicked level 100% opacity, others 70%,
+           then advance. If the view re-renders meanwhile, do not advance. */
+        Array.prototype.forEach.call(row.querySelectorAll('.flash-rate'), function(x){
+          x.classList.toggle('sel', x === b);
+          x.disabled = true;
+        });
+        var st = row.nextSibling;
+        if(st && st.classList && st.classList.contains('flash-rate-status')){
+          st.textContent = 'Your last rating: ' + cfg[0] + ' / 5';
+        }
+        setTimeout(function(){
+          if(!row.isConnected) return;
+          var next = document.getElementById('cardNext');
+          if(next) next.click();
+        }, 450);
       };
       row.appendChild(b);
     });
