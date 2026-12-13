@@ -177,21 +177,31 @@ table.data th{font-weight:600;color:var(--muted);font-size:13px}
 .flash-sec-row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
 .glass-btn:disabled{opacity:.45;cursor:default}
 .flash-rate-row{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:10px}
-.flash-rate{border:0;border-radius:10px;color:#fff;font-weight:800;font-size:14px;line-height:1;padding:6px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:44px;font-family:var(--sans);opacity:.7;transition:opacity .15s ease}
-.flash-rate small{font-weight:600;font-size:9.5px;opacity:.92;line-height:1.1;text-align:center}
+.flash-rate{border:0;border-radius:10px;color:#fff;font-weight:800;font-size:13px;line-height:1;padding:5px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;height:34px;min-height:34px;box-sizing:border-box;font-family:var(--sans);opacity:.7;transition:opacity .15s ease}
+.flash-rate small{font-weight:600;font-size:9px;opacity:.92;line-height:1.05;text-align:center}
 .flash-rate:disabled{opacity:.7;cursor:not-allowed}
 .flash-rate.sel{opacity:1;outline:2px solid var(--ink);outline-offset:2px}
 .flash-rate.sel:disabled{opacity:1}
 .flash-rate-status{margin-top:8px;font-size:13px;color:var(--muted);font-weight:600}
 .flash-btn-green{background:#147336!important;border-color:#147336!important;color:#fff!important}
 .flash-btn-red{background:#c62828!important;border-color:#c62828!important;color:#fff!important}
-.flash-btn-green:hover,.flash-btn-red:hover{filter:brightness(1.08)}
-.flash-reveal{display:block;margin:16px auto 4px;background:var(--accent);border:0;border-radius:999px;color:var(--accent-ink);font-weight:700;font-size:15px;padding:10px 24px;cursor:pointer;font-family:var(--sans);box-shadow:0 2px 10px rgba(0,0,0,.25)}
-.flash-reveal:hover{filter:brightness(1.1)}
+.flash-btn-prev-light-red{background:#ef9a9a!important;border-color:#ef9a9a!important;color:#4a0d0d!important;opacity:.7}
+.flash-btn-green:hover,.flash-btn-red:hover,.flash-btn-prev-light-red:hover{filter:brightness(1.08)}
+#app .flash>.muted.small{color:var(--muted);color:color-mix(in srgb,var(--muted) 70%,var(--ink) 30%);opacity:1;text-decoration-line:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+#app .flash .flash-table{width:100%;border-collapse:collapse;margin:.65em 0;font-size:1em;line-height:1.35}
+#app .flash .flash-table td{padding:.3em .4em;vertical-align:top;border-top:1px solid color-mix(in srgb,currentColor 25%,transparent);overflow-wrap:anywhere}
+#app .flash .flash-table tr:first-child td{border-top:0}
+#app .flash .flash-table .flash-entry.credit{padding-left:1.7em}
+#app .flash .flash-table .flash-amount{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;width:1%}
 #app .flash{background:rgba(198,40,40,.4);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 #app .flash.flash-answer{background:rgba(20,115,54,.4)}
 #app .flash.flash-answer .qbody{font-family:var(--serif);line-height:1.6}
-.workon-card tr.workon-top td{background:var(--bad-soft);font-weight:600}
+.workon-card tr.workon-top td{background:transparent;font-weight:600}
+.workon-detail-btn{margin-top:12px}
+.workon-detail{margin-top:14px}
+.workon-detail h3{margin:16px 0 6px;font-size:15px}
+.workon-detail h3:first-child{margin-top:0}
+.workon-detail table{margin-top:6px}#flashSelectModal{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .cardselect{width:100%;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 12px;font-size:15px;color:var(--ink)}
 .cbq-case{border-top:1px solid var(--line);padding:12px 0}
 .cbq-case:first-child{border-top:0}
@@ -5894,6 +5904,178 @@ body.dash-on{padding-bottom:0}
       return useBack ? c.back : c.front;
     }catch(e){ return null; }
   }
+
+  function flashAmountOnly(t){
+    return /^(?:XXX|\$?\(?[\d,]+(?:\.\d+)?\)?%?)$/i.test(t);
+  }
+  function flashJournalStart(t){
+    var m = t.match(/^(Debit|Credit|Dr\.?|Cr\.?)\s*:\s*(.*)$/i);
+    if(!m) return null;
+    return {
+      kind:/^(credit|cr)/i.test(m[1]) ? 'Credit' : 'Debit',
+      rest:m[2].trim()
+    };
+  }
+  function flashSplitTrailingAmount(text){
+    var m = text.match(/^(.*?)\s+(\$?\(?[\d,]+(?:\.\d+)?\)?%?|XXX)$/i);
+    if(!m || !m[1].trim() || flashAmountOnly(m[1].trim())) return null;
+    return { account:m[1].trim(), amount:m[2] };
+  }
+  function flashParseJournal(lines, start){
+    var rows = [], i = start;
+    while(i < lines.length){
+      var s = flashJournalStart(lines[i]);
+      if(!s) break;
+      var parts = s.rest ? [s.rest] : [];
+      var amount = '';
+      i++;
+      if(parts.length){
+        var split = flashSplitTrailingAmount(parts[0]);
+        if(split){ parts = [split.account]; amount = split.amount; }
+      }
+      while(!amount && i < lines.length && !flashJournalStart(lines[i])){
+        var line = lines[i];
+        if(flashAmountOnly(line)){ amount = line; i++; break; }
+        parts.push(line);
+        i++;
+        var joinedSplit = flashSplitTrailingAmount(parts.join(' '));
+        if(joinedSplit && parts.length > 1){
+          parts = [joinedSplit.account];
+          amount = joinedSplit.amount;
+        }
+        if(parts.length > 4) break;
+      }
+      rows.push({
+        kind:s.kind,
+        account:flashNormText(parts.join(' ')),
+        amount:amount
+      });
+    }
+    var hasDebit = rows.some(function(r){ return r.kind === 'Debit'; });
+    var hasCredit = rows.some(function(r){ return r.kind === 'Credit'; });
+    if(rows.length >= 2 && hasDebit && hasCredit &&
+       rows.every(function(r){ return !!r.account; })){
+      return { rows:rows, next:i };
+    }
+    return null;
+  }
+  function flashParseTable(rawLines, start){
+    var first = rawLines[start] || '';
+    var sep = first.indexOf('|') >= 0 ? '|' :
+              (first.indexOf('\t') >= 0 ? '\t' : null);
+    var rows = [], i = start;
+    if(sep){
+      while(i < rawLines.length){
+        var cells = rawLines[i].split(sep).map(function(c){
+          return flashNormText(c);
+        });
+        if(cells.length < 2 || cells.some(function(c){ return !c; })) break;
+        if(rows.length && cells.length !== rows[0].length) break;
+        rows.push(cells);
+        i++;
+      }
+      if(rows.length >= 2) return { rows:rows, next:i };
+      return null;
+    }
+    while(i < rawLines.length){
+      var line = flashNormText(rawLines[i]);
+      if(flashJournalStart(line)) break;
+      var m = line.match(/^([^:]{2,60}):\s*(\$?[\d,]+(?:\.\d+)?%?|XXX)$/i);
+      if(!m) break;
+      rows.push([m[1].trim(), m[2]]);
+      i++;
+    }
+    if(rows.length >= 2) return { rows:rows, next:i };
+    return null;
+  }
+  function flashBlocksFromRaw(raw){
+    var blocks = [], proseLines = [];
+    function flushProse(){
+      if(!proseLines.length) return;
+      flashGroupsFromRaw(proseLines.join('\n')).forEach(function(g){
+        blocks.push({ type:'p', text:g });
+      });
+      proseLines = [];
+    }
+    String(raw || '').split(/\n[ \t]*\n+/).forEach(function(para){
+      var rawLines = para.split(/\n+/).filter(function(line){
+        return !!line.trim();
+      });
+      var lines = rawLines.map(function(line){ return flashNormText(line); });
+      var i = 0;
+      while(i < lines.length){
+        var journal = flashParseJournal(lines, i);
+        if(journal){
+          flushProse();
+          blocks.push({ type:'journal', rows:journal.rows });
+          i = journal.next;
+          continue;
+        }
+        var table = flashParseTable(rawLines, i);
+        if(table){
+          flushProse();
+          blocks.push({ type:'table', rows:table.rows });
+          i = table.next;
+          continue;
+        }
+        proseLines.push(lines[i]);
+        i++;
+      }
+      flushProse();
+    });
+    flushProse();
+    return blocks;
+  }
+  function flashBlockText(block){
+    if(block.type === 'p') return block.text;
+    if(block.type === 'journal'){
+      return block.rows.map(function(r){
+        return r.kind + ': ' + r.account + ' ' + r.amount;
+      }).join(' ');
+    }
+    return block.rows.map(function(r){ return r.join(' '); }).join(' ');
+  }
+  function flashRenderBlocks(qb, blocks){
+    while(qb.firstChild) qb.removeChild(qb.firstChild);
+    blocks.forEach(function(block){
+      if(block.type === 'p'){
+        var p = document.createElement('p');
+        p.textContent = block.text;
+        qb.appendChild(p);
+        return;
+      }
+      var table = document.createElement('table');
+      table.className = 'flash-table' +
+        (block.type === 'journal' ? ' flash-journal' : '');
+      var tbody = document.createElement('tbody');
+      block.rows.forEach(function(row){
+        var tr = document.createElement('tr');
+        if(block.type === 'journal'){
+          var entry = document.createElement('td');
+          entry.className = 'flash-entry ' + row.kind.toLowerCase();
+          entry.textContent = row.kind + ': ' + row.account;
+          tr.appendChild(entry);
+          var amount = document.createElement('td');
+          amount.className = 'flash-amount';
+          amount.textContent = row.amount;
+          tr.appendChild(amount);
+        } else {
+          row.forEach(function(cell, idx){
+            var td = document.createElement('td');
+            if(idx === row.length - 1 && flashAmountOnly(cell)){
+              td.className = 'flash-amount';
+            }
+            td.textContent = cell;
+            tr.appendChild(td);
+          });
+        }
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+      qb.appendChild(table);
+    });
+  }
+
   function patchFlashText(){
     var fc = document.getElementById('flashCard');
     if(!fc) return;
@@ -5916,22 +6098,29 @@ body.dash-on{padding-bottom:0}
     var hint = fc.querySelector('.muted');
     var flipped = !!(hint && /BACK/.test(hint.textContent || ''));
     var raw = currentFlashRaw(flipped);
-    var groups = null;
+    var groups = null, blocks = null;
     if(raw && flashCompareKey(raw) === flashCompareKey(texts.join(' '))){
-      groups = flashGroupsFromRaw(raw);
+      blocks = flashBlocksFromRaw(raw);
     }
-    if(!groups || !groups.length) groups = flashGroupsFromDom(texts);
-    qb.setAttribute('data-flash-chars', String(flashNormText(groups.join(' ')).length));
+    if(!blocks || !blocks.length){
+      blocks = flashBlocksFromRaw(texts.join('\n'));
+      if(!blocks.some(function(b){ return b.type !== 'p'; })){
+        groups = flashGroupsFromDom(texts);
+        blocks = groups.map(function(g){ return { type:'p', text:g }; });
+      }
+    }
+    if(!groups){
+      groups = blocks.filter(function(b){ return b.type === 'p'; })
+        .map(function(b){ return b.text; });
+    }
+    var hasTable = blocks.some(function(b){ return b.type !== 'p'; });
+    qb.setAttribute('data-flash-chars',
+      String(flashNormText(blocks.map(flashBlockText).join(' ')).length));
     qb.setAttribute('data-flash-text-fixed', '1');
-    var unchanged = groups.length === texts.length &&
+    var unchanged = !hasTable && groups.length === texts.length &&
       groups.every(function(g, i){ return g === texts[i]; });
     if(unchanged) return;
-    while(qb.firstChild) qb.removeChild(qb.firstChild);
-    groups.forEach(function(g){
-      var p = document.createElement('p');
-      p.textContent = g;
-      qb.appendChild(p);
-    });
+    flashRenderBlocks(qb, blocks);
   }
   function flashFontSize(qb, base){
     var len = parseInt(qb.getAttribute('data-flash-chars'), 10);
@@ -6037,6 +6226,60 @@ body.dash-on{padding-bottom:0}
     if(m && m.parentNode) m.parentNode.removeChild(m);
   }
 
+
+  function flashCardRating(c, conf){
+    var sideTxt = String(c.front || '').split(/\n+/).filter(Boolean).join('')
+      .replace(/\s+/g, ' ').trim();
+    var key = flashHash('Section ' + c.section + ' \u00b7 ' + c.unit + '|' + sideTxt);
+    return parseInt(conf[key], 10) || 0;
+  }
+
+  function startRandomFlashcards(tries){
+    try{
+      cardSec = 'All';
+      cardUnit = 'All';
+      if(typeof ensureC === 'function' &&
+         !ensureC(['A','B','C','D','E','F'])){
+        if(tries > 0 && document.getElementById('flashSelectModal')){
+          setTimeout(function(){ startRandomFlashcards(tries - 1); }, 300);
+        }
+        return;
+      }
+      if(typeof rebuildC === 'function') rebuildC();
+    }catch(e){}
+    var all = (typeof CARDS !== 'undefined' && CARDS) ? CARDS : [];
+    if(!all.length){
+      if(tries > 0 && document.getElementById('flashSelectModal')){
+        setTimeout(function(){ startRandomFlashcards(tries - 1); }, 300);
+      }
+      return;
+    }
+    var conf = {};
+    try{ conf = flashConfAll(); }catch(e){}
+    var pool = [];
+    all.forEach(function(c, i){
+      var rating = flashCardRating(c, conf);
+      if(!rating || rating <= 2) pool.push(i);
+    });
+    if(!pool.length) pool = all.map(function(_, i){ return i; });
+    for(var i = pool.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+    }
+    flashStarted = true;
+    closeFlashSelect();
+    try{
+      cardSec = 'All';
+      cardUnit = 'All';
+      cardOrder = pool;
+      cardIdx = 0;
+      cardFlip = false;
+      if(typeof renderFlashcards === 'function') renderFlashcards();
+    }catch(e){}
+    layoutFlashCardView();
+    window.scrollTo(0, 0);
+  }
+
   function showFlashSelect(){
     if(document.getElementById('flashSelectModal')) return;
     flashSelSec = null;
@@ -6065,6 +6308,7 @@ body.dash-on{padding-bottom:0}
         '</div>' +
         '<div class="glass-actions">' +
           '<button class="glass-btn" id="flashSelCancel" type="button">Cancel</button>' +
+          '<button class="glass-btn" id="flashSelRandom" type="button">Random</button>' +
           '<button class="glass-btn primary" id="flashSelStart" type="button" disabled>Start</button>' +
         '</div>' +
       '</div>';
@@ -6108,6 +6352,9 @@ body.dash-on{padding-bottom:0}
     }
     ov.querySelector('#flashSelCancel').onclick = cancel;
     ov.querySelector('#flashSelClose').onclick = cancel;
+    ov.querySelector('#flashSelRandom').onclick = function(){
+      startRandomFlashcards(20);
+    };
 
     startBtn.onclick = function(){
       if(!flashSelSec) return;
@@ -6184,6 +6431,68 @@ body.dash-on{padding-bottom:0}
   var WORKON_TITLES = {A:'Financial Statement Analysis',B:'Corporate Finance',C:'Business Decision Analysis',D:'Enterprise Risk Management',E:'Capital Investment Decisions',F:'Professional Ethics'};
   var workonSecOf = function(id){ return id.charAt(0); };
 
+
+  var workonLoading = false;
+  function workonEsc(s){
+    return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function workonUnit(d, unit){
+    if(!d.units[unit]){
+      d.units[unit] = { unit:unit, seen:0, cor:0, levels:[0,0,0,0,0], rated:0, levelSum:0 };
+    }
+    return d.units[unit];
+  }
+  function workonDetailHTML(rows){
+    var html = '<button type="button" class="btn workon-detail-btn" aria-expanded="false">Detailed information</button>'
+      + '<div class="workon-detail" hidden>'
+      + '<p class="muted small">Weakest units first in each section, from mock accuracy and flashcard confidence where available.</p>';
+    rows.forEach(function(r){
+      html += '<h3>' + r.s + ' &middot; ' + workonEsc(WORKON_TITLES[r.s]) + '</h3>'
+        + '<p class="muted small">Flashcard levels 1&ndash;5: '
+        + (r.d.rated
+            ? r.d.levels.join(' / ') + ' &middot; avg ' + r.avg.toFixed(1)
+              + ' (' + r.d.rated + ' rated)'
+            : 'no ratings yet')
+        + '</p>';
+      var units = Object.keys(r.d.units).map(function(name){
+        var u = r.d.units[name];
+        var acc = u.seen ? u.cor / u.seen : null;
+        var avg = u.rated ? u.levelSum / u.rated : null;
+        var signals = [];
+        if(acc !== null) signals.push(1 - acc);
+        if(avg !== null) signals.push((5 - avg) / 4);
+        return {
+          u:u, acc:acc, avg:avg,
+          weakness:signals.length
+            ? signals.reduce(function(t, x){ return t + x; }, 0) / signals.length
+            : null
+        };
+      }).filter(function(x){ return x.weakness !== null; })
+        .sort(function(a, b){
+          return (b.weakness - a.weakness)
+            || ((b.u.seen + b.u.rated) - (a.u.seen + a.u.rated));
+        }).slice(0, 5);
+      if(!units.length){
+        html += '<p class="muted small">No unit-level detail yet for this section &mdash; attempt mock questions or rate flashcards here and the weakest units will appear.</p>';
+      } else {
+        html += '<table class="data"><tr><th>Weakest unit</th><th>Mock accuracy</th><th>Flashcard level</th></tr>'
+          + units.map(function(x, i){
+              var mock = x.u.seen
+                ? Math.round(x.acc * 100) + '% (' + x.u.cor + '/' + x.u.seen + ')'
+                : '&mdash;';
+              var flash = x.u.rated
+                ? x.avg.toFixed(1) + ' avg &middot; ' + x.u.rated + ' rated'
+                : '&mdash;';
+              return '<tr><td>' + (i + 1) + '. ' + workonEsc(x.u.unit)
+                + '</td><td>' + mock + '</td><td>' + flash + '</td></tr>';
+            }).join('')
+          + '</table>';
+      }
+    });
+    return html + '</div>';
+  }
+
   function patchProgressWorkOn(){
     var h1 = document.querySelector('#app h1');
     if(!h1 || !/Your progress/.test(h1.textContent || '')) return;
@@ -6194,25 +6503,65 @@ body.dash-on{padding-bottom:0}
     var secs = ['A','B','C','D','E','F'];
     var data = {};
     secs.forEach(function(s){
-      data[s] = { seen:0, cor:0, levels:[0,0,0,0,0], rated:0, levelSum:0 };
+      data[s] = { seen:0, cor:0, levels:[0,0,0,0,0], rated:0, levelSum:0, units:{} };
     });
+    try{
+      var preQstat = (JSON.parse(localStorage.getItem('cmaP2QB.v1') || '{}') || {}).qstat || {};
+      var needSecs = [];
+      Object.keys(preQstat).forEach(function(id){
+        var sec = workonSecOf(id);
+        var known = false;
+        try{ known = !!(typeof QIDX !== 'undefined' && QIDX[id]); }catch(e){}
+        if(data[sec] && !known && needSecs.indexOf(sec) < 0) needSecs.push(sec);
+      });
+      if(needSecs.length && typeof ensureQ === 'function'){
+        if(workonLoading) return;
+        workonLoading = true;
+        try{
+          ensureQ(needSecs, function(){
+            workonLoading = false;
+            patchProgressWorkOn();
+          });
+          return;
+        }catch(e){ workonLoading = false; }
+      }
+    }catch(e){}
     try{
       var store = JSON.parse(localStorage.getItem('cmaP2QB.v1') || '{}') || {};
       var qstat = store.qstat || {};
       Object.keys(qstat).forEach(function(id){
         var d = data[workonSecOf(id)];
-        if(d && qstat[id]){ d.seen += qstat[id].seen || 0; d.cor += qstat[id].correct || 0; }
+        if(d && qstat[id]){
+          d.seen += qstat[id].seen || 0;
+          d.cor += qstat[id].correct || 0;
+          var unit = '';
+          try{
+            if(typeof QIDX !== 'undefined' && QIDX[id]) unit = QIDX[id].unit || '';
+          }catch(e){}
+          if(unit){
+            var u = workonUnit(d, unit);
+            u.seen += qstat[id].seen || 0;
+            u.cor += qstat[id].correct || 0;
+          }
+        }
       });
     }catch(e){}
     try{
       var conf = JSON.parse(localStorage.getItem('cmaP2QB.flashConf') || '{}') || {};
       Object.keys(conf).forEach(function(k){
-        var m = String(conf[k]).match(/^([1-5])([A-F])$/);
+        var m = String(conf[k]).match(/^([1-5])([A-F])(?:\|(.+))?$/);
         if(!m) return;
         var d = data[m[2]];
-        d.levels[Number(m[1]) - 1]++;
+        var level = Number(m[1]);
+        d.levels[level - 1]++;
         d.rated++;
-        d.levelSum += Number(m[1]);
+        d.levelSum += level;
+        if(m[3]){
+          var u = workonUnit(d, m[3]);
+          u.levels[level - 1]++;
+          u.rated++;
+          u.levelSum += level;
+        }
       });
     }catch(e){}
 
@@ -6258,8 +6607,19 @@ body.dash-on{padding-bottom:0}
           + noData.map(function(r){ return r.s; }).join(', ')
           + ' &mdash; do flashcards or a mock test there.</p>';
       }
+      html += workonDetailHTML(withData);
     }
     card.innerHTML = html;
+    var detailBtn = card.querySelector('.workon-detail-btn');
+    var detail = card.querySelector('.workon-detail');
+    if(detailBtn && detail){
+      detailBtn.onclick = function(){
+        var open = detail.hidden;
+        detail.hidden = !open;
+        detailBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        detailBtn.textContent = open ? 'Hide detailed information' : 'Detailed information';
+      };
+    }
 
     var accH2 = $all('#app h2').filter(function(e){
       return /Accuracy by section/.test(e.textContent || '');
@@ -6307,25 +6667,14 @@ body.dash-on{padding-bottom:0}
     var sh = document.getElementById('cardShuffle');
     if(sh) sh.classList.add('flash-btn-red');
     var pv = document.getElementById('cardPrev');
-    if(pv) pv.classList.add('flash-btn-green');
+    if(pv){ pv.classList.remove('flash-btn-green'); pv.classList.add('flash-btn-prev-light-red'); }
     var nx = document.getElementById('cardNext');
     if(nx) nx.classList.add('flash-btn-green');
-    if(!fc.querySelector('.flash-reveal')){
-      var hintEl = fc.querySelector('.muted');
-      var flippedNow = !!(hintEl && /BACK/.test(hintEl.textContent || ''));
-      fc.classList.toggle('flash-answer', flippedNow);
-      /* Question side only: on the answer side the button is hidden;
-         tapping the card flips back and the button reappears. */
-      if(!flippedNow){
-        var rb = document.createElement('button');
-        rb.className = 'flash-reveal';
-        rb.type = 'button';
-        rb.textContent = 'Tap to reveal';
-        rb.onclick = function(ev){ ev.stopPropagation(); fc.click(); };
-        if(hintEl) fc.insertBefore(rb, hintEl);
-        else fc.appendChild(rb);
-      }
-    }
+    var hintEl = fc.querySelector('.muted');
+    var flippedNow = !!(hintEl && /BACK/.test(hintEl.textContent || ''));
+    fc.classList.toggle('flash-answer', flippedNow);
+    var oldReveal = fc.querySelector('.flash-reveal');
+    if(oldReveal) oldReveal.remove();
     if(document.querySelector('.flash-rate-row')) return;
 
     var meta = document.querySelector('.qmeta');
@@ -6362,10 +6711,12 @@ body.dash-on{padding-bottom:0}
       b.setAttribute('aria-label', cfg[0] + ' - ' + cfg[1]);
       b.onclick = function(){
         var map = flashConfAll();
-        /* Value carries the section letter (e.g. "4A") so the Progress
-           view can show confidence levels per section. */
-        var secMatch = metaKey.match(/^Section ([A-F])/);
-        map[key] = cfg[0] + (secMatch ? secMatch[1] : '');
+        /* Value carries section and unit (e.g. "4A|Income Statement") so
+           Progress can show weakest units. Older "4A" values still parse. */
+        var secMatch = metaKey.match(/^Section ([A-F])(?:\s*\u00b7\s*(.+))?$/);
+        map[key] = cfg[0] + (secMatch
+          ? secMatch[1] + (secMatch[2] ? '|' + secMatch[2] : '')
+          : '');
         try{ localStorage.setItem(FLASH_CONF_KEY, JSON.stringify(map)); }catch(e){}
         /* Show the choice first: clicked level 100% opacity, others 70%,
            then advance. If the view re-renders meanwhile, do not advance. */
