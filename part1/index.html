@@ -217,8 +217,12 @@ table.data th{font-weight:600;color:var(--muted);font-size:13px}
 .subnav button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .notes h3{margin:18px 0 6px;font-size:16px}
 .notes h3:first-child{margin-top:0}
-.flash{min-height:220px;max-height:480px;overflow-y:auto;display:block;text-align:center;cursor:pointer;padding:18px 14px}
-.flash .qbody{font-size:19px;max-height:360px;overflow-y:auto}
+.flash{min-height:220px;max-height:480px;overflow-y:auto;display:block;text-align:left;cursor:pointer;padding:20px 18px}
+#app .flash .qbody{font-family:var(--sans);font-size:17.5px;line-height:1.55;max-height:360px;overflow-y:auto}
+.flash-font-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.flash-hidden{display:none!important}
+.flash-sec-row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
+.glass-btn:disabled{opacity:.45;cursor:default}
 .cardselect{width:100%;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 12px;font-size:15px;color:var(--ink)}
 .cbq-case{border-top:1px solid var(--line);padding:12px 0}
 .cbq-case:first-child{border-top:0}
@@ -6750,9 +6754,8 @@ body.dash-in-test #app .qmeta{font-size:13px}
     return FONT_DEF;
   }
   function fontQbodies(){
-    return $all('.qbody').filter(function(qb){
-      return !qb.closest('.flash');
-    });
+    /* Flashcards included: the A\u2212 / A / A+ size applies to card text too. */
+    return $all('.qbody');
   }
   function applyQfont(){
     var n = qfont();
@@ -6797,15 +6800,196 @@ body.dash-in-test #app .qmeta{font-size:13px}
     applyQfont();
   }
 
+  /* A\u2212 / A / A+ buttons under the flashcard, sharing the same saved
+     text size as the test questions. */
+  function addFlashFontButtons(){
+    var fc = document.getElementById('flashCard');
+    if(!fc || !fc.parentNode) return;
+    if(document.querySelector('.flash-font-row')) return;
+    var row = document.createElement('div');
+    row.className = 'flash-font-row';
+    [['-', 'A\u2212 Decrease font', 'Decrease font size'],
+     ['0', 'A', 'Default font size'],
+     ['+', 'A+ Increase font', 'Increase font size']].forEach(function(cfg){
+      var b = document.createElement('button');
+      b.className = 'btn qfont-btn flash-font-btn';
+      b.type = 'button';
+      b.setAttribute('data-qfont', cfg[0]);
+      b.textContent = cfg[1];
+      b.title = cfg[2];
+      b.setAttribute('aria-label', cfg[2]);
+      b.onclick = function(){
+        if(cfg[0] === '-') setQfont(qfont() - 1);
+        else if(cfg[0] === '+') setQfont(qfont() + 1);
+        else setQfont(FONT_DEF);
+      };
+      row.appendChild(b);
+    });
+    fc.parentNode.insertBefore(row, fc.nextSibling);
+    applyQfont();
+  }
+
+  /* ---------- Flashcards entry: pick a section first ---------- */
+  /* Opening Flashcards shows a selection step (like the Start dialog):
+     a section must be picked; the unit is optional and defaults to all
+     units in that section. After Start, the card sits at the top of the
+     view and the old inline pickers stay hidden. */
+  var flashStarted = false, flashWasIn = false, flashSelSec = null;
+
+  function closeFlashSelect(){
+    var m = document.getElementById('flashSelectModal');
+    if(m && m.parentNode) m.parentNode.removeChild(m);
+  }
+
+  function showFlashSelect(){
+    if(document.getElementById('flashSelectModal')) return;
+    flashSelSec = null;
+    var ov = document.createElement('div');
+    ov.className = 'modal';
+    ov.id = 'flashSelectModal';
+    ov.setAttribute('role', 'dialog');
+    ov.setAttribute('aria-modal', 'true');
+    ov.setAttribute('aria-labelledby', 'flashSelectTitle');
+    ov.innerHTML =
+      '<div class="glasswin narrow">' +
+        '<div class="glass-titlebar"><div class="traffic">' +
+          '<button class="dot red" id="flashSelClose" type="button" aria-label="Close" title="Close"></button>' +
+          '<span class="dot yellow" aria-hidden="true"></span><span class="dot green" aria-hidden="true"></span>' +
+        '</div><span class="glass-title" id="flashSelectTitle">Flashcards</span></div>' +
+        '<div class="glass-body">' +
+          '<h2>Pick a section</h2>' +
+          '<p>Choose a section to start. The unit is optional &mdash; leave it on All units to practise the whole section.</p>' +
+          '<div class="flash-sec-row">' +
+            ['A','B','C','D','E','F'].map(function(s){
+              return '<button class="btn" type="button" data-fsec="' + s + '">Section ' + s + '</button>';
+            }).join('') +
+          '</div>' +
+          '<label class="field" for="flashUnitSel" style="margin-top:14px">Unit (optional)</label>' +
+          '<select class="cardselect" id="flashUnitSel" disabled><option value="All">All units</option></select>' +
+        '</div>' +
+        '<div class="glass-actions">' +
+          '<button class="glass-btn" id="flashSelCancel" type="button">Cancel</button>' +
+          '<button class="glass-btn primary" id="flashSelStart" type="button" disabled>Start</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(ov);
+
+    var startBtn = ov.querySelector('#flashSelStart');
+    var unitSel = ov.querySelector('#flashUnitSel');
+
+    function fillUnits(tries){
+      var src = document.getElementById('cardUnitSel');
+      if(src && src.options.length > 1){
+        unitSel.innerHTML = src.innerHTML;
+        unitSel.value = 'All';
+        unitSel.disabled = false;
+        return;
+      }
+      if(tries > 0) setTimeout(function(){ fillUnits(tries - 1); }, 300);
+    }
+
+    $all('[data-fsec]', ov).forEach(function(b){
+      b.onclick = function(){
+        flashSelSec = b.getAttribute('data-fsec');
+        $all('[data-fsec]', ov).forEach(function(x){
+          x.classList.toggle('primary', x === b);
+        });
+        startBtn.disabled = false;
+        /* Load that section behind the dialog so its units can be listed. */
+        var real = document.querySelector('[data-csec="' + flashSelSec + '"]');
+        if(real) real.click();
+        fillUnits(10);
+      };
+    });
+
+    function cancel(){
+      closeFlashSelect();
+      flashStarted = false;
+      var build = $all('button,a').filter(function(e){
+        return /^build test$/i.test((e.textContent || '').trim());
+      })[0];
+      if(build) build.click();
+    }
+    ov.querySelector('#flashSelCancel').onclick = cancel;
+    ov.querySelector('#flashSelClose').onclick = cancel;
+
+    startBtn.onclick = function(){
+      if(!flashSelSec) return;
+      var unit = unitSel.value || 'All';
+      flashStarted = true;
+      closeFlashSelect();
+      if(unit !== 'All'){
+        var src = document.getElementById('cardUnitSel');
+        if(src){ src.value = unit; src.dispatchEvent(new Event('change')); }
+      }
+      layoutFlashCardView();
+      window.scrollTo(0, 0);
+    };
+  }
+
+  function layoutFlashCardView(){
+    var fc = document.getElementById('flashCard');
+    if(!fc || !fc.parentNode) return;
+    var parent = fc.parentNode;
+    /* Hide the old inline pickers; selection happens in the dialog now. */
+    var h1 = parent.querySelector('h1');
+    if(h1) h1.classList.add('flash-hidden');
+    var intro = parent.querySelector('p.muted');
+    if(intro) intro.classList.add('flash-hidden');
+    var secBtn = parent.querySelector('[data-csec]');
+    if(secBtn && secBtn.parentNode) secBtn.parentNode.classList.add('flash-hidden');
+    var unitSel = parent.querySelector('#cardUnitSel');
+    if(unitSel && unitSel.parentNode) unitSel.parentNode.classList.add('flash-hidden');
+    /* Card block to the top: meta row, card, font row, prev/next row. */
+    var shuffle = parent.querySelector('#cardShuffle');
+    var metaRow = shuffle ? shuffle.parentNode : null;
+    if(metaRow && !metaRow.querySelector('.flash-change-btn')){
+      var ch = document.createElement('button');
+      ch.className = 'btn flash-change-btn';
+      ch.type = 'button';
+      ch.textContent = 'Change section';
+      ch.onclick = function(){ flashStarted = false; showFlashSelect(); };
+      metaRow.insertBefore(ch, shuffle);
+    }
+    var fontRow = parent.querySelector('.flash-font-row');
+    var prev = parent.querySelector('#cardPrev');
+    var navRow = prev ? prev.parentNode : null;
+    var order = [metaRow, fc, fontRow, navRow].filter(Boolean);
+    if(order.length && parent.firstElementChild !== order[0]){
+      order.slice().reverse().forEach(function(n){
+        parent.insertBefore(n, parent.firstChild);
+      });
+    }
+  }
+
+  function patchFlashcards(){
+    var h1 = document.querySelector('#app h1');
+    var inFlash = !!(h1 && /^Flashcards/.test(h1.textContent || ''));
+    if(!inFlash){
+      flashWasIn = false;
+      flashStarted = false;
+      closeFlashSelect();
+      return;
+    }
+    if(!flashWasIn) flashStarted = false;
+    flashWasIn = true;
+    if(!flashStarted) showFlashSelect();
+    else layoutFlashCardView();
+  }
+
   /* ---------- observers + init ---------- */
   var p1obs = new MutationObserver(function(){
     processQbodies();
     addFontButtons();
+    addFlashFontButtons();
+    patchFlashcards();
     applyQfont();
   });
   if(document.body) p1obs.observe(document.body, {childList:true, subtree:true});
   processQbodies();
   addFontButtons();
+  addFlashFontButtons();
+  patchFlashcards();
   applyQfont();
 })();
 </script>
