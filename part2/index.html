@@ -193,15 +193,15 @@ table.data th{font-weight:600;color:var(--muted);font-size:13px}
 #app .flash .flash-table tr:first-child td{border-top:0}
 #app .flash .flash-table .flash-entry.credit{padding-left:1.7em}
 #app .flash .flash-table .flash-amount{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;width:1%}
-#app .flash{background:rgba(198,40,40,.4);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-#app .flash.flash-answer{background:rgba(20,115,54,.4)}
+#app .flash{background:rgba(198,40,40,.1);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+#app .flash.flash-answer{background:rgba(20,115,54,.1)}
 #app .flash.flash-answer .qbody{font-family:var(--serif);line-height:1.6}
 .workon-card tr.workon-top td{background:transparent;font-weight:600}
 .workon-detail-btn{margin-top:12px}
 .workon-detail{margin-top:14px}
 .workon-detail h3{margin:16px 0 6px;font-size:15px}
 .workon-detail h3:first-child{margin-top:0}
-.workon-detail table{margin-top:6px}#flashSelectModal{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.workon-detail table{margin-top:6px}#flashSelectModal{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}#flashSelectModal{overscroll-behavior:contain}#flashSelectModal .glasswin{overscroll-behavior:contain}#flashSelectModal #flashSelStart{grid-column:1/-1;border-left:0;border-top:1px solid rgba(31,95,191,.25)}:root[data-theme="dark"] #flashSelectModal #flashSelStart{border-top-color:rgba(255,255,255,.25)}.flash-session-row{display:flex;gap:10px;margin-top:14px}.flash-session-row .btn{flex:1}
 .cardselect{width:100%;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 12px;font-size:15px;color:var(--ink)}
 .cbq-case{border-top:1px solid var(--line);padding:12px 0}
 .cbq-case:first-child{border-top:0}
@@ -6221,9 +6221,84 @@ body.dash-on{padding-bottom:0}
      view and the old inline pickers stay hidden. */
   var flashStarted = false, flashWasIn = false, flashSelSec = null;
 
+  /* Lock background scroll while the selection dialog is open so
+     scrolling inside it does not scroll the page behind it. */
+  var flashScrollLock = null;
+  function lockFlashScroll(){
+    if(flashScrollLock) return;
+    flashScrollLock = {y: window.scrollY || 0,
+      htmlOverflow: document.documentElement.style.overflow,
+      bodyOverflow: document.body.style.overflow,
+      bodyPosition: document.body.style.position,
+      bodyTop: document.body.style.top,
+      bodyWidth: document.body.style.width};
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+    document.body.style.position = 'fixed';
+    document.body.style.top = (-flashScrollLock.y) + 'px';
+    document.body.style.width = '100%';
+  }
+  function unlockFlashScroll(){
+    if(!flashScrollLock) return;
+    var s = flashScrollLock; flashScrollLock = null;
+    document.documentElement.style.overflow = s.htmlOverflow;
+    document.body.style.overflow = s.bodyOverflow;
+    document.body.style.position = s.bodyPosition;
+    document.body.style.top = s.bodyTop;
+    document.body.style.width = s.bodyWidth;
+    window.scrollTo(0, s.y);
+  }
+
+  /* ---------- Flashcard session resume + Save/Exit ---------- */
+  var FLASH_SESSION_KEY = 'cmaP2QB.flashSession';
+  var flashSessionJson = '';
+  function saveFlashSession(){
+    if(!flashStarted) return false;
+    try{
+      var s = {
+        sec: (typeof cardSec !== 'undefined') ? cardSec : 'All',
+        unit: (typeof cardUnit !== 'undefined') ? cardUnit : 'All',
+        order: (typeof cardOrder !== 'undefined' && cardOrder) ? cardOrder : null,
+        idx: (typeof cardIdx !== 'undefined') ? cardIdx : 0,
+        flip: (typeof cardFlip !== 'undefined') ? !!cardFlip : false
+      };
+      var json = JSON.stringify(s);
+      if(json !== flashSessionJson){
+        localStorage.setItem(FLASH_SESSION_KEY, json);
+        flashSessionJson = json;
+      }
+      return true;
+    }catch(e){ return false; }
+  }
+  function restoreFlashSession(){
+    try{
+      var s = JSON.parse(localStorage.getItem(FLASH_SESSION_KEY) || 'null');
+      if(!s || typeof s !== 'object') return false;
+      cardSec = s.sec || 'All';
+      cardUnit = s.unit || 'All';
+      cardOrder = (s.order && s.order.length) ? s.order : null;
+      cardIdx = Math.max(0, parseInt(s.idx, 10) || 0);
+      if(cardOrder) cardIdx = Math.min(cardIdx, cardOrder.length - 1);
+      cardFlip = !!s.flip;
+      flashSessionJson = JSON.stringify(s);
+      flashStarted = true;
+      if(typeof renderFlashcards === 'function') renderFlashcards();
+      return true;
+    }catch(e){ return false; }
+  }
+  function exitFlashcards(){
+    saveFlashSession();
+    flashStarted = false;
+    var build = $all('button,a').filter(function(e){
+      return /^build test$/i.test((e.textContent || '').trim());
+    })[0];
+    if(build) build.click();
+  }
+
   function closeFlashSelect(){
     var m = document.getElementById('flashSelectModal');
     if(m && m.parentNode) m.parentNode.removeChild(m);
+    unlockFlashScroll();
   }
 
 
@@ -6313,6 +6388,7 @@ body.dash-on{padding-bottom:0}
         '</div>' +
       '</div>';
     document.body.appendChild(ov);
+    lockFlashScroll();
 
     var startBtn = ov.querySelector('#flashSelStart');
     var unitSel = ov.querySelector('#flashUnitSel');
@@ -6394,11 +6470,35 @@ body.dash-on{padding-bottom:0}
       ch.onclick = function(){ flashStarted = false; showFlashSelect(); };
       metaRow.insertBefore(ch, shuffle);
     }
+    if(!parent.querySelector('.flash-session-row')){
+      var srow = document.createElement('div');
+      srow.className = 'flash-session-row';
+      var saveBtn = document.createElement('button');
+      saveBtn.className = 'btn flash-save-btn flash-btn-green';
+      saveBtn.type = 'button';
+      saveBtn.textContent = 'Save';
+      saveBtn.onclick = function(){
+        if(saveFlashSession()){
+          saveBtn.textContent = 'Saved \u2713';
+          setTimeout(function(){ saveBtn.textContent = 'Save'; }, 1600);
+        }
+      };
+      var exitBtn = document.createElement('button');
+      exitBtn.className = 'btn flash-exit-btn flash-btn-red';
+      exitBtn.type = 'button';
+      exitBtn.textContent = 'Exit';
+      exitBtn.onclick = exitFlashcards;
+      srow.appendChild(saveBtn);
+      srow.appendChild(exitBtn);
+      parent.appendChild(srow);
+    }
+    saveFlashSession();
     var fontRow = parent.querySelector('.flash-font-row');
     var prev = parent.querySelector('#cardPrev');
     var navRow = prev ? prev.parentNode : null;
     var order = [metaRow, fc, parent.querySelector('.flash-rate-row'),
-                 parent.querySelector('.flash-rate-status'), fontRow, navRow].filter(Boolean);
+                 parent.querySelector('.flash-rate-status'), fontRow, navRow,
+                 parent.querySelector('.flash-session-row')].filter(Boolean);
     var kids = Array.prototype.slice.call(parent.children);
     var pos = order.map(function(n){ return kids.indexOf(n); });
     var sortedPos = pos.slice().sort(function(a, b){ return a - b; });
@@ -6419,7 +6519,12 @@ body.dash-on{padding-bottom:0}
       closeFlashSelect();
       return;
     }
-    if(!flashWasIn) flashStarted = false;
+    if(!flashWasIn){
+      flashStarted = false;
+      flashWasIn = true;
+      /* Resume where the user left off, if a session was saved. */
+      if(restoreFlashSession()){ layoutFlashCardView(); return; }
+    }
     flashWasIn = true;
     if(!flashStarted) showFlashSelect();
     else layoutFlashCardView();
