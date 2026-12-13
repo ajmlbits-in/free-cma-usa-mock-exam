@@ -223,6 +223,21 @@ table.data th{font-weight:600;color:var(--muted);font-size:13px}
 .flash-hidden{display:none!important}
 .flash-sec-row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
 .glass-btn:disabled{opacity:.45;cursor:default}
+.flash-rate-row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px}
+.flash-rate{border:0;border-radius:12px;color:#fff;font-weight:800;padding:10px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:58px;font-family:var(--sans)}
+.flash-rate small{font-weight:600;font-size:10.5px;opacity:.92;line-height:1.2;text-align:center}
+.flash-rate:disabled{opacity:.35;cursor:not-allowed}
+.flash-rate.sel{outline:3px solid var(--ink);outline-offset:2px}
+.flash-rate-status{margin-top:8px;font-size:13px;color:var(--muted);font-weight:600}
+.flash-btn-green{background:#147336!important;border-color:#147336!important;color:#fff!important}
+.flash-btn-red{background:#c62828!important;border-color:#c62828!important;color:#fff!important}
+.flash-btn-green:hover,.flash-btn-red:hover{filter:brightness(1.08)}
+.flash-reveal{display:block;margin:16px auto 4px;background:var(--accent);border:0;border-radius:999px;color:var(--accent-ink);font-weight:700;font-size:15px;padding:10px 24px;cursor:pointer;font-family:var(--sans);box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.flash-reveal:hover{filter:brightness(1.1)}
+#app .flash{background:rgba(198,40,40,.4);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#app .flash.flash-answer{background:rgba(20,115,54,.4)}
+#app .flash.flash-answer .qbody{font-family:var(--serif);line-height:1.65}
+.workon-card tr.workon-top td{background:var(--bad-soft);font-weight:600}
 .cardselect{width:100%;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 12px;font-size:15px;color:var(--ink)}
 .cbq-case{border-top:1px solid var(--line);padding:12px 0}
 .cbq-case:first-child{border-top:0}
@@ -6954,8 +6969,13 @@ body.dash-in-test #app .qmeta{font-size:13px}
     var fontRow = parent.querySelector('.flash-font-row');
     var prev = parent.querySelector('#cardPrev');
     var navRow = prev ? prev.parentNode : null;
-    var order = [metaRow, fc, fontRow, navRow].filter(Boolean);
-    if(order.length && parent.firstElementChild !== order[0]){
+    var order = [metaRow, fc, parent.querySelector('.flash-rate-row'),
+                 parent.querySelector('.flash-rate-status'), fontRow, navRow].filter(Boolean);
+    var kids = Array.prototype.slice.call(parent.children);
+    var pos = order.map(function(n){ return kids.indexOf(n); });
+    var sortedPos = pos.slice().sort(function(a, b){ return a - b; });
+    var inOrder = kids[0] === order[0] && pos.every(function(p, i){ return p === sortedPos[i]; });
+    if(order.length && !inOrder){
       order.slice().reverse().forEach(function(n){
         parent.insertBefore(n, parent.firstChild);
       });
@@ -6977,12 +6997,216 @@ body.dash-in-test #app .qmeta{font-size:13px}
     else layoutFlashCardView();
   }
 
+  /* ---------- Progress: sections to work on ---------- */
+  /* Combines flashcard confidence levels per section with mock accuracy
+     per section (existing stored qstat), weakest section first. */
+  var WORKON_TITLES = {A:'External Financial Reporting Decisions',B:'Planning, Budgeting, and Forecasting',C:'Performance Management',D:'Cost Management',E:'Internal Controls',F:'Technology and Analytics'};
+  var workonSecOf = function(id){ return id.indexOf('EX-')===0 ? id.charAt(3) : id.charAt(0); };
+
+  function patchProgressWorkOn(){
+    var h1 = document.querySelector('#app h1');
+    if(!h1 || !/Your progress/.test(h1.textContent || '')) return;
+    if(document.querySelector('.workon-card')) return;
+    var stack = h1.closest('.stack') || h1.parentNode.parentNode;
+    if(!stack) return;
+
+    var secs = ['A','B','C','D','E','F'];
+    var data = {};
+    secs.forEach(function(s){
+      data[s] = { seen:0, cor:0, levels:[0,0,0,0,0], rated:0, levelSum:0 };
+    });
+    try{
+      var store = JSON.parse(localStorage.getItem('cmaP1QB.v1') || '{}') || {};
+      var qstat = store.qstat || {};
+      Object.keys(qstat).forEach(function(id){
+        var d = data[workonSecOf(id)];
+        if(d && qstat[id]){ d.seen += qstat[id].seen || 0; d.cor += qstat[id].correct || 0; }
+      });
+    }catch(e){}
+    try{
+      var conf = JSON.parse(localStorage.getItem('cmaP1QB.flashConf') || '{}') || {};
+      Object.keys(conf).forEach(function(k){
+        var m = String(conf[k]).match(/^([1-5])([A-F])$/);
+        if(!m) return;
+        var d = data[m[2]];
+        d.levels[Number(m[1]) - 1]++;
+        d.rated++;
+        d.levelSum += Number(m[1]);
+      });
+    }catch(e){}
+
+    var rows = secs.map(function(s){
+      var d = data[s];
+      var acc = d.seen ? d.cor / d.seen : null;
+      var avg = d.rated ? d.levelSum / d.rated : null;
+      var signals = [];
+      if(acc !== null) signals.push(1 - acc);
+      if(avg !== null) signals.push((5 - avg) / 4);
+      var weakness = signals.length
+        ? signals.reduce(function(t, x){ return t + x; }, 0) / signals.length
+        : null;
+      return { s:s, d:d, acc:acc, avg:avg, weakness:weakness };
+    });
+    var withData = rows.filter(function(r){ return r.weakness !== null; })
+      .sort(function(a, b){ return b.weakness - a.weakness; });
+    var noData = rows.filter(function(r){ return r.weakness === null; });
+
+    var card = document.createElement('div');
+    card.className = 'card workon-card';
+    var html = '<h2>You need to work on these sections</h2>';
+    if(!withData.length){
+      html += '<p class="muted">No data yet &mdash; do flashcards or a mock test and your weakest sections will show up here.</p>';
+    } else {
+      html += '<p class="muted small">Weakest first, from your flashcard confidence levels and mock test accuracy.</p>'
+        + '<table class="data"><tr><th>Section</th><th>Mock accuracy</th><th>Flashcard levels 1&ndash;5</th></tr>'
+        + withData.map(function(r, i){
+            var mock = r.d.seen
+              ? Math.round(r.acc * 100) + '% (' + r.d.cor + '/' + r.d.seen + ')'
+              : '&mdash;';
+            var flash = r.d.rated
+              ? r.d.levels.join(' / ') + ' &middot; avg ' + r.avg.toFixed(1)
+              : '&mdash;';
+            return '<tr' + (i < 3 ? ' class="workon-top"' : '') + '><td>'
+              + (i + 1) + '. ' + r.s + ' &middot; ' + WORKON_TITLES[r.s]
+              + '</td><td>' + mock + '</td><td>' + flash + '</td></tr>';
+          }).join('')
+        + '</table>';
+      if(noData.length){
+        html += '<p class="muted small" style="margin-top:10px">No data yet for section'
+          + (noData.length > 1 ? 's ' : ' ')
+          + noData.map(function(r){ return r.s; }).join(', ')
+          + ' &mdash; do flashcards or a mock test there.</p>';
+      }
+    }
+    card.innerHTML = html;
+
+    var accH2 = $all('#app h2').filter(function(e){
+      return /Accuracy by section/.test(e.textContent || '');
+    })[0];
+    var accCard = accH2 ? accH2.closest('.card') : null;
+    if(accCard && accCard.parentNode === stack){
+      stack.insertBefore(card, accCard.nextSibling);
+    } else {
+      stack.appendChild(card);
+    }
+  }
+
+
+  /* ---------- Flashcards confidence levels + button colours ---------- */
+  /* Five levels like the Part 1 Flashcards space: 1 No idea, 2 Shaky,
+     3 Partly knew, 4 Knew it, 5 Mastered. Buttons stay disabled until the
+     card is flipped to the answer; rating saves per card on this device
+     and moves to the next card. Change section / Previous / Next are the
+     test Next green; Shuffle is the End/Exit red. */
+  var FLASH_CONF_KEY = 'cmaP1QB.flashConf';
+  var FLASH_LEVELS = [
+    [1, 'No idea', '#c0392b'],
+    [2, 'Shaky', '#e07a2c'],
+    [3, 'Partly knew', '#d9a514'],
+    [4, 'Knew it', '#5aa64b'],
+    [5, 'Mastered', '#0e7c6b']
+  ];
+  var flashCurKey = null, flashCurMeta = null;
+
+  function flashConfAll(){
+    try{ return JSON.parse(localStorage.getItem(FLASH_CONF_KEY) || '{}') || {}; }
+    catch(e){ return {}; }
+  }
+  function flashHash(str){
+    var h = 5381;
+    for(var i = 0; i < str.length; i++){ h = ((h << 5) + h + str.charCodeAt(i)) | 0; }
+    return 'k' + (h >>> 0).toString(36);
+  }
+
+  function patchFlashLevels(){
+    var fc = document.getElementById('flashCard');
+    if(!fc || !fc.parentNode) return;
+    var ch = document.querySelector('.flash-change-btn');
+    if(ch) ch.classList.add('flash-btn-green');
+    var sh = document.getElementById('cardShuffle');
+    if(sh) sh.classList.add('flash-btn-red');
+    var pv = document.getElementById('cardPrev');
+    if(pv) pv.classList.add('flash-btn-green');
+    var nx = document.getElementById('cardNext');
+    if(nx) nx.classList.add('flash-btn-green');
+    if(!fc.querySelector('.flash-reveal')){
+      var hintEl = fc.querySelector('.muted');
+      var flippedNow = !!(hintEl && /BACK/.test(hintEl.textContent || ''));
+      fc.classList.toggle('flash-answer', flippedNow);
+      /* Question side only: on the answer side the button is hidden;
+         tapping the card flips back and the button reappears. */
+      if(!flippedNow){
+        var rb = document.createElement('button');
+        rb.className = 'flash-reveal';
+        rb.type = 'button';
+        rb.textContent = 'Tap to reveal';
+        rb.onclick = function(ev){ ev.stopPropagation(); fc.click(); };
+        if(hintEl) fc.insertBefore(rb, hintEl);
+        else fc.appendChild(rb);
+      }
+    }
+    if(document.querySelector('.flash-rate-row')) return;
+
+    var meta = document.querySelector('.qmeta');
+    var metaTxt = meta ? meta.textContent : '';
+    var hint = fc.querySelector('.muted');
+    var flipped = !!(hint && /BACK/.test(hint.textContent || ''));
+    var qbody = fc.querySelector('.qbody');
+    var sideTxt = qbody ? qbody.textContent.replace(/\s+/g, ' ').trim() : '';
+    /* Card identity: section + unit + question text (position-free, so the
+       rating sticks through shuffle and unit filters). The question text
+       is captured on the front; the back reuses it. */
+    var metaKey = metaTxt.replace(/^Card \d+ of \d+ \u00b7 /, '');
+    if(!flipped){
+      flashCurMeta = metaTxt;
+      flashCurKey = flashHash(metaKey + '|' + sideTxt);
+    } else if(flashCurMeta !== metaTxt || !flashCurKey){
+      flashCurMeta = metaTxt;
+      flashCurKey = flashHash(metaKey + '|back|' + sideTxt);
+    }
+    var key = flashCurKey;
+    var saved = parseInt(flashConfAll()[key], 10) || 0;
+
+    var row = document.createElement('div');
+    row.className = 'flash-rate-row';
+    row.setAttribute('role', 'group');
+    row.setAttribute('aria-label', 'Rate your confidence from 1 to 5');
+    FLASH_LEVELS.forEach(function(cfg){
+      var b = document.createElement('button');
+      b.className = 'flash-rate' + (saved === cfg[0] ? ' sel' : '');
+      b.type = 'button';
+      b.style.background = cfg[2];
+      b.disabled = !flipped;
+      b.innerHTML = cfg[0] + '<small>' + cfg[1] + '</small>';
+      b.setAttribute('aria-label', cfg[0] + ' - ' + cfg[1]);
+      b.onclick = function(){
+        var map = flashConfAll();
+        /* Value carries the section letter (e.g. "4A") so the Progress
+           view can show confidence levels per section. */
+        var secMatch = metaKey.match(/^Section ([A-F])/);
+        map[key] = cfg[0] + (secMatch ? secMatch[1] : '');
+        try{ localStorage.setItem(FLASH_CONF_KEY, JSON.stringify(map)); }catch(e){}
+        var next = document.getElementById('cardNext');
+        if(next) next.click();
+      };
+      row.appendChild(b);
+    });
+    var status = document.createElement('div');
+    status.className = 'flash-rate-status';
+    status.textContent = saved ? ('Your last rating: ' + saved + ' / 5') : 'Not rated yet';
+    fc.parentNode.insertBefore(status, fc.nextSibling);
+    fc.parentNode.insertBefore(row, status);
+  }
+
+
   /* ---------- observers + init ---------- */
   var p1obs = new MutationObserver(function(){
     processQbodies();
     addFontButtons();
     addFlashFontButtons();
     patchFlashcards();
+    patchFlashLevels();
+    patchProgressWorkOn();
     applyQfont();
   });
   if(document.body) p1obs.observe(document.body, {childList:true, subtree:true});
@@ -6990,6 +7214,8 @@ body.dash-in-test #app .qmeta{font-size:13px}
   addFontButtons();
   addFlashFontButtons();
   patchFlashcards();
+  patchFlashLevels();
+  patchProgressWorkOn();
   applyQfont();
 })();
 </script>
