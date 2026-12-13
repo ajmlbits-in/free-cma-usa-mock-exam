@@ -226,7 +226,7 @@ table.data th{font-weight:600;color:var(--muted);font-size:13px}
 .flash-sec-row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
 .glass-btn:disabled{opacity:.45;cursor:default}
 .flash-rate-row{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:10px}
-.flash-rate{border:0;border-radius:10px;color:#fff;font-weight:800;font-size:13px;line-height:1;padding:5px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;height:34px;min-height:34px;box-sizing:border-box;font-family:var(--sans);opacity:.7;transition:opacity .15s ease}
+.flash-rate{border:0;border-radius:10px;color:#17202b;font-weight:800;font-size:13px;line-height:1;padding:5px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;height:34px;min-height:34px;box-sizing:border-box;font-family:var(--sans);opacity:.7;transition:opacity .15s ease}
 .flash-rate small{font-weight:600;font-size:9px;opacity:.92;line-height:1.05;text-align:center}
 .flash-rate:disabled{opacity:.7;cursor:not-allowed}
 .flash-rate.sel{opacity:1;outline:2px solid var(--ink);outline-offset:2px}
@@ -250,7 +250,7 @@ table.data th{font-weight:600;color:var(--muted);font-size:13px}
 .workon-detail{margin-top:14px}
 .workon-detail h3{margin:16px 0 6px;font-size:15px}
 .workon-detail h3:first-child{margin-top:0}
-.workon-detail table{margin-top:6px}#flashSelectModal{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}#flashSelectModal{overscroll-behavior:contain}#flashSelectModal .glasswin{overscroll-behavior:contain}#flashSelectModal #flashSelStart{grid-column:1/-1;border-left:0;border-top:1px solid rgba(31,95,191,.25)}:root[data-theme="dark"] #flashSelectModal #flashSelStart{border-top-color:rgba(255,255,255,.25)}.flash-session-row{display:flex;gap:10px;margin-top:14px}.flash-session-row .btn{flex:1}
+.workon-detail table{margin-top:6px}#flashSelectModal{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}#flashSelectModal{overscroll-behavior:contain}#flashSelectModal .glasswin{overscroll-behavior:contain}#flashSelectModal #flashSelStart{grid-column:1/-1;border-left:0;border-top:1px solid rgba(31,95,191,.25)}:root[data-theme="dark"] #flashSelectModal #flashSelStart{border-top-color:rgba(255,255,255,.25)}.flash-session-row{display:flex;gap:10px;margin-top:14px}.flash-session-row .btn{flex:1}.flash-blue-pill{background:#74b3f5!important;border:1px solid #74b3f5!important;border-radius:999px!important;color:#0b1220!important;padding:11px 18px!important;font-weight:600;opacity:1!important;min-height:44px;display:inline-flex;align-items:center;justify-content:center;line-height:1.2}.flash-blue-pill:hover{filter:brightness(1.05)}.flash-blue-pill:active{filter:brightness(.96)}
 .cardselect{width:100%;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 12px;font-size:15px;color:var(--ink)}
 .cbq-case{border-top:1px solid var(--line);padding:12px 0}
 .cbq-case:first-child{border-top:0}
@@ -7414,7 +7414,7 @@ body.dash-in-test #app .qmeta{font-size:13px}
       var srow = document.createElement('div');
       srow.className = 'flash-session-row';
       var saveBtn = document.createElement('button');
-      saveBtn.className = 'btn flash-save-btn flash-btn-green';
+      saveBtn.className = 'btn flash-save-btn flash-blue-pill';
       saveBtn.type = 'button';
       saveBtn.textContent = 'Save';
       saveBtn.onclick = function(){
@@ -7424,7 +7424,7 @@ body.dash-in-test #app .qmeta{font-size:13px}
         }
       };
       var exitBtn = document.createElement('button');
-      exitBtn.className = 'btn flash-exit-btn flash-btn-red';
+      exitBtn.className = 'btn flash-exit-btn flash-blue-pill';
       exitBtn.type = 'button';
       exitBtn.textContent = 'Exit';
       exitBtn.onclick = exitFlashcards;
@@ -7682,8 +7682,8 @@ body.dash-in-test #app .qmeta{font-size:13px}
   /* Five levels like the Part 1 Flashcards space: 1 No idea, 2 Shaky,
      3 Partly knew, 4 Knew it, 5 Mastered. Buttons stay disabled until the
      card is flipped to the answer; rating saves per card on this device
-     and moves to the next card. Change section / Previous / Next are the
-     test Next green; Shuffle is the End/Exit red. */
+     and moves to the next card. Change section is green; Shuffle is
+     red; Previous / Next / Save / Exit use filled blue pills. */
   var FLASH_CONF_KEY = 'cmaP1QB.flashConf';
   var FLASH_LEVELS = [
     [1, 'No idea', '#c0392b'],
@@ -7712,9 +7712,15 @@ body.dash-in-test #app .qmeta{font-size:13px}
     var sh = document.getElementById('cardShuffle');
     if(sh) sh.classList.add('flash-btn-red');
     var pv = document.getElementById('cardPrev');
-    if(pv){ pv.classList.remove('flash-btn-green'); pv.classList.add('flash-btn-prev-light-red'); }
+    if(pv){
+      pv.classList.remove('flash-btn-green', 'flash-btn-prev-light-red');
+      pv.classList.add('flash-blue-pill');
+    }
     var nx = document.getElementById('cardNext');
-    if(nx) nx.classList.add('flash-btn-green');
+    if(nx){
+      nx.classList.remove('primary', 'flash-btn-green');
+      nx.classList.add('flash-blue-pill');
+    }
     var hintEl = fc.querySelector('.muted');
     var flippedNow = !!(hintEl && /BACK/.test(hintEl.textContent || ''));
     fc.classList.toggle('flash-answer', flippedNow);
@@ -7750,7 +7756,10 @@ body.dash-in-test #app .qmeta{font-size:13px}
       var b = document.createElement('button');
       b.className = 'flash-rate' + (saved === cfg[0] ? ' sel' : '');
       b.type = 'button';
-      b.style.background = cfg[2];
+      /* Soften each level colour by mixing it 40% toward the light
+         card background, keeping the five levels distinguishable. */
+      b.style.background = 'color-mix(in srgb, ' + cfg[2] +
+        ' 60%, #f4f6f9 40%)';
       b.disabled = !flipped;
       b.innerHTML = cfg[0] + '<small>' + cfg[1] + '</small>';
       b.setAttribute('aria-label', cfg[0] + ' - ' + cfg[1]);
