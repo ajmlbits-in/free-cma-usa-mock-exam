@@ -232,6 +232,11 @@ table.data th{font-weight:600;color:var(--muted);font-size:13px}
 .flash-rate.sel{opacity:1;outline:2px solid var(--ink);outline-offset:2px}
 .flash-rate.sel:disabled{opacity:1}
 .flash-rate-status{margin-top:8px;font-size:13px;color:var(--muted);font-weight:600}
+.flash-rate-warning{display:none;color:#e53935;font-weight:700;font-size:13.5px}
+:root[data-theme="dark"] .flash-rate-warning{color:#ff6b6b}
+#flashExitModal{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);overscroll-behavior:contain}
+#flashExitModal .glasswin{overscroll-behavior:contain}
+#flashExitModal .flash-exit-confirm{background:#c62828;color:#fff}
 .flash-btn-green{background:#147336!important;border-color:#147336!important;color:#fff!important}
 .flash-btn-red{background:#c62828!important;border-color:#c62828!important;color:#fff!important}
 .flash-btn-prev-light-red{background:#ef9a9a!important;border-color:#ef9a9a!important;color:#4a0d0d!important;opacity:.7}
@@ -7235,6 +7240,43 @@ body.dash-in-test #app .qmeta{font-size:13px}
     if(build) build.click();
   }
 
+  function showFlashExitConfirm(){
+    if(document.getElementById('flashExitModal')) return;
+    var ov = document.createElement('div');
+    ov.className = 'modal';
+    ov.id = 'flashExitModal';
+    ov.setAttribute('role', 'dialog');
+    ov.setAttribute('aria-modal', 'true');
+    ov.setAttribute('aria-labelledby', 'flashExitTitle');
+    ov.innerHTML =
+      '<div class="glasswin narrow">' +
+        '<div class="glass-titlebar"><div class="traffic">' +
+          '<button class="dot red" id="flashExitClose" type="button" aria-label="Close" title="Close"></button>' +
+          '<span class="dot yellow" aria-hidden="true"></span><span class="dot green" aria-hidden="true"></span>' +
+        '</div><span class="glass-title" id="flashExitTitle">Flashcards</span></div>' +
+        '<div class="glass-body">' +
+          '<h2>Exit flashcards?</h2>' +
+          '<p>Your place is saved &mdash; you can continue from this card when you return.</p>' +
+        '</div>' +
+        '<div class="glass-actions">' +
+          '<button class="glass-btn" id="flashExitCancel" type="button">Cancel</button>' +
+          '<button class="glass-btn flash-exit-confirm" id="flashExitYes" type="button">Exit</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(ov);
+    lockFlashScroll();
+    function close(){
+      if(ov.parentNode) ov.parentNode.removeChild(ov);
+      unlockFlashScroll();
+    }
+    ov.querySelector('#flashExitCancel').onclick = close;
+    ov.querySelector('#flashExitClose').onclick = close;
+    ov.querySelector('#flashExitYes').onclick = function(){
+      close();
+      exitFlashcards();
+    };
+  }
+
   function closeFlashSelect(){
     var m = document.getElementById('flashSelectModal');
     if(m && m.parentNode) m.parentNode.removeChild(m);
@@ -7427,7 +7469,7 @@ body.dash-in-test #app .qmeta{font-size:13px}
       exitBtn.className = 'btn flash-exit-btn flash-blue-pill';
       exitBtn.type = 'button';
       exitBtn.textContent = 'Exit';
-      exitBtn.onclick = exitFlashcards;
+      exitBtn.onclick = showFlashExitConfirm;
       srow.appendChild(saveBtn);
       srow.appendChild(exitBtn);
       parent.appendChild(srow);
@@ -7693,6 +7735,38 @@ body.dash-in-test #app .qmeta{font-size:13px}
     [5, 'Mastered', '#0e7c6b']
   ];
   var flashCurKey = null, flashCurMeta = null;
+  /* A level must be clicked again on every card view: nothing is
+     pre-selected, and Next is blocked until the user rates this view. */
+  var flashRatedThisView = false;
+  function flashShowLevelWarning(){
+    var st = document.querySelector('.flash-rate-status');
+    if(st){
+      st.textContent = 'Select at least one known level';
+      st.classList.add('flash-rate-warning');
+      st.style.display = 'block';
+    }
+  }
+  function flashClearLevelWarning(){
+    var st = document.querySelector('.flash-rate-status');
+    if(st){
+      st.textContent = '';
+      st.classList.remove('flash-rate-warning');
+      st.style.display = 'none';
+    }
+  }
+  /* Capture phase so the core Next handler never runs while blocked.
+     Rating sets flashRatedThisView before its auto-advance click, so
+     that click (and any later Next on the same view) passes through.
+     Previous is not blocked. */
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    var nx = (t && t.closest) ? t.closest('#cardNext') : null;
+    if(!nx || flashRatedThisView) return;
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+    flashShowLevelWarning();
+  }, true);
 
   function flashConfAll(){
     try{ return JSON.parse(localStorage.getItem(FLASH_CONF_KEY) || '{}') || {}; }
@@ -7746,7 +7820,7 @@ body.dash-in-test #app .qmeta{font-size:13px}
       flashCurKey = flashHash(metaKey + '|back|' + sideTxt);
     }
     var key = flashCurKey;
-    var saved = parseInt(flashConfAll()[key], 10) || 0;
+    flashRatedThisView = false;
 
     var row = document.createElement('div');
     row.className = 'flash-rate-row';
@@ -7754,7 +7828,7 @@ body.dash-in-test #app .qmeta{font-size:13px}
     row.setAttribute('aria-label', 'Rate your confidence from 1 to 5');
     FLASH_LEVELS.forEach(function(cfg){
       var b = document.createElement('button');
-      b.className = 'flash-rate' + (saved === cfg[0] ? ' sel' : '');
+      b.className = 'flash-rate';
       b.type = 'button';
       /* Soften each level colour by mixing it 40% toward the light
          card background, keeping the five levels distinguishable. */
@@ -7778,10 +7852,8 @@ body.dash-in-test #app .qmeta{font-size:13px}
           x.classList.toggle('sel', x === b);
           x.disabled = true;
         });
-        var st = row.nextSibling;
-        if(st && st.classList && st.classList.contains('flash-rate-status')){
-          st.textContent = 'Your last rating: ' + cfg[0] + ' / 5';
-        }
+        flashRatedThisView = true;
+        flashClearLevelWarning();
         setTimeout(function(){
           if(!row.isConnected) return;
           var next = document.getElementById('cardNext');
@@ -7792,7 +7864,8 @@ body.dash-in-test #app .qmeta{font-size:13px}
     });
     var status = document.createElement('div');
     status.className = 'flash-rate-status';
-    status.textContent = saved ? ('Your last rating: ' + saved + ' / 5') : 'Not rated yet';
+    status.setAttribute('role', 'alert');
+    status.style.display = 'none';
     fc.parentNode.insertBefore(status, fc.nextSibling);
     fc.parentNode.insertBefore(row, status);
   }
