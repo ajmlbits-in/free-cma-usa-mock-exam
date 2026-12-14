@@ -183,6 +183,11 @@ table.data th{font-weight:600;color:var(--muted);font-size:13px}
 .flash-rate.sel{opacity:1;outline:2px solid var(--ink);outline-offset:2px}
 .flash-rate.sel:disabled{opacity:1}
 .flash-rate-status{margin-top:8px;font-size:13px;color:var(--muted);font-weight:600}
+.flash-rate-warning{display:none;color:#e53935;font-weight:700;font-size:13.5px}
+:root[data-theme="dark"] .flash-rate-warning{color:#ff6b6b}
+#flashExitModal{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);overscroll-behavior:contain}
+#flashExitModal .glasswin{overscroll-behavior:contain}
+#flashExitModal .flash-exit-confirm{background:#c62828;color:#fff}
 .flash-btn-green{background:#147336!important;border-color:#147336!important;color:#fff!important}
 .flash-btn-red{background:#c62828!important;border-color:#c62828!important;color:#fff!important}
 .flash-btn-prev-light-red{background:#ef9a9a!important;border-color:#ef9a9a!important;color:#4a0d0d!important;opacity:.7}
@@ -197,11 +202,11 @@ table.data th{font-weight:600;color:var(--muted);font-size:13px}
 #app .flash.flash-answer{background:rgba(20,115,54,.1)}
 #app .flash.flash-answer .qbody{font-family:var(--serif);line-height:1.6}
 .workon-card tr.workon-top td{background:transparent;font-weight:600}
-.workon-detail-btn{margin-top:12px}
+.workon-detail-btn{margin-top:12px;background:#74b3f5!important;border:1px solid #74b3f5!important;border-radius:999px!important;color:#0b1220!important;padding:7px 16px!important;font-weight:600;font-size:14px;min-height:36px;display:inline-flex;align-items:center;justify-content:center;line-height:1.2;opacity:1!important}.workon-detail-btn:hover{filter:brightness(1.05)}.workon-detail-btn:active{filter:brightness(.96)}
 .workon-detail{margin-top:14px}
 .workon-detail h3{margin:16px 0 6px;font-size:15px}
 .workon-detail h3:first-child{margin-top:0}
-.workon-detail table{margin-top:6px}#flashSelectModal{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}#flashSelectModal{overscroll-behavior:contain}#flashSelectModal .glasswin{overscroll-behavior:contain}#flashSelectModal #flashSelStart{grid-column:1/-1;border-left:0;border-top:1px solid rgba(31,95,191,.25)}:root[data-theme="dark"] #flashSelectModal #flashSelStart{border-top-color:rgba(255,255,255,.25)}.flash-session-row{display:flex;gap:10px;margin-top:14px}.flash-session-row .btn{flex:1}.flash-blue-pill{background:#74b3f5!important;border:1px solid #74b3f5!important;border-radius:999px!important;color:#0b1220!important;padding:11px 18px!important;font-weight:600;opacity:1!important;min-height:44px;display:inline-flex;align-items:center;justify-content:center;line-height:1.2}.flash-blue-pill:hover{filter:brightness(1.05)}.flash-blue-pill:active{filter:brightness(.96)}/* Flashcard-dominant layout: big card, compact controls. */#app .card:has(>#flashCard){padding:14px 14px 12px}#app .flash{height:clamp(360px,55vh,600px);height:clamp(360px,55dvh,600px);min-height:clamp(360px,55vh,600px);min-height:clamp(360px,55dvh,600px);max-height:none;display:flex;flex-direction:column;padding:22px 20px;margin-top:8px!important;overflow:hidden}#app .flash .qbody{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto}#app .flash>.muted.small{margin-top:10px!important;flex:0 0 auto}#app .row:has(>#cardShuffle){margin-top:0!important;gap:6px}#app .row:has(>#cardShuffle) .qmeta{font-size:12.5px}#app .flash-change-btn,#app #cardShuffle{padding:6px 12px;font-size:13px;min-height:36px;border-radius:8px}#app .flash-rate-row{gap:4px;margin-top:8px}#app .flash-rate{height:32px;min-height:32px;font-size:12px;padding:4px 2px}#app .flash-rate small{font-size:8.5px}#app .flash-rate-status{margin-top:4px;font-size:12px}#app .flash-font-row{gap:6px;margin-top:8px}#app .flash-font-btn{padding:6px 10px;font-size:13px;min-height:36px}#app .row:has(>#cardPrev){margin-top:8px!important;gap:8px}#app .flash-blue-pill{padding:7px 14px!important;min-height:36px;font-size:14px}#app .flash-session-row{gap:8px;margin-top:8px}#app .flash-exit-btn{background:#c62828!important;border-color:#c62828!important;color:#fff!important}
+.workon-detail table{margin-top:6px}#flashSelectModal{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}#flashSelectModal{overscroll-behavior:contain}#flashSelectModal .glasswin{overscroll-behavior:contain}#flashSelectModal #flashSelStart{grid-column:1/-1;border-left:0;border-top:1px solid rgba(31,95,191,.25)}:root[data-theme="dark"] #flashSelectModal #flashSelStart{border-top-color:rgba(255,255,255,.25)}.flash-session-row{display:flex;gap:10px;margin-top:14px}.flash-sel-msg{display:none;margin-top:12px;font-weight:700;font-size:13.5px;line-height:1.45}.flash-sel-msg.show{display:block}.flash-sel-msg.ok{color:#147336}:root[data-theme="dark"] .flash-sel-msg.ok{color:#66bb6a}.flash-sel-msg.err{color:#e53935}:root[data-theme="dark"] .flash-sel-msg.err{color:#ff6b6b}.flash-reset-row{display:flex;justify-content:center;margin-top:8px}.flash-reset-btn{padding:6px 14px;font-size:13px;min-height:36px;border-radius:999px;background:transparent}#flashResetModal{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);overscroll-behavior:contain}#flashResetModal .glasswin{overscroll-behavior:contain}#flashResetModal .flash-reset-confirm{background:#c62828;color:#fff}.flash-session-row .btn{flex:1}.flash-blue-pill{background:#74b3f5!important;border:1px solid #74b3f5!important;border-radius:999px!important;color:#0b1220!important;padding:11px 18px!important;font-weight:600;opacity:1!important;min-height:44px;display:inline-flex;align-items:center;justify-content:center;line-height:1.2}.flash-blue-pill:hover{filter:brightness(1.05)}.flash-blue-pill:active{filter:brightness(.96)}/* Flashcard-dominant layout: big card, compact controls. */#app .card:has(>#flashCard){padding:14px 14px 12px}#app .flash{height:clamp(360px,55vh,600px);height:clamp(360px,55dvh,600px);min-height:clamp(360px,55vh,600px);min-height:clamp(360px,55dvh,600px);max-height:none;display:flex;flex-direction:column;padding:22px 20px;margin-top:8px!important;overflow:hidden}#app .flash .qbody{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto}#app .flash>.muted.small{margin-top:10px!important;flex:0 0 auto}#app .row:has(>#cardShuffle){margin-top:0!important;gap:6px}#app .row:has(>#cardShuffle) .qmeta{font-size:12.5px}#app .flash-change-btn,#app #cardShuffle{padding:6px 12px;font-size:13px;min-height:36px;border-radius:8px}#app .flash-rate-row{gap:4px;margin-top:8px}#app .flash-rate{height:32px;min-height:32px;font-size:12px;padding:4px 2px}#app .flash-rate small{font-size:8.5px}#app .flash-rate-status{margin-top:4px;font-size:12px}#app .flash-font-row{gap:6px;margin-top:8px}#app .flash-font-btn{padding:6px 10px;font-size:13px;min-height:36px}#app .row:has(>#cardPrev){margin-top:8px!important;gap:8px}#app .flash-blue-pill{padding:7px 14px!important;min-height:36px;font-size:14px}#app .flash-session-row{gap:8px;margin-top:8px}#app .flash-exit-btn{background:#c62828!important;border-color:#c62828!important;color:#fff!important}
 .cardselect{width:100%;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 12px;font-size:15px;color:var(--ink)}
 .cbq-case{border-top:1px solid var(--line);padding:12px 0}
 .cbq-case:first-child{border-top:0}
@@ -6252,6 +6257,7 @@ body.dash-on{padding-bottom:0}
   /* ---------- Flashcard session resume + Save/Exit ---------- */
   var FLASH_SESSION_KEY = 'cmaP2QB.flashSession';
   var flashSessionJson = '';
+  var flashRestoreTries = 0;
   function saveFlashSession(){
     if(!flashStarted) return false;
     try{
@@ -6282,6 +6288,20 @@ body.dash-on{padding-bottom:0}
       cardFlip = !!s.flip;
       flashSessionJson = JSON.stringify(s);
       flashStarted = true;
+      /* Deck order indices are into the all-sections card list, so make
+         sure every section is loaded before rendering a resumed deck. */
+      if(cardOrder && typeof ensureC === 'function' &&
+         !ensureC(['A','B','C','D','E','F'])){
+        if(flashRestoreTries < 20){
+          flashRestoreTries++;
+          setTimeout(function(){
+            if(restoreFlashSession()) layoutFlashCardView();
+          }, 300);
+          return true;
+        }
+      }
+      flashRestoreTries = 0;
+      if(cardOrder && typeof rebuildC === 'function') rebuildC();
       if(typeof renderFlashcards === 'function') renderFlashcards();
       return true;
     }catch(e){ return false; }
@@ -6295,6 +6315,98 @@ body.dash-on{padding-bottom:0}
     if(build) build.click();
   }
 
+  function showFlashExitConfirm(){
+    if(document.getElementById('flashExitModal')) return;
+    var ov = document.createElement('div');
+    ov.className = 'modal';
+    ov.id = 'flashExitModal';
+    ov.setAttribute('role', 'dialog');
+    ov.setAttribute('aria-modal', 'true');
+    ov.setAttribute('aria-labelledby', 'flashExitTitle');
+    ov.innerHTML =
+      '<div class="glasswin narrow">' +
+        '<div class="glass-titlebar"><div class="traffic">' +
+          '<button class="dot red" id="flashExitClose" type="button" aria-label="Close" title="Close"></button>' +
+          '<span class="dot yellow" aria-hidden="true"></span><span class="dot green" aria-hidden="true"></span>' +
+        '</div><span class="glass-title" id="flashExitTitle">Flashcards</span></div>' +
+        '<div class="glass-body">' +
+          '<h2>Exit flashcards?</h2>' +
+          '<p>Your place is saved &mdash; you can continue from this card when you return.</p>' +
+        '</div>' +
+        '<div class="glass-actions">' +
+          '<button class="glass-btn" id="flashExitCancel" type="button">Cancel</button>' +
+          '<button class="glass-btn flash-exit-confirm" id="flashExitYes" type="button">Exit</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(ov);
+    lockFlashScroll();
+    function close(){
+      if(ov.parentNode) ov.parentNode.removeChild(ov);
+      unlockFlashScroll();
+    }
+    ov.querySelector('#flashExitCancel').onclick = close;
+    ov.querySelector('#flashExitClose').onclick = close;
+    ov.querySelector('#flashExitYes').onclick = function(){
+      close();
+      exitFlashcards();
+    };
+  }
+
+  /* Rating the last card finishes the deck: clear the saved session and
+     reopen the selection dialog so the next section/unit can be picked.
+     Cancel there returns to Build test (existing dialog behaviour). */
+  function completeFlashDeck(){
+    try{ localStorage.removeItem(FLASH_SESSION_KEY); }catch(e){}
+    flashSessionJson = '';
+    flashStarted = false;
+    if(typeof flashRatedThisView !== 'undefined') flashRatedThisView = false;
+    showFlashSelect('Unit complete \u2014 pick what\u2019s next.');
+  }
+
+  /* Reset: clear flashcard ratings + saved session only (mock test
+     progress is not touched), then show the selection dialog fresh. */
+  function showFlashResetConfirm(){
+    if(document.getElementById('flashResetModal')) return;
+    var ov = document.createElement('div');
+    ov.className = 'modal';
+    ov.id = 'flashResetModal';
+    ov.setAttribute('role', 'dialog');
+    ov.setAttribute('aria-modal', 'true');
+    ov.setAttribute('aria-labelledby', 'flashResetTitle');
+    ov.innerHTML =
+      '<div class="glasswin narrow">' +
+        '<div class="glass-titlebar"><div class="traffic">' +
+          '<button class="dot red" id="flashResetClose" type="button" aria-label="Close" title="Close"></button>' +
+          '<span class="dot yellow" aria-hidden="true"></span><span class="dot green" aria-hidden="true"></span>' +
+        '</div><span class="glass-title" id="flashResetTitle">Flashcards</span></div>' +
+        '<div class="glass-body">' +
+          '<h2>Reset flashcards?</h2>' +
+          '<p>This clears all your flashcard ratings and saved session.</p>' +
+        '</div>' +
+        '<div class="glass-actions">' +
+          '<button class="glass-btn" id="flashResetCancel" type="button">Cancel</button>' +
+          '<button class="glass-btn flash-reset-confirm" id="flashResetYes" type="button">Reset</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(ov);
+    lockFlashScroll();
+    function close(){
+      if(ov.parentNode) ov.parentNode.removeChild(ov);
+      unlockFlashScroll();
+    }
+    ov.querySelector('#flashResetCancel').onclick = close;
+    ov.querySelector('#flashResetClose').onclick = close;
+    ov.querySelector('#flashResetYes').onclick = function(){
+      close();
+      try{ localStorage.removeItem(FLASH_CONF_KEY); }catch(e){}
+      try{ localStorage.removeItem(FLASH_SESSION_KEY); }catch(e){}
+      flashSessionJson = '';
+      flashStarted = false;
+      if(typeof flashRatedThisView !== 'undefined') flashRatedThisView = false;
+      showFlashSelect('Flashcards reset \u2014 pick a section.');
+    };
+  }
+
   function closeFlashSelect(){
     var m = document.getElementById('flashSelectModal');
     if(m && m.parentNode) m.parentNode.removeChild(m);
@@ -6303,10 +6415,91 @@ body.dash-on{padding-bottom:0}
 
 
   function flashCardRating(c, conf){
-    var sideTxt = String(c.front || '').split(/\n+/).filter(Boolean).join('')
+    var base = 'Section ' + c.section + ' \u00b7 ' + c.unit + '|';
+    /* Rating save keys by rendered front text (wrapped lines joined
+       with spaces); match that first, then the old raw-line key. */
+    var rendered = '';
+    try{
+      if(typeof flashGroupsFromRaw === 'function'){
+        rendered = flashGroupsFromRaw(c.front).join('')
+          .replace(/\s+/g, ' ').trim();
+      }
+    }catch(e){}
+    if(rendered){
+      var r = parseInt(conf[flashHash(base + rendered)], 10);
+      if(r) return r;
+    }
+    var raw = String(c.front || '').split(/\n+/).filter(Boolean).join('')
       .replace(/\s+/g, ' ').trim();
-    var key = flashHash('Section ' + c.section + ' \u00b7 ' + c.unit + '|' + sideTxt);
-    return parseInt(conf[key], 10) || 0;
+    return parseInt(conf[flashHash(base + raw)], 10) || 0;
+  }
+
+  function flashSelMessage(text, kind){
+    var m = document.getElementById('flashSelMsg');
+    if(!m) return;
+    m.textContent = text || '';
+    m.className = 'flash-sel-msg' + (text ? ' show' : '') +
+      (kind ? ' ' + kind : '');
+  }
+
+  /* Cards already rated 4 (Knew it) or 5 (Mastered) are not repeated in
+     a new deck; 1-3 and unrated cards still appear. */
+  function flashDeckPool(sec, unit){
+    var conf = {};
+    try{ conf = flashConfAll(); }catch(e){}
+    var pool = [], total = 0;
+    (CARDS || []).forEach(function(c, i){
+      if(sec !== 'All' && c.section !== sec) return;
+      if(unit !== 'All' && c.unit !== unit) return;
+      total++;
+      if(flashCardRating(c, conf) < 4) pool.push(i);
+    });
+    return { pool: pool, total: total };
+  }
+
+  function startFlashDeck(sec, unit, tries){
+    try{
+      /* Load every section first so deck indices stay stable on resume. */
+      if(typeof ensureC === 'function' &&
+         !ensureC(['A','B','C','D','E','F'])){
+        if(tries > 0 && document.getElementById('flashSelectModal')){
+          setTimeout(function(){ startFlashDeck(sec, unit, tries - 1); }, 300);
+        }
+        return;
+      }
+      if(typeof rebuildC === 'function') rebuildC();
+    }catch(e){}
+    if(!(typeof CARDS !== 'undefined' && CARDS && CARDS.length)){
+      if(tries > 0 && document.getElementById('flashSelectModal')){
+        setTimeout(function(){ startFlashDeck(sec, unit, tries - 1); }, 300);
+      }
+      return;
+    }
+    var deck = flashDeckPool(sec, unit);
+    if(!deck.total){
+      if(tries > 0 && document.getElementById('flashSelectModal')){
+        setTimeout(function(){ startFlashDeck(sec, unit, tries - 1); }, 300);
+        return;
+      }
+      flashSelMessage('No flashcards in this selection \u2014 pick another section or unit.', 'err');
+      return;
+    }
+    if(!deck.pool.length){
+      flashSelMessage('All flashcards here are already known \u2014 pick another section or unit.', 'err');
+      return;
+    }
+    flashStarted = true;
+    closeFlashSelect();
+    try{
+      cardSec = sec;
+      cardUnit = unit;
+      cardOrder = deck.pool;
+      cardIdx = 0;
+      cardFlip = false;
+      if(typeof renderFlashcards === 'function') renderFlashcards();
+    }catch(e){}
+    layoutFlashCardView();
+    window.scrollTo(0, 0);
   }
 
   function startRandomFlashcards(tries){
@@ -6334,9 +6527,12 @@ body.dash-on{padding-bottom:0}
     var pool = [];
     all.forEach(function(c, i){
       var rating = flashCardRating(c, conf);
-      if(!rating || rating <= 2) pool.push(i);
+      if(rating < 4) pool.push(i);
     });
-    if(!pool.length) pool = all.map(function(_, i){ return i; });
+    if(!pool.length){
+      flashSelMessage('All flashcards here are already known \u2014 pick another section or unit.', 'err');
+      return;
+    }
     for(var i = pool.length - 1; i > 0; i--){
       var j = Math.floor(Math.random() * (i + 1));
       var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
@@ -6355,8 +6551,11 @@ body.dash-on{padding-bottom:0}
     window.scrollTo(0, 0);
   }
 
-  function showFlashSelect(){
-    if(document.getElementById('flashSelectModal')) return;
+  function showFlashSelect(note){
+    if(document.getElementById('flashSelectModal')){
+      if(note) flashSelMessage(note, 'ok');
+      return;
+    }
     flashSelSec = null;
     var ov = document.createElement('div');
     ov.className = 'modal';
@@ -6380,6 +6579,7 @@ body.dash-on{padding-bottom:0}
           '</div>' +
           '<label class="field" for="flashUnitSel" style="margin-top:14px">Unit (optional)</label>' +
           '<select class="cardselect" id="flashUnitSel" disabled><option value="All">All units</option></select>' +
+          '<div class="flash-sel-msg" id="flashSelMsg" role="status"></div>' +
         '</div>' +
         '<div class="glass-actions">' +
           '<button class="glass-btn" id="flashSelCancel" type="button">Cancel</button>' +
@@ -6389,9 +6589,11 @@ body.dash-on{padding-bottom:0}
       '</div>';
     document.body.appendChild(ov);
     lockFlashScroll();
+    if(note) flashSelMessage(note, 'ok');
 
     var startBtn = ov.querySelector('#flashSelStart');
     var unitSel = ov.querySelector('#flashUnitSel');
+    unitSel.onchange = function(){ flashSelMessage(''); };
 
     function fillUnits(tries){
       var src = document.getElementById('cardUnitSel');
@@ -6407,6 +6609,7 @@ body.dash-on{padding-bottom:0}
     $all('[data-fsec]', ov).forEach(function(b){
       b.onclick = function(){
         flashSelSec = b.getAttribute('data-fsec');
+        flashSelMessage('');
         $all('[data-fsec]', ov).forEach(function(x){
           x.classList.toggle('primary', x === b);
         });
@@ -6429,20 +6632,14 @@ body.dash-on{padding-bottom:0}
     ov.querySelector('#flashSelCancel').onclick = cancel;
     ov.querySelector('#flashSelClose').onclick = cancel;
     ov.querySelector('#flashSelRandom').onclick = function(){
+      flashSelMessage('');
       startRandomFlashcards(20);
     };
 
     startBtn.onclick = function(){
       if(!flashSelSec) return;
-      var unit = unitSel.value || 'All';
-      flashStarted = true;
-      closeFlashSelect();
-      if(unit !== 'All'){
-        var src = document.getElementById('cardUnitSel');
-        if(src){ src.value = unit; src.dispatchEvent(new Event('change')); }
-      }
-      layoutFlashCardView();
-      window.scrollTo(0, 0);
+      flashSelMessage('');
+      startFlashDeck(flashSelSec, unitSel.value || 'All', 20);
     };
   }
 
@@ -6487,10 +6684,21 @@ body.dash-on{padding-bottom:0}
       exitBtn.className = 'btn flash-exit-btn flash-blue-pill';
       exitBtn.type = 'button';
       exitBtn.textContent = 'Exit';
-      exitBtn.onclick = exitFlashcards;
+      exitBtn.onclick = showFlashExitConfirm;
       srow.appendChild(saveBtn);
       srow.appendChild(exitBtn);
       parent.appendChild(srow);
+    }
+    if(!parent.querySelector('.flash-reset-row')){
+      var rrow = document.createElement('div');
+      rrow.className = 'flash-reset-row';
+      var resetBtn = document.createElement('button');
+      resetBtn.className = 'btn danger flash-reset-btn';
+      resetBtn.type = 'button';
+      resetBtn.textContent = 'Reset';
+      resetBtn.onclick = showFlashResetConfirm;
+      rrow.appendChild(resetBtn);
+      parent.appendChild(rrow);
     }
     saveFlashSession();
     var fontRow = parent.querySelector('.flash-font-row');
@@ -6498,7 +6706,8 @@ body.dash-on{padding-bottom:0}
     var navRow = prev ? prev.parentNode : null;
     var order = [metaRow, fc, parent.querySelector('.flash-rate-row'),
                  parent.querySelector('.flash-rate-status'), fontRow, navRow,
-                 parent.querySelector('.flash-session-row')].filter(Boolean);
+                 parent.querySelector('.flash-session-row'),
+                 parent.querySelector('.flash-reset-row')].filter(Boolean);
     var kids = Array.prototype.slice.call(parent.children);
     var pos = order.map(function(n){ return kids.indexOf(n); });
     var sortedPos = pos.slice().sort(function(a, b){ return a - b; });
@@ -6753,6 +6962,50 @@ body.dash-on{padding-bottom:0}
     [5, 'Mastered', '#0e7c6b']
   ];
   var flashCurKey = null, flashCurMeta = null;
+  /* A level must be clicked again on every card view: nothing is
+     pre-selected, and Next is blocked until the user rates this view. */
+  var flashRatedThisView = false;
+  function flashShowLevelWarning(){
+    var st = document.querySelector('.flash-rate-status');
+    if(st){
+      st.textContent = 'Select at least one known level';
+      st.classList.add('flash-rate-warning');
+      st.style.display = 'block';
+    }
+  }
+  function flashClearLevelWarning(){
+    var st = document.querySelector('.flash-rate-status');
+    if(st){
+      st.textContent = '';
+      st.classList.remove('flash-rate-warning');
+      st.style.display = 'none';
+    }
+  }
+  /* Capture phase so the core Next handler never runs while blocked.
+     Rating sets flashRatedThisView before its auto-advance click, so
+     that click (and any later Next on the same view) passes through.
+     Previous is not blocked. */
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    var nx = (t && t.closest) ? t.closest('#cardNext') : null;
+    if(!nx) return;
+    if(flashRatedThisView){
+      try{
+        var deckLen = cardList().length;
+        if(deckLen && cardIdx >= deckLen - 1){
+          e.preventDefault();
+          e.stopPropagation();
+          e.stopImmediatePropagation();
+          completeFlashDeck();
+        }
+      }catch(err){}
+      return;
+    }
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+    flashShowLevelWarning();
+  }, true);
 
   function flashConfAll(){
     try{ return JSON.parse(localStorage.getItem(FLASH_CONF_KEY) || '{}') || {}; }
@@ -6798,7 +7051,21 @@ body.dash-on{padding-bottom:0}
        rating sticks through shuffle and unit filters). The question text
        is captured on the front; the back reuses it. */
     var metaKey = metaTxt.replace(/^Card \d+ of \d+ \u00b7 /, '');
-    if(!flipped){
+    var canonKey = null;
+    try{
+      var listNow = cardList();
+      var cardNow = CARDS[listNow[Math.min(cardIdx, listNow.length - 1)]];
+      if(cardNow && typeof flashGroupsFromRaw === 'function'){
+        var renderedNow = flashGroupsFromRaw(cardNow.front).join('')
+          .replace(/\s+/g, ' ').trim();
+        metaKey = 'Section ' + cardNow.section + ' \u00b7 ' + cardNow.unit;
+        canonKey = flashHash(metaKey + '|' + renderedNow);
+      }
+    }catch(e){}
+    if(canonKey){
+      flashCurMeta = metaTxt;
+      flashCurKey = canonKey;
+    } else if(!flipped){
       flashCurMeta = metaTxt;
       flashCurKey = flashHash(metaKey + '|' + sideTxt);
     } else if(flashCurMeta !== metaTxt || !flashCurKey){
@@ -6806,7 +7073,7 @@ body.dash-on{padding-bottom:0}
       flashCurKey = flashHash(metaKey + '|back|' + sideTxt);
     }
     var key = flashCurKey;
-    var saved = parseInt(flashConfAll()[key], 10) || 0;
+    flashRatedThisView = false;
 
     var row = document.createElement('div');
     row.className = 'flash-rate-row';
@@ -6814,7 +7081,7 @@ body.dash-on{padding-bottom:0}
     row.setAttribute('aria-label', 'Rate your confidence from 1 to 5');
     FLASH_LEVELS.forEach(function(cfg){
       var b = document.createElement('button');
-      b.className = 'flash-rate' + (saved === cfg[0] ? ' sel' : '');
+      b.className = 'flash-rate';
       b.type = 'button';
       /* Soften each level colour by mixing it 40% toward the light
          card background, keeping the five levels distinguishable. */
@@ -6838,12 +7105,16 @@ body.dash-on{padding-bottom:0}
           x.classList.toggle('sel', x === b);
           x.disabled = true;
         });
-        var st = row.nextSibling;
-        if(st && st.classList && st.classList.contains('flash-rate-status')){
-          st.textContent = 'Your last rating: ' + cfg[0] + ' / 5';
-        }
+        flashRatedThisView = true;
+        flashClearLevelWarning();
         setTimeout(function(){
           if(!row.isConnected) return;
+          var deckLen = 0;
+          try{ deckLen = cardList().length; }catch(err){}
+          if(deckLen && cardIdx >= deckLen - 1){
+            completeFlashDeck();
+            return;
+          }
           var next = document.getElementById('cardNext');
           if(next) next.click();
         }, 450);
@@ -6852,7 +7123,8 @@ body.dash-on{padding-bottom:0}
     });
     var status = document.createElement('div');
     status.className = 'flash-rate-status';
-    status.textContent = saved ? ('Your last rating: ' + saved + ' / 5') : 'Not rated yet';
+    status.setAttribute('role', 'alert');
+    status.style.display = 'none';
     fc.parentNode.insertBefore(status, fc.nextSibling);
     fc.parentNode.insertBefore(row, status);
   }
