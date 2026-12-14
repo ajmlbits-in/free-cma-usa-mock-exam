@@ -885,7 +885,7 @@ function renderProgress(){
 
 /* ---------- About ---------- */
 function renderAbout(){
-  app.innerHTML = '<div class="stack"><div class="card support-card big" style="text-align:center"><div class="drive-link"><a target="_blank" rel="noopener" href="https://buymeatea.in/thatloyalguy"><span class="heart-anim"></span> Click to support this guy&rsquo;s work &mdash; buymeatea.in/thatloyalguy</a></div>' + '</div>' + '<p class="muted small" style="text-align:center">Made with Muse by Meta. If this helped you, say thanks by supporting the work.</p>' + '<div class="card"><h2>Effort behind this project</h2>' + '<p>Built over 336 hours.</p>' + '<p>1,791 questions across all 6 sections &mdash; each one written in exam style with a full explanation and the reason each wrong option is wrong, and mapped to 106 study units.</p>' + '<p>Plus 530 flashcards (5 per unit), a 100-question mock exam, section notes A&ndash;F, and 21 case-based question cases.</p></div>' + '<div class="card"><h2>Reference used</h2>' + '<p>Hock 2025 (main source), Gleim 2025 and Wiley 2025.</p></div>' + '<div class="card"><h1>About this bank</h1>'
+  app.innerHTML = '<div class="stack"><div class="card support-card big" style="text-align:center"><div class="drive-link"><a target="_blank" rel="noopener" href="https://buymeatea.in/thatloyalguy"><span class="heart-anim"></span> Click to support this guy&rsquo;s work &mdash; buymeatea.in/thatloyalguy</a></div>' + '</div>' + '<p class="muted small" style="text-align:center">Made with Muse by Meta. If this helped you, say thanks by supporting the work.</p>' + '<div class="card"><h2>Effort behind this project</h2>' + '<p>Built over 336 hours.</p>' + '<p>2,017 questions across all 6 sections &mdash; each one written in exam style with a full explanation and the reason each wrong option is wrong, and mapped to 106 study units.</p>' + '<p>Plus 530 flashcards (5 per unit), a 100-question mock exam, section notes A&ndash;F, and 21 case-based question cases.</p></div>' + '<div class="card"><h2>Reference used</h2>' + '<p>Hock 2025 (main source), Gleim 2025 and Wiley 2025.</p></div>' + '<div class="card"><h1>About this bank</h1>'
     + '<p>A complete, <b>completely free</b> practice bank for CMA USA Part 1 &mdash; made for friends, not for sale. No login, no payment, no locked questions. Everything in it is open.</p>'
     + '<table class="data"><tr><th>Section</th><th>Questions</th></tr>'
     + SECTIONS.map(s=>'<tr><td>'+s.id+' &middot; '+esc(s.title)+'</td><td>'+QMETA.qCounts[s.id]+'</td></tr>').join('')
@@ -13018,8 +13018,8 @@ body.dash-in-test #app .qmeta{font-size:13px}
     a.href = 'https://t.me/therealajmal?text=hi%20%F0%9F%91%8B%F0%9F%8F%BB';
     a.target = '_blank';
     a.rel = 'noopener';
-    a.setAttribute('aria-label', 'Share study materials');
-    a.innerHTML = TG_ICON + '<span>Share study materials</span>';
+    a.setAttribute('aria-label', 'Share your study materials');
+    a.innerHTML = TG_ICON + '<span>Share your study materials</span>';
     return a;
   }
   function addFooter(){
