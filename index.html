@@ -346,7 +346,7 @@
         <div class="pick-title">CMA USA Part 1</div>
       </div>
       <div>
-        <div class="pick-num-row"><div class="pick-num">2,017</div><span class="update-tag"><span class="dot"></span>Updating</span></div>
+        <div class="pick-num-row"><div class="pick-num">2,017</div><span class="update-tag"><span class="dot"></span>Updating</span><span id="sharePill" role="link" tabindex="0" style="background:#147336;color:#fff;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700;cursor:pointer">Share your study materials</span></div>
         <div class="pick-lbl">Part 1 practice questions</div>
       </div>
       <div class="pick-chips">
@@ -363,7 +363,6 @@
     <a class="pick-icon" href="https://drive.google.com/drive/folders/11wz4OKAsob_fEUiTeqMgRi9opK-JdqhR" target="_blank" rel="noopener" aria-label="Open Part 1 study material on Google Drive">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="9" x2="11" y2="9"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
     </a>
-    <a class="btn" href="https://t.me/therealajmal?text=hi%20%F0%9F%91%8B%F0%9F%8F%BB" target="_blank" rel="noopener" style="background:#147336;margin-top:12px;display:block;text-align:center">Share your study materials</a>
     </div>
     <div class="pick-wrap">
     <a class="pick-card" href="part2/">
@@ -508,6 +507,7 @@
         var day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
         badge.src='https://visitor-badge.laobi.icu/badge?page_id=ajmlbits-in.github.io.free-cma-usa-mock-exam-'+day+'&left_color=transparent&right_color=transparent';
       }
+      var sp=document.getElementById('sharePill'); if(sp){ sp.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();window.open('https://t.me/therealajmal?text=hi%20%F0%9F%91%8B%F0%9F%8F%BB','_blank');}); }
       if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){run();dailyBadge();});
       else {run();dailyBadge();}
     })();
