@@ -447,6 +447,9 @@
         // Slow one-by-one roll-up: quick rise, then the last 90 numbers
         // tick up one by one (step of 1) slow enough to watch each number.
         var tail=146, tailMs=30, tailTotal=tail*tailMs, headDur=dur-tailTotal, base=target-tail;
+        // Irregular tail steps: +2, +1, +3, +4 ... random small jumps.
+        var steps=[], acc=0;
+        while(acc<tail){ var s=1+Math.floor(Math.random()*4); if(acc+s>tail) s=tail-acc; acc+=s; steps.push(acc); }
         function tick(ts){
           if(!start) start=ts;
           var el2=ts-start;
@@ -456,8 +459,8 @@
             el.textContent=fmt(Math.round(base*eased));
             requestAnimationFrame(tick);
           } else if(el2<dur){
-            var idx=Math.min(tail-1,Math.floor((el2-headDur)/tailMs));
-            el.textContent=fmt(base+1+idx);
+            var idx=Math.min(steps.length-1,Math.floor((el2-headDur)/(tailTotal/steps.length)));
+            el.textContent=fmt(base+steps[idx]);
             requestAnimationFrame(tick);
           } else {
             el.textContent=fmt(target);
@@ -465,7 +468,7 @@
         }
         requestAnimationFrame(tick);
       }
-      function run(){var els=document.querySelectorAll('.pick-num'); if(els[0]) jackpot(els[0]);}
+      function run(){document.querySelectorAll('.pick-num').forEach(jackpot);}
       // Daily visitors reset: the badge counter lives on the badge provider's
       // server with no reset button, so each day we ask for a fresh badge
       // keyed to today's date — a new counter every day, starting from zero.
