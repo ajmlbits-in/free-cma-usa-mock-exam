@@ -346,7 +346,7 @@
         <div class="pick-title">CMA USA Part 1</div>
       </div>
       <div>
-        <div class="pick-num-row"><div class="pick-num">1,871</div><span class="update-tag"><span class="dot"></span>Updating</span></div>
+        <div class="pick-num-row"><div class="pick-num">2,017</div><span class="update-tag"><span class="dot"></span>Updating</span></div>
         <div class="pick-lbl">Part 1 practice questions</div>
       </div>
       <div class="pick-chips">
@@ -385,6 +385,11 @@
   </div>
 
   <section>
+    <h2>Important</h2>
+    <p class="sub">Checked against the current CMA syllabus, the questions and study materials here are prepared with reference to Hock, Gleim, Wiley, Becker, Surgent, UWorld, and official ICMA material — <span style="color:#8b0000">reference only, not copied</span>. If you find any out-of-syllabus question, <span style="color:#8b0000">report it immediately</span> using the Report a bug button in the app.</p>
+  </section>
+
+  <section>
     <h2>Browse the free material</h2>
     <p class="sub">The full folders on Drive &mdash; questions, notes, mocks, textbooks and more, for both parts.</p>
     <div class="folders">
@@ -409,8 +414,8 @@
 
   <section class="contact">
     <h2>Contact</h2>
-    <p><a href="https://instagram.com/ajmalasees_">@ajmalasees_</a><br>
-    <a href="mailto:contact.ajmal@yahoo.com?subject=Feedback%20%E2%80%94%20CMA%20Mock%20Exams&amp;body=Hi%20Ajmal%2C%0A%0AI%20wanted%20to%20share%20this%20about%20the%20mock%20exams%3A">contact.ajmal@yahoo.com</a></p>
+    <p><a href="https://instagram.com/ajmalasees_"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.5" fill="currentColor"/></svg>@ajmalasees_</a><br>
+    <a href="mailto:contact.ajmal@yahoo.com?subject=Feedback%20%E2%80%94%20CMA%20Mock%20Exams&amp;body=Hi%20Ajmal%2C%0A%0AI%20wanted%20to%20share%20this%20about%20the%20mock%20exams%3A"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>contact.ajmal@yahoo.com</a></p>
   </section>
 
   <p class="sources">Some of this study material is our own work, and the rest has been carefully gathered from different sources and organized section by section, so you can find what you need with ease. Putting it all together like this took many hours of hard work — it was not easy.</p>
@@ -430,9 +435,10 @@
         var target=parseInt(el.textContent.replace(/[^0-9]/g,''),10);
         if(!target) return;
         if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=fmt(target);return;}
-        var dur=5000, start=null;
-        // Fast start, then slow, then slowest: the last 10 numbers tick one by one.
-        var tail=10, tailMs=180, tailTotal=tail*tailMs, headDur=dur-tailTotal, base=target-tail;
+        var dur=3000, start=null;
+        // Slow one-by-one roll-up: quick rise, then the last 90 numbers
+        // tick up one by one (step of 1) slow enough to watch each number.
+        var tail=90, tailMs=23, tailTotal=tail*tailMs, headDur=dur-tailTotal, base=target-tail;
         function tick(ts){
           if(!start) start=ts;
           var el2=ts-start;
