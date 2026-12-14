@@ -435,11 +435,10 @@
       function jackpot(el){
         var target=parseInt(el.textContent.replace(/[^0-9]/g,''),10);
         if(!target) return;
-        if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=fmt(target);return;}
-        var dur=3000, start=null;
+        var dur=6000, start=null; el.textContent='0';
         // Slow one-by-one roll-up: quick rise, then the last 90 numbers
         // tick up one by one (step of 1) slow enough to watch each number.
-        var tail=90, tailMs=23, tailTotal=tail*tailMs, headDur=dur-tailTotal, base=target-tail;
+        var tail=146, tailMs=30, tailTotal=tail*tailMs, headDur=dur-tailTotal, base=target-tail;
         function tick(ts){
           if(!start) start=ts;
           var el2=ts-start;
