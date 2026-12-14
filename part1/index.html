@@ -3903,7 +3903,7 @@ var st=document.createElement(String.fromCharCode(115,116,121,108,101));st.textC
       if(!raw) return 0;
       var st = JSON.parse(raw);
       var n = (st && st.qstat) ? Object.keys(st.qstat).length : 0;
-      var total = (window.__QM && window.__QM.qTotal) ? window.__QM.qTotal : 1791;
+      var total = (window.__QM && window.__QM.qTotal) ? window.__QM.qTotal : 1871;
       return total ? (n / total * 100) : 0;
     }catch(e){ return 0; }
   }
@@ -4095,7 +4095,7 @@ input[type=number]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--a
       card.classList.add('intro-compact');
       var p = card.querySelector('p');
       if(p){
-        var total = (window.__QM && window.__QM.qTotal) ? window.__QM.qTotal : 1791;
+        var total = (window.__QM && window.__QM.qTotal) ? window.__QM.qTotal : 1871;
         p.innerHTML = 'Financial Planning, Performance, and Analytics. <b style="color:var(--ink)">' + total + ' practice questions</b> in exam style, grounded in Hock &mdash; every question with a full explanation.';
       }
       return;
@@ -5562,7 +5562,7 @@ body.dash-in-test #app .qmeta{font-size:13px}
       var qmEl = document.getElementById('qm');
       if(qmEl){ var qm = JSON.parse(qmEl.textContent); if(qm && qm.qTotal) return qm.qTotal; }
     }catch(e){}
-    return 1791;
+    return 1871;
   }
   function ensureMockTests(){
     var inTest = !!appEl.querySelector('.testbar');
