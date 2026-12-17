@@ -5,6 +5,12 @@
 <meta charset="utf-8">
 <meta name="licensee" content="Mohd Ajmal (@ajmalasees_)">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script id="wdEarly">
+/* Watchdog early-error buffer (preview 2026-12-17): catches errors before the main patch loads. */
+window.__earlyErrors = window.__earlyErrors || [];
+window.addEventListener('error', function(e){ try{ window.__earlyErrors.push({m:(e&&e.message)||'error', s:(e&&e.error&&e.error.stack)||'', t:Date.now()}); }catch(_){} }, true);
+window.addEventListener('unhandledrejection', function(e){ try{ window.__earlyErrors.push({m:'unhandledrejection: '+((e&&e.reason&&e.reason.message)||(e&&e.reason)||''), s:(e&&e.reason&&e.reason.stack)||'', t:Date.now()}); }catch(_){} });
+</script>
 <title>FREE MOCK EXAM FOR PART 2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -9978,5 +9984,154 @@ html.cap-celeb-flashing body,html.cap-celeb-flashing .card,html.cap-celeb-flashi
 })();
 </script>
 <script data-goatcounter="https://ajmlbits.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-</body>
+<script id="sentryWatchdog">
+(function(){
+  "use strict";
+  /* Sentry + mock watchdog (preview 2026-12-17) — patch layer, sealed core untouched.
+     Sentry stays dormant until SENTRY_DSN is filled from the free Sentry project.
+     Watchdog + GoatCounter event + report banner work with no account. */
+  if (window.__WD) return; window.__WD = 1;
+  var VERSION = '2026.12.17';
+  var SENTRY_DSN = 'https://c309d1b73b9c6bafa2b6ce65d5889046@o4512615120699392.ingest.us.sentry.io/4512615122534400'; /* <-- paste free Sentry DSN here after signup */
+  window.__APP_VERSION = VERSION;
+  var lastReport = null;
+  function ctx(){
+    try{
+      var body = (document.body && document.body.innerText) || '';
+      var qm = body.match(/Question\s*(\d+)\s*(of|\/)\s*(\d+)/i);
+      var sec = (body.match(/Section\s*[A-F][^\n]{0,80}/) || [''])[0];
+      return {
+        version: VERSION, part: '2',
+        question: qm ? ('Q' + qm[1] + ' of ' + qm[3]) : 'not-in-test',
+        section: sec || 'unknown',
+        viewport: window.innerWidth + 'x' + window.innerHeight,
+        dpr: window.devicePixelRatio || 1,
+        ua: (navigator.userAgent || '').slice(0, 160),
+        url: location.pathname, time: new Date().toISOString()
+      };
+    }catch(e){ return {version: VERSION, part:'2'}; }
+  }
+  function gcEvent(type){
+    try{
+      if (window.goatcounter && typeof window.goatcounter.count === 'function'){
+        window.goatcounter.count({path: 'error/' + type, title: 'App error: ' + type, event: true});
+      }
+    }catch(e){}
+  }
+  function sentryCapture(type, err, extra){
+    try{
+      if (window.Sentry && typeof window.Sentry.captureException === 'function'){
+        var c = ctx();
+        if (err) window.Sentry.captureException(err, {tags:{part:c.part, section:c.section, question:c.question}, extra:Object.assign({}, c, extra||{})});
+        else window.Sentry.captureMessage(type, {level:'warning', tags:{part:c.part, section:c.section, question:c.question}, extra:Object.assign({}, c, extra||{})});
+      }
+    }catch(e){}
+  }
+  function banner(type, detail){
+    try{
+      var old = document.getElementById('wdBanner'); if (old) old.remove();
+      var c = ctx();
+      lastReport = {type:type, detail:String(detail||'').slice(0,500), context:c};
+      try{ sessionStorage.setItem('wdLastReport', JSON.stringify(lastReport)); }catch(e){}
+      var d = document.createElement('div'); d.id = 'wdBanner';
+      d.setAttribute('style','position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;background:#1f2937;color:#fff;border:1px solid #f59e0b;border-radius:12px;padding:12px 14px;font:14px/1.45 system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.45);max-width:560px;margin:0 auto;');
+      d.innerHTML = '<b>Something did not load properly.</b><br><span style="opacity:.85">Error noted automatically (' + type + ', ' + c.question + '). You can reload a fresh copy, or copy the report and send it to the developer.</span><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button id="wdReload" style="background:#f59e0b;color:#111;border:0;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer">Reload fresh</button><button id="wdCopy" style="background:#374151;color:#fff;border:0;border-radius:8px;padding:8px 12px;cursor:pointer">Copy report</button><button id="wdClose" style="background:transparent;color:#d1d5db;border:1px solid #4b5563;border-radius:8px;padding:8px 12px;cursor:pointer">Close</button></div>';
+      document.body.appendChild(d);
+      document.getElementById('wdClose').onclick = function(){ d.remove(); };
+      document.getElementById('wdReload').onclick = function(){ location.href = location.pathname + '?fresh=' + Date.now(); };
+      document.getElementById('wdCopy').onclick = function(){
+        var txt = 'CMA Part 2 bug report\n' + JSON.stringify(lastReport, null, 1);
+        if (navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt); this.textContent = 'Copied'; }
+        else { var ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy'); this.textContent='Copied';}catch(e){} ta.remove(); }
+      };
+    }catch(e){}
+  }
+  function report(type, err, extra){
+    gcEvent(type); sentryCapture(type, err, extra);
+    banner(type, err ? ((err.message||err) + '') : type);
+  }
+  /* Global error capture (includes early-buffered errors) */
+  window.addEventListener('error', function(e){ report('js-error', e.error || new Error(e.message||'error')); });
+  window.addEventListener('unhandledrejection', function(e){ report('unhandled-rejection', (e.reason instanceof Error) ? e.reason : new Error(String(e.reason||'rejection'))); });
+  try{
+    (window.__earlyErrors||[]).slice(0,3).forEach(function(x){ gcEvent('early-js-error'); sentryCapture('early-js-error', new Error(x.m||'early error'), {stack:String(x.s||'').slice(0,800)}); });
+  }catch(e){}
+  /* Freeze-gap detector: heartbeat should tick every 1s; a long gap means the tab froze. */
+  var lastBeat = Date.now();
+  setInterval(function(){
+    var now = Date.now(), gap = now - lastBeat; lastBeat = now;
+    if (gap > 4000){ gcEvent('freeze-gap'); sentryCapture('freeze-gap', null, {gapMs: gap}); banner('freeze-gap', 'Tab froze for about ' + Math.round(gap/1000) + 's'); }
+  }, 1000);
+  /* Mock-start watchdog: after a Start tap, Q1 with 4 options must appear within 8s. */
+  var wdTimer = null;
+  function q1Ready(){
+    var body = (document.body && document.body.innerText) || '';
+    if (!/Question\s*1\s*(of|\/)/i.test(body)) return false;
+    var opts = 0, btns = document.querySelectorAll('button,label');
+    for (var i=0;i<btns.length;i++){ var t=(btns[i].innerText||'').trim(); if (/^[A-D][.)\s]/.test(t)) opts++; }
+    return opts >= 4;
+  }
+  function dialogOpen(){
+    var m = document.querySelector('#qcountModal');
+    if (!m) return false;
+    var r = m.getBoundingClientRect(); var cs = getComputedStyle(m);
+    return r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden';
+  }
+  function armWatchdog(source){
+    if (wdTimer) clearInterval(wdTimer);
+    var limit = /quick/i.test(source||'') ? 15000 : 8000;
+    var t0 = Date.now();
+    wdTimer = setInterval(function(){
+      if (dialogOpen()){ t0 = Date.now(); return; }
+      if (q1Ready()){ clearInterval(wdTimer); wdTimer = null; gcEvent('mock-start-ok'); return; }
+      if (Date.now() - t0 > limit){ clearInterval(wdTimer); wdTimer = null; report('mock-start-no-q1', null, {source: source||'start'}); }
+    }, 500);
+  }
+  document.addEventListener('click', function(e){
+    try{
+      var btn = e.target && e.target.closest ? e.target.closest('button') : null;
+      if (!btn) return;
+      var label = (btn.innerText||'').trim();
+      var inModal = !!(btn.closest && btn.closest('#qcountModal'));
+      if (inModal && /start test/i.test(label)){ armWatchdog('dialog-start'); return; }
+      if (/start mock exam/i.test(label) || /start test\s*\u2192/i.test(label) || label.indexOf('\u2192') !== -1 && /start test/i.test(label)){ armWatchdog('mock-card'); return; }
+      if (/quick 10/i.test(label) || /quick 10/i.test(btn.getAttribute('aria-label')||'')){ armWatchdog('quick10'); return; }
+      if (/^resume/i.test(label)){ armWatchdog('resume'); return; }
+      if (/^exit$/i.test(label) && wdTimer){ clearInterval(wdTimer); wdTimer = null; return; }
+      if (/^start test$/i.test(label)){
+        /* Two-step flow: with no units ticked this tap only scrolls - do not arm.
+           With units ticked a launch is expected (Part 1 opens the count dialog,
+           which pauses the watchdog; Part 2 starts directly) - arm. */
+        var m = (document.body.innerText||'').match(/of\s+(\d+)\s+selected/i);
+        var sel = m ? parseInt(m[1],10) : document.querySelectorAll('input[type=checkbox]:checked').length;
+        if (sel > 0) armWatchdog('start-with-units');
+        return;
+      }
+    }catch(err){}
+  }, true);
+  /* Sentry (errors-only CDN bundle) — loads only when a DSN is configured. */
+  if (SENTRY_DSN){
+    var s = document.createElement('script');
+    s.src = 'https://browser.sentry-cdn.com/10.42.0/bundle.min.js'; s.crossOrigin = 'anonymous';
+    s.onload = function(){
+      try{
+        window.Sentry.init({dsn: SENTRY_DSN, release: VERSION, sendDefaultPii: false, tracesSampleRate: 0,
+          ignoreErrors: [/ResizeObserver loop/i],
+          beforeSend: function(ev){ try{ var c=ctx(); ev.tags = Object.assign({}, ev.tags, {part:c.part, section:c.section, question:c.question, viewport:c.viewport}); }catch(e){} return ev; }});
+        (window.__earlyErrors||[]).slice(0,3).forEach(function(x){ window.Sentry.captureException(new Error(x.m||'early error')); });
+      }catch(e){}
+    };
+    document.head.appendChild(s);
+  }
+  /* Preview test hooks + version pill */
+  window.__wdTestTimeout = function(){ armWatchdog('test-hook'); };
+  window.__wdReport = function(){ return lastReport; };
+  try{
+    var pill = document.createElement('div');
+    pill.textContent = 'v' + VERSION;
+    pill.setAttribute('style','position:fixed;left:8px;bottom:8px;z-index:99998;background:rgba(17,24,39,.85);color:#9ca3af;border:1px solid #374151;border-radius:999px;padding:2px 8px;font:11px system-ui,sans-serif;');
+    document.body.appendChild(pill);
+  }catch(e){}
+})();
+</script></body>
 </html>
