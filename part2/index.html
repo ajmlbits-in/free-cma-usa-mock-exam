@@ -10080,7 +10080,7 @@ html.cap-celeb-flashing body,html.cap-celeb-flashing .card,html.cap-celeb-flashi
      Sentry stays dormant until SENTRY_DSN is filled from the free Sentry project.
      Watchdog + GoatCounter event + report banner work with no account. */
   if (window.__WD) return; window.__WD = 1;
-  var VERSION = '2026.12.17i';
+  var VERSION = '2026.12.17j';
   var SENTRY_DSN = 'https://c309d1b73b9c6bafa2b6ce65d5889046@o4512615120699392.ingest.us.sentry.io/4512615122534400'; /* <-- paste free Sentry DSN here after signup */
   window.__APP_VERSION = VERSION;
   var lastReport = null;
@@ -10811,17 +10811,13 @@ html.cap-celeb-flashing body,html.cap-celeb-flashing .card,html.cap-celeb-flashi
 
 <script id="tamperAndContactPatch">
 (function(){
-/* Tamper-screen cleanup + recovery buttons + Telegram contact (2026-12-17).
+/* Tamper-screen cleanup + recovery buttons (2026-12-17).
    Patch layer only: works on the rendered DOM, never touches sealed text.
    1) If the integrity (tamper) screen is showing, make it a clean full
       screen: hide the share card, report-a-bug bar and contact footer
       that later patches add under it, hide the contact lines inside the
       integrity message itself, and show only the message plus two
-      recovery buttons (Hard refresh / Clear browser data).
-   2) Replace the Instagram contact (@ajmalasees_) with a Telegram icon
-      linking to https://t.me/therealajmal wherever it is rendered. */
-var TG_URL='https://t.me/therealajmal';
-var TG_SVG='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="flex:none" aria-hidden="true"><path d="M21.9 4.4 19 19.1c-.2 1-.8 1.2-1.6.8l-4.5-3.3-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.6L18.5 7c.4-.3-.1-.5-.6-.2L7.6 13.3 3.1 11.9c-1-.3-1-1 .2-1.4l17.5-6.7c.8-.3 1.5.2 1.1.6z"/></svg>';
+      recovery buttons (Hard refresh / Clear browser data). */
 var APP_PREFIX='cmaP2QB';
 function freshUrl(){ var u=new URL(location.href); u.searchParams.set('fresh',String(Date.now())); return u.toString(); }
 function hardRefresh(){
@@ -10881,55 +10877,10 @@ function enforceTamper(){
   }
   return true;
 }
-function swapTelegram(){
-  var anchors=document.querySelectorAll('a[href*="instagram.com/ajmalasees_"]');
-  for(var i=0;i<anchors.length;i++){
-    var a=anchors[i];
-    a.setAttribute('href',TG_URL);
-    a.setAttribute('target','_blank'); a.setAttribute('rel','noopener noreferrer');
-    a.innerHTML=TG_SVG+'<span>Telegram</span>';
-    if(!a.style.display) a.style.display='inline-flex';
-    a.style.alignItems='center'; a.style.gap='8px';
-  }
-  /* Contact sentence wording */
-  var walker2=document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode:function(node){
-    var p=node.parentElement;
-    if(!p || p.tagName==='SCRIPT' || p.tagName==='STYLE') return NodeFilter.FILTER_REJECT;
-    return node.nodeValue.indexOf('on Instagram or by email')!==-1 ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
-  }});
-  var nodes2=[]; while(walker2.nextNode()) nodes2.push(walker2.currentNode);
-  nodes2.forEach(function(node){ node.nodeValue=node.nodeValue.replace('on Instagram or by email','on Telegram or by email'); });
-  /* Text-only mentions (contact cards, footer credit) */
-  var walker=document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode:function(node){
-    var p=node.parentElement;
-    if(!p || p.tagName==='SCRIPT' || p.tagName==='STYLE') return NodeFilter.FILTER_REJECT;
-    return node.nodeValue.indexOf('@ajmalasees_')!==-1 ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
-  }});
-  var nodes=[]; while(walker.nextNode()) nodes.push(walker.currentNode);
-  nodes.forEach(function(node){
-    var parent=node.parentElement; if(!parent) return;
-    var text=node.nodeValue;
-    var frag=document.createDocumentFragment();
-    var parts=text.split('@ajmalasees_');
-    parts.forEach(function(part,idx){
-      var cleaned=part.replace(/Instagram\s*[\u2014\-]\s*$/,'').replace(/Instagram\s*$/,'');
-      if(cleaned) frag.appendChild(document.createTextNode(cleaned));
-      if(idx<parts.length-1){
-        var link=document.createElement('a');
-        link.href=TG_URL; link.target='_blank'; link.rel='noopener noreferrer';
-        link.setAttribute('style','display:inline-flex;align-items:center;gap:6px;vertical-align:middle');
-        link.innerHTML=TG_SVG+'<span>Telegram</span>';
-        frag.appendChild(link);
-      }
-    });
-    parent.replaceChild(frag,node);
-  });
-}
 var lastRun=0;
 function run(){
   var now=Date.now(); if(now-lastRun<250) return; lastRun=now;
   try{ if(enforceTamper()) return; }catch(e){}
-  try{ swapTelegram(); }catch(e){}
 }
 run();
 document.addEventListener('DOMContentLoaded',run);
@@ -10940,7 +10891,7 @@ try{
   mo.observe(document.body,{childList:true,subtree:true});
   setTimeout(function(){ try{ mo.disconnect(); }catch(e){} },600000);
 }catch(e){}
-window.__tamperPatchTest={enforceTamper:enforceTamper,swapTelegram:swapTelegram};
+window.__tamperPatchTest={enforceTamper:enforceTamper};
 })();
 </script>
 </body>
