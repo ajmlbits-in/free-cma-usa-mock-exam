@@ -16741,15 +16741,14 @@ body.dash-in-test #app .qmeta{font-size:13px}
 </script>
 <script>(function(){function fix(){document.querySelectorAll('*').forEach(function(e){if(e.children.length===0&&e.textContent.indexOf('1,791 questions')>-1)e.textContent=e.textContent.replace('1,791 questions','2,017 questions');});}new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});fix();})();</script>
 
-<script id="sentryWatchdog">
+<script id="appWatchdog">
 (function(){
   "use strict";
-  /* Sentry + mock watchdog (preview 2026-12-17) — patch layer, sealed core untouched.
-     Sentry stays dormant until SENTRY_DSN is filled from the free Sentry project.
-     Watchdog + GoatCounter event + report banner work with no account. */
+  /* App watchdog (preview 2026-12-17) — patch layer, sealed core untouched.
+     Hosted build: no external error reporting.
+     Watchdog + report banner work fully in-app. */
   if (window.__WD) return; window.__WD = 1;
-  var VERSION = '2026.12.17f';
-  var SENTRY_DSN = 'https://c309d1b73b9c6bafa2b6ce65d5889046@o4512615120699392.ingest.us.sentry.io/4512615122534400'; /* <-- paste free Sentry DSN here after signup */
+  var VERSION = '2026.12.17g';
   window.__APP_VERSION = VERSION;
   var lastReport = null;
   function ctx(){
@@ -16768,22 +16767,8 @@ body.dash-in-test #app .qmeta{font-size:13px}
       };
     }catch(e){ return {version: VERSION, part:'1'}; }
   }
-  function gcEvent(type){
-    try{
-      if (window.goatcounter && typeof window.goatcounter.count === 'function'){
-        window.goatcounter.count({path: 'error/' + type, title: 'App error: ' + type, event: true});
-      }
-    }catch(e){}
-  }
-  function sentryCapture(type, err, extra){
-    try{
-      if (window.Sentry && typeof window.Sentry.captureException === 'function'){
-        var c = ctx();
-        if (err) window.Sentry.captureException(err, {tags:{part:c.part, section:c.section, question:c.question}, extra:Object.assign({}, c, extra||{})});
-        else window.Sentry.captureMessage(type, {level:'warning', tags:{part:c.part, section:c.section, question:c.question}, extra:Object.assign({}, c, extra||{})});
-      }
-    }catch(e){}
-  }
+  function gcEvent(type){}
+  function extCapture(type, err, extra){}
   function banner(type, detail){
     try{
       var old = document.getElementById('wdBanner'); if (old) old.remove();
@@ -16803,7 +16788,7 @@ body.dash-in-test #app .qmeta{font-size:13px}
   }
   var inTestErrAt = 0;
   function report(type, err, extra){
-    gcEvent(type); sentryCapture(type, err, extra);
+    gcEvent(type); extCapture(type, err, extra);
     /* Banner policy (user rule, Dec 17): never interrupt a running test with a
        refresh banner. Mid-test errors report silently; a second error within
        15s means answering is likely broken, so only then show the banner.
@@ -16821,7 +16806,7 @@ body.dash-in-test #app .qmeta{font-size:13px}
   window.addEventListener('error', function(e){ report('js-error', e.error || new Error(e.message||'error')); });
   window.addEventListener('unhandledrejection', function(e){ report('unhandled-rejection', (e.reason instanceof Error) ? e.reason : new Error(String(e.reason||'rejection'))); });
   try{
-    (window.__earlyErrors||[]).slice(0,3).forEach(function(x){ gcEvent('early-js-error'); sentryCapture('early-js-error', new Error(x.m||'early error'), {stack:String(x.s||'').slice(0,800)}); });
+    (window.__earlyErrors||[]).slice(0,3).forEach(function(x){ gcEvent('early-js-error'); extCapture('early-js-error', new Error(x.m||'early error'), {stack:String(x.s||'').slice(0,800)}); });
   }catch(e){}
   /* Freeze-gap detector: heartbeat should tick every 1s while the page is VISIBLE.
      Phones pause timers when the tab is backgrounded / screen off / app switched,
@@ -16834,7 +16819,7 @@ body.dash-in-test #app .qmeta{font-size:13px}
     var gap = now - lastBeat; lastBeat = now;
     if (gap > 6000 && freezeReports < 3){
       freezeReports++;
-      gcEvent('freeze-gap'); sentryCapture('freeze-gap', null, {gapMs: gap});
+      gcEvent('freeze-gap'); extCapture('freeze-gap', null, {gapMs: gap});
       /* Freeze already recovered by the time we detect it: report silently.
          Banner only for a long stall while NOT in a test (idle/returned case). */
       if (!inTestNow() && gap >= 20000) banner('freeze-gap', 'Tab froze for about ' + Math.round(gap/1000) + 's');
@@ -16871,7 +16856,7 @@ body.dash-in-test #app .qmeta{font-size:13px}
         try{ auto = sessionStorage.getItem('wdAutoReload') === '1'; }catch(e){}
         if (!auto){
           try{ sessionStorage.setItem('wdAutoReload', '1'); }catch(e){}
-          gcEvent('mock-start-autoreload'); sentryCapture('mock-start-autoreload', null, {source: source||'start'});
+          gcEvent('mock-start-autoreload'); extCapture('mock-start-autoreload', null, {source: source||'start'});
           location.href = location.pathname + '?fresh=' + Date.now();
         } else {
           report('mock-start-no-q1', null, {source: source||'start'});
@@ -16956,29 +16941,9 @@ body.dash-in-test #app .qmeta{font-size:13px}
       try{ localStorage.setItem('wdFlashPos', JSON.stringify(map)); }catch(e){}
     }catch(e){}
   }, 1000);
-  /* Sentry (errors-only CDN bundle) — loads only when a DSN is configured. */
-  if (SENTRY_DSN){
-    var s = document.createElement('script');
-    s.src = 'https://browser.sentry-cdn.com/10.42.0/bundle.min.js'; s.crossOrigin = 'anonymous';
-    s.onload = function(){
-      try{
-        window.Sentry.init({dsn: SENTRY_DSN, release: VERSION, sendDefaultPii: false, tracesSampleRate: 0,
-          ignoreErrors: [/ResizeObserver loop/i],
-          beforeSend: function(ev){ try{ var c=ctx(); ev.tags = Object.assign({}, ev.tags, {part:c.part, section:c.section, question:c.question, viewport:c.viewport}); }catch(e){} return ev; }});
-        (window.__earlyErrors||[]).slice(0,3).forEach(function(x){ window.Sentry.captureException(new Error(x.m||'early error')); });
-      }catch(e){}
-    };
-    document.head.appendChild(s);
-  }
   /* Preview test hooks + version pill */
   window.__wdTestTimeout = function(){ armWatchdog('test-hook'); };
   window.__wdReport = function(){ return lastReport; };
-  try{
-    var pill = document.createElement('div');
-    pill.textContent = 'v' + VERSION;
-    pill.setAttribute('style','position:fixed;left:8px;bottom:8px;z-index:99998;background:rgba(17,24,39,.85);color:#9ca3af;border:1px solid #374151;border-radius:999px;padding:2px 8px;font:11px system-ui,sans-serif;');
-    document.body.appendChild(pill);
-  }catch(e){}
 })();
 </script>
 </body>
