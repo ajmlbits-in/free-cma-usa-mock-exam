@@ -10891,6 +10891,14 @@ function swapTelegram(){
     if(!a.style.display) a.style.display='inline-flex';
     a.style.alignItems='center'; a.style.gap='8px';
   }
+  /* Contact sentence wording */
+  var walker2=document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode:function(node){
+    var p=node.parentElement;
+    if(!p || p.tagName==='SCRIPT' || p.tagName==='STYLE') return NodeFilter.FILTER_REJECT;
+    return node.nodeValue.indexOf('on Instagram or by email')!==-1 ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+  }});
+  var nodes2=[]; while(walker2.nextNode()) nodes2.push(walker2.currentNode);
+  nodes2.forEach(function(node){ node.nodeValue=node.nodeValue.replace('on Instagram or by email','on Telegram or by email'); });
   /* Text-only mentions (contact cards, footer credit) */
   var walker=document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode:function(node){
     var p=node.parentElement;
