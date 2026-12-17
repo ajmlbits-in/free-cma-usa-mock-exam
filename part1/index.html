@@ -16695,9 +16695,13 @@ body.dash-in-test #app .qmeta{font-size:13px}
         if(s.deadline){
           var rq = totN - ansN;
           var rs = Math.max(0, (s.deadline - Date.now()) / 1000);
-          if(rq > 0) pt += (pt ? ' &middot; ' : '') + fmtS(rs / rq) + ' left / question';
+          if(rq > 0) pt += (pt ? ' \u00b7 ' : '') + fmtS(rs / rq) + ' left / question';
         }
-        if(pe.innerHTML !== pt) pe.innerHTML = pt;
+        /* Compare/write via textContent: innerHTML serializes \u00b7 back as the
+           literal character, so an innerHTML !== '&middot;' check never
+           matched and this observer rewrote the pace line forever,
+           freezing timed tests after the first answer (fixed 2026-12-17). */
+        if(pe.textContent !== pt) pe.textContent = pt;
       }
       var tel = document.getElementById('timerEl');
       if(tel && s.deadline){
@@ -16744,7 +16748,7 @@ body.dash-in-test #app .qmeta{font-size:13px}
      Sentry stays dormant until SENTRY_DSN is filled from the free Sentry project.
      Watchdog + GoatCounter event + report banner work with no account. */
   if (window.__WD) return; window.__WD = 1;
-  var VERSION = '2026.12.17';
+  var VERSION = '2026.12.17d';
   var SENTRY_DSN = 'https://c309d1b73b9c6bafa2b6ce65d5889046@o4512615120699392.ingest.us.sentry.io/4512615122534400'; /* <-- paste free Sentry DSN here after signup */
   window.__APP_VERSION = VERSION;
   var lastReport = null;
@@ -16787,20 +16791,30 @@ body.dash-in-test #app .qmeta{font-size:13px}
       lastReport = {type:type, detail:String(detail||'').slice(0,500), context:c};
       try{ sessionStorage.setItem('wdLastReport', JSON.stringify(lastReport)); }catch(e){}
       var d = document.createElement('div'); d.id = 'wdBanner';
-      d.setAttribute('style','position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;background:#1f2937;color:#fff;border:1px solid #f59e0b;border-radius:12px;padding:12px 14px;font:14px/1.45 system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.45);max-width:560px;margin:0 auto;');
-      d.innerHTML = '<b>Something did not load properly.</b><br><span style="opacity:.85">Error noted automatically (' + type + ', ' + c.question + '). You can reload a fresh copy, or copy the report and send it to the developer.</span><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button id="wdReload" style="background:#f59e0b;color:#111;border:0;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer">Reload fresh</button><button id="wdCopy" style="background:#374151;color:#fff;border:0;border-radius:8px;padding:8px 12px;cursor:pointer">Copy report</button><button id="wdClose" style="background:transparent;color:#d1d5db;border:1px solid #4b5563;border-radius:8px;padding:8px 12px;cursor:pointer">Close</button></div>';
+      d.setAttribute('style','position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;background:#1f2937;color:#fff;border:1px solid #f59e0b;border-radius:12px;padding:10px 12px;font:13px/1.4 system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.45);max-width:420px;margin:0 auto;');
+      d.innerHTML = '<b>Something went wrong.</b> <span style="opacity:.85">Refresh to continue — your progress is safe.</span> <span style="opacity:.55;font-size:11px">(' + type + ', ' + c.question + ')</span><div style="margin-top:8px;display:flex;gap:8px"><button id="wdReload" style="background:#f59e0b;color:#111;border:0;border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer">Reload fresh</button><button id="wdClose" style="background:transparent;color:#d1d5db;border:1px solid #4b5563;border-radius:8px;padding:7px 12px;cursor:pointer">Close</button></div>';
       document.body.appendChild(d);
       document.getElementById('wdClose').onclick = function(){ d.remove(); };
       document.getElementById('wdReload').onclick = function(){ location.href = location.pathname + '?fresh=' + Date.now(); };
-      document.getElementById('wdCopy').onclick = function(){
-        var txt = 'CMA Part 1 bug report\n' + JSON.stringify(lastReport, null, 1);
-        if (navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt); this.textContent = 'Copied'; }
-        else { var ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy'); this.textContent='Copied';}catch(e){} ta.remove(); }
-      };
     }catch(e){}
   }
+  function inTestNow(){
+    return /Question\s*\d+\s*(of|\/)/i.test((document.body && document.body.innerText) || '');
+  }
+  var inTestErrAt = 0;
   function report(type, err, extra){
     gcEvent(type); sentryCapture(type, err, extra);
+    /* Banner policy (user rule, Dec 17): never interrupt a running test with a
+       refresh banner. Mid-test errors report silently; a second error within
+       15s means answering is likely broken, so only then show the banner.
+       Mock-start failure always shows it (nothing started, nothing to lose). */
+    if (type === 'mock-start-no-q1'){ banner(type, 'test did not start'); return; }
+    if (inTestNow()){
+      var now = Date.now();
+      if (now - inTestErrAt < 15000){ banner(type, err ? ((err.message||err) + '') : type); }
+      inTestErrAt = now;
+      return;
+    }
     banner(type, err ? ((err.message||err) + '') : type);
   }
   /* Global error capture (includes early-buffered errors) */
@@ -16809,11 +16823,22 @@ body.dash-in-test #app .qmeta{font-size:13px}
   try{
     (window.__earlyErrors||[]).slice(0,3).forEach(function(x){ gcEvent('early-js-error'); sentryCapture('early-js-error', new Error(x.m||'early error'), {stack:String(x.s||'').slice(0,800)}); });
   }catch(e){}
-  /* Freeze-gap detector: heartbeat should tick every 1s; a long gap means the tab froze. */
-  var lastBeat = Date.now();
+  /* Freeze-gap detector: heartbeat should tick every 1s while the page is VISIBLE.
+     Phones pause timers when the tab is backgrounded / screen off / app switched,
+     so hidden time must never count as a freeze (v2026.12.17d fix). */
+  var lastBeat = Date.now(), freezeReports = 0;
+  document.addEventListener('visibilitychange', function(){ lastBeat = Date.now(); });
   setInterval(function(){
-    var now = Date.now(), gap = now - lastBeat; lastBeat = now;
-    if (gap > 4000){ gcEvent('freeze-gap'); sentryCapture('freeze-gap', null, {gapMs: gap}); banner('freeze-gap', 'Tab froze for about ' + Math.round(gap/1000) + 's'); }
+    var now = Date.now();
+    if (document.hidden){ lastBeat = now; return; }
+    var gap = now - lastBeat; lastBeat = now;
+    if (gap > 6000 && freezeReports < 3){
+      freezeReports++;
+      gcEvent('freeze-gap'); sentryCapture('freeze-gap', null, {gapMs: gap});
+      /* Freeze already recovered by the time we detect it: report silently.
+         Banner only for a long stall while NOT in a test (idle/returned case). */
+      if (!inTestNow() && gap >= 20000) banner('freeze-gap', 'Tab froze for about ' + Math.round(gap/1000) + 's');
+    }
   }, 1000);
   /* Mock-start watchdog: after a Start tap, Q1 with 4 options must appear within 8s. */
   var wdTimer = null;
@@ -16835,9 +16860,23 @@ body.dash-in-test #app .qmeta{font-size:13px}
     var limit = /quick/i.test(source||'') ? 15000 : 8000;
     var t0 = Date.now();
     wdTimer = setInterval(function(){
+      if (document.hidden){ t0 = Date.now(); return; }
       if (dialogOpen()){ t0 = Date.now(); return; }
-      if (q1Ready()){ clearInterval(wdTimer); wdTimer = null; gcEvent('mock-start-ok'); return; }
-      if (Date.now() - t0 > limit){ clearInterval(wdTimer); wdTimer = null; report('mock-start-no-q1', null, {source: source||'start'}); }
+      if (q1Ready()){ clearInterval(wdTimer); wdTimer = null; gcEvent('mock-start-ok'); try{ sessionStorage.removeItem('wdAutoReload'); }catch(e){} return; }
+      if (Date.now() - t0 > limit){
+        clearInterval(wdTimer); wdTimer = null;
+        /* Background recovery: nothing started yet, so one automatic fresh
+           reload loses nothing. Only if it fails again do we show the banner. */
+        var auto = false;
+        try{ auto = sessionStorage.getItem('wdAutoReload') === '1'; }catch(e){}
+        if (!auto){
+          try{ sessionStorage.setItem('wdAutoReload', '1'); }catch(e){}
+          gcEvent('mock-start-autoreload'); sentryCapture('mock-start-autoreload', null, {source: source||'start'});
+          location.href = location.pathname + '?fresh=' + Date.now();
+        } else {
+          report('mock-start-no-q1', null, {source: source||'start'});
+        }
+      }
     }, 500);
   }
   document.addEventListener('click', function(e){
@@ -16862,6 +16901,40 @@ body.dash-in-test #app .qmeta{font-size:13px}
       }
     }catch(err){}
   }, true);
+  /* Flashcard position saver: grades already persist in the app, but the
+     deck restarts at Card 1 after a reload. Remember the card position per
+     deck and restore it once per page load (user rule: reload loses nothing). */
+  var flashRestoredDecks = {};
+  function flashPos(){
+    var m = ((document.body && document.body.innerText) || '').match(/Card\s*(\d+)\s*of\s*(\d+)\s*\u00b7\s*([^\n]+)/i);
+    return m ? {n: parseInt(m[1],10), total: parseInt(m[2],10), deck: m[3].trim().slice(0,60)} : null;
+  }
+  setInterval(function(){
+    try{
+      if (!document.querySelector('.card.flash')) return;
+      var p = flashPos(); if (!p) return;
+      var key = p.deck + '|' + p.total;
+      var map = {};
+      try{ map = JSON.parse(localStorage.getItem('wdFlashPos') || '{}') || {}; }catch(e){}
+      if (p.n === 1 && !flashRestoredDecks[key]){
+        var saved = map[key];
+        if (saved && saved.n > 1 && (Date.now() - (saved.t||0)) < 43200000){
+          flashRestoredDecks[key] = true;
+          var steps = saved.n - 1, done = 0;
+          var iv = setInterval(function(){
+            var b = null, btns = document.querySelectorAll('button');
+            for (var i=0;i<btns.length;i++){ if (/next card/i.test(btns[i].innerText||'')){ b = btns[i]; break; } }
+            if (!b || done >= steps){ clearInterval(iv); return; }
+            b.click(); done++;
+          }, 140);
+          return;
+        }
+        flashRestoredDecks[key] = true;
+      }
+      map[key] = {n:p.n, total:p.total, deck:p.deck, t:Date.now()};
+      try{ localStorage.setItem('wdFlashPos', JSON.stringify(map)); }catch(e){}
+    }catch(e){}
+  }, 1000);
   /* Sentry (errors-only CDN bundle) — loads only when a DSN is configured. */
   if (SENTRY_DSN){
     var s = document.createElement('script');
@@ -16887,5 +16960,6 @@ body.dash-in-test #app .qmeta{font-size:13px}
   }catch(e){}
 })();
 </script>
+<script id="maintOverlay">(function(){var d=document.createElement('div');d.setAttribute('style','position:fixed;inset:0;z-index:999999;background:#0f172a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:system-ui,sans-serif');d.innerHTML='<div style="font-size:44px;margin-bottom:14px">\u{1F6E0}\uFE0F</div><h1 style="font-size:26px;margin:0 0 10px">Website under maintenance</h1><p style="font-size:16px;opacity:.85;margin:0;max-width:420px;line-height:1.5">Please come back later. Thank you for your cooperation.</p><p style="font-size:13px;opacity:.55;margin-top:18px">This page refreshes automatically.</p>';function add(){if(document.body)document.body.appendChild(d);}if(document.body)add();else document.addEventListener('DOMContentLoaded',add);setTimeout(function(){location.reload();},45000);})();</script>
 </body>
 </html>
