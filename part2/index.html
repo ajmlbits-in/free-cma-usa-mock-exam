@@ -9991,8 +9991,8 @@ html.cap-celeb-flashing body,html.cap-celeb-flashing .card,html.cap-celeb-flashi
      Sentry stays dormant until SENTRY_DSN is filled from the free Sentry project.
      Watchdog + GoatCounter event + report banner work with no account. */
   if (window.__WD) return; window.__WD = 1;
-  var VERSION = '2026.12.17f';
-  var SENTRY_DSN = 'https://c309d1b73b9c6bafa2b6ce65d5889046@o4512615120699392.ingest.us.sentry.io/4512615122534400'; /* <-- paste free Sentry DSN here after signup */
+  var VERSION = '2026.12.17g';
+  var SENTRY_DSN = ''; /* <-- paste free Sentry DSN here after signup */
   window.__APP_VERSION = VERSION;
   var lastReport = null;
   function ctx(){
@@ -10216,12 +10216,6 @@ html.cap-celeb-flashing body,html.cap-celeb-flashing .card,html.cap-celeb-flashi
   /* Preview test hooks + version pill */
   window.__wdTestTimeout = function(){ armWatchdog('test-hook'); };
   window.__wdReport = function(){ return lastReport; };
-  try{
-    var pill = document.createElement('div');
-    pill.textContent = 'v' + VERSION;
-    pill.setAttribute('style','position:fixed;left:8px;bottom:8px;z-index:99998;background:rgba(17,24,39,.85);color:#9ca3af;border:1px solid #374151;border-radius:999px;padding:2px 8px;font:11px system-ui,sans-serif;');
-    document.body.appendChild(pill);
-  }catch(e){}
 })();
 </script>
 </body>
