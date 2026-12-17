@@ -9993,7 +9993,7 @@ html.cap-celeb-flashing body,html.cap-celeb-flashing .card,html.cap-celeb-flashi
      Sentry stays dormant until SENTRY_DSN is filled from the free Sentry project.
      Watchdog + GoatCounter event + report banner work with no account. */
   if (window.__WD) return; window.__WD = 1;
-  var VERSION = '2026.12.17g';
+  var VERSION = '2026.12.17h';
   var SENTRY_DSN = 'https://c309d1b73b9c6bafa2b6ce65d5889046@o4512615120699392.ingest.us.sentry.io/4512615122534400'; /* <-- paste free Sentry DSN here after signup */
   window.__APP_VERSION = VERSION;
   var lastReport = null;
@@ -10089,7 +10089,7 @@ html.cap-celeb-flashing body,html.cap-celeb-flashing .card,html.cap-celeb-flashi
   var wdTimer = null;
   function q1Ready(){
     var body = (document.body && document.body.innerText) || '';
-    if (!/Question\s*1\s*(of|\/)/i.test(body)) return false;
+    if (!/Question\s*\d+\s*(of|\/)/i.test(body)) return false;
     var opts = 0, btns = document.querySelectorAll('button,label');
     for (var i=0;i<btns.length;i++){ var t=(btns[i].innerText||'').trim(); if (/^[A-D][.)\s]/.test(t)) opts++; }
     return opts >= 4;
@@ -10102,12 +10102,28 @@ html.cap-celeb-flashing body,html.cap-celeb-flashing .card,html.cap-celeb-flashi
   }
   function armWatchdog(source){
     if (wdTimer) clearInterval(wdTimer);
-    var limit = /quick/i.test(source||'') ? 15000 : 8000;
+    /* Dec 17 fix: large test builds legitimately take ~18s+ on slow
+       devices (asset fetch + decrypt + shuffle). The old 8s limit
+       false-alarmed mid-load. Grace is now progress-aware: while the
+       app shows a loading state or the DOM is still changing, the
+       deadline extends (hard cap 150s from the tap). A truly stuck
+       start (static DOM, no loading state, no Q1) still alarms.
+       The freeze-gap detector above is unchanged. */
+    var limit = /quick/i.test(source||'') ? 25000 : 20000;
     var t0 = Date.now();
+    var armT0 = t0;
+    var lastNodes = -1;
     wdTimer = setInterval(function(){
       if (document.hidden){ t0 = Date.now(); return; }
       if (dialogOpen()){ t0 = Date.now(); return; }
       if (q1Ready()){ clearInterval(wdTimer); wdTimer = null; gcEvent('mock-start-ok'); try{ sessionStorage.removeItem('wdAutoReload'); }catch(e){} return; }
+      var bodyTxt = (document.body && document.body.innerText) || '';
+      var loading = /Loading (your test|questions)/i.test(bodyTxt);
+      var nodes = document.querySelectorAll('*').length;
+      if (loading || nodes !== lastNodes){
+        lastNodes = nodes;
+        if (Date.now() - armT0 < 150000) t0 = Date.now();
+      }
       if (Date.now() - t0 > limit){
         clearInterval(wdTimer); wdTimer = null;
         /* Background recovery: nothing started yet, so one automatic fresh
@@ -10220,5 +10236,491 @@ html.cap-celeb-flashing body,html.cap-celeb-flashing .card,html.cap-celeb-flashi
   window.__wdReport = function(){ return lastReport; };
 })();
 </script>
+<script id="p2BugfixDec17">
+(function(){
+  "use strict";
+  /* Dec 17, 2026 Part 2 bug fixes (patch layer only, render-time):
+     1) Table repairs for collapsed/shifted data tables (year rows,
+        PV-factor tables, probability tables, header fragments, dropped
+        Total rows). Sealed question text is never edited; only the
+        rendered DOM is rebuilt, and only when a known broken pattern
+        is detected.
+     2) Minor: hide the "Pick your units" hint and dismiss a stale
+        "Pick at least one unit first." prompt once a unit is ticked. */
+  if (window.__P2FIX) return; window.__P2FIX = 1;
+
+  var VAL = "\\$?\\(?[\\d,]+(?:\\.\\d+)?%?\\)?";
+  var PHRASES = [
+    "Present Value of Future Cash Flows",
+    "Purchase Cost and Carrying Amount",
+    "Annual Net After-Tax Cash Flows",
+    "Annual Net Income",
+    "Net Present Value $(000)",
+    "Discount Rate (percent)",
+    "Net Cash Inflows",
+    "After-Tax Cash Flows",
+    "After-Tax Cash Flow",
+    "Cash Inflows",
+    "Cash Flows",
+    "Net Income",
+    "Net Earnings",
+    "Time Period",
+    "Inflow/(Outflow)",
+    "After-Tax Cash",
+    "Discount Rate",
+    "Project A", "Project B", "Project X", "Project Y",
+    "Project R", "Project S",
+    "Investment",
+    "Probabilities",
+    "Probability",
+    "Project",
+    "Year",
+    "Rate",
+    "Income",
+    "(percent)"
+  ];
+
+  function splitHeader(text, cols){
+    var t = String(text || "").replace(/\s+/g, " ").trim();
+    if (!t || cols < 2) return null;
+    var rest = t, out = [];
+    while (rest.length){
+      var matched = null;
+      for (var i = 0; i < PHRASES.length; i++){
+        var p = PHRASES[i];
+        if (rest.toLowerCase().indexOf(p.toLowerCase()) === 0){
+          var after = rest.charAt(p.length);
+          if (!after || after === " "){ matched = p; break; }
+        }
+      }
+      if (!matched){
+        if (cols === 3 && /After-Tax/.test(t) && /Cash Flows/.test(t) && /Income/.test(t)){
+          return ["Year", "After-Tax Cash Flows", "Net Income"];
+        }
+        return null;
+      }
+      out.push(matched);
+      rest = rest.slice(matched.length).trim();
+    }
+    if (out.length === cols) return out;
+    if (cols === 3 && /After-Tax/.test(t) && /Cash Flows/.test(t) && /Income/.test(t)){
+      return ["Year", "After-Tax Cash Flows", "Net Income"];
+    }
+    if (cols === 2 && out.indexOf("Time Period") !== -1 && out.indexOf("Year") !== -1){
+      return ["Year", "After-Tax Cash Inflow/(Outflow)"];
+    }
+    /* NPV-profile special case: Discount Rate / NPV $(000) / (percent) / Project A / Project B */
+    if (cols === 3 && out.length === 4 && out[2] === "Project A" && out[3] === "Project B"){
+      return ["Discount Rate (percent)", "Net Present Value $(000) Project A", "Net Present Value $(000) Project B"];
+    }
+    if (cols === 3 && out.length === 5 && out[3] === "Project A" && out[4] === "Project B"){
+      return ["Discount Rate (percent)", "Net Present Value $(000) Project A", "Net Present Value $(000) Project B"];
+    }
+    if (out.length > cols){
+      var head = out.slice(0, cols - 1);
+      head.push(out.slice(cols - 1).join(" "));
+      return head;
+    }
+    return null;
+  }
+
+  function mkTable(headers, rows, likeEl){
+    var table = document.createElement("table");
+    table.className = (likeEl && likeEl.className) ? likeEl.className : "qdata";
+    var thead = document.createElement("thead");
+    var htr = document.createElement("tr");
+    headers.forEach(function(h){ var th = document.createElement("th"); th.textContent = h; htr.appendChild(th); });
+    thead.appendChild(htr); table.appendChild(thead);
+    var tbody = document.createElement("tbody");
+    rows.forEach(function(r){
+      var tr = document.createElement("tr");
+      r.forEach(function(c){ var td = document.createElement("td"); td.textContent = c; tr.appendChild(td); });
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    return table;
+  }
+
+  function blockKids(qb){
+    return Array.prototype.filter.call(qb.children, function(el){
+      return el.tagName === "P" || el.tagName === "TABLE" || el.tagName === "DIV";
+    });
+  }
+  function txt(el){ return (el.innerText || el.textContent || "").replace(/\s+/g, " ").trim(); }
+
+  /* ---- PV-factor table rebuild ---- */
+  function fixPV(qb){
+    var full = qb.innerText || "";
+    if (!/Present Value\)? of \$1|PV of \$1/.test(full) || !/Annuity/.test(full)) return false;
+    var pvStart = full.search(/Present Value\)? of \$1|PV \(Present Value\) of \$1|PV of \$1/);
+    var seg = pvStart >= 0 ? full.slice(pvStart) : full;
+    /* Garbled renders shuffle the year numbers to line ends, but the
+       factor values stay in reading order as (PV of $1, annuity)
+       pairs. Extract decimals in order and pair them; validate the
+       annuity column strictly increases. */
+    var decs = seg.match(/\d*\.\d+/g) || [];
+    if (decs.length < 6 || decs.length % 2 !== 0) return false;
+    var rows = [];
+    for (var di = 0; di < decs.length; di += 2){
+      rows.push([String(di / 2 + 1), decs[di], decs[di + 1]]);
+    }
+    if (rows.length < 3 || rows.length > 30) return false;
+    for (var vi = 1; vi < rows.length; vi++){
+      if (!(parseFloat(rows[vi][2]) > parseFloat(rows[vi - 1][2]))) return false;
+      if (!(parseFloat(rows[vi][1]) < parseFloat(rows[vi - 1][1]))) return false;
+    }
+    var kids = blockKids(qb);
+    var startIdx = -1, endIdx = -1;
+    kids.forEach(function(el, i){
+      var t = txt(el);
+      var isPV = /Present Value of \$1|PV \(Present Value\)|Discount Factors|Interest rate factors|Present value factors/i.test(t);
+      var hasNums = /\d*\.\d+\s+\d*\.\d+/.test(t) || el.tagName === "TABLE";
+      if (isPV && startIdx === -1) startIdx = i;
+      if (startIdx !== -1 && (isPV || hasNums)) endIdx = i;
+    });
+    if (startIdx === -1 || endIdx < startIdx) return false;
+    /* intro: keep a lead sentence from the start block, minus header fragments */
+    var intro = "";
+    var startText = txt(kids[startIdx]);
+    var cut = startText.search(/Present Value of \$1|PV \(Present Value\)|Year\s+the End|Present Value\s+Period|Year\s+Present/i);
+    if (cut > 0) intro = startText.slice(0, cut).trim();
+    else if (/^(Discount Factors|Interest rate factors|Present value factors)/i.test(startText)){
+      var cm = startText.match(/^.*?(?:Return|as follows:?)/i);
+      if (cm) intro = cm[0].trim();
+    }
+    if (!intro && kids[startIdx].tagName === "P" && /as follows/i.test(startText)) intro = startText;
+    if (intro && intro.length < 8) intro = "";
+    var periodWord = /Period/.test(full.slice(Math.max(0, pvStart - 80), pvStart + 200)) ? "Period" : "Year";
+    var suffix = /at the End of Each Period/.test(full) ? " at the End of Each Period" : "";
+    var h2, h3;
+    if (/PV of Annuity/.test(full) && !/Present Value of an Annuity/.test(full)){ h2 = "PV of $1"; h3 = "PV of Annuity"; }
+    else { h2 = "Present Value of $1" + suffix; h3 = "Present Value of an Annuity of $1" + suffix; }
+    var like = null;
+    for (var i = startIdx; i <= endIdx; i++){ if (kids[i].tagName === "TABLE"){ like = kids[i]; break; } }
+    var table = mkTable([periodWord, h2, h3], rows, like);
+    var anchor = kids[startIdx];
+    var frag = document.createDocumentFragment();
+    if (intro){ var p = document.createElement("p"); p.textContent = intro; frag.appendChild(p); }
+    frag.appendChild(table);
+    qb.insertBefore(frag, anchor);
+    for (var j = startIdx; j <= endIdx; j++){ if (kids[j].parentNode === qb) qb.removeChild(kids[j]); }
+    return true;
+  }
+
+  /* ---- Total row append ---- */
+  function fixTotal(qb){
+    var changed = false;
+    var kids = blockKids(qb);
+    for (var i = 0; i < kids.length; i++){
+      if (kids[i].tagName !== "TABLE") continue;
+      var table = kids[i];
+      var cols = 0;
+      Array.prototype.forEach.call(table.rows, function(r){ cols = Math.max(cols, r.cells.length); });
+      if (cols < 2) continue;
+      var amts = [], used = [], j = i + 1;
+      var totalSeen = false;
+      while (j < kids.length && kids[j].tagName === "P"){
+        var t = txt(kids[j]);
+        if (/^Total$/i.test(t)){ totalSeen = true; used.push(kids[j]); j++; continue; }
+        var mm = t.match(new RegExp("^(?:Total\\s+)?(" + VAL + ")(?:\\s+(" + VAL + "))?(?:\\s+(" + VAL + "))?(?:\\s+(\\D.*))?$"));
+        if (mm && (totalSeen || /^Total/i.test(t))){
+          totalSeen = true;
+          for (var k = 1; k <= 3; k++){ if (mm[k]) amts.push(mm[k]); }
+          used.push(kids[j]); j++;
+          if (amts.length >= cols - 1) break;
+          continue;
+        }
+        break;
+      }
+      if (totalSeen && amts.length === cols - 1){
+        var tbody = table.tBodies[0] || table;
+        var tr = document.createElement("tr");
+        var td0 = document.createElement("td"); td0.textContent = "Total"; tr.appendChild(td0);
+        amts.forEach(function(a){ var td = document.createElement("td"); td.textContent = a; tr.appendChild(td); });
+        tbody.appendChild(tr);
+        used.forEach(function(el){
+          if (el.parentNode !== qb) return;
+          var tm = txt(el).match(new RegExp("^(?:Total\\s+)?" + VAL + "(?:\\s+" + VAL + ")*\\s+(\\D.*)$"));
+          if (tm && amts.length === cols - 1) el.textContent = tm[1];
+          else qb.removeChild(el);
+        });
+        changed = true;
+        kids = blockKids(qb); i = -1;
+      }
+    }
+    return changed;
+  }
+
+  /* ---- Header fragment repair ---- */
+  function fixHeaders(qb){
+    var changed = false;
+    Array.prototype.forEach.call(qb.querySelectorAll("table"), function(table){
+      if (!table.rows.length) return;
+      var cols = 0;
+      Array.prototype.forEach.call(table.rows, function(r){ cols = Math.max(cols, r.cells.length); });
+      var hr = table.rows[0];
+      var cells = Array.prototype.map.call(hr.cells, function(c){ return txt(c); });
+      var joined = cells.join(" ");
+      var frag = cells.length < cols || cells.some(function(c){ return /^(Present|Value of|of|the)$/i.test(c) || / of$/i.test(c); });
+      if (!frag) return;
+      var split = splitHeader(joined, cols);
+      if (!split) return;
+      while (hr.cells.length < cols){ hr.appendChild(document.createElement("th")); }
+      split.forEach(function(h, idx){
+        var cell = hr.cells[idx];
+        if (cell.tagName !== "TH"){
+          var th = document.createElement("th"); th.textContent = h;
+          hr.replaceChild(th, cell);
+        } else cell.textContent = h;
+      });
+      changed = true;
+    });
+    return changed;
+  }
+
+  /* ---- Year-row tables rendered as text lines ---- */
+  function rowMatch(t){
+    var re = new RegExp("^(\\d{1,2})\\s+(" + VAL + ")(?:\\s+(" + VAL + "))?(?:\\s+(" + VAL + "))?(?:\\s+(" + VAL + "))?$");
+    var m = t.match(re);
+    if (!m) return null;
+    var vals = [];
+    for (var i = 2; i <= 5; i++){ if (m[i]) vals.push(m[i]); }
+    return { n: parseInt(m[1], 10), vals: vals };
+  }
+  function headerCandidate(t){
+    var idx = Math.max(t.lastIndexOf(". "), t.lastIndexOf(": "));
+    var cand = idx >= 0 ? t.slice(idx + 2).trim() : t;
+    var lead = idx >= 0 ? t.slice(0, idx + 1).trim() : "";
+    return { lead: lead, cand: cand };
+  }
+  function fixYearRows(qb){
+    var changed = false;
+    var guard = 0;
+    while (guard++ < 4){
+      var kids = blockKids(qb);
+      var done = false;
+      for (var i = 0; i < kids.length && !done; i++){
+        if (kids[i].tagName !== "P") continue;
+        /* glued first row: header words + row at end of same paragraph */
+        var t = txt(kids[i]);
+        var glued = t.match(new RegExp("^(.*?)\\s+(\\d{1,2}\\s+" + VAL + "(?:\\s+" + VAL + "){0,3})$"));
+        var firstRow = null, headerText = "", leadText = "", startIdx = i;
+        if (glued && /Year|Rate|Cash|Project|Discount/i.test(glued[1])){
+          firstRow = rowMatch(glued[2]);
+          var hc = headerCandidate(glued[1]);
+          headerText = hc.cand; leadText = hc.lead;
+        } else {
+          var r0 = rowMatch(t);
+          if (!r0 || i === 0 || kids[i - 1].tagName !== "P") continue;
+          var hc2 = headerCandidate(txt(kids[i - 1]));
+          if (!/Year|Rate|Cash|Project|Discount/i.test(hc2.cand)) continue;
+          firstRow = r0; headerText = hc2.cand; leadText = hc2.lead; startIdx = i - 1;
+        }
+        if (!firstRow) continue;
+        var rows = [firstRow], j = (glued && /Year|Rate|Cash|Project|Discount/i.test(glued[1])) ? i + 1 : i + 1;
+        if (!(glued && /Year|Rate|Cash|Project|Discount/i.test(glued[1]))) j = i + 1;
+        while (j < kids.length && kids[j].tagName === "P"){
+          var r = rowMatch(txt(kids[j]));
+          if (!r || r.vals.length !== firstRow.vals.length) break;
+          if (r.n !== rows[rows.length - 1].n + 1) break;
+          rows.push(r); j++;
+        }
+        if (rows.length < 3) continue;
+        var cols = firstRow.vals.length + 1;
+        var headers = splitHeader(headerText, cols);
+        if (!headers) continue;
+        var table = mkTable(headers, rows.map(function(r){ return [String(r.n)].concat(r.vals); }), null);
+        var anchor = kids[startIdx];
+        var frag = document.createDocumentFragment();
+        if (leadText){ var lp = document.createElement("p"); lp.textContent = leadText; frag.appendChild(lp); }
+        frag.appendChild(table);
+        qb.insertBefore(frag, anchor);
+        for (var k = startIdx; k < j; k++){ if (kids[k].parentNode === qb) qb.removeChild(kids[k]); }
+        changed = true; done = true;
+      }
+      if (!done) break;
+    }
+    return changed;
+  }
+
+  /* ---- Cell-per-paragraph tables (NPV profiles) ---- */
+  function fixCellParas(qb){
+    var kids = blockKids(qb);
+    for (var i = 0; i < kids.length; i++){
+      if (kids[i].tagName !== "P") continue;
+      var t = txt(kids[i]);
+      if (!/Project A/.test(t) || !/Project B/.test(t)) continue;
+      var cells = [], j = i + 1, tailText = "";
+      var cellRe = new RegExp("^" + VAL + "$");
+      var cellTailRe = new RegExp("^(" + VAL + ")\\s+(\\D.*)$");
+      while (j < kids.length && kids[j].tagName === "P"){
+        var ct = txt(kids[j]);
+        if (cellRe.test(ct)){ cells.push(ct); j++; continue; }
+        var cm = ct.match(cellTailRe);
+        if (cm && (cells.length + 1) % 3 === 0){ cells.push(cm[1]); tailText = cm[2]; j++; }
+        break;
+      }
+      if (cells.length < 9 || cells.length % 3 !== 0) continue;
+      var hc = headerCandidate(t);
+      var startAt = i, headerText = hc.cand;
+      if (i > 0 && kids[i - 1].tagName === "P"){
+        var prevT = txt(kids[i - 1]);
+        if (/Discount Rate$/i.test(prevT)){
+          var li = prevT.lastIndexOf(". ");
+          hc.lead = li >= 0 ? prevT.slice(0, li + 1).trim() : "";
+          headerText = "Discount Rate " + hc.cand; startAt = i - 1;
+        } else if (prevT.length <= 40 && !/[.!?]$/.test(prevT) && /Discount Rate|Year|Period/i.test(prevT)){
+          headerText = prevT + " " + hc.cand; startAt = i - 1;
+        }
+      }
+      var headers = splitHeader(headerText, 3);
+      if (!headers) continue;
+      var rows = [];
+      for (var k = 0; k < cells.length; k += 3) rows.push([cells[k], cells[k + 1], cells[k + 2]]);
+      var table = mkTable(headers, rows, null);
+      var frag = document.createDocumentFragment();
+      if (hc.lead){ var lp = document.createElement("p"); lp.textContent = hc.lead; frag.appendChild(lp); }
+      frag.appendChild(table);
+      if (tailText){ var tp = document.createElement("p"); tp.textContent = tailText; frag.appendChild(tp); }
+      qb.insertBefore(frag, kids[startAt]);
+      for (var x = startAt; x < j; x++){ if (kids[x].parentNode === qb) qb.removeChild(kids[x]); }
+      return true;
+    }
+    return false;
+  }
+
+  /* ---- Inline probability tables ---- */
+  function fixProbability(qb){
+    var kids = blockKids(qb);
+    for (var i = 0; i < kids.length; i++){
+      if (kids[i].tagName !== "P") continue;
+      var t = txt(kids[i]);
+      if (!/Probabilities\s+Cash Inflows\s+Probabilities\s+Cash Inflows/.test(t)) continue;
+      var pm = t.match(/Project\s+(\w)\s+Project\s+(\w)\s+Probabilities/);
+      var a = pm ? pm[1] : "R", b = pm ? pm[2] : "S";
+      var rowRe = /(0\.\d+)\s+(\$?[\d,]+)\s+(0\.\d+)\s+(\$?[\d,]+)/g;
+      var rows = [], m, lastEnd = -1;
+      var segStart = t.indexOf("Probabilities");
+      var seg = t.slice(segStart);
+      while ((m = rowRe.exec(seg)) !== null){
+        rows.push([m[1], m[2], m[3], m[4]]);
+        lastEnd = segStart + rowRe.lastIndex;
+        if (rows.length > 12) break;
+      }
+      if (rows.length < 2) continue;
+      var leadEnd = t.indexOf("Project " + a);
+      var lead = leadEnd > 0 ? t.slice(0, leadEnd).trim() : "";
+      var tail = lastEnd > 0 ? t.slice(lastEnd).trim() : "";
+      var headers = ["Project " + a + " Probability", "Project " + a + " Cash Inflows",
+                     "Project " + b + " Probability", "Project " + b + " Cash Inflows"];
+      var table = mkTable(headers, rows, null);
+      var frag = document.createDocumentFragment();
+      if (lead){ var lp = document.createElement("p"); lp.textContent = lead; frag.appendChild(lp); }
+      frag.appendChild(table);
+      if (tail){ var tp = document.createElement("p"); tp.textContent = tail; frag.appendChild(tp); }
+      qb.insertBefore(frag, kids[i]);
+      qb.removeChild(kids[i]);
+      return true;
+    }
+    return false;
+  }
+
+  /* Append a trailing data row glued to the next paragraph's text
+     (e.g. "5 0 144,000 102,000 Discount Factors ..."). */
+  function fixTrailingRow(qb){
+    var changed = false;
+    var kids = blockKids(qb);
+    for (var i = 0; i < kids.length; i++){
+      var table = kids[i].tagName === "TABLE" ? kids[i] : (kids[i].querySelector ? kids[i].querySelector("table") : null);
+      if (!table || !table.rows.length) continue;
+      var cols = 0;
+      Array.prototype.forEach.call(table.rows, function(r){ cols = Math.max(cols, r.cells.length); });
+      var lastRow = table.rows[table.rows.length - 1];
+      var lastN = parseInt(txt(lastRow.cells[0]), 10);
+      if (isNaN(lastN)) continue;
+      for (var j = i + 1; j < kids.length; j++){
+        if (kids[j].tagName !== "P") break;
+        var t = txt(kids[j]);
+        var m = t.match(new RegExp("^(\\d{1,2})\\s+(" + VAL + ")((?:\\s+" + VAL + ")*)\\s+(\\D.*)$"));
+        if (!m) break;
+        var n = parseInt(m[1], 10);
+        if (n !== lastN + 1) break;
+        var vals = [m[2]];
+        if (m[3]) m[3].trim().split(/\s+/).forEach(function(v){ vals.push(v); });
+        if (vals.length !== cols - 1) break;
+        var tbody = table.tBodies[0] || table;
+        var tr = document.createElement("tr");
+        [String(n)].concat(vals).forEach(function(c){ var td = document.createElement("td"); td.textContent = c; tr.appendChild(td); });
+        tbody.appendChild(tr);
+        kids[j].textContent = m[4];
+        changed = true;
+        break;
+      }
+    }
+    return changed;
+  }
+
+  function processQb(qb){
+    if (qb.getAttribute("data-p2fix") === "1") return;
+    qb.setAttribute("data-p2fix", "1");
+    try{ fixYearRows(qb); }catch(e){}
+    try{ fixTrailingRow(qb); }catch(e){}
+    try{ fixPV(qb); }catch(e){}
+    try{ fixProbability(qb); }catch(e){}
+    try{ fixCellParas(qb); }catch(e){}
+    try{ fixTotal(qb); }catch(e){}
+    try{ fixHeaders(qb); }catch(e){}
+  }
+  /* Run only after the app's own table builder has finished with this
+     qbody (it stamps data-p2tbl="1" and rewrites children from the
+     paragraph texts; running before it would be overwritten). Fall
+     back after 1.5s in case that builder never stamps it. */
+  var firstSeen = (typeof WeakMap !== "undefined") ? new WeakMap() : null;
+  function scan(){
+    var qbs = document.querySelectorAll(".qbody");
+    var now = Date.now();
+    for (var i = 0; i < qbs.length; i++){
+      var qb = qbs[i];
+      if (qb.getAttribute("data-p2fix") === "1") continue;
+      if (qb.getAttribute("data-p2tbl") === "1"){ processQb(qb); continue; }
+      if (firstSeen){
+        if (!firstSeen.has(qb)) firstSeen.set(qb, now);
+        else if (now - firstSeen.get(qb) > 1500) processQb(qb);
+      }
+    }
+  }
+  setInterval(scan, 700);
+  var scanTimer = null;
+  function queueScan(){
+    if (scanTimer) return;
+    scanTimer = setTimeout(function(){ scanTimer = null; scan(); }, 120);
+  }
+  try{
+    var mo = new MutationObserver(queueScan);
+    mo.observe(document.documentElement, { childList: true, subtree: true });
+  }catch(e){}
+  scan();
+
+  /* ---- Minor: stale "pick a unit" prompts ---- */
+  setInterval(function(){
+    try{
+      var any = !!document.querySelector(".unitBox:checked");
+      if (!any) return;
+      var hint = document.getElementById("twostepHint");
+      if (hint && hint.style.display !== "none") hint.style.display = "none";
+      var mods = document.querySelectorAll(".modal");
+      for (var i = 0; i < mods.length; i++){
+        var md = mods[i];
+        if ((md.innerText || "").indexOf("Pick at least one unit first.") === -1) continue;
+        var btns = md.querySelectorAll("button");
+        for (var j = 0; j < btns.length; j++){
+          if ((btns[j].innerText || "").trim() === "OK"){ btns[j].click(); break; }
+        }
+      }
+    }catch(e){}
+  }, 800);
+})();
+</script>
+
 </body>
 </html>
