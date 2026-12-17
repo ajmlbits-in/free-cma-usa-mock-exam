@@ -11,6 +11,7 @@ window.__earlyErrors = window.__earlyErrors || [];
 window.addEventListener('error', function(e){ try{ window.__earlyErrors.push({m:(e&&e.message)||'error', s:(e&&e.error&&e.error.stack)||'', t:Date.now()}); }catch(_){} }, true);
 window.addEventListener('unhandledrejection', function(e){ try{ window.__earlyErrors.push({m:'unhandledrejection: '+((e&&e.reason&&e.reason.message)||(e&&e.reason)||''), s:(e&&e.reason&&e.reason.stack)||'', t:Date.now()}); }catch(_){} });
 </script>
+
 <title>FREE MOCK EXAM FOR PART 2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -360,6 +361,7 @@ nav.tabs button{transition:color .25s ease,background-color .25s ease}
 #app .stack>.card:nth-child(4){animation-delay:.09s}
 @media (prefers-reduced-motion: reduce){.glasswin,.glasswin.glass-closing,.glass-modal-out,.modal .box,#app .card{animation:none!important}}
 </style>
+<script data-goatcounter="https://ajmlbits.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
 <header class="top"><div class="in">
@@ -9992,7 +9994,7 @@ html.cap-celeb-flashing body,html.cap-celeb-flashing .card,html.cap-celeb-flashi
      Watchdog + GoatCounter event + report banner work with no account. */
   if (window.__WD) return; window.__WD = 1;
   var VERSION = '2026.12.17g';
-  var SENTRY_DSN = ''; /* <-- paste free Sentry DSN here after signup */
+  var SENTRY_DSN = 'https://c309d1b73b9c6bafa2b6ce65d5889046@o4512615120699392.ingest.us.sentry.io/4512615122534400'; /* <-- paste free Sentry DSN here after signup */
   window.__APP_VERSION = VERSION;
   var lastReport = null;
   function ctx(){
@@ -10213,7 +10215,7 @@ html.cap-celeb-flashing body,html.cap-celeb-flashing .card,html.cap-celeb-flashi
     };
     document.head.appendChild(s);
   }
-  /* Preview test hooks + version pill */
+  /* Test hooks (version pill hidden at the user's request, Dec 17) */
   window.__wdTestTimeout = function(){ armWatchdog('test-hook'); };
   window.__wdReport = function(){ return lastReport; };
 })();
