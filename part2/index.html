@@ -9983,7 +9983,7 @@ html.cap-celeb-flashing body,html.cap-celeb-flashing .card,html.cap-celeb-flashi
   ensureHint();
 })();
 </script>
-<script data-goatcounter="https://ajmlbits.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+
 <script id="sentryWatchdog">
 (function(){
   "use strict";
@@ -9991,7 +9991,7 @@ html.cap-celeb-flashing body,html.cap-celeb-flashing .card,html.cap-celeb-flashi
      Sentry stays dormant until SENTRY_DSN is filled from the free Sentry project.
      Watchdog + GoatCounter event + report banner work with no account. */
   if (window.__WD) return; window.__WD = 1;
-  var VERSION = '2026.12.17d';
+  var VERSION = '2026.12.17e';
   var SENTRY_DSN = 'https://c309d1b73b9c6bafa2b6ce65d5889046@o4512615120699392.ingest.us.sentry.io/4512615122534400'; /* <-- paste free Sentry DSN here after signup */
   window.__APP_VERSION = VERSION;
   var lastReport = null;
@@ -10147,6 +10147,21 @@ html.cap-celeb-flashing body,html.cap-celeb-flashing .card,html.cap-celeb-flashi
   /* Flashcard position saver: grades already persist in the app, but the
      deck restarts at Card 1 after a reload. Remember the card position per
      deck and restore it once per page load (user rule: reload loses nothing). */
+  /* Hide the section/unit label on the question card while a test is
+     running (user rule 2026-12-17): mock/practice test screens show the
+     question only. Review cards and flashcards keep their labels. */
+  setInterval(function(){
+    try{
+      var inTest = !!document.querySelector('.testbar');
+      var metas = document.querySelectorAll('.card:not(.review-q) > .qmeta');
+      for (var i=0;i<metas.length;i++){
+        if (/^Section [A-F] \u00b7/.test(metas[i].textContent || '')){
+          metas[i].style.display = inTest ? 'none' : '';
+        }
+      }
+    }catch(e){}
+  }, 400);
+
   var flashRestoredDecks = {};
   function flashPos(){
     var m = ((document.body && document.body.innerText) || '').match(/Card\s*(\d+)\s*of\s*(\d+)\s*\u00b7\s*([^\n]+)/i);
