@@ -10852,6 +10852,8 @@ function tamperDiv(){
 function enforceTamper(){
   var div=tamperDiv(); if(!div) return false;
   div.setAttribute('style','position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0b1220;color:#e5e7eb;padding:24px;text-align:center;font:16px system-ui,sans-serif');
+  var hs=div.querySelectorAll('h2');
+  for(var h=0;h<hs.length;h++){ if((hs[h].textContent||'').indexOf('This file has been modified')!==-1) hs[h].textContent='This file has been modified'; }
   var ps=div.querySelectorAll('p');
   for(var i=0;i<ps.length;i++){ if(!ps[i].classList.contains('tamper-help')) ps[i].style.display='none'; }
   var kids=document.body.children;
