@@ -16837,7 +16837,7 @@ body.dash-in-test #app .qmeta{font-size:13px}
      Sentry stays dormant until SENTRY_DSN is filled from the free Sentry project.
      Watchdog + GoatCounter event + report banner work with no account. */
   if (window.__WD) return; window.__WD = 1;
-  var VERSION = '2026.12.17i';
+  var VERSION = '2026.12.17j';
   var SENTRY_DSN = 'https://c309d1b73b9c6bafa2b6ce65d5889046@o4512615120699392.ingest.us.sentry.io/4512615122534400'; /* <-- paste free Sentry DSN here after signup */
   window.__APP_VERSION = VERSION;
   var lastReport = null;
@@ -17118,6 +17118,10 @@ function enforceTamper(){
     help.className='tamper-help';
     help.setAttribute('style','margin:0;max-width:520px;color:#cbd5e1;font-size:15px;line-height:1.5');
     help.textContent='This usually happens when the browser saved an old or incomplete copy of the app. Try Hard refresh first. If it still shows, use Clear browser data.';
+    var help2=document.createElement('p');
+    help2.className='tamper-help';
+    help2.setAttribute('style','margin:0;max-width:520px;color:#cbd5e1;font-size:15px;line-height:1.5');
+    help2.textContent='Sorry for the inconvenience. This can happen because of your mobile browser, PC browser, or a network issue.';
     var box=document.createElement('div');
     box.className='tamper-actions';
     box.setAttribute('style','display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:6px');
@@ -17130,7 +17134,7 @@ function enforceTamper(){
     b2.setAttribute('style','background:transparent;color:#e5e7eb;border:1px solid #475569;border-radius:10px;padding:12px 20px;font:600 15px system-ui,sans-serif;cursor:pointer');
     b2.addEventListener('click',clearData);
     box.appendChild(b1); box.appendChild(b2);
-    div.appendChild(help); div.appendChild(box);
+    div.appendChild(help); div.appendChild(help2); div.appendChild(box);
   }
   return true;
 }
