@@ -16837,7 +16837,7 @@ body.dash-in-test #app .qmeta{font-size:13px}
      Sentry stays dormant until SENTRY_DSN is filled from the free Sentry project.
      Watchdog + GoatCounter event + report banner work with no account. */
   if (window.__WD) return; window.__WD = 1;
-  var VERSION = '2026.12.17j';
+  var VERSION = '2026.12.18a';
   var SENTRY_DSN = 'https://c309d1b73b9c6bafa2b6ce65d5889046@o4512615120699392.ingest.us.sentry.io/4512615122534400'; /* <-- paste free Sentry DSN here after signup */
   window.__APP_VERSION = VERSION;
   var lastReport = null;
@@ -17153,6 +17153,161 @@ try{
   setTimeout(function(){ try{ mo.disconnect(); }catch(e){} },600000);
 }catch(e){}
 window.__tamperPatchTest={enforceTamper:enforceTamper};
+})();
+</script>
+<script id="pipeTablePatch">
+(function(){
+  "use strict";
+  /* ---------- Pipe-delimited stem data -> real tables (2026-12-18) ----------
+     A dozen stems store their data as pipe-delimited text lines, one
+     row per line ("Material | Standard mix | Standard price | ..."),
+     and the stem renderer turns every stored line into its own
+     paragraph — so those questions showed raw "A | B | C" lines on
+     the test screen and in review while every other stem's data
+     renders as a real .qdata table. This patch converts, at render
+     time only, a run of consecutive pipe-delimited paragraphs inside
+     a question body (.qbody, so the test screen and the review
+     rendering alike) into a real table in the same .qdata style the
+     earlier table patches provide. Every cell is copied
+     character-for-character (only the pipes and the spaces around
+     them go); the lead-in and trailing prose paragraphs stay exactly
+     as written. The first line is the header row when it carries no
+     digits ("Item | Amount"); a run whose first line already holds
+     figures has no header line in the stem (the three-way-match
+     rows), so every line stays a body row and no data row is
+     promoted into a header. Only .qbody is touched: pipes that are
+     notation inside an explanation ("|r|", "P(A | error)") never
+     reach this code, and flashcards keep their own text handling.
+     The table sits in its own strip that scrolls sideways on narrow
+     screens, so the page itself never scrolls sideways. Registered
+     last, after every earlier table patch, and each question body is
+     converted at most once (guarded, like the earlier patches). */
+
+  var css = [
+    /* The strip scrolls inside itself on narrow screens (review cards
+       have no scrolling question area of their own). */
+    '.qpipe-wrap{overflow-x:auto;max-width:100%;margin:10px 0;-webkit-overflow-scrolling:touch}',
+    '.qpipe-wrap .qpipe{margin:0}',
+    /* Pipe-table labels are phrases ("Controllable traceable fixed
+       costs"), so header and row-label cells wrap instead of forcing
+       the strip wider than the card; figure cells keep the .qdata
+       right-aligned nowrap treatment. */
+    '.qpipe thead th,.qpipe tbody th{white-space:normal}'
+  ].join('\n');
+  var st = document.createElement('style');
+  st.setAttribute('data-pipetbl', '1');
+  st.textContent = css;
+  document.head.appendChild(st);
+
+  function trim(s){ return s.replace(/^\s+|\s+$/g, ''); }
+  function el(tag, cls, text){
+    var e = document.createElement(tag);
+    if(cls) e.className = cls;
+    if(text != null) e.textContent = text;
+    return e;
+  }
+  /* One stored line -> its cells, or null when the paragraph is not a
+     pipe-delimited data line: plain text only (no markup to lose),
+     2-6 cells, every cell short and non-empty. Prose that merely
+     contains a pipe does not pass. */
+  function pipeCells(p){
+    if(!p || p.tagName !== 'P' || p.children.length) return null;
+    var text = p.textContent || '';
+    if(text.indexOf('|') === -1) return null;
+    var cells = text.split('|');
+    if(cells.length < 2 || cells.length > 6) return null;
+    for(var i = 0; i < cells.length; i++){
+      cells[i] = trim(cells[i]);
+      if(!cells[i] || cells[i].length > 80) return null;
+    }
+    return cells;
+  }
+  /* A figure cell ("$5.00 per kg", "5,500 kg", "60%", "-$20,000") or a
+     bare dash placeholder. Anything wordier ("950 units received")
+     makes its whole column left-aligned text, so a column never mixes
+     alignments. */
+  var NUMCELL = /^[-−–]?\$?[\d,]+(?:\.\d+)?%?(?:\s+(?:per\s+)?[A-Za-z]{1,6})?$/;
+  var DASHCELL = /^[-—–]$/;
+  function buildPipeTable(rows){
+    var cols = rows[0].length;
+    var hasHeader = rows[0].every(function(c){ return !/\d/.test(c); });
+    var body = hasHeader ? rows.slice(1) : rows;
+    var numericCol = [];
+    for(var c = 0; c < cols; c++){
+      numericCol[c] = body.every(function(r){
+        return NUMCELL.test(r[c]) || DASHCELL.test(r[c]);
+      });
+    }
+    var tbl = el('table', 'qdata qpipe');
+    if(hasHeader){
+      var thead = el('thead'), htr = el('tr');
+      rows[0].forEach(function(h, i){
+        var th = el('th', (i > 0 && numericCol[i]) ? 'qdata-r' : '', h);
+        th.setAttribute('scope', 'col');
+        htr.appendChild(th);
+      });
+      thead.appendChild(htr);
+      tbl.appendChild(thead);
+    }
+    var tbody = el('tbody');
+    body.forEach(function(row){
+      var tr = el('tr');
+      row.forEach(function(cell, i){
+        if(i === 0){
+          var th = el('th', '', cell);
+          th.setAttribute('scope', 'row');
+          tr.appendChild(th);
+        } else {
+          tr.appendChild(el('td', numericCol[i] ? '' : 'qdata-l', cell));
+        }
+      });
+      tbody.appendChild(tr);
+    });
+    tbl.appendChild(tbody);
+    var wrap = el('div', 'qpipe-wrap');
+    wrap.appendChild(tbl);
+    return wrap;
+  }
+  function convertQbody(qb){
+    if(qb.getAttribute('data-pipetbl') === '1') return;
+    qb.setAttribute('data-pipetbl', '1');
+    if(qb.closest && qb.closest('#flashCard')) return;
+    /* Runs of consecutive pipe paragraphs with a uniform cell count.
+       A lone pipe line, or a run that changes width mid-way, is left
+       exactly as written. */
+    var kids = Array.prototype.slice.call(qb.children);
+    var runs = [], run = null;
+    kids.forEach(function(kid){
+      var cells = pipeCells(kid);
+      if(cells && run && cells.length === run.cols){
+        run.paras.push(kid);
+        run.rows.push(cells);
+      } else if(cells){
+        run = {cols: cells.length, paras: [kid], rows: [cells]};
+        runs.push(run);
+      } else {
+        run = null;
+      }
+    });
+    runs.forEach(function(r){
+      if(r.paras.length < 2) return;
+      var wrap = buildPipeTable(r.rows);
+      r.paras[0].parentNode.replaceChild(wrap, r.paras[0]);
+      for(var i = 1; i < r.paras.length; i++){
+        if(r.paras[i].parentNode) r.paras[i].parentNode.removeChild(r.paras[i]);
+      }
+    });
+  }
+  function processAll(){
+    var qbs = document.querySelectorAll('.qbody:not([data-pipetbl="1"])');
+    for(var i = 0; i < qbs.length; i++){
+      try{ convertQbody(qbs[i]); }catch(e){}
+    }
+  }
+  if(window.MutationObserver && document.body){
+    new MutationObserver(processAll).observe(document.body, {childList: true, subtree: true});
+  }
+  processAll();
 })();
 </script>
 </body>
