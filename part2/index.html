@@ -1191,16 +1191,18 @@ window.__DB=function(){return LD(String.fromCharCode(112,98))};
 window.__OK=1;
 var sc=document.createElement(String.fromCharCode(115,99,114,105,112,116));sc.textContent=ap;document.body.appendChild(sc);
 try{
-var PF=['pcA','pcB','pcC','pcD','pcE','pcF','pqA','pqB','pqC','pqD','pqE','pqF'],pi=0;
+var PF=['pqA','pqB','pqC','pqD','pqE','pqF','pcA','pcB','pcC','pcD','pcE','pcF'],pi=0,act=0,pq=[];
+var idle=window.requestIdleCallback?function(f){requestIdleCallback(f,{timeout:1500})}:function(f){setTimeout(f,60)};
+function parseNext(){if(!pq.length)return;var id=pq.shift();try{get(id)}catch(e){}if(pq.length)idle(parseNext);}
 function pstep(){
-while(pi<PF.length&&(TC[PF[pi]]!==undefined||PD[PF[pi]]))pi++;
-if(pi>=PF.length)return;
-var pid=PF[pi++];PD[pid]=1;
-fetch('assets/'+pid+'.txt').then(function(r){if(!r.ok)throw new Error('x');return r.text()}).then(function(t){PD[pid]=0;TC[pid]=t;setTimeout(pstep,80)}).catch(function(){PD[pid]=0;RT[pid]=Date.now();setTimeout(pstep,500)});
+while(act<3&&pi<PF.length){var pid=PF[pi++];if(TC[pid]!==undefined||PD[pid])continue;act++;PD[pid]=1;
+(function(pid){fetch('assets/'+pid+'.txt').then(function(r){if(!r.ok)throw new Error('x');return r.text()}).then(function(t){PD[pid]=0;TC[pid]=t;act--;pq.push(pid);idle(parseNext);pstep();}).catch(function(){PD[pid]=0;RT[pid]=Date.now();act--;setTimeout(pstep,500);});})(pid);
+}
 }
 if(typeof fetch==='function'&&!(navigator.connection&&navigator.connection.saveData)){
-if(document.readyState==='complete')setTimeout(pstep,1500);
-else window.addEventListener('load',function(){setTimeout(pstep,1500)});
+if(document.readyState==='complete')setTimeout(pstep,300);
+else window.addEventListener('load',function(){setTimeout(pstep,300)});
+setTimeout(pstep,2500);
 }
 }catch(e){}
 }catch(e){bad()}
@@ -8261,12 +8263,10 @@ body.dash-focus .dash-topnav-brand .dash-logo-ico{display:none!important}
 html.cap-celeb-flashing body,html.cap-celeb-flashing .card,html.cap-celeb-flashing #dashTopnav,html.cap-celeb-flashing .cap-card,html.cap-celeb-flashing .cap-dare-inline,html.cap-celeb-flashing .dash-bnav,html.cap-celeb-flashing header.top,html.cap-celeb-flashing nav.tabs{transition:background-color .45s ease,color .45s ease,border-color .45s ease}
 @media (prefers-reduced-motion: reduce){.cap-celeb-card{animation:none}}
 /* Quick 10 loading overlay (2026-11-29): shown in the very same tap
-   on EVERY cap-card tap, for a full 8-second countdown before the
-   test starts (and longer if the bank is still loading), so a tap
-   never looks dead — spinner, a
-   countdown timer that starts at 8 seconds and ticks DOWN while
-   the bank loads (slowing down and bumping back up instead of
-   reaching zero when loading takes longer), a Dino-game animation
+   on EVERY cap-card tap, for at least the 3-second floor before
+   the test starts (Dec 20, 2026; longer if the bank is still
+   loading), so a tap never looks dead — spinner, an elapsed
+   timer counting UP from 0:00 while the bank loads, a Dino-game animation
    of a dinosaur jumping over the IMA logo, sections-loaded
    progress and a Cancel button.
    Built from the app's theme variables, so it follows light/dark. */
@@ -8796,12 +8796,12 @@ html.cap-celeb-flashing body,html.cap-celeb-flashing .card,html.cap-celeb-flashi
      on screen moved, so the first tap looked completely dead (a
      reload only felt instant because the files were then cached).
      Now the tap ALWAYS shows the loading overlay in the same tap
-     — spinner, the Dino animation, a countdown timer, a progress
-     bar driven by how many of the six sections are loaded, and a
-     Cancel button — and the test starts only after the full
-     8-second countdown AND a ready bank; if the bank takes
-     longer, the countdown slows and bumps back up until it is
-     in. The start also no longer depends on a single loader
+     — spinner, the Dino animation, an elapsed-time readout
+     counting up from 0:00, a progress bar driven by how many
+     of the six sections are loaded, and a Cancel button — and
+     the test starts after the 3-second floor AND a ready bank
+     (Dec 20, 2026: the old 8-second fake countdown is gone;
+     the timer and the sections count are both real). The start also no longer depends on a single loader
      callback: an independent poll watches both the clock and the
      bank, so a pending tap can never be lost. Wording stays
      neutral — "Quick 10 test" is the cap's own public label;
@@ -8810,20 +8810,14 @@ html.cap-celeb-flashing body,html.cap-celeb-flashing .card,html.cap-celeb-flashi
   var capLaunched = false;  /* the pending tap has started its test */
   var capPollId = null;
   var capTapAt = 0;
-  /* Countdown (user, 2026-11-29): the overlay's timer starts at
-     8 seconds and counts DOWN while the bank loads. When loading
-     takes longer, the countdown SLOWS — it ticks slower and
-     slower the lower it gets — and instead of ever reaching
-     zero it bumps the number back UP by one (the shown 2 jumps
-     back up to 3), so the display never sits at 0:00 while the
-     test is still loading. */
-  var CAP_LOAD_SECONDS = 8;
-  var capRemain = CAP_LOAD_SECONDS;  /* seconds left, fractional */
-  var capLastTickAt = 0;
+  /* Loading floor (user, 2026-11-29; shortened Dec 20, 2026):
+     the overlay shows for at least 3 seconds so the Dino still
+     runs, and the test starts as soon as that floor has passed
+     AND the question bank is ready. The corner timer counts UP
+     from 0:00 (elapsed time — see capLoadTick), and the
+     "Sections loaded" count is the real QLOADED count. */
+  var CAP_LOAD_SECONDS = 3;
   var capLastSecs = -1;  /* last "Sections loaded" count shown, for the pop animation */
-  /* The loading screen always runs its full countdown (user,
-     2026-11-29): the test starts only once the full 8 seconds
-     have passed AND the question bank is ready. */
   var CAP_MIN_WAIT_MS = CAP_LOAD_SECONDS * 1000;
   function capBankReady(){
     try{ return (typeof QUESTIONS !== 'undefined' && !!QUESTIONS && QUESTIONS.length > 0); }catch(e){ return false; }
@@ -8860,7 +8854,7 @@ html.cap-celeb-flashing body,html.cap-celeb-flashing .card,html.cap-celeb-flashi
       + '</div>'
       + '<div class="cap-load-status" id="capLoadStatus">Loading questions\u2026</div>'
       + '<div class="cap-load-bar"><div class="cap-load-fill" id="capLoadFill"></div></div>'
-      + '<div class="cap-load-meta"><span><span id="capLoadSecs">Sections loaded: 0 of 6</span><span class="cap-load-dots" id="capLoadDots" aria-hidden="true"></span></span><span class="cap-load-time" id="capLoadTime">0:08</span></div>'
+      + '<div class="cap-load-meta"><span><span id="capLoadSecs">Sections loaded: 0 of 6</span><span class="cap-load-dots" id="capLoadDots" aria-hidden="true"></span></span><span class="cap-load-time" id="capLoadTime">0:00</span></div>'
       + '<button type="button" class="btn cap-load-cancel" id="capLoadCancel">Cancel</button>'
       + '</div>';
     document.body.appendChild(ov);
@@ -8967,19 +8961,13 @@ html.cap-celeb-flashing body,html.cap-celeb-flashing .card,html.cap-celeb-flashi
     var elapsed = Date.now() - capTapAt;
     var t = ov.querySelector('#capLoadTime');
     if(t){
-      /* Countdown: ticks DOWN from 8 seconds, slower the lower
-         it gets (full speed above 5, 0.6x down to 3, 0.35x below
-         that); when it would run out it bumps back UP by one
-         second instead of reaching 0:00 while loading goes on. */
-      var nowMs = Date.now();
-      var dt = capLastTickAt ? Math.min(1, (nowMs - capLastTickAt)/1000) : 0;
-      capLastTickAt = nowMs;
-      if(dt > 0){
-        var speed = capRemain > 5 ? 1 : (capRemain > 3 ? 0.6 : 0.35);
-        capRemain -= dt * speed;
-        if(capRemain <= 1.2) capRemain += 1; /* bump back up: the shown 2 jumps back to 3 — never zero */
-      }
-      t.textContent = capFmtElapsed(Math.max(1, Math.ceil(capRemain)) * 1000);
+      /* Elapsed time (Dec 20, 2026): counts UP from 0:00, showing
+         how long this tap has actually been loading — the same
+         honest elapsed readout as the start-load overlay below.
+         (It replaced the old fake countdown, which ticked down
+         with speed factors and bumped back up instead of ever
+         reaching zero.) */
+      t.textContent = capFmtElapsed(elapsed);
     }
     var n = capSecsLoaded();
     var secs = ov.querySelector('#capLoadSecs');
@@ -9006,9 +8994,9 @@ html.cap-celeb-flashing body,html.cap-celeb-flashing .card,html.cap-celeb-flashi
   }
   function showCapLoad(){
     var ov = capLoadEl();
-    /* Every showing starts the countdown fresh at 8 seconds. */
-    capRemain = CAP_LOAD_SECONDS;
-    capLastTickAt = Date.now();
+    /* Every showing starts fresh: elapsed counts up from 0:00
+       (capTapAt was just set by the tap) and the sections count
+       re-pops from its first real value. */
     capLastSecs = -1;
     ov.style.display = 'grid';
     startDinoGame();
@@ -9032,10 +9020,11 @@ html.cap-celeb-flashing body,html.cap-celeb-flashing .card,html.cap-celeb-flashi
   function launchCapTest(){
     if(capLaunched) return;
     if(testRunning()){ cancelCapLoad(); return; }
-    /* Loading-screen rule (user, 2026-11-29): the overlay always
-       gets its full 8 seconds — dino running — before the test
-       starts, even if the bank was ready sooner. The poll in
-       startHard10 calls again once the wait is up. */
+    /* Loading-screen rule (user, 2026-11-29; floor shortened
+       to 3 seconds Dec 20, 2026): the overlay always gets its
+       full floor — dino running — before the test starts, even
+       if the bank was ready sooner. The poll in startHard10
+       calls again once the wait is up. */
     if(capPending && (Date.now() - capTapAt) < CAP_MIN_WAIT_MS) return;
     var ids = pickHard10();
     if(!ids || !ids.length){
@@ -9073,13 +9062,12 @@ html.cap-celeb-flashing body,html.cap-celeb-flashing .card,html.cap-celeb-flashi
     capBusy = true;
     capLaunched = false;
     /* Loading screen (user, 2026-11-29): EVERY cap-card tap shows
-       the loading overlay and waits the full 8-second countdown —
-       Dino animation running — even when the bank is already in
-       (the background warm-up below normally sees to that). The
-       test starts only when the countdown has run AND the bank
-       is ready; if the bank takes longer than 8 seconds, the
-       countdown slows and bumps back up (see capLoadTick) until
-       it is in. The load is driven two ways at once — the app's
+       the loading overlay and waits the 3-second floor (Dec 20,
+       2026) — Dino animation running, elapsed time counting up,
+       real sections-loaded count — even when the bank is
+       already in (the background warm-up below normally sees
+       to that). The test starts only when the floor has run
+       AND the bank is ready. The load is driven two ways at once — the app's
        own loader callback, plus an independent poll watching
        both the clock and the bank — so a tap can never be lost. */
     capPending = true;
@@ -9123,8 +9111,8 @@ html.cap-celeb-flashing body,html.cap-celeb-flashing .card,html.cap-celeb-flashi
   syncCap();
   wrapFinish();
   wrapRender();
-  /* Background warm-up so the bank is in well inside the 8-second
-     countdown above: fetch + decrypt
+  /* Background warm-up so the bank is in well inside the
+     3-second floor above: fetch + decrypt
      every section now, in parallel, instead of leaving the whole cost
      to the moment the cap is tapped. ensureAllQ retries on its own
      until the bank is in, and later calls are no-ops once it is. */
@@ -9579,7 +9567,8 @@ html.cap-celeb-flashing body,html.cap-celeb-flashing .card,html.cap-celeb-flashi
      the section files download and decrypt — and it disappears the
      moment the test actually starts (or the moment the load ends
      any other way, e.g. the app's own message dialog). Quick 10 is
-     untouched: its overlay keeps its fixed 8-second countdown.
+     untouched: its overlay shows elapsed time counting up
+     from 0:00 with a 3-second floor (Dec 20, 2026).
      Patch layer only, like the other fixes on this page: this
      script watches the app's own Start button state (the core
      disables it and labels it "Loading questions…" while
@@ -10155,7 +10144,7 @@ html.cap-celeb-flashing body,html.cap-celeb-flashing .card,html.cap-celeb-flashi
      Sentry stays dormant until SENTRY_DSN is filled from the free Sentry project.
      Watchdog + GoatCounter event + report banner work with no account. */
   if (window.__WD) return; window.__WD = 1;
-  var VERSION = '2026.12.20b';
+  var VERSION = '2026.12.20d';
   var SENTRY_DSN = 'https://c309d1b73b9c6bafa2b6ce65d5889046@o4512615120699392.ingest.us.sentry.io/4512615122534400'; /* <-- paste free Sentry DSN here after signup */
   window.__APP_VERSION = VERSION;
   var lastReport = null;
@@ -11118,7 +11107,10 @@ window.__tamperPatchTest={enforceTamper:enforceTamper};
         session and the visible DOM in place — no full re-render.
         State changes replicate the core handler exactly (toggle
         answer, toggle strike, toggle flag, saveSession), and the
-        progress bar, palette chip and Check button are synced.
+        progress bar, palette chip and Check button are synced
+        (Dec 20 progress-text sync: the fill width, thumb, the
+        "x of n answered" meta text and the aria values all
+        move together in place — see syncProgress).
         Practice-checked questions stay locked exactly as before.
      2) The test progress bar and option highlight no longer animate
         (the bar used to sweep from 0 on every re-render). */
@@ -11146,8 +11138,44 @@ window.__tamperPatchTest={enforceTamper:enforceTamper};
     try{
       var n = sess.ids.length;
       var answered = sess.answers.filter(function(a){ return a !== null; }).length;
-      var bar = document.querySelector('.testbar .progress>i');
-      if (bar) bar.style.width = Math.round(answered / n * 100) + '%';
+      /* Dec 20, 2026 progress-text sync fix (patch layer only):
+         an in-place answer select/change/toggle-off must move
+         every progress readout together — fill width, thumb,
+         the "x of n answered" + percent meta text and the
+         progressbar aria values — not just the fill width (the
+         meta text, thumb and aria used to lag until Next
+         re-rendered the test view). The values replicate the
+         glass progress renderer exactly, since that renderer
+         owns the visible bar after a full re-render: the text
+         percent is rounded, the fill width and thumb use the
+         unrounded answered/n percent, the thumb clamps to
+         2-98%, and the fill is 'full' at pct >= 100. Writing
+         aria-valuenow (the answered count) first also lets the
+         header-bar observer mirror the same percent at once.
+         Everything is updated in place — no re-render, so the
+         question body is untouched. */
+      var pct = n ? Math.round(answered / n * 100) : 0;
+      var leftPct = n ? (answered / n * 100) : 0;
+      var thumbLeft = Math.min(98, Math.max(2, leftPct));
+      var bar = document.querySelector('.testbar .progress');
+      if (bar){
+        bar.setAttribute('aria-valuenow', String(answered));
+        bar.setAttribute('aria-valuemax', String(n));
+        bar.setAttribute('aria-label', answered + ' of ' + n + ' answered');
+        var fill = bar.querySelector('i');
+        if (fill){
+          fill.style.width = leftPct + '%';
+          fill.classList.toggle('full', pct >= 100);
+        }
+        var thumb = bar.querySelector('.progress-thumb');
+        if (thumb) thumb.style.left = thumbLeft + '%';
+      }
+      var meta = document.querySelector('.testbar .progress-meta');
+      if (meta){
+        var bs = meta.querySelectorAll('b');
+        if (bs[0]) bs[0].textContent = answered + ' of ' + n;
+        if (bs[1]) bs[1].textContent = pct + '%';
+      }
     }catch(e){}
   }
 
