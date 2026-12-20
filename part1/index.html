@@ -9610,6 +9610,12 @@ input[type=number]{border-radius:8px}
     return L;
   }
   function applyOptionShuffle(){
+    /* OPT-ORDER FIX (2026-12-20, Ajmal's ask): option letters must
+       always read A, B, C, D top to bottom. The row shuffle is off;
+       options render in bank order exactly as the sealed app draws
+       them, so letters, marking, strike-outs and explanations stay
+       exact. Question-order shuffle is unaffected. */
+    return;
     var inTest = !!appEl.querySelector('.testbar');
     var inReview = !!appEl.querySelector('#backBtn');
     if(!inTest && !inReview) return;
@@ -17497,6 +17503,24 @@ window.__tamperPatchTest={enforceTamper:enforceTamper};
       syncPalette();
     }catch(err){}
   }, true);
+})();
+</script>
+<script id="statNavPatch">
+(function(){
+  "use strict";
+  /* STAT-NAV (2026-12-20, Ajmal's ask): tapping any of the four
+     "Your stats" cards opens the main Progress tab. */
+  try{
+    var st=document.createElement('style');
+    st.textContent='.dash-stat{cursor:pointer}';
+    document.head.appendChild(st);
+    document.addEventListener('click',function(e){
+      var c=e.target&&e.target.closest?e.target.closest('.dash-stat'):null;
+      if(!c) return;
+      var tab=document.querySelector('#tabs button[data-v="progress"]');
+      if(tab){ tab.click(); window.scrollTo(0,0); }
+    },false);
+  }catch(e){}
 })();
 </script>
 </body>
