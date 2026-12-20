@@ -9741,14 +9741,49 @@ html.cap-celeb-flashing body,html.cap-celeb-flashing .card,html.cap-celeb-flashi
       if(ov) ov.style.display = 'none';
     }
   }
+  function modalVisible(){
+    var mods = document.querySelectorAll('.modal');
+    for(var i = 0; i < mods.length; i++){
+      var m = mods[i];
+      if(m.id === 'startLoadOv') continue;
+      var r = m.getBoundingClientRect();
+      if(r.width > 0 && r.height > 0 && getComputedStyle(m).display !== 'none') return true;
+    }
+    return false;
+  }
   function watchTick(){
     if(testStarted()){ endWatch(); return; }
+    /* Dec 20, 2026: never cover an app dialog. The short-test
+       confirmation ("115 instead of 121") is a .modal under this
+       overlay (z-index 80 over 50); while any modal is up, hide the
+       overlay and keep watching so it can return if loading resumes. */
+    if(modalVisible()){
+      if(shown){
+        shown = false;
+        stopDino();
+        var ov0 = document.getElementById('startLoadOv');
+        if(ov0) ov0.style.display = 'none';
+      }
+      return;
+    }
     var elapsed = Date.now() - pressAt;
     if(!coreLoading()){ endWatch(); return; }  /* load ended without a test (dialog / reset) */
     if(elapsed >= HARD_HIDE_MS){ endWatch(); return; }
     if(!shown && elapsed >= SHOW_AFTER_MS) showOverlay();
     if(shown) tickOverlay();
   }
+  /* Yield instantly when a modal appears, without waiting for the
+     next watch tick (ticks slow down on busy devices). */
+  try{
+    new MutationObserver(function(){
+      if(shown && modalVisible()){
+        shown = false;
+        stopDino();
+        var ov1 = document.getElementById('startLoadOv');
+        if(ov1) ov1.style.display = 'none';
+      }
+    }).observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class']});
+  }catch(e){}
   /* Bubble phase: by the time a #startBtn click reaches the
      document, the core's own handler has already run — it either
      started loading (button disabled, "Loading questions…") or it
@@ -9919,6 +9954,18 @@ html.cap-celeb-flashing body,html.cap-celeb-flashing .card,html.cap-celeb-flashi
     }
   });
 
+
+  /* Dec 20, 2026: a valid count already sitting in #cnt means the user
+     has answered the count question — Start must go straight through
+     instead of re-asking in the dialog. */
+  function chosenCount(){
+    var els = document.querySelectorAll('#cnt');
+    for(var i = 0; i < els.length; i++){
+      var v = parseInt(els[i].value, 10);
+      if(v >= 1) return v;
+    }
+    return 0;
+  }
   /* ---- Step 2 dialog ---- */
   function buildModal(){
     if(modal) return;
@@ -10049,6 +10096,7 @@ html.cap-celeb-flashing body,html.cap-celeb-flashing .card,html.cap-celeb-flashi
     if(!e.isTrusted && !fromPick) return; /* programmatic starts pass through untouched */
     if(fromPick) armedPickAt = 0; /* consume the arm */
     if(!anyUnitChecked()) return; /* step 1: existing patches reveal + scroll */
+    if(chosenCount() >= 1) return; /* Dec 20, 2026: valid count already chosen — start directly, no redundant dialog */
     e.preventDefault();
     e.stopPropagation();
     e.stopImmediatePropagation();
@@ -10080,7 +10128,7 @@ html.cap-celeb-flashing body,html.cap-celeb-flashing .card,html.cap-celeb-flashi
      Sentry stays dormant until SENTRY_DSN is filled from the free Sentry project.
      Watchdog + GoatCounter event + report banner work with no account. */
   if (window.__WD) return; window.__WD = 1;
-  var VERSION = '2026.12.17k';
+  var VERSION = '2026.12.20a';
   var SENTRY_DSN = 'https://c309d1b73b9c6bafa2b6ce65d5889046@o4512615120699392.ingest.us.sentry.io/4512615122534400'; /* <-- paste free Sentry DSN here after signup */
   window.__APP_VERSION = VERSION;
   var lastReport = null;
@@ -10747,9 +10795,135 @@ html.cap-celeb-flashing body,html.cap-celeb-flashing .card,html.cap-celeb-flashi
     return changed;
   }
 
+
+  /* ---- Flanked statement rows (Dec 20, 2026; A-HOCK-005) ----
+     The app's table builder sometimes tables only the middle rows of a
+     two-year statement, leaving the Year header + first rows before the
+     table and the last row after it as stacked plain paragraphs:
+       <p>Year 1</p><p>Year 2 Sales</p><p>£250,000</p>
+       <p>£275,000 Cost of goods sold</p><p>155,000</p><p>160,000</p>
+       <table>Gross profit .. Taxes</table>
+       <p>Net income</p><p>£ 12,500</p><p>£ 21,500 The analyst ...</p>
+     Rebuild: parse the flanking paragraphs into (label, value, value)
+     rows, add a Year header when two year tokens lead the run, merge
+     the rows into the table, and keep any trailing prose as its own
+     paragraph. Fires only on a strict full parse — anything ambiguous
+     is left exactly as rendered. */
+  function flankTokens(text){
+    var toks = [];
+    var t = String(text || "").replace(/\s+/g, " ").trim();
+    if (!t) return toks;
+    var ym = t.match(/^(Year\s*\d+)\b\s*(.*)$/i);
+    if (ym){
+      toks.push({k: "year", v: ym[1].replace(/\s+/g, " ")});
+      t = (ym[2] || "").trim();
+      if (!t) return toks;
+    }
+    var nm = t.match(/^([£$]\s?[\d][\d,]*\.?\d*%?|\(?[\d][\d,]*\.?\d*%?\)?)\s+(.*)$/)
+          || t.match(/^([£$]\s?[\d][\d,]*\.?\d*%?|\(?[\d][\d,]*\.?\d*%?\)?)$/);
+    if (nm){
+      toks.push({k: "num", v: nm[1].trim()});
+      var rest = (nm[2] || "").trim();
+      if (rest) toks.push({k: "label", v: rest});
+    } else {
+      toks.push({k: "label", v: t});
+    }
+    return toks;
+  }
+  function parseFlank(texts){
+    var toks = [];
+    texts.forEach(function(tx){ flankTokens(tx).forEach(function(t){ toks.push(t); }); });
+    var years = [], rows = [], prose = "", i = 0;
+    while (i < toks.length && toks[i].k === "year"){ years.push(toks[i].v); i++; }
+    while (i < toks.length){
+      if (toks[i].k !== "label") return null;
+      var lab = toks[i].v; i++;
+      if (i + 1 >= toks.length || toks[i].k !== "num" || toks[i + 1].k !== "num"){
+        if (rows.length && i >= toks.length){ prose = lab; break; }
+        return null;
+      }
+      rows.push([lab, toks[i].v, toks[i + 1].v]); i += 2;
+      if (i < toks.length && toks[i].k === "label"){
+        var hasNum = false;
+        for (var j = i + 1; j < Math.min(i + 3, toks.length); j++) if (toks[j].k === "num") hasNum = true;
+        if (!hasNum){ prose = toks[i].v; i++; break; }
+      }
+    }
+    if (i < toks.length || !rows.length) return null;
+    return {years: years, rows: rows, prose: prose};
+  }
+  function fixFlankedRows(qb){
+    var kids = blockKids(qb);
+    var changed = false;
+    for (var i = 0; i < kids.length; i++){
+      if (kids[i].tagName !== "TABLE") continue;
+      var table = kids[i];
+      var tbody = table.tBodies[0] || table;
+      if (!tbody.rows.length) continue;
+      var ok = true;
+      for (var r = 0; r < tbody.rows.length; r++){
+        var row = tbody.rows[r];
+        if (row.cells.length !== 3){ ok = false; break; }
+        if (!/\d/.test(txt(row.cells[1])) || !/\d/.test(txt(row.cells[2]))){ ok = false; break; }
+      }
+      if (!ok) continue;
+      var before = [];
+      for (var b = i - 1; b >= 0 && kids[b].tagName === "P" && before.length < 8; b--) before.unshift(kids[b]);
+      var after = [];
+      for (var a = i + 1; a < kids.length && kids[a].tagName === "P" && after.length < 4; a++) after.push(kids[a]);
+      var bp = null, bUsed = null;
+      for (var s = 0; s < before.length; s++){
+        var cand = parseFlank(before.slice(s).map(txt));
+        if (cand && cand.years.length === 2){ bp = cand; bUsed = before.slice(s); break; }
+      }
+      var ap = null, aUsed = null;
+      for (var e = after.length; e >= 1; e--){
+        var cand2 = parseFlank(after.slice(0, e).map(txt));
+        if (cand2 && !cand2.years.length){ ap = cand2; aUsed = after.slice(0, e); break; }
+      }
+      if (!bp && !ap) continue;
+      function mkRow(cells){
+        var tr = document.createElement("tr");
+        var th = document.createElement("th");
+        th.setAttribute("scope", "row"); th.textContent = cells[0]; tr.appendChild(th);
+        [cells[1], cells[2]].forEach(function(c){
+          var td = document.createElement("td"); td.textContent = c; tr.appendChild(td);
+        });
+        return tr;
+      }
+      if (bp){
+        if (!table.tHead){
+          var thead = document.createElement("thead");
+          var htr = document.createElement("tr");
+          ["", bp.years[0], bp.years[1]].forEach(function(h){
+            var th = document.createElement("th"); th.textContent = h; htr.appendChild(th);
+          });
+          thead.appendChild(htr);
+          table.insertBefore(thead, table.firstChild);
+        }
+        for (var x = bp.rows.length - 1; x >= 0; x--) tbody.insertBefore(mkRow(bp.rows[x]), tbody.firstChild);
+        bUsed.forEach(function(el){ if (el.parentNode) el.parentNode.removeChild(el); });
+        if (bp.prose){
+          var p0 = document.createElement("p"); p0.textContent = bp.prose;
+          table.parentNode.insertBefore(p0, table);
+        }
+      }
+      if (ap){
+        ap.rows.forEach(function(rw){ tbody.appendChild(mkRow(rw)); });
+        aUsed.forEach(function(el){ if (el.parentNode) el.parentNode.removeChild(el); });
+        if (ap.prose){
+          var p1 = document.createElement("p"); p1.textContent = ap.prose;
+          table.parentNode.insertBefore(p1, table.nextSibling);
+        }
+      }
+      changed = true;
+    }
+    return changed;
+  }
   function processQb(qb){
     if (qb.getAttribute("data-p2fix") === "1") return;
     qb.setAttribute("data-p2fix", "1");
+    try{ fixFlankedRows(qb); }catch(e){}
     try{ fixYearRows(qb); }catch(e){}
     try{ fixTrailingRow(qb); }catch(e){}
     try{ fixPV(qb); }catch(e){}
