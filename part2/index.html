@@ -5,6 +5,11 @@
 <meta charset="utf-8">
 <meta name="licensee" content="Mohd Ajmal (@ajmalasees_)">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>/* Early theme + boot splash failsafe (Dec 20) */
+try{var t=localStorage.getItem('cmaP2QB.theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.dataset.theme=t;document.documentElement.style.background=(t==='dark')?'#0f1520':'#f3f5f8';}catch(e){}
+window.addEventListener('DOMContentLoaded',function(){setTimeout(function(){if(document.body)document.body.classList.add('boot-reveal');},4000);});
+</script>
+
 <script id="wdEarly">
 /* Watchdog early-error buffer (preview 2026-12-17): catches errors before the main patch loads. */
 window.__earlyErrors = window.__earlyErrors || [];
@@ -245,6 +250,17 @@ table.data th{font-weight:600;color:var(--muted);font-size:13px}
 input[type=text]{width:100%;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:12px 14px;font-size:16px}
 .err{color:var(--bad);font-size:13px;min-height:18px}
 .browser-note{color:#008000;margin-top:6px}
+/* Footer + old-UI flash fix (Dec 20) */
+.foot{transition:opacity .25s ease}
+body:has(#loading) .foot{opacity:0;visibility:hidden}
+body:not(:has(#dashShell)):not(.boot-reveal) header.top,
+body:not(:has(#dashShell)):not(.boot-reveal) .free-strip,
+body:not(:has(#dashShell)):not(.boot-reveal) .foot,
+body:not(:has(#dashShell)):not(.boot-reveal) #app>*:not(#loading){visibility:hidden}
+#bootSplash{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--bg);color:var(--muted);z-index:90;font-size:15px;font-family:var(--sans)}
+#bootSplash::before{content:'';flex:none;width:18px;height:18px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:ldspin .8s linear infinite}
+body:has(#dashShell) #bootSplash,body.boot-reveal #bootSplash{display:none}
+
 .browser-note .ext-line{color:#ff0000}
 .browser-note .warn-line{color:#ff6666;text-decoration:underline}
 #profileChip{font-size:13px;color:var(--muted);white-space:nowrap}
@@ -364,6 +380,7 @@ nav.tabs button{transition:color .25s ease,background-color .25s ease}
 <script data-goatcounter="https://ajmlbits.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
+<div id="bootSplash">Loading the app&hellip;</div>
 <header class="top"><div class="in">
   <div class="brand">FREE MOCK EXAM FOR PART 2</div>
   <nav class="tabs" id="tabs"></nav>
@@ -374,7 +391,6 @@ nav.tabs button{transition:color .25s ease,background-color .25s ease}
 <div class="free-strip">100% free &mdash; no login, no payment, everything unlocked.</div>
 <main class="wrap" id="app"><div id="loading">Loading the app&hellip;</div></main>
 <footer class="foot">
-  <div class="browser-note"><span class="ext-line">Only works with External Browser (Chrome, Firefox, Brave, Samsung Browser and Apple Safari Browser)</span><br><span class="warn-line">It will not work inside Drive&rsquo;s own viewer.</span><br><b>How to open this:</b><br>1. In Google Drive, tap the &#8942; (3-dot menu) on the file<br>2. Tap <b>Open with</b> and choose <b>Chrome/Safari</b> (or Firefox / Brave / Samsung Browser)</div>
 </footer>
 <div class="modal" id="profileModal" style="display:none" role="dialog" aria-modal="true" aria-labelledby="profileTitle"><div class="glasswin narrow">
   <div class="glass-titlebar"><div class="traffic"><button class="dot red" id="pfClose" type="button" aria-label="Close" title="Close"></button><span class="dot yellow" aria-hidden="true"></span><span class="dot green" aria-hidden="true"></span></div><span class="glass-title" id="profileTitle">Your details</span></div>
