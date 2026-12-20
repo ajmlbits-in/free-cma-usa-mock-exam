@@ -8231,16 +8231,18 @@ window.__DC=function(s){return get(String.fromCharCode(112,99)+s)};
 window.__OK=1;
 var sc=document.createElement(String.fromCharCode(115,99,114,105,112,116));sc.textContent=ap;document.body.appendChild(sc);
 try{
-var PF=['pcA','pcB','pcC','pcD','pcE','pcF','pqA','pqB','pqC','pqD','pqE','pqF'],pi=0;
+var PF=['pqA','pqB','pqC','pqD','pqE','pqF','pcA','pcB','pcC','pcD','pcE','pcF'],pi=0,act=0,pq=[];
+var idle=window.requestIdleCallback?function(f){requestIdleCallback(f,{timeout:1500})}:function(f){setTimeout(f,60)};
+function parseNext(){if(!pq.length)return;var id=pq.shift();try{get(id)}catch(e){}if(pq.length)idle(parseNext);}
 function pstep(){
-while(pi<PF.length&&(TC[PF[pi]]!==undefined||PD[PF[pi]]))pi++;
-if(pi>=PF.length)return;
-var pid=PF[pi++];PD[pid]=1;
-fetch('assets/'+pid+'.txt').then(function(r){if(!r.ok)throw new Error('x');return r.text()}).then(function(t){PD[pid]=0;TC[pid]=t;setTimeout(pstep,80)}).catch(function(){PD[pid]=0;RT[pid]=Date.now();setTimeout(pstep,500)});
+while(act<3&&pi<PF.length){var pid=PF[pi++];if(TC[pid]!==undefined||PD[pid])continue;act++;PD[pid]=1;
+(function(pid){fetch('assets/'+pid+'.txt').then(function(r){if(!r.ok)throw new Error('x');return r.text()}).then(function(t){PD[pid]=0;TC[pid]=t;act--;pq.push(pid);idle(parseNext);pstep();}).catch(function(){PD[pid]=0;RT[pid]=Date.now();act--;setTimeout(pstep,500);});})(pid);
+}
 }
 if(typeof fetch==='function'&&!(navigator.connection&&navigator.connection.saveData)){
-if(document.readyState==='complete')setTimeout(pstep,1500);
-else window.addEventListener('load',function(){setTimeout(pstep,1500)});
+if(document.readyState==='complete')setTimeout(pstep,300);
+else window.addEventListener('load',function(){setTimeout(pstep,300)});
+setTimeout(pstep,2500);
 }
 }catch(e){}
 }catch(e){bad()}
@@ -15032,7 +15034,7 @@ body.dash-in-test #app .qmeta{font-size:13px}
       '<div class="q10-load-card">'
       + '<div class="q10-load-title">Opening your Quick 10 test</div>'
       + '<div class="q10-track"><div class="q10-ima">ima</div><div class="q10-dino">' + dinoSVG() + '</div><div class="q10-ground"></div></div>'
-      + '<div class="q10-load-row"><span class="q10-spinner" aria-hidden="true"></span><span id="q10LoadMsg">Sections loaded: 0 of 6</span><span class="q10-count" id="q10Count">0:08</span></div>'
+      + '<div class="q10-load-row"><span class="q10-spinner" aria-hidden="true"></span><span id="q10LoadMsg">Sections loaded: 0 of 6</span><span class="q10-count" id="q10Count">0:00</span></div>'
       + '</div>';
     return ov;
   }
@@ -15055,7 +15057,7 @@ body.dash-in-test #app .qmeta{font-size:13px}
     }, 40);
     var iv = setInterval(function(){
       var el = (Date.now() - t0) / 1000;
-      if(el >= 8 && ready && ids && ids.length){
+      if(el >= 3 && ready && ids && ids.length){
         clearInterval(iv);
         if(overlay.parentNode) overlay.parentNode.removeChild(overlay);
         loading = false;
@@ -15067,14 +15069,9 @@ body.dash-in-test #app .qmeta{font-size:13px}
         try{ ids = pickQuick10(); }catch(e){}
         if(ids && ids.length) ready = true;
       }
-      var remain = 8 - Math.floor(el);
-      if(remain < 1){
-        if(!ready){ t0 = Date.now() - 3000; remain = 5; el = 3; }
-        else remain = 1;
-      }
-      if(countEl) countEl.textContent = '0:0' + Math.max(1, Math.min(8, remain));
-      var loaded = Math.min(6, Math.floor(el * 6 / 8) + (el > 0.2 ? 1 : 0));
-      if(!ready) loaded = Math.min(5, loaded);
+      if(countEl) countEl.textContent = '0:' + String(Math.floor(el)).padStart(2, '0');
+      var loaded = 0;
+      try{ loaded = ['A','B','C','D','E','F'].filter(function(sec){ try{ return window.__DQ(sec) !== null; }catch(e){ return false; } }).length; }catch(e){}
       if(loaded > maxLoaded) maxLoaded = loaded;
       if(msgEl) msgEl.textContent = 'Sections loaded: ' + maxLoaded + ' of 6';
     }, 200);
@@ -16901,7 +16898,7 @@ body.dash-in-test #app .qmeta{font-size:13px}
      Sentry stays dormant until SENTRY_DSN is filled from the free Sentry project.
      Watchdog + GoatCounter event + report banner work with no account. */
   if (window.__WD) return; window.__WD = 1;
-  var VERSION = '2026.12.20b';
+  var VERSION = '2026.12.20e';
   var SENTRY_DSN = 'https://c309d1b73b9c6bafa2b6ce65d5889046@o4512615120699392.ingest.us.sentry.io/4512615122534400'; /* <-- paste free Sentry DSN here after signup */
   window.__APP_VERSION = VERSION;
   var lastReport = null;
@@ -17012,10 +17009,22 @@ body.dash-in-test #app .qmeta{font-size:13px}
     if (wdTimer) clearInterval(wdTimer);
     var limit = /quick/i.test(source||'') ? 15000 : 8000;
     var t0 = Date.now();
+    var armT0 = t0;
+    var lastProg = '';
     wdTimer = setInterval(function(){
       if (document.hidden){ t0 = Date.now(); return; }
       if (dialogOpen()){ t0 = Date.now(); return; }
       if (q1Ready()){ clearInterval(wdTimer); wdTimer = null; gcEvent('mock-start-ok'); try{ sessionStorage.removeItem('wdAutoReload'); }catch(e){} return; }
+      /* Progress-aware grace (ported from Part 2's Dec 17 fix, extended):
+         while sections/assets are still arriving or the Quick 10 loading
+         overlay is advancing, the deadline extends (hard cap 150s from
+         the tap). A truly stuck start (no progress, no Q1) still alarms. */
+      var prog = '';
+      try{ if (typeof QLOADED !== 'undefined' && QLOADED){ var nq = 0; for (var kk in QLOADED){ if (QLOADED[kk]) nq++; } prog += 'q' + nq; } }catch(e){}
+      try{ prog += 'r' + performance.getEntriesByType('resource').filter(function(r){ return r.name.indexOf('assets/') > -1; }).length; }catch(e){}
+      try{ var qm = document.getElementById('q10LoadMsg'); if (qm) prog += qm.textContent; }catch(e){}
+      try{ prog += 'n' + document.querySelectorAll('*').length; }catch(e){}
+      if (prog !== lastProg){ lastProg = prog; if (Date.now() - armT0 < 150000) t0 = Date.now(); }
       if (Date.now() - t0 > limit){
         clearInterval(wdTimer); wdTimer = null;
         /* Background recovery: nothing started yet, so one automatic fresh
@@ -17416,8 +17425,27 @@ window.__tamperPatchTest={enforceTamper:enforceTamper};
     try{
       var n = sess.ids.length;
       var answered = sess.answers.filter(function(a){ return a !== null; }).length;
-      var bar = document.querySelector('.testbar .progress>i');
-      if (bar) bar.style.width = Math.round(answered / n * 100) + '%';
+      /* Replicate core glassProgressHTML math exactly (read-only reference):
+         pct = round(answered/total*100), leftPct = answered/total*100,
+         thumbLeft = min(98, max(2, leftPct)), 'full' class at pct>=100. */
+      var pct = n ? Math.round(answered / n * 100) : 0;
+      var leftPct = n ? (answered / n * 100) : 0;
+      var thumbLeft = Math.min(98, Math.max(2, leftPct));
+      var barWrap = document.querySelector('.testbar .progress');
+      var bar = barWrap ? barWrap.querySelector('i') : document.querySelector('.testbar .progress>i');
+      if (bar){ bar.style.width = leftPct + '%'; bar.classList.toggle('full', pct >= 100); }
+      if (barWrap){
+        barWrap.setAttribute('aria-valuenow', String(answered));
+        barWrap.setAttribute('aria-label', answered + ' of ' + n + ' answered');
+        var thumb = barWrap.querySelector('.progress-thumb');
+        if (thumb) thumb.style.left = thumbLeft + '%';
+      }
+      var meta = document.querySelector('.testbar .progress-meta');
+      if (meta){
+        var bs = meta.querySelectorAll('b');
+        if (bs[0]) bs[0].textContent = answered + ' of ' + n;
+        if (bs[1]) bs[1].textContent = pct + '%';
+      }
     }catch(e){}
   }
 
