@@ -7580,7 +7580,7 @@ body.dash-on{padding-bottom:0}
     var card = qb.closest('.card') || qb;
     var r = card.getBoundingClientRect();
     if(r.top >= -4) return;   /* question already in view — don't move */
-    card.scrollIntoView({ behavior: p2ReduceMotion ? 'auto' : 'smooth', block: 'start' });
+    card.scrollIntoView({ behavior: 'auto', block: 'start' }); /* Dec 20, 2026: instant — smooth scroll read as flicker */
   });
 
   /* ---------- observers + init ---------- */
@@ -10128,7 +10128,7 @@ html.cap-celeb-flashing body,html.cap-celeb-flashing .card,html.cap-celeb-flashi
      Sentry stays dormant until SENTRY_DSN is filled from the free Sentry project.
      Watchdog + GoatCounter event + report banner work with no account. */
   if (window.__WD) return; window.__WD = 1;
-  var VERSION = '2026.12.20a';
+  var VERSION = '2026.12.20b';
   var SENTRY_DSN = 'https://c309d1b73b9c6bafa2b6ce65d5889046@o4512615120699392.ingest.us.sentry.io/4512615122534400'; /* <-- paste free Sentry DSN here after signup */
   window.__APP_VERSION = VERSION;
   var lastReport = null;
@@ -10951,10 +10951,13 @@ html.cap-celeb-flashing body,html.cap-celeb-flashing .card,html.cap-celeb-flashi
     }
   }
   setInterval(scan, 700);
-  var scanTimer = null;
   function queueScan(){
-    if (scanTimer) return;
-    scanTimer = setTimeout(function(){ scanTimer = null; scan(); }, 120);
+    /* Dec 20, 2026 flicker fix: run synchronously in the observer
+       microtask, before the browser paints the freshly rendered
+       question. The old 120ms timer let the unrepaired table paint
+       first and the repair repaint it a beat later. scan() stamps
+       data-p2fix before processing, so observer re-entry is safe. */
+    scan();
   }
   try{
     var mo = new MutationObserver(queueScan);
@@ -11072,6 +11075,103 @@ try{
   setTimeout(function(){ try{ mo.disconnect(); }catch(e){} },600000);
 }catch(e){}
 window.__tamperPatchTest={enforceTamper:enforceTamper};
+})();
+</script>
+
+<script id="flickerFixDec20">
+(function(){
+  "use strict";
+  /* Dec 20, 2026 flicker fix (patch layer only). Ajmal reported the
+     page flickering in a mock test when selecting/changing an answer
+     and tapping Next. Cause: the core re-renders the whole test view
+     (app.innerHTML) for every option tap, so the question, options,
+     progress bar and palette repaint from scratch, and Next added a
+     smooth-scroll animation on top. Fix:
+     1) Answer select/change, strike-out and flag taps update the
+        session and the visible DOM in place — no full re-render.
+        State changes replicate the core handler exactly (toggle
+        answer, toggle strike, toggle flag, saveSession), and the
+        progress bar, palette chip and Check button are synced.
+        Practice-checked questions stay locked exactly as before.
+     2) The test progress bar and option highlight no longer animate
+        (the bar used to sweep from 0 on every re-render). */
+  if (window.__FLICKERFIX) return; window.__FLICKERFIX = 1;
+  var st = document.createElement('style');
+  st.setAttribute('data-flickerfix', '1');
+  st.textContent = '.testbar .progress>i{transition:none!important}.opt{transition:none!important}';
+  document.head.appendChild(st);
+
+  function syncPalette(){
+    try{
+      var btns = document.querySelectorAll('#palWrap .pal button');
+      btns.forEach(function(b){
+        var k = +b.dataset.k, cls = '';
+        if (k === sess.cur) cls += ' cur';
+        if (sess.flagged[k]) cls += ' fl';
+        var a = sess.answers[k], chk = sess.checked[k];
+        if (chk && a){ try{ cls += (a === qById(sess.ids[k]).correct) ? ' ok' : ' bad'; }catch(e){} }
+        else if (a) cls += ' ans';
+        b.className = cls.trim();
+      });
+    }catch(e){}
+  }
+  function syncProgress(){
+    try{
+      var n = sess.ids.length;
+      var answered = sess.answers.filter(function(a){ return a !== null; }).length;
+      var bar = document.querySelector('.testbar .progress>i');
+      if (bar) bar.style.width = Math.round(answered / n * 100) + '%';
+    }catch(e){}
+  }
+
+  document.addEventListener('click', function(e){
+    try{
+      var t = e.target;
+      if (!t || !t.closest) return;
+      if (typeof sess === 'undefined' || !sess || sess.done) return;
+      if (!document.querySelector('#app .testbar')) return;
+      var i = sess.cur;
+      if (typeof i !== 'number' || !sess.answers) return;
+
+      var flag = t.closest('#flagBtn');
+      if (flag){
+        e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+        sess.flagged[i] = !sess.flagged[i];
+        saveSession();
+        flag.setAttribute('aria-pressed', String(sess.flagged[i]));
+        flag.textContent = sess.flagged[i] ? '\u2691 Flagged' : '\u2691 Flag';
+        syncPalette();
+        return;
+      }
+
+      var opt = t.closest('.opt');
+      if (!opt) return;
+      var stEl = t.closest('[data-strike]');
+      if (stEl){
+        e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+        var L = stEl.dataset.strike;
+        var arr = sess.struck[i] || (sess.struck[i] = []);
+        var k = arr.indexOf(L);
+        if (k >= 0) arr.splice(k, 1); else arr.push(L);
+        opt.classList.toggle('struck', k < 0);
+        saveSession();
+        return;
+      }
+      if (sess.checked[i] && sess.mode === 'practice') return; /* locked, core no-ops too */
+      var L2 = opt.dataset.l;
+      if (!L2) return;
+      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+      sess.answers[i] = (sess.answers[i] === L2) ? null : L2;
+      saveSession();
+      document.querySelectorAll('.opt').forEach(function(b){
+        b.classList.toggle('sel', b.dataset.l === sess.answers[i]);
+      });
+      var cb = document.getElementById('checkBtn');
+      if (cb) cb.disabled = !sess.answers[i];
+      syncProgress();
+      syncPalette();
+    }catch(err){}
+  }, true);
 })();
 </script>
 </body>
