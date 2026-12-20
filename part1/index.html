@@ -13863,7 +13863,7 @@ body.dash-in-test #app .qmeta{font-size:13px}
     var qb = document.querySelector('.card .qbody');
     var card = qb && qb.closest ? qb.closest('.card') : null;
     if(!card) return;
-    try{ card.scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'start'}); }
+    try{ card.scrollIntoView({behavior: 'auto', block: 'start'}); } /* Dec 20, 2026: instant — smooth scroll read as flicker */
     catch(err){ try{ card.scrollIntoView(); }catch(e){} }
   }
   document.addEventListener('click', function(e){
@@ -13871,13 +13871,11 @@ body.dash-in-test #app .qmeta{font-size:13px}
     if(!t || !t.closest) return;
     if(!t.closest('#nextBtn')) return;
     /* The app re-renders the question on this same click (its own
-       handler runs first, at the target); give the fresh card two
-       frames to land before scrolling to it. */
-    if(window.requestAnimationFrame){
-      requestAnimationFrame(function(){ requestAnimationFrame(scrollToQuestion); });
-    } else {
-      setTimeout(scrollToQuestion, 50);
-    }
+       handler runs first, at the target), so the fresh card is
+       already in the DOM: scroll now, in the same task, before the
+       next paint — waiting two frames showed the new question at
+       the old scroll position first (Dec 20, 2026 flicker fix). */
+    scrollToQuestion();
   });
 })();
 </script>
@@ -16549,6 +16547,18 @@ body.dash-in-test #app .qmeta{font-size:13px}
     }
   });
 
+
+  /* Dec 20, 2026: a valid count already sitting in #cnt means the user
+     has answered the count question — Start must go straight through
+     instead of re-asking in the dialog. */
+  function chosenCount(){
+    var els = document.querySelectorAll('#cnt');
+    for(var i = 0; i < els.length; i++){
+      var v = parseInt(els[i].value, 10);
+      if(v >= 1) return v;
+    }
+    return 0;
+  }
   /* ---- Step 2 dialog ---- */
   function buildModal(){
     if(modal) return;
@@ -16653,6 +16663,7 @@ body.dash-in-test #app .qmeta{font-size:13px}
     var isStart = !!t.closest('#startBtn');
     if(!isStart && !isStep2Btn(t)) return;
     if(!anyUnitChecked()) return; /* step 1: existing patches reveal + scroll */
+    if(chosenCount() >= 1) return; /* Dec 20, 2026: valid count already chosen — start directly, no redundant dialog */
     e.preventDefault();
     e.stopPropagation();
     e.stopImmediatePropagation();
@@ -16837,7 +16848,7 @@ body.dash-in-test #app .qmeta{font-size:13px}
      Sentry stays dormant until SENTRY_DSN is filled from the free Sentry project.
      Watchdog + GoatCounter event + report banner work with no account. */
   if (window.__WD) return; window.__WD = 1;
-  var VERSION = '2026.12.18a';
+  var VERSION = '2026.12.20b';
   var SENTRY_DSN = 'https://c309d1b73b9c6bafa2b6ce65d5889046@o4512615120699392.ingest.us.sentry.io/4512615122534400'; /* <-- paste free Sentry DSN here after signup */
   window.__APP_VERSION = VERSION;
   var lastReport = null;
@@ -17308,6 +17319,103 @@ window.__tamperPatchTest={enforceTamper:enforceTamper};
     new MutationObserver(processAll).observe(document.body, {childList: true, subtree: true});
   }
   processAll();
+})();
+</script>
+
+<script id="flickerFixDec20">
+(function(){
+  "use strict";
+  /* Dec 20, 2026 flicker fix (patch layer only). Ajmal reported the
+     page flickering in a mock test when selecting/changing an answer
+     and tapping Next. Cause: the core re-renders the whole test view
+     (app.innerHTML) for every option tap, so the question, options,
+     progress bar and palette repaint from scratch, and Next added a
+     smooth-scroll animation on top. Fix:
+     1) Answer select/change, strike-out and flag taps update the
+        session and the visible DOM in place — no full re-render.
+        State changes replicate the core handler exactly (toggle
+        answer, toggle strike, toggle flag, saveSession), and the
+        progress bar, palette chip and Check button are synced.
+        Practice-checked questions stay locked exactly as before.
+     2) The test progress bar and option highlight no longer animate
+        (the bar used to sweep from 0 on every re-render). */
+  if (window.__FLICKERFIX) return; window.__FLICKERFIX = 1;
+  var st = document.createElement('style');
+  st.setAttribute('data-flickerfix', '1');
+  st.textContent = '.testbar .progress>i{transition:none!important}.opt{transition:none!important}';
+  document.head.appendChild(st);
+
+  function syncPalette(){
+    try{
+      var btns = document.querySelectorAll('#palWrap .pal button');
+      btns.forEach(function(b){
+        var k = +b.dataset.k, cls = '';
+        if (k === sess.cur) cls += ' cur';
+        if (sess.flagged[k]) cls += ' fl';
+        var a = sess.answers[k], chk = sess.checked[k];
+        if (chk && a){ try{ cls += (a === qById(sess.ids[k]).correct) ? ' ok' : ' bad'; }catch(e){} }
+        else if (a) cls += ' ans';
+        b.className = cls.trim();
+      });
+    }catch(e){}
+  }
+  function syncProgress(){
+    try{
+      var n = sess.ids.length;
+      var answered = sess.answers.filter(function(a){ return a !== null; }).length;
+      var bar = document.querySelector('.testbar .progress>i');
+      if (bar) bar.style.width = Math.round(answered / n * 100) + '%';
+    }catch(e){}
+  }
+
+  document.addEventListener('click', function(e){
+    try{
+      var t = e.target;
+      if (!t || !t.closest) return;
+      if (typeof sess === 'undefined' || !sess || sess.done) return;
+      if (!document.querySelector('#app .testbar')) return;
+      var i = sess.cur;
+      if (typeof i !== 'number' || !sess.answers) return;
+
+      var flag = t.closest('#flagBtn');
+      if (flag){
+        e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+        sess.flagged[i] = !sess.flagged[i];
+        saveSession();
+        flag.setAttribute('aria-pressed', String(sess.flagged[i]));
+        flag.textContent = sess.flagged[i] ? '\u2691 Flagged' : '\u2691 Flag';
+        syncPalette();
+        return;
+      }
+
+      var opt = t.closest('.opt');
+      if (!opt) return;
+      var stEl = t.closest('[data-strike]');
+      if (stEl){
+        e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+        var L = stEl.dataset.strike;
+        var arr = sess.struck[i] || (sess.struck[i] = []);
+        var k = arr.indexOf(L);
+        if (k >= 0) arr.splice(k, 1); else arr.push(L);
+        opt.classList.toggle('struck', k < 0);
+        saveSession();
+        return;
+      }
+      if (sess.checked[i] && sess.mode === 'practice') return; /* locked, core no-ops too */
+      var L2 = opt.dataset.l;
+      if (!L2) return;
+      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+      sess.answers[i] = (sess.answers[i] === L2) ? null : L2;
+      saveSession();
+      document.querySelectorAll('.opt').forEach(function(b){
+        b.classList.toggle('sel', b.dataset.l === sess.answers[i]);
+      });
+      var cb = document.getElementById('checkBtn');
+      if (cb) cb.disabled = !sess.answers[i];
+      syncProgress();
+      syncPalette();
+    }catch(err){}
+  }, true);
 })();
 </script>
 </body>
