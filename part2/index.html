@@ -8,7 +8,7 @@
 <script>/* Early theme + boot splash failsafe (Dec 20) */
 try{var t=localStorage.getItem('cmaP2QB.theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.dataset.theme=t;document.documentElement.style.background=(t==='dark')?'#0f1520':'#f3f5f8';}catch(e){}
 var __splashT0=Date.now();
-window.addEventListener('DOMContentLoaded',function(){setTimeout(function(){if(document.body)document.body.classList.add('boot-reveal');},1600);var iv=setInterval(function(){if(document.getElementById('dashShell')&&Date.now()-__splashT0>=1000){document.body.classList.add('dino-done');clearInterval(iv);}},40);});
+var __splashIv=setInterval(function(){if(!document.body)return;var el=Date.now()-__splashT0;if(document.getElementById('dashShell')&&el>=1000){document.body.classList.add('dino-done');clearInterval(__splashIv);}else if(el>=3000){document.body.classList.add('boot-reveal');clearInterval(__splashIv);}},40);
 </script>
 
 <script id="wdEarly">
