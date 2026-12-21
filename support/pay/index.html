@@ -27,7 +27,6 @@
     --green:#0a7d3c; --green-dark:#086830; --green-soft:rgba(210,240,220,.55);
     --amber-bg:rgba(255,243,214,.85); --amber-line:#e8b93e; --amber-ink:#6b4e00;
     --chip:rgba(255,255,255,.62); --shadow:0 18px 50px rgba(31,48,38,.18);
-    --toast-bg:rgba(18,35,58,.88); --toast-ink:#ffffff;
     /* Liquid glass over the lightly blurred artwork (30% blur, 100% opacity) */
     --glass:rgba(255,255,255,.62);
     --glass-line:rgba(255,255,255,.68);
@@ -45,7 +44,6 @@
       --green:#0e7a3d; --green-dark:#0a6331; --green-soft:rgba(18,58,36,.52);
       --amber-bg:rgba(58,47,14,.85); --amber-line:#c79a2e; --amber-ink:#ffd97a;
       --chip:rgba(255,255,255,.07); --shadow:0 18px 50px rgba(0,0,0,.5);
-      --toast-bg:rgba(234,241,250,.92); --toast-ink:#12233a;
       --glass:rgba(15,25,38,.68);
       --glass-line:rgba(255,255,255,.18);
       --glass-highlight:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(255,255,255,.04);
@@ -223,6 +221,21 @@
     border-color:var(--amber-line);background:var(--amber-bg);
     box-shadow:0 0 0 3px var(--amber-bg);
   }
+  /* Non-popup feedback: the field/card that needs attention pulses
+     its border briefly instead of showing a pop-up bubble */
+  @keyframes fieldPulse{
+    0%,100%{box-shadow:0 0 0 3px var(--amber-bg)}
+    50%{box-shadow:0 0 0 9px var(--amber-bg)}
+  }
+  @keyframes cardPulse{
+    0%,100%{box-shadow:0 0 0 0 rgba(232,185,62,.55)}
+    50%{box-shadow:0 0 0 9px rgba(232,185,62,.0)}
+  }
+  #supporter-message.pulse{animation:fieldPulse .45s ease-in-out 3}
+  .treat-card.pulse{animation:cardPulse .45s ease-in-out 3}
+  @media (prefers-reduced-motion: reduce){
+    #supporter-message.pulse,.treat-card.pulse{animation:none}
+  }
 
   .pay{
     display:flex;align-items:center;justify-content:center;gap:10px;
@@ -355,18 +368,6 @@
     .back{color:#1457c8}
   }
 
-  .toast{
-    position:fixed;left:50%;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-    transform:translate(-50%,16px);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;
-    background:var(--toast-bg);color:var(--toast-ink);border-radius:16px;padding:14px 18px;
-    -webkit-backdrop-filter:blur(18px) saturate(160%);
-    backdrop-filter:blur(18px) saturate(160%);
-    max-width:min(92vw,480px);text-align:center;font-size:.95rem;z-index:50;
-    box-shadow:0 12px 32px rgba(0,0,0,.28);
-  }
-  .toast.show{opacity:1;transform:translate(-50%,0)}
-  @media (prefers-reduced-motion: reduce){ .toast{transition:none} }
-
   /* ===== E-commerce app restyle (reference: clean pastel cards, pill
      buttons, lime accent, big rounded corners) — artwork stays subtle
      behind the solid pastel surfaces. Functionality unchanged. ===== */
@@ -459,7 +460,6 @@
     box-shadow:0 14px 34px rgba(22,35,58,.12);font-weight:600;
   }
   .owner-note h2{font-weight:900}
-  .toast{background:#141414;color:#fff;border-radius:999px;font-weight:800;padding:15px 22px}
   @media (prefers-color-scheme: dark){
     header,.card,.owner-note{background:rgba(20,28,42,.94);color:var(--ink)}
     header .lede,header .thank-direct{color:var(--muted)}
@@ -475,7 +475,6 @@
     .mini-steps li::before{background:rgba(255,255,255,.14);color:#c9f169}
     footer .bank{background:rgba(20,28,42,.9);color:var(--ink)}
     .back{color:#c9f169}
-    .toast{background:#c9f169;color:#141414}
   }
 
   /* ===== Independent floating cards: every section is its own card,
@@ -1019,7 +1018,7 @@
   .chip .art svg,.steam path,.spin-slow,
   .heart-sphere,.heart-shadow{will-change:transform;backface-visibility:hidden}
   .heart-glow{will-change:transform,opacity;backface-visibility:hidden}
-  .toast,.paid-btn{will-change:transform,opacity}
+  .paid-btn{will-change:transform,opacity}
 
   /* Transitions: composited properties only. Layout/paint properties
      (max-height, margin, padding, box-shadow, border-color, filter,
@@ -1054,11 +1053,6 @@
   .chip .tier-price,.message-pill{
     -webkit-backdrop-filter:none;backdrop-filter:none;
   }
-  .toast{
-    -webkit-backdrop-filter:blur(12px) saturate(160%);
-    backdrop-filter:blur(12px) saturate(160%);
-  }
-
   /* ===== Locked background =====
      The page frame itself no longer scrolls: html/body are pinned to
      the viewport and only the card column (.wrap) scrolls inside it.
@@ -1263,8 +1257,6 @@
   </footer>
 
 </main>
-
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 "use strict";
@@ -1550,8 +1542,6 @@ var messageInput = document.getElementById("supporter-message");
 var hint = document.getElementById("amount-hint");
 var chips = Array.prototype.slice.call(document.querySelectorAll(".chip"));
 var paidBtn = document.getElementById("paid-btn");
-var toastEl = document.getElementById("toast");
-var toastTimer = null;
 /* "I've paid" stays hidden until 8 seconds after the first trigger —
    selecting an amount tier or typing a custom amount, starting to type
    the message, tapping Save QR image, or tapping Copy UPI ID — then
@@ -1608,9 +1598,19 @@ function captureSupport(source){
 
 function hasMessage(){ return messageInput.value.trim().length > 0; }
 
+/* No pop-up bubbles anywhere: feedback is inline — the field that
+   needs attention scrolls into view and pulses its border, and
+   action buttons briefly change their own label. */
+function pulseOnce(el){
+  el.classList.remove("pulse");
+  void el.offsetWidth; /* restart the animation on repeat taps */
+  el.classList.add("pulse");
+  setTimeout(function(){ el.classList.remove("pulse"); }, 1500);
+}
+
 function promptForMessage(){
   messageInput.classList.add("needs-message");
-  showToast("Write a small message first ❤️ — what helped you most, your last exam try, suggestions or bugs…");
+  pulseOnce(messageInput);
   var reduceMotion = window.matchMedia &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   messageInput.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
@@ -1620,11 +1620,23 @@ function promptForMessage(){
   }, reduceMotion ? 0 : 350);
 }
 
-function showToast(html){
-  toastEl.innerHTML = html;
-  toastEl.classList.add("show");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, 5200);
+function promptForAmount(){
+  hint.textContent = "Pick a treat or type a custom amount first.";
+  hint.classList.add("error");
+  var card = document.querySelector(".treat-card");
+  if (card) pulseOnce(card);
+  var reduceMotion = window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  (card || hint).scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+}
+
+var flashTimers = {};
+function flashButtonText(btn, text){
+  var original = btn.getAttribute("data-label") || btn.textContent;
+  btn.setAttribute("data-label", original);
+  btn.textContent = text;
+  clearTimeout(flashTimers[btn.id]);
+  flashTimers[btn.id] = setTimeout(function(){ btn.textContent = original; }, 2200);
 }
 
 function render(){
@@ -1712,6 +1724,7 @@ messageInput.addEventListener("input", function(){
   if (hasMessage()){
     schedulePaidReveal();
     messageInput.classList.remove("needs-message");
+    messageInput.classList.remove("pulse");
   }
   render();
 });
@@ -1720,10 +1733,7 @@ messageInput.addEventListener("input", function(){
 payBtn.addEventListener("click", function(ev){
   ev.preventDefault();
   if (!hasMessage()){ promptForMessage(); return; }
-  if (!amountValid){
-    showToast("Pick a treat or type a custom amount first, then tap Pay.");
-    return;
-  }
+  if (!amountValid){ promptForAmount(); return; }
   captureSupport("pay-start");
   var section = document.getElementById("step-qr");
   var reduceMotion = window.matchMedia &&
@@ -1736,10 +1746,7 @@ payBtn.addEventListener("click", function(ev){
 
 paidBtn.addEventListener("click", function(){
   if (!hasMessage()){ promptForMessage(); return; }
-  if (!amountValid){
-    showToast("Pick a treat or type a custom amount first, then tap I’ve paid ✓.");
-    return;
-  }
+  if (!amountValid){ promptForAmount(); return; }
   captureSupport("paid");
   paidThanked = true;
   paidBtn.disabled = true;
@@ -1748,11 +1755,11 @@ paidBtn.addEventListener("click", function(){
 
 document.getElementById("copy-btn").addEventListener("click", function(){
   schedulePaidReveal();
-  if (hasMessage()){ captureSupport("copy"); } else { promptForMessage(); }
+  if (hasMessage()){ captureSupport("copy"); }
+  if (!hasMessage()){ promptForMessage(); return; }
   var field = document.getElementById("upi-id");
   function done(){
-    showToast("UPI ID copied: <b>" + UPI_ID + "</b><br>" +
-      "Open your UPI app &rarr; Pay UPI ID &rarr; paste &rarr; enter <b>" + formatINR(amount) + "</b>.");
+    flashButtonText(document.getElementById("copy-btn"), "Copied ✓");
   }
   if (navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(UPI_ID).then(done, function(){
@@ -1765,7 +1772,8 @@ document.getElementById("copy-btn").addEventListener("click", function(){
 
 document.getElementById("download-qr-btn").addEventListener("click", function(){
   schedulePaidReveal();
-  if (hasMessage()){ captureSupport("qr-save"); } else { promptForMessage(); }
+  if (hasMessage()){ captureSupport("qr-save"); }
+  if (!hasMessage()){ promptForMessage(); return; }
   var canvas = document.getElementById("qr-canvas");
   var filename = "cma-support-qr-" + amount + ".png";
   function save(href){
@@ -1775,6 +1783,7 @@ document.getElementById("download-qr-btn").addEventListener("click", function(){
     document.body.appendChild(a);
     a.click();
     a.remove();
+    flashButtonText(document.getElementById("download-qr-btn"), "Saved ✓");
   }
   if (canvas.toBlob){
     canvas.toBlob(function(blob){
@@ -1786,7 +1795,6 @@ document.getElementById("download-qr-btn").addEventListener("click", function(){
   } else {
     save(canvas.toDataURL("image/png"));
   }
-  showToast("QR saved for <b>" + formatINR(amount) + "</b> \u2014 open your UPI app &rarr; Scan &rarr; choose it from your gallery.");
 });
 
 
