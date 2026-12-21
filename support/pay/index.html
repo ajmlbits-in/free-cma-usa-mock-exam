@@ -59,10 +59,6 @@
   .hint{color:var(--muted);font-size:.85rem;margin:6px 2px 0}
   .hint.error{color:var(--error);font-weight:650}
   input.needs-input{border-color:var(--error);box-shadow:0 0 0 3px rgba(192,57,43,.20)}
-  .qr-placeholder{width:min(232px,72vw);min-height:min(232px,72vw);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;line-height:1.45;border:2px dashed #d7e1ec;border-radius:12px;padding:16px;box-sizing:border-box}
-  .qr-placeholder .big{font-size:1.7rem;line-height:1}
-  .qr-placeholder .txt{font-weight:750;color:#12233a}
-  .qr-placeholder .sub2{font-size:.85rem;color:#5a6b80}
   .fields{margin-top:20px;display:grid;gap:14px}
   .fields .label{margin-bottom:6px}
   .optional{color:var(--muted);font-weight:500}
@@ -77,6 +73,12 @@
   #qr-canvas{width:min(232px,72vw);height:auto}
   .qr-caption{font-weight:750;margin:12px 0 2px}
   .qr-sub{color:var(--muted);font-size:.9rem;margin:0}
+  .paid-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;border:1.5px solid var(--green);background:var(--green-soft);color:var(--green);font-weight:800;font-size:.98rem;border-radius:12px;padding:0 22px;min-height:48px;cursor:pointer}
+  .paid-btn[disabled]{opacity:.75;cursor:default}
+  .qr-id{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92rem;font-weight:650;margin:2px 0 0;word-break:break-all}
+  .qr-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
+  .dl-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid var(--blue);background:var(--blue-soft);color:var(--blue);font-weight:800;font-size:.98rem;border-radius:12px;padding:0 22px;min-height:48px;text-decoration:none}
+  .qr-actions .paid-btn{margin-top:0}
   .copy-row{display:flex;gap:10px;margin-top:20px}
   #upi-id{flex:1;min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92rem}
   .copy-btn{border:1.5px solid var(--blue);background:var(--blue-soft);color:var(--blue);font-weight:750;border-radius:12px;padding:0 20px;min-height:50px;font-size:.98rem;cursor:pointer}
@@ -93,7 +95,7 @@
   .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,16px);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;background:var(--toast-bg);color:var(--toast-ink);border:1px solid var(--line);border-radius:14px;padding:14px 18px;max-width:min(92vw,480px);text-align:center;font-size:.95rem;z-index:50;box-shadow:0 12px 32px rgba(0,0,0,.28)}
   .toast.show{opacity:1;transform:translate(-50%,0)}
   @media (prefers-reduced-motion: reduce){.toast{transition:none}}
-  .tier:focus-visible,.pay:focus-visible,.copy-btn:focus-visible,input:focus-visible,.back:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+  .tier:focus-visible,.pay:focus-visible,.copy-btn:focus-visible,.paid-btn:focus-visible,.dl-btn:focus-visible,input:focus-visible,.back:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -127,21 +129,27 @@
       </div>
       <div>
         <p class="label"><label for="supporter-message">Your message *</label></p>
-        <input id="supporter-message" type="text" maxlength="60" placeholder="What helped you most? How was your last exam try? Any suggestions or bugs…">
+        <input id="supporter-message" type="text" maxlength="300" placeholder="What helped you most? How was your last exam try? Any suggestions or bugs…">
         <p class="hint">What helped you most? How was your last exam attempt? Any suggestions, upgrades or bugs — or anything at all ❤️</p>
+        <p class="hint">Your message is saved with your payment ❤️</p>
         <p class="hint error" id="message-hint" hidden>Write a small message first ❤️ — it reaches your fav stranger with your payment</p>
       </div>
     </div>
-    <p class="hint">Your message travels with the payment so your fav stranger sees it. Your name is optional. Nothing is saved on this page.</p>
+    <p class="hint">Your name is optional. Your message is saved for your fav stranger — nothing else is stored on this page.</p>
 
     <a class="pay" id="pay-btn" href="upi://pay?pa=917559087564@wahdfcbank&amp;pn=your%20fav%20stranger&amp;am=99&amp;cu=INR&amp;tn=Support%20Free%20CMA%20Mock%20Exam">Pay ₹99 with UPI</a>
     <p class="pay-note">On a phone, this opens GPay / PhonePe / Paytm with the amount already filled.</p>
 
     <div class="divider">or scan the QR code</div>
     <div class="qr-zone">
-      <div class="qr-box"><canvas id="qr-canvas" width="264" height="264" role="img" aria-label="QR code to pay ₹99 by UPI" hidden></canvas><div class="qr-placeholder" id="qr-placeholder"><span class="big" aria-hidden="true">✍️</span><span class="txt" id="qr-placeholder-text">Write your message to get your QR</span><span class="sub2">Your QR appears here once your message is written.</span></div></div>
-      <p class="qr-caption" id="qr-caption">Your QR appears after your message</p>
+      <div class="qr-box"><canvas id="qr-canvas" width="264" height="264" role="img" aria-label="QR code to pay ₹99 by UPI"></canvas></div>
+      <p class="qr-caption" id="qr-caption">Scan to pay ₹99</p>
+      <p class="qr-id">917559087564@wahdfcbank</p>
       <p class="qr-sub">Scan with any UPI app — the amount is pre-filled.</p>
+      <div class="qr-actions">
+        <a class="dl-btn" id="download-qr" href="#" download="cma-support-qr-99.png">Download QR</a>
+        <button type="button" class="paid-btn" id="paid-btn">I&rsquo;ve paid ✓</button>
+      </div>
     </div>
 
     <div class="copy-row">
@@ -451,6 +459,7 @@ var QrM = (function () {
 (function () {
   'use strict';
   var UPI_ID = '917559087564@wahdfcbank';
+  var CAPTURE_URL = ''; /* Supporters Inbox endpoint (Google Apps Script) — set when provided */
   var amount = 99;
   var tierName = 'Chai + Shawarma';
   var copyWarned = false;
@@ -463,9 +472,10 @@ var QrM = (function () {
   var messageInput = document.getElementById('supporter-message');
   var qrCaption = document.getElementById('qr-caption');
   var qrCanvas = document.getElementById('qr-canvas');
-  var qrPlaceholder = document.getElementById('qr-placeholder');
-  var qrPlaceholderText = document.getElementById('qr-placeholder-text');
   var msgHint = document.getElementById('message-hint');
+  var downloadBtn = document.getElementById('download-qr');
+  var paidBtn = document.getElementById('paid-btn');
+  var paidSource = 'qr';
   var chips = Array.prototype.slice.call(document.querySelectorAll('.tier'));
   var toastEl = document.getElementById('toast');
   var toastTimer = null;
@@ -488,24 +498,27 @@ var QrM = (function () {
   }
 
   function paymentNote() {
-    var name = nameInput.value.trim();
-    var message = messageInput.value.trim();
-    function compose(n, m) {
-      var note = 'Support Free CMA Mock Exam - ' + tierName;
-      if (n) note += ' - ' + n;
-      if (m) note += ' - ' + m;
-      return note;
-    }
-    var note = compose(name, message);
-    while ((note.length > 80 || encodeURIComponent(note).length > 120) && name.length > 0) {
-      name = name.slice(0, -1);
-      note = compose(name, message);
-    }
-    while ((note.length > 80 || encodeURIComponent(note).length > 120) && message.length > 0) {
-      message = message.slice(0, -1);
-      note = compose(name, message);
-    }
-    return note;
+    return 'Support Free CMA Mock Exam';
+  }
+
+  function sendCapture(source) {
+    if (!CAPTURE_URL) return;
+    var payload = {
+      name: nameInput.value.trim(),
+      tier: tierName,
+      amount: amount,
+      message: messageInput.value.trim(),
+      ts: new Date().toISOString(),
+      source: source
+    };
+    try {
+      fetch(CAPTURE_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify(payload)
+      }).catch(function () {});
+    } catch (e) {}
   }
 
   function upiLink() {
@@ -533,23 +546,13 @@ var QrM = (function () {
     payBtn.href = link;
     payBtn.textContent = amountValid ? 'Pay ' + formatINR(amount) + ' with UPI' : 'Enter an amount to pay';
     payBtn.setAttribute('aria-disabled', amountValid ? 'false' : 'true');
-    if (!amountValid) {
-      qrCanvas.hidden = true;
-      qrPlaceholder.hidden = false;
-      qrPlaceholderText.textContent = 'Enter an amount to get your QR';
-      qrCaption.textContent = 'Enter an amount to update the QR code';
-    } else if (!messageValid()) {
-      qrCanvas.hidden = true;
-      qrPlaceholder.hidden = false;
-      qrPlaceholderText.textContent = 'Write your message to get your QR';
-      qrCaption.textContent = 'Your QR appears after your message';
-    } else {
-      qrCanvas.hidden = false;
-      qrPlaceholder.hidden = true;
-      qrCaption.textContent = 'Scan to pay ' + formatINR(amount);
-      qrCanvas.setAttribute('aria-label', 'QR code to pay ' + formatINR(amount) + ' by UPI');
-      try { drawQr(qrCanvas, link); } catch (e) { /* QR is one of three routes; Pay + copy ID still work */ }
-    }
+    qrCaption.textContent = amountValid ? 'Scan to pay ' + formatINR(amount) : 'Enter an amount to update the QR code';
+    qrCanvas.setAttribute('aria-label', 'QR code to pay ' + formatINR(amount) + ' by UPI');
+    try {
+      drawQr(qrCanvas, link);
+      downloadBtn.href = qrCanvas.toDataURL('image/png');
+      downloadBtn.setAttribute('download', 'cma-support-qr-' + amount + '.png');
+    } catch (e) { /* QR is one of three routes; Pay + copy ID still work */ }
   }
 
   function showToast(html) {
@@ -607,13 +610,15 @@ var QrM = (function () {
       promptMessage();
       return;
     }
+    sendCapture('pay');
     try { if (window.goatcounter && goatcounter.count) goatcounter.count({ path: 'donate/pay-click', event: true }); } catch (e) {}
   });
 
   var copyBtn = document.getElementById('copy-btn');
   var upiField = document.getElementById('upi-id');
   function copyDone() {
-    showToast('UPI ID copied: <b>' + UPI_ID + '</b><br>Paste it in your UPI app to pay.');
+    paidSource = 'copy';
+    showToast('UPI ID copied: <b>' + UPI_ID + '</b><br>Paste it in your UPI app to pay. After paying, tap &ldquo;I&rsquo;ve paid&rdquo; so your message reaches your fav stranger.');
   }
   copyBtn.addEventListener('click', function () {
     if (!messageValid() && !copyWarned) {
@@ -632,6 +637,22 @@ var QrM = (function () {
     } else {
       fallback();
     }
+  });
+
+  paidBtn.addEventListener('click', function () {
+    if (!amountValid) {
+      customInput.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      setTimeout(function () { customInput.focus({ preventScroll: true }); }, 350);
+      return;
+    }
+    if (!messageValid()) {
+      promptMessage();
+      return;
+    }
+    sendCapture(paidSource);
+    paidBtn.disabled = true;
+    paidBtn.textContent = 'Thank you ❤️';
+    showToast('Thank you ❤️ Your message reached your fav stranger.');
   });
 
   render();
