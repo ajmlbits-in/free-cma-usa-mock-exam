@@ -232,9 +232,13 @@
     50%{box-shadow:0 0 0 9px rgba(232,185,62,.0)}
   }
   #supporter-message.pulse{animation:fieldPulse .45s ease-in-out 3}
+  /* Save QR with no message typed: the attempt is tracked, the page
+     scrolls back here and the field blinks exactly once; the download
+     itself starts as soon as a message is typed */
+  #supporter-message.blink-once{animation:fieldPulse .45s ease-in-out 1}
   .treat-card.pulse{animation:cardPulse .45s ease-in-out 3}
   @media (prefers-reduced-motion: reduce){
-    #supporter-message.pulse,.treat-card.pulse{animation:none}
+    #supporter-message.pulse,#supporter-message.blink-once,.treat-card.pulse{animation:none}
   }
 
   .pay{
@@ -1581,6 +1585,10 @@ var paidBtn = document.getElementById("paid-btn");
    fades in highlighted. Repeat triggers don't reset the timer. */
 var paidRevealed = false;
 var paidThanked = false;
+/* True after Save QR is tapped with an empty message: the attempt is
+   tracked and the page scrolls back to the message field, and the QR
+   download starts automatically on the first message character. */
+var pendingQrSave = false;
 var paidRevealTimer = null;
 function schedulePaidReveal(){
   if (paidRevealed || paidRevealTimer) return;
@@ -1651,6 +1659,62 @@ function promptForMessage(){
     try { messageInput.focus({ preventScroll: true }); }
     catch (e) { messageInput.focus(); }
   }, reduceMotion ? 0 : 350);
+}
+
+/* Save QR tapped with no message typed: the save attempt is tracked,
+   the page scrolls back to the message area and the message field
+   blinks exactly once — a single pulse, not the triple pulse
+   promptForMessage uses. The download itself is held (pendingQrSave)
+   and starts automatically as soon as a message is typed. */
+function promptForMessageBlinkOnce(){
+  if (hasMessage()) return;
+  messageInput.classList.add("needs-message");
+  var reduceMotion = window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var card = messageInput.closest ? messageInput.closest(".message-card") : null;
+  (card || messageInput).scrollIntoView({
+    behavior: reduceMotion ? "auto" : "smooth", block: "center"
+  });
+  var wrap = document.querySelector(".wrap");
+  var done = false;
+  var quietTimer = null;
+  var fallbackTimer = null;
+  function blink(){
+    if (done) return;
+    done = true;
+    cleanup();
+    if (hasMessage()) return; /* typed while scrolling — no blink needed */
+    messageInput.classList.remove("pulse");
+    messageInput.classList.remove("blink-once");
+    void messageInput.offsetWidth; /* restart the blink on repeat saves */
+    messageInput.classList.add("blink-once");
+    setTimeout(function(){
+      messageInput.classList.remove("blink-once");
+      try { messageInput.focus({ preventScroll: true }); }
+      catch (e) { messageInput.focus(); }
+    }, reduceMotion ? 0 : 500);
+  }
+  function onScroll(){
+    if (quietTimer !== null) clearTimeout(quietTimer);
+    quietTimer = setTimeout(blink, 140);
+  }
+  function cleanup(){
+    if (quietTimer !== null){ clearTimeout(quietTimer); quietTimer = null; }
+    if (fallbackTimer !== null){ clearTimeout(fallbackTimer); fallbackTimer = null; }
+    if (wrap){
+      wrap.removeEventListener("scroll", onScroll);
+      wrap.removeEventListener("scrollend", blink);
+    }
+  }
+  if (reduceMotion || !wrap){
+    fallbackTimer = setTimeout(blink, 60);
+  } else {
+    wrap.addEventListener("scroll", onScroll, { passive: true });
+    wrap.addEventListener("scrollend", blink);
+    /* Fallback in case the message area was already in view and
+       nothing actually scrolls */
+    fallbackTimer = setTimeout(blink, 900);
+  }
 }
 
 function promptForAmount(){
@@ -1888,8 +1952,15 @@ messageInput.addEventListener("input", function(){
     schedulePaidReveal();
     messageInput.classList.remove("needs-message");
     messageInput.classList.remove("pulse");
+    messageInput.classList.remove("blink-once");
   }
   render();
+  /* A held Save QR (tapped with an empty message) downloads now,
+     as soon as something is typed */
+  if (pendingQrSave && hasMessage()){
+    pendingQrSave = false;
+    downloadQrImage();
+  }
 });
 
 
@@ -1933,10 +2004,10 @@ document.getElementById("copy-btn").addEventListener("click", function(){
   }
 });
 
-document.getElementById("download-qr-btn").addEventListener("click", function(){
-  schedulePaidReveal();
-  if (hasMessage()){ captureSupport("qr-save"); }
-  if (!hasMessage()){ promptForMessage(); return; }
+/* The actual QR download — called straight away when a message is
+   already typed, or from the message input the moment typing starts
+   after a held (empty-message) Save QR tap. */
+function downloadQrImage(){
   var canvas = document.getElementById("qr-canvas");
   var filename = "cma-support-qr-" + amount + ".png";
   function save(href){
@@ -1958,6 +2029,26 @@ document.getElementById("download-qr-btn").addEventListener("click", function(){
   } else {
     save(canvas.toDataURL("image/png"));
   }
+}
+
+document.getElementById("download-qr-btn").addEventListener("click", function(){
+  schedulePaidReveal();
+  /* Message already typed: track the save and download immediately,
+     no scroll, no blink — exactly as before. */
+  if (hasMessage()){
+    pendingQrSave = false;
+    captureSupport("qr-save");
+    downloadQrImage();
+    return;
+  }
+  /* Empty message: track/record the save attempt, but hold the
+     download. Scroll back to the message area, blink the field once,
+     and the download starts automatically as soon as the user types
+     something (see the message input listener). The message stays
+     required for the "I've paid" save. */
+  captureSupport("qr-save");
+  pendingQrSave = true;
+  promptForMessageBlinkOnce();
 });
 
 
