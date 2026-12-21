@@ -303,7 +303,9 @@
   }
   @media (prefers-color-scheme: dark){ .copy-btn{background:#1d4fa3} }
   /* Hidden until 8s after the first trigger (selecting/typing an amount,
-     typing the message, Save QR, or Copy UPI ID), then fades in highlighted */
+     typing the message, or Copy UPI ID) — or, once a QR download starts,
+     until the 5s post-download mark, in the background if he has left —
+     then it fades in highlighted */
   .paid-btn{
     appearance:none;width:100%;margin-top:0;border:0 solid var(--green);
     background:transparent;color:var(--green);font-weight:800;border-radius:14px;
@@ -1149,9 +1151,12 @@
      When the QR download starts, a black pill toast (same family as
      the Send / Save QR buttons) toggles in at the bottom: "Download
      started — come back after payment". It auto-hides after a few
-     seconds and can be dismissed with its ✕. Behind it, the flow
-     moves to the "I've paid ✓" button (revealed at once, scrolled
-     into view). Tapping I've paid opens the thank-you dialog: a
+     seconds and can be dismissed with its ✕. At the 5-second mark
+     the page moves to the "I've paid ✓" button in the background
+     (revealed and scrolled into view) whether he is still here or
+     has already left to pay — so when he returns, I've paid is
+     already on screen. Returning before 5 seconds does not move
+     it early. Tapping I've paid opens the thank-you dialog: a
      centred card over the whole page with everything behind it
      blurred, a close ✕, and a way back to the mock-exam landing. */
   .download-toast{
@@ -1743,15 +1748,38 @@ function schedulePaidReveal(){
   paidRevealTimer = setTimeout(revealPaidButton, 8000);
 }
 
-/* Download started: toggle the toast in, and in the background move
-   the flow to the "I've paid ✓" option — reveal it at once (no 8s
-   wait) and bring it into view as the next step. If he then leaves
-   the site before tapping I've paid, that exit is tracked once via
-   captureSupport("exit-after-download") on pagehide /
-   visibilitychange-hidden (a no-op in the preview, where
-   CAPTURE_URL is empty, exactly like the other events). */
+/* Download started: toggle the toast in, then wait 5 seconds before
+   moving the flow to the "I've paid ✓" option in the background —
+   no immediate scroll, so he can leave to pay first. During and
+   after that wait the page tracks whether he leaves the site
+   (pagehide, or visibilitychange to hidden on a tab/app switch):
+   the leave is confirmed and recorded once via
+   captureSupport("exit-after-download", …) with how many seconds
+   after the download it happened (a no-op in the preview, where
+   CAPTURE_URL is empty, exactly like the other events). A leave
+   inside the 5s window counts the same as a later one.
+   - At the 5s mark, regardless of visibility: reveal I've paid
+     and scroll down to it in the background — smoothly if he is
+     still here, instantly setting the scroll position if he has
+     already left/switched apps, so when he returns I've paid is
+     already on screen and he directly sees it.
+   - Returned before the 5s mark (visibilitychange to visible, or
+     pageshow from the back/forward cache): nothing scrolls early;
+     the 5s timer still owns the move. Returned after the mark:
+     the position is re-set instantly (in case the timer was
+     throttled or paused while away), so there is still no visible
+     scroll on return.
+   - Tapping I've paid before the timer fires cancels the pending
+     auto-scroll (see its click handler), so there is no double
+     scroll. */
 var downloadStarted = false;
+var downloadStartedAt = 0;
 var exitAfterDownloadTracked = false;
+var leftAfterDownload = false; /* confirmed leave, not yet returned */
+var paidAutoScrollPending = false;
+var paidScrollCancelled = false; /* he tapped I've paid himself */
+var paidAutoScrollTimer = null;
+var paidAutoScrollGen = 0; /* bumped to cancel a scheduled scroll */
 var downloadToast = document.getElementById("download-toast");
 var downloadToastText = document.getElementById("download-toast-text");
 var downloadToastTimer = null;
@@ -1765,9 +1793,68 @@ function hideDownloadToast(){
     downloadToast.hidden = true;
   }, 380);
 }
+function cancelPendingPaidScroll(){
+  paidAutoScrollGen++;
+  if (paidAutoScrollTimer !== null){
+    clearTimeout(paidAutoScrollTimer); paidAutoScrollTimer = null;
+  }
+  paidAutoScrollPending = false;
+}
+/* Reveal I've paid and set the scroll position so it sits centred
+   in the card column, instantly and without animation. Setting
+   scrollTop directly works while the page is hidden/backgrounded
+   too (a smooth scrollIntoView may never run there), which is what
+   puts I've paid already on screen when he returns. */
+function positionPaidInView(){
+  revealPaidButton();
+  var wrap = document.querySelector(".wrap");
+  if (wrap){
+    var btnRect = paidBtn.getBoundingClientRect();
+    var wrapRect = wrap.getBoundingClientRect();
+    wrap.scrollTop += (btnRect.top - wrapRect.top) -
+      (wrap.clientHeight - btnRect.height) / 2;
+  } else {
+    try { paidBtn.scrollIntoView({ behavior: "instant", block: "center" }); }
+    catch (e) { paidBtn.scrollIntoView({ block: "center" }); }
+  }
+}
+/* The 5s move to I've paid: a smooth glide if he is still looking
+   at the page, an instant background reposition if he has left. */
+function scrollToPaidOption(instant){
+  var reduceMotion = window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (instant || reduceMotion){ positionPaidInView(); return; }
+  revealPaidButton();
+  var gen = ++paidAutoScrollGen;
+  /* A beat for the reveal layout to settle before gliding down */
+  setTimeout(function(){
+    if (gen !== paidAutoScrollGen || paidThanked) return;
+    paidBtn.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, 60);
+}
+function performPaidScroll(){
+  if (!paidAutoScrollPending || paidThanked) return;
+  paidAutoScrollPending = false;
+  if (paidAutoScrollTimer !== null){
+    clearTimeout(paidAutoScrollTimer); paidAutoScrollTimer = null;
+  }
+  /* Regardless of visibility: hidden means set the position in the
+     background now, so it is already there on his return */
+  scrollToPaidOption(document.visibilityState === "hidden");
+}
 function onDownloadStarted(){
   downloadStarted = true;
+  downloadStartedAt = Date.now();
   exitAfterDownloadTracked = false;
+  leftAfterDownload = false;
+  paidScrollCancelled = false;
+  /* A repeat download restarts the whole wait from now */
+  cancelPendingPaidScroll();
+  /* The download flow owns the reveal timing from here (the 5s
+     mark), so a still-pending 8s reveal no longer pre-empts it */
+  if (paidRevealTimer !== null){
+    clearTimeout(paidRevealTimer); paidRevealTimer = null;
+  }
   /* Toggle the toast in (re-setting the text re-announces it) */
   downloadToastText.textContent = "Download started — come back after payment";
   if (downloadToastHideTimer !== null){
@@ -1779,29 +1866,58 @@ function onDownloadStarted(){
   downloadToast.classList.add("show");
   if (downloadToastTimer !== null) clearTimeout(downloadToastTimer);
   downloadToastTimer = setTimeout(hideDownloadToast, 5000);
-  /* Background: I've paid becomes the next step right away */
-  revealPaidButton();
+  /* Wait 5 seconds, then scroll down to I've paid in the
+     background — even if he has already left by then, so it is
+     already on screen when he returns. */
   if (!paidThanked){
-    var reduceMotion = window.matchMedia &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    setTimeout(function(){
-      paidBtn.scrollIntoView({
-        behavior: reduceMotion ? "auto" : "smooth", block: "center"
-      });
-    }, reduceMotion ? 60 : 650);
+    paidAutoScrollPending = true;
+    paidAutoScrollTimer = setTimeout(function(){
+      paidAutoScrollTimer = null;
+      performPaidScroll();
+    }, 5000);
   }
 }
 document.getElementById("download-toast-close")
   .addEventListener("click", hideDownloadToast);
 
-function trackExitAfterDownload(){
-  if (!downloadStarted || paidThanked || exitAfterDownloadTracked) return;
+/* He left the site after the download: confirm it and record it
+   once (with the seconds since the download, so a leave inside
+   the 5s wait is distinguishable from a later one). The 5s timer
+   keeps running in the background and repositions the page while
+   he is away. */
+function onLeaveAfterDownload(){
+  if (!downloadStarted || paidThanked) return;
+  leftAfterDownload = true;
+  if (exitAfterDownloadTracked) return;
   exitAfterDownloadTracked = true;
-  captureSupport("exit-after-download");
+  var seconds = downloadStartedAt
+    ? Math.max(0, (Date.now() - downloadStartedAt) / 1000) : 0;
+  captureSupport("exit-after-download", {
+    secondsSinceDownload: Math.round(seconds * 10) / 10,
+    leftWithin5Seconds: seconds <= 5
+  });
 }
-window.addEventListener("pagehide", trackExitAfterDownload);
+/* He came back. Before the 5s mark: nothing scrolls early — the
+   timer still owns the move. After the mark: I've paid should
+   already be positioned from the background scroll at 5s; re-set
+   it instantly anyway (the timer may have been throttled or
+   paused while he was away), so he directly sees it with no
+   visible scroll. Whichever of visibilitychange-visible /
+   pageshow fires first does this; the other no-ops. */
+function onReturnAfterDownload(){
+  if (!downloadStarted || !leftAfterDownload || paidThanked) return;
+  if (document.visibilityState === "hidden") return;
+  leftAfterDownload = false;
+  if (paidScrollCancelled) return;
+  if (Date.now() - downloadStartedAt < 5000) return;
+  cancelPendingPaidScroll();
+  positionPaidInView();
+}
+window.addEventListener("pagehide", onLeaveAfterDownload);
+window.addEventListener("pageshow", onReturnAfterDownload);
 document.addEventListener("visibilitychange", function(){
-  if (document.visibilityState === "hidden") trackExitAfterDownload();
+  if (document.visibilityState === "hidden") onLeaveAfterDownload();
+  else onReturnAfterDownload();
 });
 
 /* Thank-you dialog over the blurred page, shown after I've paid */
@@ -1847,21 +1963,30 @@ function upiLink(){
 }
 
 
-function captureSupport(source){
+function captureSupport(source, extra){
   if (!CAPTURE_URL) return;
   try {
+    var payload = {
+      name: nameInput.value.trim(),
+      tier: tierName || "Custom",
+      amount: amount,
+      message: messageInput.value.trim(),
+      ts: new Date().toISOString(),
+      source: source
+    };
+    /* Optional extra fields (e.g. seconds since the QR download on
+       an exit-after-download leave) ride along in the same payload */
+    if (extra){
+      for (var key in extra){
+        if (Object.prototype.hasOwnProperty.call(extra, key))
+          payload[key] = extra[key];
+      }
+    }
     fetch(CAPTURE_URL, {
       method: "POST",
       mode: "no-cors",
       headers: { "Content-Type": "text/plain" },
-      body: JSON.stringify({
-        name: nameInput.value.trim(),
-        tier: tierName || "Custom",
-        amount: amount,
-        message: messageInput.value.trim(),
-        ts: new Date().toISOString(),
-        source: source
-      }),
+      body: JSON.stringify(payload),
       keepalive: true
     }).catch(function(){});
   } catch (e) { /* fire-and-forget: never block the payment */ }
@@ -2250,6 +2375,11 @@ messageInput.addEventListener("keydown", function(ev){
 
 
 paidBtn.addEventListener("click", function(){
+  /* He reached I've paid himself: cancel any pending post-download
+     auto-scroll so the page never scrolls under him a second time */
+  paidScrollCancelled = true;
+  cancelPendingPaidScroll();
+  leftAfterDownload = false;
   if (!hasMessage()){
     messageOrigin = "paid";
     pendingQrSave = false;
