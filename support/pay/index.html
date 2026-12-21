@@ -186,6 +186,14 @@
           <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect width="48" height="48" rx="12" fill="#25D366"/><path d="M15 11h18a5 5 0 0 1 5 5v13a5 5 0 0 1-5 5H23l-9 6v-6a5 5 0 0 1-4-5V16a5 5 0 0 1 5-5z" fill="#ffffff"/><path d="M20 19c0 6 4 10 10 10l2-3-4-2-2 1c-2-1-3-2-4-4l1-2-2-4z" fill="#25D366"/></svg>
           <span>WhatsApp Pay</span>
         </a>
+        <a class="app-pay" data-app="supermoney" data-source="pay-supermoney" data-package="money.super.payments" href="intent://pay?pa=917559087564@wahdfcbank&amp;pn=your%20fav%20stranger&amp;am=99&amp;cu=INR&amp;tn=Support%20Free%20CMA%20Mock%20Exam#Intent;scheme=upi;package=money.super.payments;S.browser_fallback_url=https%3A%2F%2Fajmlbits-in.github.io%2Ffree-cma-usa-mock-exam%2Fsupport%2Fpay%2F%23qr;end" aria-label="Pay with SuperMoney">
+          <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect width="48" height="48" rx="10" fill="#4B2ECC"/><text x="24" y="33" text-anchor="middle" font-family="Arial,sans-serif" font-size="27" font-weight="800" fill="#ffffff">S</text><circle cx="35" cy="14" r="3" fill="#FFD84D"/></svg>
+          <span>SuperMoney</span>
+        </a>
+        <a class="app-pay" data-app="navi" data-source="pay-navi" data-package="com.naviapp" href="intent://pay?pa=917559087564@wahdfcbank&amp;pn=your%20fav%20stranger&amp;am=99&amp;cu=INR&amp;tn=Support%20Free%20CMA%20Mock%20Exam#Intent;scheme=upi;package=com.naviapp;S.browser_fallback_url=https%3A%2F%2Fajmlbits-in.github.io%2Ffree-cma-usa-mock-exam%2Fsupport%2Fpay%2F%23qr;end" aria-label="Pay with Navi">
+          <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect width="48" height="48" rx="10" fill="#0E7C66"/><text x="24" y="31" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="800" fill="#ffffff">navi</text></svg>
+          <span>Navi</span>
+        </a>
         <a class="app-pay" data-app="mobikwik" data-source="pay-mobikwik" data-package="com.mobikwik_new" href="intent://pay?pa=917559087564@wahdfcbank&amp;pn=your%20fav%20stranger&amp;am=99&amp;cu=INR&amp;tn=Support%20Free%20CMA%20Mock%20Exam#Intent;scheme=upi;package=com.mobikwik_new;S.browser_fallback_url=https%3A%2F%2Fajmlbits-in.github.io%2Ffree-cma-usa-mock-exam%2Fsupport%2Fpay%2F%23qr;end" aria-label="Pay with Mobikwik">
           <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect width="48" height="48" rx="10" fill="#0B5FFF"/><rect x="10" y="15" width="28" height="20" rx="5" fill="#ffffff"/><path d="M10 21h28" stroke="#0B5FFF" stroke-width="3"/><circle cx="31" cy="28" r="3" fill="#0B5FFF"/></svg>
           <span>Mobikwik</span>
@@ -194,15 +202,19 @@
           <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect width="48" height="48" rx="10" fill="#0B0B0F"/><text x="24" y="30" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="800" letter-spacing="1" fill="#ffffff">CRED</text></svg>
           <span>CRED</span>
         </a>
+        <a class="app-pay" data-app="other" data-source="pay-other" data-package="" href="intent://pay?pa=917559087564@wahdfcbank&amp;pn=your%20fav%20stranger&amp;am=99&amp;cu=INR&amp;tn=Support%20Free%20CMA%20Mock%20Exam#Intent;scheme=upi;S.browser_fallback_url=https%3A%2F%2Fajmlbits-in.github.io%2Ffree-cma-usa-mock-exam%2Fsupport%2Fpay%2F%23qr;end" aria-label="Pay with another UPI app">
+          <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect width="48" height="48" rx="10" fill="#ffffff"/><path d="M14 12l10 12H14z" fill="#F26522"/><path d="M34 36L24 24h10z" fill="#138808"/><text x="24" y="45" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="800" fill="#1B3A6B">UPI</text></svg>
+          <span>Other UPI app</span>
+        </a>
       </div>
-      <p class="app-fallback">App didn&rsquo;t open? Copy the UPI ID or scan the QR — or open this page in Chrome.</p>
+      <p class="app-fallback">If an app isn&rsquo;t installed, you&rsquo;ll stay on this page — use Choose UPI app or the QR.</p>
     </div>
 
     <div class="webview-note" id="webview-note" hidden>You opened this page inside an app&rsquo;s built-in browser, which can block UPI apps from opening. If Pay does nothing, use the options below — or open this page in Chrome.</div>
     <div class="fallback" id="pay-fallback" hidden>
       <p>UPI app didn&rsquo;t open?</p>
       <div class="fb-actions">
-        <a class="fb-btn" id="fallback-intent" href="upi://pay?pa=917559087564@wahdfcbank&amp;pn=your%20fav%20stranger&amp;am=99&amp;cu=INR&amp;tn=Support%20Free%20CMA%20Mock%20Exam">Try opening UPI app</a>
+        <a class="fb-btn" id="fallback-intent" href="intent://pay?pa=917559087564@wahdfcbank&amp;pn=your%20fav%20stranger&amp;am=99&amp;cu=INR&amp;tn=Support%20Free%20CMA%20Mock%20Exam#Intent;scheme=upi;S.browser_fallback_url=https%3A%2F%2Fajmlbits-in.github.io%2Ffree-cma-usa-mock-exam%2Fsupport%2Fpay%2F%23qr;end">Try opening UPI app</a>
         <button type="button" class="fb-btn secondary" id="fallback-copy">Copy UPI ID</button>
       </div>
       <p class="fb-note">Still nothing? Open this page in <b>Chrome</b> (tap ⋮ &rarr; Open in browser), or scan the QR code below with your UPI app. After paying, tap &ldquo;I&rsquo;ve paid ✓&rdquo; so your message reaches your fav stranger.</p>
@@ -670,7 +682,10 @@ var QrM = (function () {
     fallbackIntent.href = chooserLink();
     appLinks.forEach(function (appLink) {
       var packageName = appLink.getAttribute('data-package');
-      appLink.href = packageName ? intentLink(packageName) : link;
+      /* Package-less tiles ("Other UPI app") use the chooser intent with
+         browser fallback — never a bare upi:// link, which can send
+         Android to the Play Store when no handler is found. */
+      appLink.href = packageName ? intentLink(packageName) : chooserLink();
       appLink.setAttribute('aria-disabled', amountValid ? 'false' : 'true');
     });
     payBtn.textContent = amountValid ? 'Choose UPI app' : 'Enter an amount to pay';
