@@ -1095,13 +1095,14 @@
     body::before,body::after{display:none}
   }
 
-  /* ===== Treat selection stays put =====
-     Picking or changing a treat must never move the viewport (it used
-     to jump down to the pay card on mobile): scroll anchoring is off,
-     so the re-render below (pay label, QR redraw) cannot shift the
-     scroller, and the selected card just pops once in place. On
+  /* ===== Treat selection: pop first, then (mobile) scroll to Pay =====
+     Picking or changing a treat highlights it with one pop. On mobile
+     the page then smooth-scrolls so the pay button is in view (see
+     schedulePayScroll in the script). Scroll anchoring is off, so the
+     re-render below (pay label, QR redraw) cannot shift the scroller
+     on its own — the only scroll is that deliberate smooth one. On
      desktop, where the pay card sits beside the treats, the pay
-     button pops once too — still with no scrolling. */
+     button pops twice instead and there is no scrolling. */
   html,body,.wrap,.wrap>*{overflow-anchor:none}
   @media (prefers-reduced-motion: no-preference){
     /* Same highlight as a selected treat card
@@ -1114,7 +1115,8 @@
       100%{transform:scale(1.025);box-shadow:0 16px 32px rgba(22,35,58,.24)}
     }
     @media (min-width:1080px){
-      .pay.pop{animation:payPop .45s ease}
+      /* Desktop only: the pay button highlight pops twice */
+      .pay.pop{animation:payPop .45s ease 2}
       @keyframes payPop{
         0%{transform:scale(1)}
         35%{transform:scale(1.03);box-shadow:0 16px 32px rgba(22,35,58,.24)}
@@ -1700,12 +1702,15 @@ function render(){
 var customCard = document.getElementById("custom-card");
 var customRow = document.getElementById("custom-row");
 
-/* Selecting/changing a treat highlights it in place — the viewport
-   stays on the treat grid. Browsers can scroll on tap (focusing the
-   tapped button) and scroll anchoring can shift the column when
-   render() redraws the QR and pay label below, so remember the
-   scroll position from pointerdown (before any focus scroll) and
-   restore it after the update, instantly, bypassing smooth scroll. */
+/* Selecting/changing a treat highlights it with one pop. Browsers can
+   scroll on tap (focusing the tapped button) and scroll anchoring can
+   shift the column when render() redraws the QR and pay label below,
+   so remember the scroll position from pointerdown (before any focus
+   scroll) and restore it after the update, instantly, bypassing
+   smooth scroll. Then, on mobile only, once the pop has played
+   (~400ms), smooth-scroll so the pay button is in view. Desktop
+   (>=1080px, pay card beside the treats) never scrolls — the pay
+   button pops twice instead (CSS above). */
 var scroller = document.querySelector(".wrap");
 var treatScrollTop = null;
 var treatScrollAt = 0;
@@ -1721,6 +1726,7 @@ function keepTreatScroll(top){
   setTimeout(function(){ restoreTreatScroll(top); }, 0);
 }
 function popOnce(el){
+  if (el._popTimer){ clearTimeout(el._popTimer); el._popTimer = null; }
   el.classList.remove("pop");
   void el.offsetWidth; /* restart the one-time pop on repeat taps */
   el.classList.add("pop");
@@ -1728,8 +1734,23 @@ function popOnce(el){
     el.classList.remove("pop");
     el.removeEventListener("animationend", handler);
   });
-  /* No animation runs for the pay button on mobile — clear anyway */
-  setTimeout(function(){ el.classList.remove("pop"); }, 550);
+  /* No animation runs for the pay button on mobile — clear anyway.
+     On desktop its pop plays twice (.45s x2), so clear after both. */
+  var clearAfter = (el === payBtn && window.matchMedia &&
+    window.matchMedia("(min-width: 1080px)").matches) ? 1000 : 550;
+  el._popTimer = setTimeout(function(){ el.classList.remove("pop"); }, clearAfter);
+}
+var payScrollTimer = null;
+function schedulePayScroll(){
+  if (payScrollTimer !== null){ clearTimeout(payScrollTimer); payScrollTimer = null; }
+  /* Desktop layout: pay card is already beside the treats — no scroll */
+  if (!window.matchMedia || !window.matchMedia("(max-width: 1079px)").matches) return;
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* Let the treat card's one pop (.45s) read first, then glide down */
+  payScrollTimer = setTimeout(function(){
+    payScrollTimer = null;
+    payBtn.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+  }, reduceMotion ? 60 : 420);
 }
 chips.forEach(function(chip){
   chip.addEventListener("pointerdown", function(){
@@ -1740,6 +1761,8 @@ chips.forEach(function(chip){
 });
 
 customCard.addEventListener("click", function(){
+  /* Custom amount needs the input in view, not the pay button */
+  if (payScrollTimer !== null){ clearTimeout(payScrollTimer); payScrollTimer = null; }
   var top = (treatScrollTop !== null && Date.now() - treatScrollAt < 1000)
     ? treatScrollTop : (scroller ? scroller.scrollTop : null);
   treatScrollTop = null;
@@ -1771,11 +1794,14 @@ chips.forEach(function(chip){
     hint.classList.remove("error");
     chips.forEach(function(c){ c.setAttribute("aria-pressed", c === chip ? "true" : "false"); });
     render();
-    /* One highlight pop on the selected treat; the pay button's pop
-       is desktop-only in CSS (pay card visible beside the treats). */
+    /* One highlight pop on the selected treat; the pay button's
+       double pop is desktop-only in CSS (pay card beside the treats).
+       Hold the viewport steady through the pop (no jump from focus
+       or anchoring), then on mobile smooth-scroll to the pay button. */
     popOnce(chip);
     popOnce(payBtn);
     keepTreatScroll(top);
+    schedulePayScroll();
   });
 });
 
