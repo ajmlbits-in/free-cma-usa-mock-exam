@@ -11209,6 +11209,7 @@ window.__tamperPatchTest={enforceTamper:enforceTamper};
   }catch(e){}
 })();
 </script>
+
 <script id="donateFloatPatch">
 (function(){
   var LINK='https://buymeatea.in/thatloyalguy';
@@ -11241,6 +11242,7 @@ window.__tamperPatchTest={enforceTamper:enforceTamper};
   +'.donateBackdrop{position:fixed;inset:0;z-index:9997;background:rgba(10,14,20,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:dfFade .3s ease}'
   +'.donateCard{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:9998;width:300px;max-width:calc(100vw - 32px);background:#ffffff;color:#14181f;border:1px solid #d8dde6;border-radius:16px;padding:16px;box-shadow:0 14px 36px rgba(0,0,0,.35);animation:dfInC .35s ease}'
   +'@keyframes dfInC{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}@keyframes dfFade{from{opacity:0}to{opacity:1}}'
+  +'.donateFloat .dfX{margin-left:2px;background:rgba(255,255,255,.22);border:none;color:#fff;width:22px;height:22px;border-radius:50%;font-size:12px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}'
   +'.donateCard h4{margin:0 22px 6px 0;font-size:15px}.donateCard p{margin:0 0 10px;font-size:13px;line-height:1.45;opacity:.85}'
   +'.donateCard .dfBtn{display:block;text-align:center;background:#e4572e;color:#fff;text-decoration:none;font-weight:700;font-size:14px;padding:11px;border-radius:10px}'
   +'.donateCard .dfClose{position:absolute;top:8px;right:10px;background:none;border:none;font-size:17px;cursor:pointer;color:inherit;opacity:.6}'
@@ -11251,9 +11253,10 @@ window.__tamperPatchTest={enforceTamper:enforceTamper};
   function dismiss(){ removeBackdrop(); st.dismissedAt=Date.now(); save(st); track('donate/dismiss'); var e=document.getElementById('donateFloatEl'); if(e) e.remove(); }
   function markShown(kind){ st.shownAt=Date.now(); if(kind==='card') st.cardShownAt=Date.now(); st.showCount=(st.showCount||0)+1; save(st); track('donate/show-'+kind); }
   function showButton(){ if(!canShowButton()||document.getElementById('donateFloatEl')) return;
-    var b=document.createElement('button'); b.className='donateFloat'; b.id='donateFloatEl';
-    b.innerHTML='<span>❤</span> Support this free app';
+    var b=document.createElement('div'); b.className='donateFloat'; b.id='donateFloatEl'; b.setAttribute('role','button');
+    b.innerHTML='<span>❤</span> Support this free app<button class="dfX" aria-label="Hide">✕</button>';
     b.onclick=function(){ onDonateClick(); window.open(LINK,'_blank','noopener'); };
+    b.querySelector('.dfX').onclick=function(ev){ ev.stopPropagation(); dismiss(); };
     document.body.appendChild(b); markShown('button'); }
   function showCard(){ if(!canShowCard()) return; var old=document.getElementById('donateFloatEl'); if(old) old.remove(); removeBackdrop();
     var bd=document.createElement('div'); bd.className='donateBackdrop'; bd.id='donateBackdropEl'; bd.onclick=dismiss; document.body.appendChild(bd);
