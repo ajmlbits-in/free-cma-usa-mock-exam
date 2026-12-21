@@ -933,8 +933,11 @@
   .name-card input:focus{background:#fff;border-color:#00665b}
   .float-card.message-card{background:rgba(255,143,171,.62);border-color:rgba(255,255,255,.55)}
   .float-card.pay-card{background:rgba(44,150,140,.60);color:#ffffff}
-  .pay-card .pay{background:#a3e0d6;color:#003f38;box-shadow:0 14px 30px rgba(0,63,56,.38)}
-  .pay-card .pay:hover{background:#baeee5}
+  /* Pay button only: ~30% stronger text/background contrast —
+     brighter mint fill, deeper green ink, same green family */
+  .pay-card .pay{background:#c2f2e7;color:#00251f;box-shadow:0 14px 30px rgba(0,63,56,.38)}
+  .pay-card .pay:hover{background:#d6f8f0}
+  .pay-card .pay[aria-disabled="true"]{opacity:.78}
   .pay-card .pay-note{color:#d4f7f2}
   .float-card.step-block{background:rgba(147,197,255,.58)}
   .float-card.step-block.method-qr{background:rgba(0,102,91,.58);color:#ffffff}
@@ -1090,6 +1093,34 @@
     html,body{height:auto;overflow:visible}
     .wrap{height:auto;overflow:visible}
     body::before,body::after{display:none}
+  }
+
+  /* ===== Treat selection stays put =====
+     Picking or changing a treat must never move the viewport (it used
+     to jump down to the pay card on mobile): scroll anchoring is off,
+     so the re-render below (pay label, QR redraw) cannot shift the
+     scroller, and the selected card just pops once in place. On
+     desktop, where the pay card sits beside the treats, the pay
+     button pops once too — still with no scrolling. */
+  html,body,.wrap,.wrap>*{overflow-anchor:none}
+  @media (prefers-reduced-motion: no-preference){
+    /* Same highlight as a selected treat card
+       (.chip[aria-pressed="true"]: scale 1.025, stronger shadow),
+       played once as a pop instead of held */
+    .chip.pop{animation:treatPop .45s ease;z-index:2}
+    @keyframes treatPop{
+      0%{transform:scale(1);box-shadow:0 10px 24px rgba(22,35,58,.14)}
+      35%{transform:scale(1.06);box-shadow:0 16px 32px rgba(22,35,58,.24)}
+      100%{transform:scale(1.025);box-shadow:0 16px 32px rgba(22,35,58,.24)}
+    }
+    @media (min-width:1080px){
+      .pay.pop{animation:payPop .45s ease}
+      @keyframes payPop{
+        0%{transform:scale(1)}
+        35%{transform:scale(1.03);box-shadow:0 16px 32px rgba(22,35,58,.24)}
+        100%{transform:scale(1)}
+      }
+    }
   }
 </style>
 </head>
@@ -1668,16 +1699,68 @@ function render(){
 
 var customCard = document.getElementById("custom-card");
 var customRow = document.getElementById("custom-row");
+
+/* Selecting/changing a treat highlights it in place — the viewport
+   stays on the treat grid. Browsers can scroll on tap (focusing the
+   tapped button) and scroll anchoring can shift the column when
+   render() redraws the QR and pay label below, so remember the
+   scroll position from pointerdown (before any focus scroll) and
+   restore it after the update, instantly, bypassing smooth scroll. */
+var scroller = document.querySelector(".wrap");
+var treatScrollTop = null;
+var treatScrollAt = 0;
+function restoreTreatScroll(top){
+  if (!scroller || top === null) return;
+  try { scroller.scrollTo({ top: top, left: 0, behavior: "instant" }); }
+  catch (e) { scroller.scrollTop = top; }
+  if (window.scrollY) window.scrollTo(0, 0);
+}
+function keepTreatScroll(top){
+  restoreTreatScroll(top);
+  requestAnimationFrame(function(){ restoreTreatScroll(top); });
+  setTimeout(function(){ restoreTreatScroll(top); }, 0);
+}
+function popOnce(el){
+  el.classList.remove("pop");
+  void el.offsetWidth; /* restart the one-time pop on repeat taps */
+  el.classList.add("pop");
+  el.addEventListener("animationend", function handler(){
+    el.classList.remove("pop");
+    el.removeEventListener("animationend", handler);
+  });
+  /* No animation runs for the pay button on mobile — clear anyway */
+  setTimeout(function(){ el.classList.remove("pop"); }, 550);
+}
+chips.forEach(function(chip){
+  chip.addEventListener("pointerdown", function(){
+    treatScrollTop = scroller ? scroller.scrollTop : null;
+    treatScrollAt = Date.now();
+  });
+  chip.addEventListener("pointercancel", function(){ treatScrollTop = null; });
+});
+
 customCard.addEventListener("click", function(){
+  var top = (treatScrollTop !== null && Date.now() - treatScrollAt < 1000)
+    ? treatScrollTop : (scroller ? scroller.scrollTop : null);
+  treatScrollTop = null;
   var open = customRow.hidden;
   customRow.hidden = !open;
   customRow.classList.toggle("open", open);
   customCard.setAttribute("aria-expanded", open ? "true" : "false");
-  if (open) customInput.focus();
+  if (open){
+    popOnce(customCard);
+    try { customInput.focus({ preventScroll: true }); }
+    catch (e) { customInput.focus(); }
+  }
+  keepTreatScroll(top);
 });
 
 chips.forEach(function(chip){
+  if (chip === customCard) return; /* custom card toggles its input above */
   chip.addEventListener("click", function(){
+    var top = (treatScrollTop !== null && Date.now() - treatScrollAt < 1000)
+      ? treatScrollTop : (scroller ? scroller.scrollTop : null);
+    treatScrollTop = null;
     schedulePaidReveal();
     customCard.setAttribute("aria-pressed", "false");
     amount = parseInt(chip.getAttribute("data-amount"), 10);
@@ -1688,6 +1771,11 @@ chips.forEach(function(chip){
     hint.classList.remove("error");
     chips.forEach(function(c){ c.setAttribute("aria-pressed", c === chip ? "true" : "false"); });
     render();
+    /* One highlight pop on the selected treat; the pay button's pop
+       is desktop-only in CSS (pay card visible beside the treats). */
+    popOnce(chip);
+    popOnce(payBtn);
+    keepTreatScroll(top);
   });
 });
 
