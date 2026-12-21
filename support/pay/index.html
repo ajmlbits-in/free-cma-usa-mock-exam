@@ -234,8 +234,24 @@
   #supporter-message.pulse{animation:fieldPulse .45s ease-in-out 3}
   /* Save QR with no message typed: the attempt is tracked, the page
      scrolls back here and the field blinks exactly once; the download
-     itself starts as soon as a message is typed */
+     itself starts when the black Send button below is tapped */
   #supporter-message.blink-once{animation:fieldPulse .45s ease-in-out 1}
+  /* Message typing row: the field plus one black Send button. Tapping
+     Send starts the held QR download if he arrived from Save QR, or
+     scrolls to the QR area if he arrived from the Pay card. */
+  .message-row{display:flex;gap:10px;align-items:stretch}
+  .message-row input{flex:1 1 auto;min-width:0}
+  .send-btn{
+    appearance:none;flex:0 0 auto;border:none;cursor:pointer;
+    background:#141414;color:#c9f169;font-family:inherit;font-weight:900;
+    font-size:1rem;border-radius:999px;padding:0 24px;min-height:54px;
+    box-shadow:0 10px 22px rgba(20,20,20,.30);
+  }
+  .send-btn:hover{background:#2a2a2a}
+  .send-btn:active{transform:scale(.97)}
+  @media (prefers-reduced-motion: no-preference){
+    .send-btn{transition:transform .15s ease}
+  }
   .treat-card.pulse{animation:cardPulse .45s ease-in-out 3}
   @media (prefers-reduced-motion: reduce){
     #supporter-message.pulse,#supporter-message.blink-once,.treat-card.pulse{animation:none}
@@ -1228,9 +1244,12 @@
       <span class="message-pill">Required</span>
     </div>
     <p class="message-help" id="message-help">Your message is saved with your payment ❤️</p>
-    <input id="supporter-message" type="text" maxlength="300" required aria-required="true"
-           aria-describedby="message-help"
-           placeholder="What helped you most? How was your last exam try? Any suggestions or bugs…" />
+    <div class="message-row">
+      <input id="supporter-message" type="text" maxlength="300" required aria-required="true"
+             aria-describedby="message-help"
+             placeholder="What helped you most? How was your last exam try? Any suggestions or bugs…" />
+      <button type="button" class="send-btn" id="send-btn">Send</button>
+    </div>
   </section>
 
   <section class="float-card pay-card" aria-label="Pay">
@@ -1586,9 +1605,15 @@ var paidBtn = document.getElementById("paid-btn");
 var paidRevealed = false;
 var paidThanked = false;
 /* True after Save QR is tapped with an empty message: the attempt is
-   tracked and the page scrolls back to the message field, and the QR
-   download starts automatically on the first message character. */
+   tracked and the page scrolls back to the message field. Typing alone
+   does nothing — the QR download starts when he taps the black Send
+   button in the message area. */
 var pendingQrSave = false;
+/* Which button sent him to the message area: "qr" (Save QR image),
+   "pay" (the Pay card button), "copy", "paid", or null if he typed
+   here directly. The Send button follows it: from QR it starts the
+   download; from the Pay card it scrolls to the QR area. */
+var messageOrigin = null;
 var paidRevealTimer = null;
 function schedulePaidReveal(){
   if (paidRevealed || paidRevealTimer) return;
@@ -1665,7 +1690,7 @@ function promptForMessage(){
    the page scrolls back to the message area and the message field
    blinks exactly once — a single pulse, not the triple pulse
    promptForMessage uses. The download itself is held (pendingQrSave)
-   and starts automatically as soon as a message is typed. */
+   and starts when he taps the black Send button after typing. */
 function promptForMessageBlinkOnce(){
   if (hasMessage()) return;
   messageInput.classList.add("needs-message");
@@ -1955,31 +1980,77 @@ messageInput.addEventListener("input", function(){
     messageInput.classList.remove("blink-once");
   }
   render();
-  /* A held Save QR (tapped with an empty message) downloads now,
-     as soon as something is typed */
-  if (pendingQrSave && hasMessage()){
-    pendingQrSave = false;
-    downloadQrImage();
-  }
+  /* Typing alone never downloads — a held Save QR waits for the
+     black Send button (see its click handler below) */
 });
 
 
-payBtn.addEventListener("click", function(ev){
-  ev.preventDefault();
-  if (!hasMessage()){ promptForMessage(); return; }
-  if (!amountValid){ promptForAmount(); return; }
-  captureSupport("pay-start");
-  var section = document.getElementById("step-qr");
+function goToSection(id){
+  var section = document.getElementById(id);
+  if (!section) return;
   var reduceMotion = window.matchMedia &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   section.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
   section.classList.add("flash");
   setTimeout(function(){ section.classList.remove("flash"); }, 1600);
+}
+
+payBtn.addEventListener("click", function(ev){
+  ev.preventDefault();
+  if (!hasMessage()){
+    /* Remember he came from the Pay card: after typing, the black
+       Send button takes him to the QR area (no download) */
+    messageOrigin = "pay";
+    pendingQrSave = false;
+    promptForMessage();
+    return;
+  }
+  if (!amountValid){ promptForAmount(); return; }
+  messageOrigin = null;
+  goToSection("step-qr");
+});
+
+/* The single black Send button on the message type area.
+   - Came from Save QR (empty message): typing, then Send, starts
+     the held QR download.
+   - Came from the Pay card: typing, then Send, scrolls to the QR
+     area instead — no download.
+   - Typed here directly: Send goes to the QR area, the next step.
+   - Empty message: nothing harmful, just a gentle prompt. */
+var sendBtn = document.getElementById("send-btn");
+sendBtn.addEventListener("click", function(){
+  if (!hasMessage()){
+    messageInput.classList.add("needs-message");
+    pulseOnce(messageInput);
+    try { messageInput.focus({ preventScroll: true }); }
+    catch (e) { messageInput.focus(); }
+    return;
+  }
+  schedulePaidReveal();
+  if (pendingQrSave || messageOrigin === "qr"){
+    pendingQrSave = false;
+    messageOrigin = null;
+    downloadQrImage();
+    return;
+  }
+  if (!amountValid){ promptForAmount(); return; }
+  var origin = messageOrigin;
+  messageOrigin = null;
+  goToSection(origin === "copy" ? "step-copy" : "step-qr");
+});
+/* Enter in the message field acts as tapping Send */
+messageInput.addEventListener("keydown", function(ev){
+  if (ev.key === "Enter"){ ev.preventDefault(); sendBtn.click(); }
 });
 
 
 paidBtn.addEventListener("click", function(){
-  if (!hasMessage()){ promptForMessage(); return; }
+  if (!hasMessage()){
+    messageOrigin = "paid";
+    pendingQrSave = false;
+    promptForMessage();
+    return;
+  }
   if (!amountValid){ promptForAmount(); return; }
   captureSupport("paid");
   paidThanked = true;
@@ -1990,7 +2061,12 @@ paidBtn.addEventListener("click", function(){
 document.getElementById("copy-btn").addEventListener("click", function(){
   schedulePaidReveal();
   if (hasMessage()){ captureSupport("copy"); }
-  if (!hasMessage()){ promptForMessage(); return; }
+  if (!hasMessage()){
+    messageOrigin = "copy";
+    pendingQrSave = false;
+    promptForMessage();
+    return;
+  }
   var field = document.getElementById("upi-id");
   function done(){
     flashButtonText(document.getElementById("copy-btn"), "Copied ✓");
@@ -2005,8 +2081,8 @@ document.getElementById("copy-btn").addEventListener("click", function(){
 });
 
 /* The actual QR download — called straight away when a message is
-   already typed, or from the message input the moment typing starts
-   after a held (empty-message) Save QR tap. */
+   already typed, or from the black Send button after a held
+   (empty-message) Save QR tap. */
 function downloadQrImage(){
   var canvas = document.getElementById("qr-canvas");
   var filename = "cma-support-qr-" + amount + ".png";
@@ -2037,17 +2113,19 @@ document.getElementById("download-qr-btn").addEventListener("click", function(){
      no scroll, no blink — exactly as before. */
   if (hasMessage()){
     pendingQrSave = false;
+    messageOrigin = null;
     captureSupport("qr-save");
     downloadQrImage();
     return;
   }
   /* Empty message: track/record the save attempt, but hold the
      download. Scroll back to the message area, blink the field once,
-     and the download starts automatically as soon as the user types
-     something (see the message input listener). The message stays
-     required for the "I've paid" save. */
+     and the download starts when he taps the black Send button after
+     typing (see its click handler). The message stays required for
+     the "I've paid" save. */
   captureSupport("qr-save");
   pendingQrSave = true;
+  messageOrigin = "qr";
   promptForMessageBlinkOnce();
 });
 
