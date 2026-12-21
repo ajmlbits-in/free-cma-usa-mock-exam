@@ -69,48 +69,37 @@
   .pay:hover{background:var(--green-dark)}
   .pay[aria-disabled="true"]{opacity:.45;pointer-events:none}
   .pay-note{text-align:center;color:var(--muted);font-size:.88rem;margin:10px 0 0}
-  .app-pay-wrap{margin-top:18px;scroll-margin-top:16px;border-radius:16px;transition:box-shadow .3s}
-  .app-pay-wrap.flash{box-shadow:0 0 0 3px var(--blue)}
-  .app-label{margin-bottom:10px}
-  .app-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-  .app-pay{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center;border:1.5px solid var(--line);background:var(--chip);color:var(--ink);text-decoration:none;font-weight:750;font-size:.72rem;line-height:1.25;border-radius:16px;padding:12px 4px 10px;min-height:92px;overflow-wrap:normal;word-break:normal;hyphens:none}
-  .app-pay:hover{border-color:var(--blue);background:var(--blue-soft)}
-  .app-pay svg{width:44px;height:44px;flex:0 0 44px;max-width:100%}
-  .app-pay span{display:block}
-  .app-pay[aria-disabled="true"]{opacity:.45}
-  @media (max-width:380px){.app-grid{gap:8px}.app-pay{padding:10px 3px 8px;font-size:.66rem}.app-pay svg{width:40px;height:40px;flex-basis:40px}}
-  .app-fallback{text-align:center;color:var(--muted);font-size:.88rem;margin:10px 0 0}
-  .more-apps-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;border:1.5px solid var(--line);background:var(--chip);color:var(--ink);font-weight:750;font-size:.92rem;border-radius:14px;min-height:48px;cursor:pointer}
-  .more-apps-btn:hover{border-color:var(--blue);background:var(--blue-soft)}
-  .more-apps-btn .chev{transition:transform .2s}
-  .more-apps-btn[aria-expanded="true"] .chev{transform:rotate(180deg)}
-  .more-apps{margin-top:10px}
-  .more-apps[hidden]{display:none}
-  .fallback{margin-top:16px;border:1.5px solid var(--blue);background:var(--blue-soft);border-radius:16px;padding:16px;text-align:center}
-  .fallback[hidden]{display:none}
-  .fallback p{margin:0 0 12px;font-weight:650}
-  .fallback .fb-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-  .fb-btn{display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--green);background:var(--green);color:#fff;font-weight:800;font-size:.98rem;border-radius:12px;padding:0 20px;min-height:48px;text-decoration:none;cursor:pointer}
-  .fb-btn.secondary{border-color:var(--blue);background:var(--card);color:var(--blue)}
-  .fallback .fb-note{margin:12px 0 0;color:var(--muted);font-size:.88rem;font-weight:500}
-  .webview-note{margin-top:12px;border:1.5px dashed var(--blue);border-radius:12px;padding:10px 12px;text-align:center;font-size:.9rem;font-weight:650}
-  .webview-note[hidden]{display:none}
   .divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:.85rem;font-weight:650;margin:24px 0 16px}
   .divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+  .step-block{margin-top:18px;scroll-margin-top:16px;border:1.5px solid var(--line);border-radius:18px;padding:20px 18px;background:var(--chip);transition:box-shadow .3s}
+  .step-block.flash{box-shadow:0 0 0 3px var(--blue)}
+  .step-head{font-size:1.12rem;margin-bottom:14px}
+  .mini-steps{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}
+  .mini-steps li{display:flex;gap:12px;align-items:flex-start}
+  .save-qr-btn{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--green);color:#fff;font-weight:800;font-size:1.05rem;border-radius:14px;padding:0 24px;min-height:56px;text-decoration:none}
+  .save-qr-btn:hover{background:var(--green-dark)}
+  .copy-amount-line{margin:0 0 6px;font-weight:650;font-size:1.05rem}
+  .copy-amount{font-weight:850;color:var(--green)}
+  @media (prefers-color-scheme: dark){.copy-amount{color:#5fd68d}}
+  .step-block .copy-row{margin-top:10px}
   .qr-zone{text-align:center}
-  .qr-box{display:inline-block;background:#ffffff;border:1px solid var(--line);border-radius:16px;padding:14px;line-height:0}
-  #qr-canvas{width:min(232px,72vw);height:auto}
+  .qr-box{display:inline-block;max-width:100%;background:#ffffff;border:1px solid var(--line);border-radius:16px;padding:14px;line-height:0}
+  #qr-canvas{width:min(220px,58vw);height:auto}
   .qr-caption{font-weight:750;margin:12px 0 2px}
   .qr-sub{color:var(--muted);font-size:.9rem;margin:0}
   .paid-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;border:1.5px solid var(--green);background:var(--green-soft);color:var(--green);font-weight:800;font-size:.98rem;border-radius:12px;padding:0 22px;min-height:48px;cursor:pointer}
   .paid-btn[disabled]{opacity:.75;cursor:default}
   .qr-id{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92rem;font-weight:650;margin:2px 0 0;word-break:break-all}
-  .qr-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
-  .dl-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid var(--blue);background:var(--blue-soft);color:var(--blue);font-weight:800;font-size:.98rem;border-radius:12px;padding:0 22px;min-height:48px;text-decoration:none}
+  .qr-actions{display:grid;gap:10px;margin-top:16px}
   .qr-actions .paid-btn{margin-top:0}
-  .copy-row{display:flex;gap:10px;margin-top:20px}
-  #upi-id{flex:1;min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92rem}
-  .copy-btn{border:1.5px solid var(--blue);background:var(--blue-soft);color:var(--blue);font-weight:750;border-radius:12px;padding:0 20px;min-height:50px;font-size:.98rem;cursor:pointer}
+  .paid-wide{display:flex;width:100%;margin-top:18px;min-height:54px;font-size:1.02rem}
+  #paid-btn{opacity:0;transform:translateY(6px);transition:opacity .6s ease,transform .6s ease}
+  #paid-btn.show{opacity:1;transform:none}
+  #paid-btn[hidden]{display:none}
+  .copy-row{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+  #upi-id{width:100%;text-align:center;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.95rem}
+  .copy-btn{width:100%;border:1.5px solid var(--blue);background:var(--blue);color:#fff;font-weight:800;border-radius:12px;padding:0 22px;min-height:56px;font-size:1.05rem;cursor:pointer;white-space:nowrap}
+  @media (prefers-color-scheme: dark){.copy-btn{color:#0b1220}}
   .how{margin-top:26px}
   .how h2{font-size:1.15rem;margin:0 0 14px}
   .steps{list-style:none;margin:0;padding:0;display:grid;gap:12px}
@@ -123,8 +112,8 @@
   .back:hover{text-decoration:underline}
   .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,16px);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;background:var(--toast-bg);color:var(--toast-ink);border:1px solid var(--line);border-radius:14px;padding:14px 18px;max-width:min(92vw,480px);text-align:center;font-size:.95rem;z-index:50;box-shadow:0 12px 32px rgba(0,0,0,.28)}
   .toast.show{opacity:1;transform:translate(-50%,0)}
-  @media (prefers-reduced-motion: reduce){.toast,.more-apps-btn .chev{transition:none}}
-  .tier:focus-visible,.pay:focus-visible,.app-pay:focus-visible,.more-apps-btn:focus-visible,.fb-btn:focus-visible,.copy-btn:focus-visible,.paid-btn:focus-visible,.dl-btn:focus-visible,.social-link:focus-visible,input:focus-visible,.back:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+  @media (prefers-reduced-motion: reduce){.toast,#paid-btn{transition:none}}
+  .tier:focus-visible,.pay:focus-visible,.copy-btn:focus-visible,.paid-btn:focus-visible,.save-qr-btn:focus-visible,.social-link:focus-visible,input:focus-visible,.back:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -180,398 +169,53 @@
     </div>
     <p class="hint">Your name is optional. Your message is saved for your fav stranger — nothing else is stored on this page.</p>
 
-    <a class="pay" id="pay-btn" href="intent://pay?pa=afsalkchattukappara@okhdfcbank&amp;pn=your%20fav%20stranger&amp;am=99&amp;cu=INR&amp;tn=Support%20Free%20CMA%20Mock%20Exam#Intent;scheme=upi;S.browser_fallback_url=https%3A%2F%2Fajmlbits-in.github.io%2Ffree-cma-usa-mock-exam%2Fsupport%2Fpay%2F%23qr;end">Choose UPI app · ₹99</a>
-    <p class="pay-note">Tap to jump to the UPI apps below, then tap your app&rsquo;s logo — the amount is already filled.</p>
+    <a class="pay" id="pay-btn" href="#qr">Pay ₹99 — scan QR</a>
+    <p class="pay-note">Tap to jump to the QR code below — scan it with your UPI app, or copy the UPI ID. The amount is already filled.</p>
 
-    <div class="app-pay-wrap">
-      <p class="label app-label" id="app-label">Select your UPI app</p>
-      <div class="app-grid" role="group" aria-labelledby="app-label">
-        <a class="app-pay" data-app="supermoney" data-source="pay-supermoney" data-package="money.super.payments" href="intent://pay?pa=afsalkchattukappara@okhdfcbank&amp;pn=your%20fav%20stranger&amp;am=99&amp;cu=INR&amp;tn=Support%20Free%20CMA%20Mock%20Exam#Intent;scheme=upi;package=money.super.payments;S.browser_fallback_url=https%3A%2F%2Fajmlbits-in.github.io%2Ffree-cma-usa-mock-exam%2Fsupport%2Fpay%2F%23qr;end" aria-label="Pay with SuperMoney">
-          <svg viewBox="0 0.72 873.76 863.5599" fill="currentColor" aria-hidden="true" focusable="false">
-<g clip-path="url(#clip-sm-5556_541)">
-<path d="M20.252 453H199.215C168.556 483.613 178.429 489.689 205.123 516.684L243.324 555.281L368.562 681.99C375.274 688.672 379.822 692.542 389.988 692.363C394.851 692.309 399.556 690.628 403.353 687.59C410.396 681.966 423.441 668.122 430.11 661.328L475.703 614.996L635.843 453C688.364 452.778 725.478 452.614 773.035 481.035C823.813 511.38 853.775 555.828 868.41 612.242C871.824 627.877 873.607 643.823 873.729 659.826C873.487 714.182 851.747 766.234 813.256 804.616C784.532 833.42 747.792 852.897 707.831 860.506C681.987 865.48 643.64 864.045 616.077 864.013L493.737 863.979L20.2535 864L20.252 453Z" fill="currentColor"/>
-<path d="M0 191.323C1.76735 178.52 3.56365 165.032 6.85414 152.568C18.7487 108.424 44.9977 69.4933 81.4625 41.9152C107.717 22.0106 138.456 8.85433 170.981 3.60103C196.053 -0.308375 232.137 0.947225 258.513 0.952525L389.566 0.995425L849.367 1.00003V412H676.591C708.991 379.989 695.427 372.976 668.044 345.253L630.445 307.272L508.016 183.464C499.23 174.73 499.143 174.515 486.847 171.614C483.946 172.307 476.577 173.881 474.568 175.561C465.128 183.454 456.087 193.092 447.393 201.871L399.27 250.621L239.739 412C224.728 412.039 203.795 412.611 189.238 411.494C140.765 408.207 95.1195 387.488 60.7349 353.164C33.6999 326.238 14.8476 292.58 5.6822 255.41C2.5487 242.701 2.15032 231.206 0 218.874V191.323Z" fill="currentColor"/>
-</g>
-<defs>
-<clipPath id="clip-sm-5556_541">
-<rect width="874" height="865" fill="currentColor"/>
-</clipPath>
-</defs>
-</svg>
-          <span>SuperMoney</span>
-        </a>
-        <a class="app-pay" data-app="phonepe" data-source="pay-phonepe" data-package="com.phonepe.app" href="intent://pay?pa=afsalkchattukappara@okhdfcbank&amp;pn=your%20fav%20stranger&amp;am=99&amp;cu=INR&amp;tn=Support%20Free%20CMA%20Mock%20Exam#Intent;scheme=upi;package=com.phonepe.app;S.browser_fallback_url=https%3A%2F%2Fajmlbits-in.github.io%2Ffree-cma-usa-mock-exam%2Fsupport%2Fpay%2F%23qr;end" aria-label="Pay with PhonePe">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M10.206 9.941h2.949v4.692c-.402.201-.938.268-1.34.268-1.072 0-1.609-.536-1.609-1.743V9.941zm13.47 4.816c-1.523 6.449-7.985 10.442-14.433 8.919C2.794 22.154-1.199 15.691.324 9.243 1.847 2.794 8.309-1.199 14.757.324c6.449 1.523 10.442 7.985 8.919 14.433zm-6.231-5.888a.887.887 0 0 0-.871-.871h-1.609l-3.686-4.222c-.335-.402-.871-.536-1.407-.402l-1.274.401c-.201.067-.268.335-.134.469l4.021 3.82H6.386c-.201 0-.335.134-.335.335v.67c0 .469.402.871.871.871h.938v3.217c0 2.413 1.273 3.82 3.418 3.82.67 0 1.206-.067 1.877-.335v2.145c0 .603.469 1.072 1.072 1.072h.938a.432.432 0 0 0 .402-.402V9.874h1.542c.201 0 .335-.134.335-.335v-.67z"/></svg>
-          <span>PhonePe</span>
-        </a>
-        <a class="app-pay" data-app="paytm" data-source="pay-paytm" data-package="net.one97.paytm" href="intent://pay?pa=afsalkchattukappara@okhdfcbank&amp;pn=your%20fav%20stranger&amp;am=99&amp;cu=INR&amp;tn=Support%20Free%20CMA%20Mock%20Exam#Intent;scheme=upi;package=net.one97.paytm;S.browser_fallback_url=https%3A%2F%2Fajmlbits-in.github.io%2Ffree-cma-usa-mock-exam%2Fsupport%2Fpay%2F%23qr;end" aria-label="Pay with Paytm">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M15.85 8.167a.204.204 0 0 0-.04.004c-.68.19-.543 1.148-1.781 1.23h-.12a.23.23 0 0 0-.052.005h-.001a.24.24 0 0 0-.184.235v1.09c0 .134.106.241.237.241h.645v4.623c0 .132.104.238.233.238h1.058a.236.236 0 0 0 .233-.238v-4.623h.6c.13 0 .236-.107.236-.241v-1.09a.239.239 0 0 0-.236-.24h-.612V8.386a.218.218 0 0 0-.216-.22zm4.225 1.17c-.398 0-.762.15-1.042.395v-.124a.238.238 0 0 0-.234-.224h-1.07a.24.24 0 0 0-.236.242v5.92a.24.24 0 0 0 .236.242h1.07c.12 0 .217-.091.233-.209v-4.25a.393.393 0 0 1 .371-.408h.196a.41.41 0 0 1 .226.09.405.405 0 0 1 .145.319v4.074l.004.155a.24.24 0 0 0 .237.241h1.07a.239.239 0 0 0 .235-.23l-.001-4.246c0-.14.062-.266.174-.34a.419.419 0 0 1 .196-.068h.198c.23.02.37.2.37.408.005 1.396.004 2.8.004 4.224a.24.24 0 0 0 .237.241h1.07c.13 0 .236-.108.236-.241v-4.543c0-.31-.034-.442-.08-.577a1.601 1.601 0 0 0-1.51-1.09h-.015a1.58 1.58 0 0 0-1.152.5c-.291-.308-.7-.5-1.153-.5zM.232 9.4A.234.234 0 0 0 0 9.636v5.924c0 .132.096.238.216.241h1.09c.13 0 .237-.107.237-.24l.004-1.658H2.57c.857 0 1.453-.605 1.453-1.481v-1.538c0-.877-.596-1.484-1.453-1.484H.232zm9.032 0a.239.239 0 0 0-.237.241v2.47c0 .94.657 1.608 1.579 1.608h.675s.016 0 .037.004a.253.253 0 0 1 .222.253c0 .13-.096.235-.219.251l-.018.004-.303.006H9.739a.239.239 0 0 0-.236.24v1.09a.24.24 0 0 0 .236.242h1.75c.92 0 1.577-.669 1.577-1.608v-4.56a.239.239 0 0 0-.236-.24h-1.07a.239.239 0 0 0-.236.24c-.005.787 0 1.525 0 2.255a.253.253 0 0 1-.25.25h-.449a.253.253 0 0 1-.25-.255c.005-.754-.005-1.5-.005-2.25a.239.239 0 0 0-.236-.24zm-4.004.006a.232.232 0 0 0-.238.226v1.023c0 .132.113.24.252.24h1.413c.112.017.2.1.213.23v.14c-.013.124-.1.214-.207.224h-.7c-.93 0-1.594.63-1.594 1.515v1.269c0 .88.57 1.506 1.495 1.506h1.94c.348 0 .63-.27.63-.6v-4.136c0-1.004-.508-1.637-1.72-1.637zm-3.713 1.572h.678c.139 0 .25.115.25.256v.836a.253.253 0 0 1-.25.256h-.1c-.192.002-.386 0-.578 0zm4.67 1.977h.445c.139 0 .252.108.252.24v.932a.23.23 0 0 1-.014.076.25.25 0 0 1-.238.164h-.445a.247.247 0 0 1-.252-.24v-.933c0-.132.113-.239.252-.239Z"/></svg>
-          <span>Paytm</span>
-        </a>
-        <a class="app-pay" data-app="bhim" data-source="pay-bhim" data-package="in.org.npci.upiapp" href="intent://pay?pa=afsalkchattukappara@okhdfcbank&amp;pn=your%20fav%20stranger&amp;am=99&amp;cu=INR&amp;tn=Support%20Free%20CMA%20Mock%20Exam#Intent;scheme=upi;package=in.org.npci.upiapp;S.browser_fallback_url=https%3A%2F%2Fajmlbits-in.github.io%2Ffree-cma-usa-mock-exam%2Fsupport%2Fpay%2F%23qr;end" aria-label="Pay with BHIM">
-          <svg viewBox="4.92 19.68 38.04 8.76" fill="currentColor" aria-hidden="true" focusable="false">
-<path d="M41.138 19.7324L43 23.1334L39.086 26.5407L41.138 19.7324Z" fill="currentColor"/>
-<path d="M39.8333 19.7324L41.6953 23.1334L37.7813 26.5407L39.8333 19.7324Z" fill="currentColor"/>
-<path d="M14.101 26.3127C14.2847 26.1797 14.405 26.0214 14.462 25.8314L15.0827 23.7921C15.1397 23.6084 15.1143 23.4501 15.0067 23.3234C14.899 23.1967 14.747 23.1334 14.538 23.1334C14.7407 23.1334 14.937 23.0701 15.1207 22.9371C15.3043 22.8104 15.4247 22.6521 15.4753 22.4621L16.096 20.4227C16.153 20.2264 16.134 20.0617 16.0327 19.9287C15.9313 19.7957 15.773 19.7324 15.564 19.7324H7.49533L5.44333 26.4901H13.5183C13.721 26.5091 13.9173 26.4457 14.101 26.3127ZM8.55933 21.0687H12.4163H13.626H13.8793C14.025 21.1004 14.1453 21.1891 14.215 21.3094C14.2403 21.3917 14.253 21.4804 14.253 21.5691C14.253 21.6197 14.2467 21.6641 14.2403 21.7084L14.2277 21.7527L14.177 21.9237C14.0377 22.2214 13.74 22.4367 13.379 22.4747H13.132H8.135L8.55933 21.0687ZM13.3473 24.6724C13.2017 24.9511 12.9167 25.1474 12.5683 25.1917H12.315H7.31166L7.736 23.7984H11.593H12.7837H13.0433C13.2397 23.8427 13.3853 23.9821 13.4297 24.1594C13.436 24.1974 13.4423 24.2417 13.4423 24.2797C13.4423 24.2987 13.4423 24.3241 13.436 24.3431V24.3684L13.3473 24.6724ZM26.0077 19.7577L23.9937 26.4964H22.5433L23.354 23.7921H17.5273L16.7167 26.4964H15.2727L17.2867 19.7577H18.737L17.9263 22.4747H23.753L24.5637 19.7577H26.0077ZM26.432 26.5154H24.9753L27.002 19.7831H28.4587L26.432 26.5154ZM38.5983 19.7704L37.9967 21.7717L36.5843 26.4837H35.134L36.0903 23.2664L32.265 26.4901L29.9533 22.8484L28.864 26.4837H27.4137L28.9717 21.2967L29.4277 19.7641H29.453L30.4283 21.2524L32.5373 24.4761L38.5983 19.7704Z" fill="currentColor"/>
-<path d="M5 28.3204L5.25967 27.3261H5.551C5.63333 27.3261 5.69667 27.3261 5.72833 27.3387C5.76633 27.3451 5.798 27.3577 5.817 27.3767C5.84867 27.4021 5.86767 27.4274 5.874 27.4654C5.88667 27.5034 5.88667 27.5414 5.874 27.5857C5.86133 27.6364 5.836 27.6807 5.798 27.7187C5.76 27.7567 5.71567 27.7821 5.65867 27.7947C5.722 27.8011 5.76633 27.8327 5.798 27.8771C5.82333 27.9214 5.82967 27.9784 5.81067 28.0417C5.798 28.0797 5.78533 28.1177 5.75367 28.1557C5.72833 28.1937 5.69667 28.2254 5.65867 28.2507C5.62067 28.2761 5.57633 28.2951 5.52567 28.3077C5.475 28.3204 5.399 28.3267 5.285 28.3267H5V28.3204ZM5.21533 28.1874H5.27867C5.342 28.1874 5.39267 28.1874 5.42433 28.1811C5.456 28.1747 5.48767 28.1684 5.50667 28.1557C5.532 28.1431 5.55733 28.1241 5.57633 28.1051C5.59533 28.0797 5.608 28.0607 5.61433 28.0291C5.62067 27.9974 5.62067 27.9721 5.61433 27.9467C5.608 27.9214 5.589 27.9024 5.56367 27.8897C5.54467 27.8834 5.52567 27.8771 5.50667 27.8707C5.48133 27.8707 5.456 27.8644 5.418 27.8644H5.361H5.29767L5.21533 28.1874ZM5.32933 27.7441H5.399C5.48767 27.7441 5.551 27.7314 5.59533 27.7124C5.63967 27.6934 5.665 27.6554 5.67767 27.6047C5.69033 27.5477 5.684 27.5097 5.65867 27.4907C5.627 27.4717 5.57 27.4591 5.475 27.4591H5.40533L5.32933 27.7441ZM6.596 28.3204L6.72267 27.8391H7.28633L7.15967 28.3204H7.34333L7.603 27.3261H7.41933L7.32433 27.6934H6.76067L6.85567 27.3261H6.672L6.41233 28.3204H6.596ZM8.857 28.3204L8.79367 28.0607H8.33767L8.14133 28.3204H7.945L8.76833 27.2817L9.05333 28.3204H8.857ZM8.439 27.9277H8.762L8.705 27.6997C8.705 27.6871 8.69867 27.6681 8.69867 27.6491C8.69867 27.6301 8.69233 27.6111 8.69233 27.5857C8.67967 27.6047 8.667 27.6301 8.65433 27.6491C8.64167 27.6681 8.629 27.6871 8.61633 27.6997L8.439 27.9277ZM9.93367 27.8771L9.81967 28.3204H9.64233L9.902 27.3261H10.1617C10.2377 27.3261 10.2947 27.3324 10.339 27.3387C10.377 27.3451 10.4087 27.3641 10.434 27.3831C10.4657 27.4084 10.4847 27.4401 10.491 27.4781C10.4973 27.5161 10.4973 27.5604 10.4847 27.6047C10.4657 27.6871 10.4277 27.7441 10.3707 27.7947C10.3137 27.8391 10.244 27.8707 10.1553 27.8771L10.434 28.3331H10.225L9.959 27.8897H9.93367V27.8771ZM9.978 27.7504H10.0097C10.1047 27.7504 10.1743 27.7377 10.2123 27.7187C10.2503 27.6997 10.2757 27.6617 10.2883 27.6111C10.301 27.5541 10.2947 27.5161 10.2693 27.4971C10.2377 27.4717 10.1807 27.4654 10.0857 27.4654H10.054L9.978 27.7504ZM11.783 28.3204L11.7197 28.0607H11.2637L11.061 28.3204H10.8647L11.688 27.2817L11.973 28.3204H11.783ZM11.3713 27.9277H11.6943L11.6373 27.6997C11.631 27.6871 11.631 27.6681 11.631 27.6491C11.631 27.6301 11.6247 27.6111 11.6247 27.5857C11.612 27.6047 11.5993 27.6301 11.593 27.6491C11.5803 27.6681 11.5677 27.6871 11.555 27.6997L11.3713 27.9277ZM13.3853 27.4591L13.4233 27.3197H12.6253L12.5873 27.4591H12.8913L12.6697 28.3204H12.8533L13.075 27.4591H13.3853ZM14.9497 28.3204L15.2093 27.3261H15.0193L14.7597 28.3204H14.9497ZM15.8743 28.3204L16.058 27.6301C16.0707 27.6491 16.0833 27.6681 16.096 27.6871C16.1087 27.7061 16.1277 27.7251 16.1403 27.7377L16.723 28.3584L16.9953 27.3261H16.8243L16.647 28.0164C16.628 27.9911 16.6153 27.9721 16.6027 27.9467C16.59 27.9277 16.571 27.9087 16.5583 27.8897L15.9883 27.2817L15.716 28.3204H15.8743ZM18.376 27.4591L18.4077 27.3197H17.616L17.578 27.4591H17.882L17.6603 28.3204H17.8503L18.072 27.4591H18.376ZM19.421 28.3204L19.459 28.1747H19.003L19.0853 27.8517H19.5413L19.5793 27.7124H19.1233L19.1867 27.4591H19.6427L19.6807 27.3197H19.0347L18.775 28.3141H19.421V28.3204ZM20.409 27.8771L20.295 28.3204H20.1177L20.3773 27.3261H20.637C20.713 27.3261 20.77 27.3324 20.808 27.3387C20.846 27.3451 20.8777 27.3641 20.903 27.3831C20.9347 27.4084 20.9537 27.4401 20.96 27.4781C20.9663 27.5161 20.9663 27.5604 20.9537 27.6047C20.9347 27.6871 20.8967 27.7441 20.8397 27.7947C20.7827 27.8391 20.713 27.8707 20.6243 27.8771L20.903 28.3331H20.694L20.428 27.8897H20.409V27.8771ZM20.4533 27.7504H20.485C20.5863 27.7504 20.6497 27.7377 20.6877 27.7187C20.7257 27.6997 20.751 27.6617 20.7637 27.6111C20.7763 27.5541 20.77 27.5161 20.7447 27.4971C20.713 27.4717 20.656 27.4654 20.561 27.4654H20.5293L20.4533 27.7504ZM21.6883 28.3204L21.8087 27.8517H22.2647L22.3027 27.7124H21.8467L21.91 27.4654H22.366L22.404 27.3261H21.7643L21.5047 28.3204H21.6883ZM23.5313 28.3204L23.468 28.0607H23.012L22.8093 28.3204H22.613L23.4363 27.2817L23.7213 28.3204H23.5313ZM23.1133 27.9277H23.4363L23.3793 27.6997C23.373 27.6871 23.373 27.6681 23.373 27.6491C23.373 27.6301 23.3667 27.6111 23.3667 27.5857C23.354 27.6047 23.3413 27.6301 23.3287 27.6491C23.316 27.6681 23.3033 27.6871 23.297 27.6997L23.1133 27.9277ZM25.463 27.4021C25.4123 27.3704 25.3617 27.3451 25.3047 27.3261C25.2477 27.3071 25.1843 27.3007 25.1147 27.3007C25.0323 27.3007 24.95 27.3134 24.8677 27.3387C24.7853 27.3641 24.7093 27.4021 24.646 27.4527C24.5763 27.5034 24.5193 27.5604 24.4687 27.6237C24.4243 27.6871 24.3863 27.7567 24.3673 27.8264C24.3483 27.9024 24.3483 27.9657 24.361 28.0354C24.3737 28.0987 24.4053 28.1557 24.4433 28.2064C24.4877 28.2571 24.5447 28.2887 24.6143 28.3141C24.684 28.3394 24.76 28.3521 24.8487 28.3521C24.9183 28.3521 24.9817 28.3457 25.045 28.3267C25.1083 28.3141 25.1717 28.2887 25.2287 28.2571L25.273 28.0734C25.2033 28.1177 25.14 28.1494 25.0703 28.1684C25.0007 28.1874 24.9373 28.2001 24.8677 28.2001C24.7537 28.2001 24.665 28.1621 24.608 28.0924C24.551 28.0227 24.532 27.9341 24.5637 27.8264C24.5953 27.7124 24.6587 27.6237 24.7537 27.5541C24.8487 27.4844 24.9627 27.4464 25.0893 27.4464C25.1527 27.4464 25.216 27.4591 25.2667 27.4781C25.3173 27.4971 25.368 27.5287 25.4123 27.5667L25.463 27.4021ZM26.5713 28.3204L26.6093 28.1747H26.1533L26.2357 27.8517H26.6917L26.7297 27.7124H26.2737L26.337 27.4591H26.793L26.831 27.3197H26.1913L25.9317 28.3141H26.5713V28.3204ZM28.427 28.3204L28.5473 27.8517H29.0033L29.0413 27.7124H28.5853L28.6487 27.4654H29.1047L29.1427 27.3261H28.503L28.2433 28.3204H28.427ZM30.8717 27.8264C30.8527 27.8961 30.821 27.9657 30.7703 28.0291C30.726 28.0924 30.6627 28.1494 30.593 28.2001C30.5233 28.2507 30.4473 28.2887 30.365 28.3141C30.2827 28.3394 30.2003 28.3521 30.1243 28.3521C30.042 28.3521 29.966 28.3394 29.8963 28.3141C29.8267 28.2887 29.7697 28.2507 29.7253 28.2001C29.681 28.1494 29.6493 28.0924 29.6367 28.0354C29.624 27.9721 29.624 27.9024 29.643 27.8327C29.662 27.7631 29.6937 27.6934 29.738 27.6301C29.7823 27.5667 29.8457 27.5097 29.9153 27.4591C29.985 27.4084 30.061 27.3704 30.1433 27.3451C30.2257 27.3197 30.308 27.3071 30.3903 27.3071C30.4727 27.3071 30.5487 27.3197 30.6183 27.3451C30.688 27.3704 30.7387 27.4084 30.7893 27.4591C30.8337 27.5097 30.8653 27.5667 30.878 27.6301C30.8907 27.6871 30.8907 27.7567 30.8717 27.8264ZM30.6753 27.8264C30.688 27.7757 30.688 27.7251 30.6817 27.6807C30.6753 27.6364 30.6563 27.5921 30.6247 27.5604C30.593 27.5224 30.555 27.4971 30.5107 27.4781C30.4663 27.4591 30.4157 27.4527 30.3587 27.4527C30.3017 27.4527 30.2447 27.4591 30.194 27.4781C30.137 27.4971 30.0863 27.5224 30.0357 27.5604C29.985 27.5921 29.947 27.6364 29.9153 27.6807C29.8837 27.7251 29.8583 27.7757 29.8457 27.8264C29.833 27.8771 29.833 27.9277 29.8393 27.9721C29.8457 28.0164 29.871 28.0607 29.8963 28.0924C29.928 28.1304 29.966 28.1557 30.0103 28.1747C30.0547 28.1937 30.1053 28.2001 30.1623 28.2001C30.2193 28.2001 30.2763 28.1874 30.327 28.1747C30.384 28.1557 30.4347 28.1304 30.4853 28.0924C30.536 28.0544 30.574 28.0164 30.612 27.9721C30.6373 27.9214 30.6627 27.8771 30.6753 27.8264ZM31.733 27.8771L31.619 28.3204H31.4417L31.7013 27.3261H31.961C32.037 27.3261 32.094 27.3324 32.1383 27.3387C32.1763 27.3451 32.208 27.3641 32.2333 27.3831C32.265 27.4084 32.284 27.4401 32.2903 27.4781C32.2967 27.5161 32.2967 27.5604 32.284 27.6047C32.265 27.6871 32.227 27.7441 32.17 27.7947C32.113 27.8391 32.0433 27.8707 31.9547 27.8771L32.2333 28.3331H32.0243L31.7583 27.8897H31.733V27.8771ZM31.7773 27.7504H31.809C31.9103 27.7504 31.9737 27.7377 32.0117 27.7187C32.0497 27.6997 32.075 27.6617 32.0877 27.6111C32.1003 27.5541 32.094 27.5161 32.0687 27.4971C32.037 27.4717 31.98 27.4654 31.885 27.4654H31.8533L31.7773 27.7504ZM34.8553 28.3204H35.0263L35.02 27.2817L34.526 27.9087L34.507 27.9341C34.469 27.9784 34.4437 28.0164 34.4247 28.0417C34.4183 28.0101 34.412 27.9784 34.4057 27.9531C34.3993 27.9277 34.3993 27.9151 34.393 27.9024L34.222 27.2754L33.6773 28.3141H33.8483L34.1017 27.8201C34.1143 27.7947 34.127 27.7694 34.1333 27.7504C34.1397 27.7251 34.1523 27.7061 34.1587 27.6871C34.1587 27.7061 34.165 27.7314 34.165 27.7504C34.1713 27.7694 34.1713 27.7947 34.1777 27.8137L34.336 28.3584L34.773 27.8264C34.792 27.8011 34.811 27.7821 34.8237 27.7567C34.8363 27.7314 34.849 27.7124 34.8617 27.6871C34.8617 27.7061 34.8553 27.7314 34.8553 27.7567C34.849 27.7947 34.849 27.8137 34.849 27.8201V28.3204H34.8553ZM36.9707 27.8264C36.9517 27.8961 36.92 27.9657 36.8757 28.0291C36.8313 28.0924 36.768 28.1494 36.6983 28.2001C36.6287 28.2507 36.5527 28.2887 36.4703 28.3141C36.388 28.3394 36.3057 28.3521 36.2233 28.3521C36.141 28.3521 36.065 28.3394 35.9953 28.3141C35.9257 28.2887 35.8687 28.2507 35.8243 28.2001C35.78 28.1494 35.7483 28.0924 35.7357 28.0354C35.723 27.9721 35.723 27.9024 35.742 27.8327C35.761 27.7631 35.7927 27.6934 35.837 27.6301C35.8813 27.5667 35.9447 27.5097 36.0143 27.4591C36.084 27.4084 36.16 27.3704 36.2423 27.3451C36.3247 27.3197 36.407 27.3071 36.4893 27.3071C36.5717 27.3071 36.6477 27.3197 36.711 27.3451C36.7807 27.3704 36.8377 27.4084 36.882 27.4591C36.9263 27.5097 36.958 27.5667 36.9707 27.6301C36.9897 27.6871 36.9897 27.7567 36.9707 27.8264ZM36.7743 27.8264C36.787 27.7757 36.787 27.7251 36.7807 27.6807C36.7743 27.6364 36.749 27.5921 36.7237 27.5604C36.692 27.5224 36.654 27.4971 36.6097 27.4781C36.5653 27.4591 36.5147 27.4527 36.4577 27.4527C36.4007 27.4527 36.3437 27.4591 36.2867 27.4781C36.2297 27.4971 36.179 27.5224 36.1283 27.5604C36.0777 27.5921 36.0397 27.6364 36.008 27.6807C35.9763 27.7251 35.951 27.7757 35.9383 27.8264C35.9257 27.8771 35.9257 27.9277 35.932 27.9721C35.9447 28.0164 35.9637 28.0607 35.989 28.0924C36.0207 28.1304 36.0587 28.1557 36.103 28.1747C36.1473 28.1937 36.198 28.2001 36.255 28.2001C36.312 28.2001 36.369 28.1874 36.426 28.1747C36.483 28.1557 36.5337 28.1304 36.5843 28.0924C36.635 28.0544 36.673 28.0164 36.7047 27.9721C36.7363 27.9214 36.7617 27.8771 36.7743 27.8264ZM37.7117 28.3204L37.889 27.6301C37.9017 27.6491 37.9143 27.6681 37.927 27.6871C37.9397 27.7061 37.9523 27.7251 37.9713 27.7377L38.554 28.3584L38.8263 27.3261H38.6553L38.478 28.0164C38.459 27.9911 38.4463 27.9721 38.4273 27.9467C38.4147 27.9277 38.3957 27.9087 38.383 27.8897L37.813 27.2817L37.5407 28.3204H37.7117ZM39.9537 28.3204L39.9917 28.1747H39.5357L39.618 27.8517H40.074L40.112 27.7124H39.656L39.7193 27.4591H40.1753L40.2133 27.3197H39.5737L39.314 28.3141H39.9537V28.3204ZM41.0873 28.3204L41.2077 27.8644L41.746 27.3261H41.556L41.2203 27.6617C41.2077 27.6744 41.195 27.6871 41.1823 27.6997C41.1697 27.7124 41.157 27.7314 41.1443 27.7441C41.138 27.7251 41.138 27.7124 41.1317 27.6997C41.1253 27.6871 41.119 27.6744 41.119 27.6681L40.967 27.3324H40.7707L41.0177 27.8707L40.8973 28.3267H41.0873V28.3204Z" fill="currentColor"/>
-</svg>
-          <span>BHIM</span>
-        </a>
-        <a class="app-pay" data-app="amazonpay" data-source="pay-amazonpay" data-package="in.amazon.mShop.android.shopping" href="intent://pay?pa=afsalkchattukappara@okhdfcbank&amp;pn=your%20fav%20stranger&amp;am=99&amp;cu=INR&amp;tn=Support%20Free%20CMA%20Mock%20Exam#Intent;scheme=upi;package=in.amazon.mShop.android.shopping;S.browser_fallback_url=https%3A%2F%2Fajmlbits-in.github.io%2Ffree-cma-usa-mock-exam%2Fsupport%2Fpay%2F%23qr;end" aria-label="Pay with Amazon Pay">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M14.3781 4.9945c-.3732-.3227-.953-.4843-1.7401-.4843-.3895 0-.779.0355-1.1684.1054-.3901.0706-.7172.1636-.9824.2797-.0993.0418-.166.0849-.1991.1304-.0331.0456-.05.1267-.05.2422v.3352c0 .1491.0537.224.1617.224a.337.337 0 0 0 .1061-.0187c.0374-.0125.0687-.0225.093-.0312.6385-.1904 1.247-.2859 1.8275-.2859.4968 0 .8451.0912 1.0442.274.1991.1823.2984.4969.2984.9444v.8201c-.5799-.141-1.1023-.211-1.5667-.211-.729 0-1.3088.1804-1.74.5406-.4308.3601-.6467.8432-.6467 1.448 0 .5642.1741 1.013.5224 1.3488.3477.3358.8201.503 1.4168.503.3564 0 .7147-.0705 1.0754-.2109.3608-.1404.6897-.3402.988-.5967l.0625.41c.025.1574.116.236.274.236h.5343c.1654 0 .249-.083.249-.2484V6.4987c-.0006-.6797-.1872-1.1809-.5599-1.5042zm-.6091 4.6c-.2734.2072-.5593.3645-.8576.4725-.2984.108-.5842.1617-.8576.1617-.3233 0-.5717-.085-.7459-.2547-.1741-.1698-.2609-.412-.2609-.7271 0-.721.4682-1.0817 1.4044-1.0817.2153 0 .4369.015.6647.0437.2278.0293.4456.0687.6529.118zM8.7726 6.402c-.1204-.402-.292-.744-.5161-1.0255-.2235-.2815-.4969-.4975-.8202-.6466-.3227-.1492-.6834-.2235-1.0816-.2235-.3727 0-.7378.07-1.0936.211-.3563.141-.6921.3483-1.0073.6216l-.0618-.3982c-.025-.1654-.1205-.2484-.2865-.2484h-.5468c-.1654 0-.2484.083-.2484.2484v8.3662c0 .166.083.2484.2484.2484h.7334c.166 0 .2484-.083.2484-.2484v-2.9086c.5387.4887 1.181.7334 1.9268.7334.4057 0 .7746-.0811 1.106-.2422.3314-.1616.6129-.3876.845-.6778.2323-.2896.4126-.6416.5406-1.0567.1286-.4144.1929-.8788.1929-1.3925.0012-.505-.0593-.9587-.1792-1.3606zM5.982 10.1369c-.5642 0-1.111-.1985-1.6409-.5967V6.0724c.5218-.3813 1.0773-.5717 1.666-.5717 1.1271 0 1.6907.7752 1.6907 2.3243-.0006 1.5417-.5723 2.3119-1.7158 2.3119zm13.0005 1.963l2.735-6.9612c.0575-.141.0868-.2403.0868-.2984 0-.0992-.058-.1491-.1741-.1491h-.696c-.1329 0-.2234.0212-.274.0624-.0499.0418-.0992.133-.1491.274l-1.6784 4.8228-1.7401-4.8228c-.05-.141-.0993-.2322-.1492-.274-.05-.0412-.141-.0624-.274-.0624h-.7459c-.116 0-.1741.0499-.1741.1491 0 .058.0287.1573.0868.2984l2.3992 5.917-.236.6341c-.141.3982-.2983.6716-.4724.8208-.1741.1491-.4188.2234-.7334.2234-.141 0-.2528-.0087-.3352-.025-.083-.0162-.1454-.025-.1866-.025-.1242 0-.1866.0787-.1866.236v.3233c0 .1161.0206.201.0624.2547.0412.0536.1074.0936.1991.118.2066.0574.4432.0873.7084.0873.4725 0 .8557-.1242 1.1497-.3732.2952-.2478.5543-.6585.7777-1.2302m2.7113 4.4233c-2.6276 1.9393-6.4369 2.9704-9.7174 2.9704-4.5975 0-8.7375-1.6996-11.8701-4.5283-.246-.2221-.0269-.5255.269-.3532 3.3798 1.9667 7.5597 3.1513 11.877 3.1513 2.9123 0 6.1136-.6042 9.0596-1.8537.4437-.1891.8163.2921.382.6135m1.0928-1.2483c.3364.4307-.3738 2.204-.691 2.996-.096.2396.11.3364.3271.1548 1.4094-1.179 1.7739-3.65 1.4855-4.0071-.2865-.3539-2.7506-.6585-4.2548.3976-.2316.1623-.1916.387.0649.3557.847-.101 2.7325-.3276 3.0683.103Z"/></svg>
-          <span>Amazon Pay</span>
-        </a>
-        <a class="app-pay" data-app="whatsapp" data-source="pay-whatsapp" data-package="com.whatsapp" href="intent://pay?pa=afsalkchattukappara@okhdfcbank&amp;pn=your%20fav%20stranger&amp;am=99&amp;cu=INR&amp;tn=Support%20Free%20CMA%20Mock%20Exam#Intent;scheme=upi;package=com.whatsapp;S.browser_fallback_url=https%3A%2F%2Fajmlbits-in.github.io%2Ffree-cma-usa-mock-exam%2Fsupport%2Fpay%2F%23qr;end" aria-label="Pay with WhatsApp Pay">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
-          <span>WhatsApp Pay</span>
-        </a>
-        <a class="app-pay" data-app="navi" data-source="pay-navi" data-package="com.naviapp" href="intent://pay?pa=afsalkchattukappara@okhdfcbank&amp;pn=your%20fav%20stranger&amp;am=99&amp;cu=INR&amp;tn=Support%20Free%20CMA%20Mock%20Exam#Intent;scheme=upi;package=com.naviapp;S.browser_fallback_url=https%3A%2F%2Fajmlbits-in.github.io%2Ffree-cma-usa-mock-exam%2Fsupport%2Fpay%2F%23qr;end" aria-label="Pay with Navi">
-          <svg viewBox="4.92 4.92 38.16 38.16" fill="currentColor" aria-hidden="true" focusable="false">
-<path d="M23.3122 18.8871C22.5351 18.1442 21.4996 17.73 20.4242 17.73H4.99999V43H13.55V25.9H22.1V40.15C22.1 41.7232 23.3768 43 24.95 43H30.65V27.6879C30.65 26.546 30.1826 25.4554 29.358 24.665L23.3122 18.8871Z" fill="currentColor"/>
-<path d="M22.1 5V13.17H34.83V25.9H43V5H22.1Z" fill="currentColor"/>
-</svg>
-          <span>Navi</span>
-        </a>
-        <a class="app-pay" data-app="gpay" data-source="pay-gpay" data-package="com.google.android.apps.nbu.paisa.user" href="intent://pay?pa=afsalkchattukappara@okhdfcbank&amp;pn=your%20fav%20stranger&amp;am=99&amp;cu=INR&amp;tn=Support%20Free%20CMA%20Mock%20Exam#Intent;scheme=upi;package=com.google.android.apps.nbu.paisa.user;S.browser_fallback_url=https%3A%2F%2Fajmlbits-in.github.io%2Ffree-cma-usa-mock-exam%2Fsupport%2Fpay%2F%23qr;end" aria-label="Pay with Google Pay">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M3.963 7.235A3.963 3.963 0 00.422 9.419a3.963 3.963 0 000 3.559 3.963 3.963 0 003.541 2.184c1.07 0 1.97-.352 2.627-.957.748-.69 1.18-1.71 1.18-2.916a4.722 4.722 0 00-.07-.806H3.964v1.526h2.14a1.835 1.835 0 01-.79 1.205c-.356.241-.814.379-1.35.379-1.034 0-1.911-.697-2.225-1.636a2.375 2.375 0 010-1.517c.314-.94 1.191-1.636 2.225-1.636a2.152 2.152 0 011.52.594l1.132-1.13a3.808 3.808 0 00-2.652-1.033zm6.501.55v6.9h.886V11.89h1.465c.603 0 1.11-.196 1.522-.588a1.911 1.911 0 00.635-1.464 1.92 1.92 0 00-.635-1.456 2.125 2.125 0 00-1.522-.598zm2.427.85a1.156 1.156 0 01.823.365 1.176 1.176 0 010 1.686 1.171 1.171 0 01-.877.357H11.35V8.635h1.487a1.156 1.156 0 01.054 0zm4.124 1.175c-.842 0-1.477.308-1.907.925l.781.491c.288-.417.68-.626 1.175-.626a1.255 1.255 0 01.856.323 1.009 1.009 0 01.366.785v.202c-.34-.193-.774-.289-1.3-.289-.617 0-1.11.145-1.479.434-.37.288-.554.677-.554 1.165a1.476 1.476 0 00.525 1.156c.35.308.785.463 1.305.463.61 0 1.098-.27 1.465-.81h.038v.655h.848v-2.909c0-.61-.19-1.09-.568-1.44-.38-.35-.896-.525-1.551-.525zm2.263.154l1.946 4.422-1.098 2.38h.915L24 9.963h-.965l-1.368 3.391h-.02l-1.406-3.39zm-2.146 2.368c.494 0 .88.11 1.156.33 0 .372-.147.696-.44.973a1.413 1.413 0 01-.997.414 1.081 1.081 0 01-.69-.232.708.708 0 01-.293-.578c0-.257.12-.47.363-.647.24-.173.54-.26.9-.26Z"/></svg>
-          <span>Google Pay</span>
-        </a>
-        <a class="app-pay" data-app="other" data-source="pay-other" data-package="" href="intent://pay?pa=afsalkchattukappara@okhdfcbank&amp;pn=your%20fav%20stranger&amp;am=99&amp;cu=INR&amp;tn=Support%20Free%20CMA%20Mock%20Exam#Intent;scheme=upi;S.browser_fallback_url=https%3A%2F%2Fajmlbits-in.github.io%2Ffree-cma-usa-mock-exam%2Fsupport%2Fpay%2F%23qr;end" aria-label="Pay with another UPI app">
-          <svg viewBox="0 0 130.54 46.118" fill="currentColor" aria-hidden="true" focusable="false">
-  
-  <sodipodi:namedview
-     inkscape:window-maximized="0"
-     inkscape:window-y="0"
-     inkscape:window-x="122"
-     inkscape:window-height="1030"
-     inkscape:window-width="1375"
-     showgrid="false"
-     inkscape:document-rotation="0"
-     inkscape:current-layer="layer1"
-     inkscape:document-units="mm"
-     inkscape:cy="704.43148"
-     inkscape:cx="-205.74726"
-     inkscape:zoom="0.5"
-     inkscape:pageshadow="2"
-     inkscape:pageopacity="0.0"
-     borderopacity="1.0"
-     bordercolor="#666666"
-     pagecolor="#ffffff"
-     id="base" />
-  
-  <g
-     id="layer1"
-     inkscape:groupmode="layer"
-     inkscape:label="Layer 1">
-    <g
-       id="g22"
-       transform="matrix(0.35277777,0,0,-0.35277777,-10.926321,61.158633)">
-      <g
-         id="g24"
-         clip-path="url(#clipPath28)">
-        <g
-           id="g30"
-           transform="translate(33.9766,61.0674)">
-          <path
-             d="M 0,0 H 2.77 L 0.196,-10.751 c -0.382,-1.595 -0.31,-2.796 0.218,-3.597 0.526,-0.802 1.505,-1.203 2.936,-1.203 1.422,0 2.588,0.401 3.499,1.203 0.912,0.801 1.559,2.002 1.941,3.597 L 11.363,0 h 2.806 l -2.637,-11.017 c -0.573,-2.394 -1.594,-4.186 -3.056,-5.374 -1.463,-1.19 -3.381,-1.784 -5.754,-1.784 -2.375,0 -4.004,0.593 -4.891,1.778 -0.888,1.184 -1.043,2.978 -0.468,5.38 z"
-             style="fill:currentColor;fill-opacity:1;fill-rule:nonzero;stroke:none"
-             id="path32" />
-        </g>
-        <g
-           id="g34"
-           transform="translate(47.7734,43.3633)">
-          <path
-             d="M 0,0 4.406,18.405 12.778,7.582 C 13.002,7.277 13.228,6.95 13.451,6.603 13.674,6.256 13.902,5.866 14.136,5.43 l 2.939,12.274 h 2.593 L 15.265,-0.687 6.717,10.329 C 6.488,10.626 6.275,10.94 6.076,11.271 5.875,11.602 5.694,11.949 5.528,12.311 L 2.581,0 Z"
-             style="fill:currentColor;fill-opacity:1;fill-rule:nonzero;stroke:none"
-             id="path36" />
-        </g>
-        <g
-           id="g38"
-           transform="translate(67.2119,43.3633)">
-          <path
-             d="M 0,0 4.238,17.704 H 7.042 L 2.805,0 Z"
-             style="fill:currentColor;fill-opacity:1;fill-rule:nonzero;stroke:none"
-             id="path40" />
-        </g>
-        <g
-           id="g42"
-           transform="translate(74.0488,43.3633)">
-          <path
-             d="m 0,0 4.238,17.704 h 9.63 L 13.283,15.262 H 6.458 L 5.401,10.848 h 6.825 L 11.622,8.321 H 4.796 L 2.805,0 Z"
-             style="fill:currentColor;fill-opacity:1;fill-rule:nonzero;stroke:none"
-             id="path44" />
-        </g>
-        <g
-           id="g46"
-           transform="translate(86.7686,43.3633)">
-          <path
-             d="M 0,0 4.238,17.704 H 7.042 L 2.805,0 Z"
-             style="fill:currentColor;fill-opacity:1;fill-rule:nonzero;stroke:none"
-             id="path48" />
-        </g>
-        <g
-           id="g50"
-           transform="translate(93.6055,43.3633)">
-          <path
-             d="m 0,0 4.238,17.704 h 9.63 L 13.283,15.262 H 6.458 L 5.395,10.824 H 12.22 L 11.616,8.296 H 4.791 l -1.37,-5.72 h 6.825 L 9.63,0 Z"
-             style="fill:currentColor;fill-opacity:1;fill-rule:nonzero;stroke:none"
-             id="path52" />
-        </g>
-        <g
-           id="g54"
-           transform="translate(109.8818,45.9639)">
-          <path
-             d="m 0,0 h 2.358 c 1.296,0 2.29,0.089 2.981,0.266 0.691,0.177 1.325,0.476 1.906,0.895 0.789,0.571 1.448,1.283 1.978,2.134 0.529,0.85 0.93,1.841 1.2,2.97 0.269,1.129 0.343,2.117 0.221,2.966 -0.123,0.852 -0.441,1.563 -0.956,2.136 -0.387,0.418 -0.898,0.718 -1.536,0.896 -0.639,0.176 -1.679,0.265 -3.125,0.265 H 4.013 2.999 Z m -3.427,-2.601 4.238,17.705 h 3.783 c 2.46,0 4.16,-0.126 5.102,-0.38 0.94,-0.255 1.717,-0.681 2.328,-1.277 0.811,-0.782 1.327,-1.786 1.549,-3.01 C 13.794,9.211 13.716,7.812 13.34,6.24 12.964,4.668 12.373,3.275 11.567,2.062 10.763,0.848 9.766,-0.153 8.58,-0.943 7.683,-1.54 6.721,-1.965 5.699,-2.22 4.674,-2.473 3.146,-2.601 1.11,-2.601 H 0.355 Z"
-             style="fill:currentColor;fill-opacity:1;fill-rule:nonzero;stroke:none"
-             id="path56" />
-        </g>
-        <g
-           id="g58"
-           transform="translate(136.8799,53.666)">
-          <path
-             d="M 0,0 H 0.72 C 2.275,0 3.354,0.175 3.956,0.521 4.559,0.867 4.964,1.48 5.174,2.359 5.4,3.302 5.283,3.968 4.821,4.354 4.359,4.741 3.387,4.936 1.902,4.936 h -0.72 z m -0.741,-2.356 -1.902,-7.947 H -5.271 L -1.032,7.401 H 3.211 C 4.468,7.401 5.377,7.331 5.937,7.19 6.495,7.05 6.956,6.817 7.32,6.494 7.763,6.083 8.054,5.529 8.194,4.832 8.333,4.134 8.303,3.366 8.103,2.529 7.901,1.69 7.563,0.916 7.087,0.206 6.611,-0.503 6.053,-1.06 5.415,-1.462 4.897,-1.785 4.326,-2.015 3.7,-2.151 3.073,-2.289 2.132,-2.356 0.875,-2.356 H 0.322 Z"
-             style="fill:currentColor;fill-opacity:1;fill-rule:nonzero;stroke:none"
-             id="path60" />
-        </g>
-        <g
-           id="g62"
-           transform="translate(148.4458,50.3164)">
-          <path
-             d="M 0,0 H 4.809 L 4.006,4.04 C 3.968,4.297 3.932,4.593 3.901,4.928 3.872,5.263 3.852,5.636 3.839,6.047 3.653,5.66 3.466,5.299 3.279,4.964 3.093,4.63 2.912,4.322 2.734,4.04 Z M 6.092,-6.953 5.225,-2.394 H -1.612 L -4.707,-6.953 H -7.652 L 5.109,11.452 9.05,-6.953 Z"
-             style="fill:currentColor;fill-opacity:1;fill-rule:nonzero;stroke:none"
-             id="path64" />
-        </g>
-        <g
-           id="g66"
-           transform="translate(161.5161,43.3633)">
-          <path
-             d="m 0,0 1.938,8.103 -3.512,9.601 h 2.947 l 2.18,-6.01 c 0.05,-0.154 0.11,-0.355 0.179,-0.605 0.07,-0.25 0.138,-0.519 0.202,-0.81 0.176,0.282 0.357,0.55 0.538,0.799 0.181,0.25 0.364,0.479 0.549,0.689 l 5.133,5.937 H 12.96 L 4.72,8.103 2.781,0 Z"
-             style="fill:currentColor;fill-opacity:1;fill-rule:nonzero;stroke:none"
-             id="path68" />
-        </g>
-        <g
-           id="g70"
-           transform="translate(188.2803,52.1074)">
-          <path
-             d="M 0,0 C 0.001,0.137 0.041,0.515 0.119,1.136 0.179,1.652 0.226,2.08 0.26,2.419 0.093,2.015 -0.104,1.611 -0.33,1.209 -0.557,0.806 -0.817,0.395 -1.114,-0.025 l -6.773,-9.433 -2.21,9.626 c -0.094,0.396 -0.166,0.779 -0.214,1.149 -0.048,0.371 -0.081,0.738 -0.097,1.102 -0.096,-0.372 -0.218,-0.76 -0.367,-1.168 -0.149,-0.407 -0.327,-0.833 -0.536,-1.276 l -3.938,-8.719 h -2.58 l 8.495,18.455 2.418,-11.175 c 0.035,-0.177 0.086,-0.472 0.148,-0.883 0.062,-0.411 0.135,-0.919 0.22,-1.523 0.286,0.508 0.698,1.152 1.24,1.934 0.144,0.21 0.254,0.371 0.328,0.484 L 2.667,9.711 2.422,-8.744 h -2.606 z"
-             style="fill:currentColor;fill-opacity:1;fill-rule:nonzero;stroke:none"
-             id="path72" />
-        </g>
-        <g
-           id="g74"
-           transform="translate(192.9419,43.3633)">
-          <path
-             d="m 0,0 4.239,17.704 h 9.63 L 13.284,15.262 H 6.458 L 5.396,10.824 h 6.825 L 11.617,8.296 H 4.791 L 3.422,2.576 h 6.825 L 9.629,0 Z"
-             style="fill:currentColor;fill-opacity:1;fill-rule:nonzero;stroke:none"
-             id="path76" />
-        </g>
-        <g
-           id="g78"
-           transform="translate(205.791,43.3633)">
-          <path
-             d="M 0,0 4.406,18.405 12.778,7.582 C 13.002,7.277 13.228,6.95 13.451,6.603 13.674,6.256 13.902,5.866 14.136,5.43 l 2.939,12.274 h 2.594 L 15.265,-0.687 6.717,10.329 C 6.488,10.626 6.275,10.94 6.076,11.271 5.875,11.602 5.694,11.949 5.528,12.311 L 2.581,0 Z"
-             style="fill:currentColor;fill-opacity:1;fill-rule:nonzero;stroke:none"
-             id="path80" />
-        </g>
-        <g
-           id="g82"
-           transform="translate(234.4102,58.625)">
-          <path
-             d="M 0,0 -3.653,-15.262 H -6.458 L -2.806,0 h -4.585 l 0.585,2.442 H 5.146 L 4.562,0 Z"
-             style="fill:currentColor;fill-opacity:1;fill-rule:nonzero;stroke:none"
-             id="path84" />
-        </g>
-        <g
-           id="g86"
-           transform="translate(237.3213,46.9072)">
-          <path
-             d="M 0,0 2.494,1.063 C 2.519,0.274 2.763,-0.329 3.229,-0.744 3.695,-1.16 4.368,-1.367 5.25,-1.367 c 0.832,0 1.552,0.238 2.156,0.714 0.605,0.475 1.004,1.112 1.195,1.91 C 8.85,2.298 8.229,3.225 6.744,4.038 6.536,4.159 6.376,4.248 6.266,4.305 4.591,5.256 3.529,6.117 3.081,6.887 2.634,7.657 2.542,8.598 2.808,9.71 c 0.345,1.443 1.103,2.612 2.272,3.507 1.169,0.895 2.527,1.343 4.076,1.343 1.273,0 2.278,-0.252 3.013,-0.756 0.736,-0.505 1.156,-1.228 1.26,-2.171 L 10.96,10.472 c -0.214,0.556 -0.496,0.963 -0.846,1.222 -0.351,0.258 -0.795,0.387 -1.328,0.387 -0.754,0 -1.402,-0.203 -1.943,-0.604 C 6.305,11.073 5.952,10.533 5.789,9.855 5.535,8.791 6.272,7.8 8.001,6.881 8.134,6.809 8.238,6.751 8.313,6.711 9.826,5.906 10.81,5.117 11.261,4.347 11.713,3.576 11.802,2.615 11.525,1.463 11.124,-0.215 10.291,-1.547 9.025,-2.534 7.759,-3.521 6.249,-4.015 4.498,-4.015 c -1.471,0 -2.592,0.346 -3.364,1.04 C 0.36,-2.282 -0.018,-1.291 0,0"
-             style="fill:currentColor;fill-opacity:1;fill-rule:nonzero;stroke:none"
-             id="path88" />
-        </g>
-        <g
-           id="g90"
-           transform="translate(258.0459,43.3633)">
-          <path
-             d="M 0,0 4.238,17.704 H 7.043 L 2.805,0 Z"
-             style="fill:currentColor;fill-opacity:1;fill-rule:nonzero;stroke:none"
-             id="path92" />
-        </g>
-        <g
-           id="g94"
-           transform="translate(264.8828,43.3633)">
-          <path
-             d="M 0,0 4.406,18.405 12.778,7.582 C 13.002,7.277 13.228,6.95 13.451,6.603 13.674,6.256 13.902,5.866 14.136,5.43 l 2.939,12.274 h 2.593 L 15.265,-0.687 6.717,10.329 c -0.229,0.297 -0.443,0.611 -0.642,0.942 -0.2,0.331 -0.382,0.678 -0.548,1.04 L 2.581,0 Z"
-             style="fill:currentColor;fill-opacity:1;fill-rule:nonzero;stroke:none"
-             id="path96" />
-        </g>
-        <g
-           id="g98"
-           transform="translate(293.502,58.625)">
-          <path
-             d="M 0,0 -3.654,-15.262 H -6.458 L -2.806,0 h -4.585 l 0.585,2.442 H 5.146 L 4.562,0 Z"
-             style="fill:currentColor;fill-opacity:1;fill-rule:nonzero;stroke:none"
-             id="path100" />
-        </g>
-        <g
-           id="g102"
-           transform="translate(296.5557,43.3633)">
-          <path
-             d="m 0,0 4.238,17.704 h 9.63 L 13.284,15.262 H 6.459 L 5.396,10.824 h 6.825 L 11.616,8.296 H 4.791 L 3.422,2.576 h 6.825 L 9.63,0 Z"
-             style="fill:currentColor;fill-opacity:1;fill-rule:nonzero;stroke:none"
-             id="path104" />
-        </g>
-        <g
-           id="g106"
-           transform="translate(314.6416,53.5225)">
-          <path
-             d="M 0,0 H 0.508 C 1.992,0 3.021,0.176 3.593,0.531 4.165,0.886 4.561,1.514 4.775,2.418 5.009,3.393 4.913,4.081 4.484,4.479 4.059,4.88 3.138,5.079 1.724,5.079 H 1.216 Z m -0.712,-2.237 -1.897,-7.922 h -2.628 l 4.239,17.704 h 3.913 c 1.147,0 2.019,-0.076 2.614,-0.23 C 6.125,7.162 6.605,6.909 6.968,6.553 7.4,6.127 7.68,5.573 7.81,4.896 7.937,4.22 7.904,3.478 7.712,2.673 7.373,1.254 6.773,0.143 5.913,-0.66 5.053,-1.461 3.951,-1.944 2.608,-2.104 l 4.014,-8.055 H 3.45 l -3.844,7.922 z"
-             style="fill:currentColor;fill-opacity:1;fill-rule:nonzero;stroke:none"
-             id="path108" />
-        </g>
-        <g
-           id="g110"
-           transform="translate(322.9258,43.3633)">
-          <path
-             d="m 0,0 4.238,17.704 h 9.63 L 13.284,15.262 H 6.458 L 5.401,10.848 h 6.826 L 11.622,8.321 H 4.797 L 2.805,0 Z"
-             style="fill:currentColor;fill-opacity:1;fill-rule:nonzero;stroke:none"
-             id="path112" />
-        </g>
-        <g
-           id="g114"
-           transform="translate(340.0449,50.3164)">
-          <path
-             d="M 0,0 H 4.81 L 4.007,4.04 C 3.968,4.297 3.933,4.593 3.902,4.928 3.873,5.263 3.853,5.636 3.84,6.047 3.653,5.66 3.466,5.299 3.28,4.964 3.094,4.63 2.912,4.322 2.734,4.04 Z M 6.093,-6.953 5.226,-2.394 H -1.611 L -4.706,-6.953 H -7.652 L 5.109,11.452 9.051,-6.953 Z"
-             style="fill:currentColor;fill-opacity:1;fill-rule:nonzero;stroke:none"
-             id="path116" />
-        </g>
-        <g
-           id="g118"
-           transform="translate(367.3555,56.7627)">
-          <path
-             d="m 0,0 c -0.627,0.693 -1.341,1.213 -2.143,1.56 -0.8,0.345 -1.688,0.52 -2.663,0.52 -1.885,0 -3.569,-0.621 -5.048,-1.862 -1.481,-1.242 -2.457,-2.85 -2.93,-4.826 -0.457,-1.911 -0.258,-3.486 0.596,-4.727 0.854,-1.242 2.158,-1.864 3.909,-1.864 1.023,0 2.039,0.186 3.051,0.557 1.012,0.371 2.033,0.931 3.06,1.682 l -0.779,-3.254 c -0.887,-0.556 -1.808,-0.972 -2.761,-1.245 -0.954,-0.274 -1.949,-0.411 -2.986,-0.411 -1.32,0 -2.488,0.221 -3.501,0.665 -1.014,0.443 -1.843,1.095 -2.484,1.959 -0.638,0.846 -1.047,1.843 -1.222,2.993 -0.178,1.148 -0.111,2.372 0.199,3.671 0.311,1.297 0.83,2.516 1.555,3.657 0.724,1.141 1.619,2.143 2.681,3.005 1.066,0.871 2.206,1.529 3.42,1.978 1.215,0.446 2.468,0.671 3.757,0.671 1.014,0 1.944,-0.152 2.791,-0.455 C -0.651,3.973 0.131,3.516 0.85,2.901 Z"
-             style="fill:currentColor;fill-opacity:1;fill-rule:nonzero;stroke:none"
-             id="path120" />
-        </g>
-        <g
-           id="g122"
-           transform="translate(367.627,43.3633)">
-          <path
-             d="m 0,0 4.238,17.704 h 9.63 L 13.283,15.262 H 6.459 L 5.396,10.824 h 6.825 L 11.616,8.296 H 4.791 L 3.422,2.576 h 6.825 L 9.63,0 Z"
-             style="fill:currentColor;fill-opacity:1;fill-rule:nonzero;stroke:none"
-             id="path124" />
-        </g>
-        <g
-           id="g126"
-           transform="translate(316.4629,76.4951)">
-          <path
-             d="M 0,0 H -19.283 L 7.535,96.855 h 19.284 z"
-             style="fill:currentColor;fill-opacity:1;fill-rule:nonzero;stroke:none"
-             id="path128" />
-        </g>
-        <g
-           id="g130"
-           transform="translate(306.4521,170.2881)">
-          <path
-             d="m 0,0 c -1.337,1.843 -3.399,2.773 -6.2,2.773 h -106.036 l -5.252,-18.97 h 19.294 v 0.011 h 77.169 l -5.614,-20.272 h -77.171 l 0.007,0.042 h -19.286 l -16.007,-57.787 h 19.296 l 10.742,38.786 h 86.746 c 2.709,0 5.259,0.924 7.657,2.772 2.393,1.85 3.968,4.131 4.723,6.855 L 0.809,-6.996 C 1.593,-4.181 1.322,-1.845 0,0"
-             style="fill:currentColor;fill-opacity:1;fill-rule:nonzero;stroke:none"
-             id="path132" />
-        </g>
-        <g
-           id="g134"
-           transform="translate(156.1196,82.541)">
-          <path
-             d="m 0,0 c -1.065,-3.835 -4.557,-6.488 -8.538,-6.488 h -99.491 c -2.711,0 -4.726,0.924 -6.051,2.77 -1.324,1.848 -1.608,4.134 -0.851,6.857 l 24.276,87.387 h 19.301 l -21.683,-78.05 h 77.206 l 21.683,78.05 h 19.297 z"
-             style="fill:currentColor;fill-opacity:1;fill-rule:nonzero;stroke:none"
-             id="path136" />
-        </g>
-        <g
-           id="g138"
-           transform="translate(376.5859,173.1689)">
-          <path
-             d="m 0,0 24.414,-48.553 -51.322,-48.54 z"
-             style="fill:currentColor;fill-opacity:1;fill-rule:nonzero;stroke:none"
-             id="path140" />
-        </g>
-        <g
-           id="g142"
-           transform="translate(359.4717,173.1689)">
-          <path
-             d="m 0,0 24.396,-48.553 -51.343,-48.54 z"
-             style="fill:currentColor;fill-opacity:1;fill-rule:nonzero;stroke:none"
-             id="path144" />
-        </g>
-      </g>
-    </g>
-  </g>
-</svg>
-          <span>Other UPI app</span>
-        </a>
+    <div class="step-block" id="step1">
+      <p class="label step-head">Method 1 — Scan the QR code</p>
+      <div class="qr-zone" id="qr">
+        <div class="qr-box"><canvas id="qr-canvas" width="264" height="264" role="img" aria-label="QR code to pay ₹99 by UPI"></canvas></div>
+        <p class="qr-caption" id="qr-caption">Scan to pay ₹99</p>
+        <p class="qr-id">917559087564@wahdfcbank</p>
+        <p class="qr-sub">Scan with any UPI app — the amount is pre-filled.</p>
+        <div class="qr-actions">
+          <a class="save-qr-btn" id="download-qr" href="#" download="cma-support-qr-99.png">Save QR image</a>
+        </div>
       </div>
-      <button type="button" class="more-apps-btn" id="more-apps-btn" aria-expanded="false" aria-controls="more-apps">More UPI apps <span class="chev" aria-hidden="true">▾</span></button>
-      <div class="app-grid more-apps" id="more-apps" hidden>
-        <a class="app-pay" data-app="mobikwik" data-source="pay-mobikwik" data-package="com.mobikwik_new" href="intent://pay?pa=afsalkchattukappara@okhdfcbank&amp;pn=your%20fav%20stranger&amp;am=99&amp;cu=INR&amp;tn=Support%20Free%20CMA%20Mock%20Exam#Intent;scheme=upi;package=com.mobikwik_new;S.browser_fallback_url=https%3A%2F%2Fajmlbits-in.github.io%2Ffree-cma-usa-mock-exam%2Fsupport%2Fpay%2F%23qr;end" aria-label="Pay with Mobikwik">
-          <svg viewBox="4.92 9.6 38.16 28.8" fill="currentColor" aria-hidden="true" focusable="false">
-<g clip-path="url(#clip-mw-8_385)">
-<path d="M41.766 21.0417C41.7654 20.7599 41.6813 20.4846 41.5243 20.2505C41.3673 20.0165 41.1444 19.8343 40.8839 19.7268C40.6233 19.6194 40.3368 19.5916 40.0604 19.647C39.7841 19.7023 39.5303 19.8384 39.3313 20.0379C39.1322 20.2374 38.9967 20.4914 38.942 20.7678C38.8872 21.0443 38.9156 21.3308 39.0236 21.5911C39.1316 21.8514 39.3144 22.0739 39.5487 22.2304C39.7831 22.3869 40.0586 22.4704 40.3404 22.4704C40.528 22.4709 40.7138 22.4342 40.8872 22.3625C41.0605 22.2908 41.218 22.1855 41.3505 22.0527C41.483 21.9199 41.5879 21.7622 41.6593 21.5887C41.7306 21.4152 41.7669 21.2293 41.766 21.0417ZM35.0833 12.7478L32.9186 34.5248C33.4041 34.5836 34.1555 34.5248 34.2885 33.7579C34.4957 32.5889 36.2831 14.3559 36.2831 14.3559C36.2831 14.3559 36.6109 13.4962 35.0678 12.7478H35.0833ZM40.0838 24.0569C40.0838 24.0569 38.8468 24.4187 37.2387 24.6939L36.2337 34.3764C36.2337 34.3764 36.0976 36.439 34.5823 36.439H32.7454L32.7237 36.6493C32.7237 36.6493 32.4949 38.0688 31.2579 38.2543C30.0209 38.4398 6.07611 38.2543 6.07611 38.2543C6.07611 38.2543 5.06488 38.0688 5.02158 37.1225C4.97829 36.1762 5.02158 16.6659 5.02158 16.6659C5.1388 16.2819 5.36635 15.9408 5.67592 15.6852C5.98548 15.4295 6.36339 15.2705 6.76263 15.2279C7.31309 15.1568 11.4632 14.4734 16.3492 13.6601L17.982 10.5676C18.1384 10.2859 18.3654 10.0498 18.6407 9.88253C18.916 9.71522 19.2301 9.62248 19.5522 9.61343C19.8742 9.60438 20.1931 9.67934 20.4773 9.83092C20.7616 9.9825 21.0015 10.2055 21.1734 10.4779C20.8707 10.1494 20.4558 9.94635 20.0107 9.90892H19.9643H19.8684H19.8437C19.5132 9.90813 19.1888 9.99757 18.9054 10.1676C18.622 10.3376 18.3904 10.5818 18.2356 10.8738L6.20599 33.7208C6.00099 34.1444 5.96855 34.6312 6.11551 35.0783C6.26248 35.5254 6.57735 35.898 6.99373 36.1174C7.41011 36.3368 7.89543 36.3859 8.34733 36.2544C8.79923 36.1228 9.18237 35.8209 9.41595 35.4123L18.0748 18.9667V32.5487C18.0764 33.0236 18.266 33.4786 18.6021 33.8141C18.9382 34.1496 19.3935 34.3384 19.8684 34.3393C20.9848 34.3393 21.7239 32.9446 21.7857 32.8178L26.5481 23.6301V31.5777C26.5481 32.0526 26.7368 32.508 27.0725 32.8438C27.4083 33.1796 27.8638 33.3682 28.3386 33.3682C28.8135 33.3682 29.2689 33.1796 29.6047 32.8438C29.9405 32.508 30.1292 32.0526 30.1292 31.5777V16.267C30.1311 15.8499 29.9872 15.4452 29.7222 15.1231C29.4573 14.801 29.088 14.5816 28.6784 14.5031C28.2687 14.4245 27.8445 14.4917 27.4792 14.693C27.1139 14.8943 26.8305 15.217 26.678 15.6052L26.6502 15.6485L21.9775 24.6692L20.8302 27.0813L21.659 24.0847V12.7725C27.8222 11.7427 33.5494 10.7779 33.5494 10.7779C33.5494 10.7779 35.0647 10.4099 35.1575 12.0149L35.0895 12.6921C35.609 12.5808 38.0582 12.1571 38.2252 14.2383L37.8819 19.1863C37.8819 19.1863 38.3025 19.4955 40.1301 18.7781C40.1301 18.7781 42.7 17.7576 42.9752 20.3057C42.9752 20.3057 43.4731 22.9158 40.0838 24.0723V24.0569ZM41.1352 21.051C41.1352 21.2082 41.0886 21.3619 41.0013 21.4926C40.9139 21.6233 40.7898 21.7251 40.6446 21.7853C40.4994 21.8454 40.3396 21.8612 40.1854 21.8305C40.0312 21.7998 39.8896 21.7241 39.7785 21.613C39.6673 21.5018 39.5916 21.3602 39.5609 21.2061C39.5303 21.0519 39.546 20.8921 39.6062 20.7469C39.6663 20.6016 39.7682 20.4775 39.8989 20.3902C40.0296 20.3029 40.1832 20.2563 40.3404 20.2563C40.5496 20.2562 40.7504 20.3387 40.8992 20.4857C41.0479 20.6328 41.1327 20.8326 41.1352 21.0417V21.051Z" fill="currentColor"/>
-</g>
-<defs>
-<clipPath id="clip-mw-8_385">
-<rect width="38" height="28.735" fill="currentColor" transform="translate(5 9.60001)"/>
-</clipPath>
-</defs>
-</svg>
-          <span>Mobikwik</span>
-        </a>
-        <a class="app-pay" data-app="cred" data-source="pay-cred" data-package="com.dreamplug.androidapp" href="intent://pay?pa=afsalkchattukappara@okhdfcbank&amp;pn=your%20fav%20stranger&amp;am=99&amp;cu=INR&amp;tn=Support%20Free%20CMA%20Mock%20Exam#Intent;scheme=upi;package=com.dreamplug.androidapp;S.browser_fallback_url=https%3A%2F%2Fajmlbits-in.github.io%2Ffree-cma-usa-mock-exam%2Fsupport%2Fpay%2F%23qr;end" aria-label="Pay with CRED">
-          <svg viewBox="7.08 4.56 33.84 38.52" fill="currentColor" aria-hidden="true" focusable="false">
-<path d="M24.02 43C23.8024 43 23.6047 42.9407 23.4069 42.8418L7.78287 34.0409C7.38732 33.8234 7.14999 33.4278 7.14999 32.9729V5.89787C7.14999 5.22544 7.68398 4.67168 8.37618 4.67168H39.644C40.3165 4.67168 40.8702 5.20566 40.8702 5.89787V32.9729C40.8702 33.408 40.6131 33.8234 40.2373 34.0409L24.6133 42.8418C24.4155 42.9604 24.2375 43 24.02 43ZM9.62215 32.2807L24.02 40.3894L38.4376 32.2807V7.12406H9.62215V32.2807Z" fill="currentColor"/>
-<path d="M24.02 30.7579C23.8024 30.7579 23.6047 30.6985 23.4069 30.5997L18.4626 27.7913C18.067 27.5737 17.8297 27.1782 17.8297 26.7233V21.5812H20.2821V25.9916L24.02 28.088L28.371 25.6356L29.5774 27.7715L24.6331 30.5799C24.4155 30.6986 24.2375 30.7579 24.02 30.7579Z" fill="currentColor"/>
-<path d="M24.02 36.8888C23.8024 36.8888 23.6047 36.8295 23.4069 36.7306L13.1029 30.9359C12.7074 30.7183 12.4701 30.303 12.4701 29.8679V16.5974C12.4701 15.9249 13.004 15.3712 13.6963 15.3712H28.8061V17.8236H14.9224V29.1757L23.9804 34.2782L33.0384 29.1757V23.8556H35.5303V29.8481C35.5303 30.2832 35.2732 30.6986 34.8975 30.9161L24.5935 36.7108C24.4155 36.8493 24.2375 36.8888 24.02 36.8888Z" fill="currentColor"/>
-<path d="M35.5304 19.1684H33.078V12.4837H16.8211V10.0313H34.2844C34.9568 10.0313 35.5106 10.5653 35.5106 11.2575V19.1684H35.5304Z" fill="currentColor"/>
-</svg>
-          <span>CRED</span>
-        </a>
-      </div>
-      <p class="app-fallback">Tap a logo to open that app directly if it&rsquo;s installed on your phone. App didn&rsquo;t open? Use Other UPI app, copy the UPI ID, or scan the QR.</p>
-      <p class="app-fallback">If an app isn&rsquo;t installed, you&rsquo;ll stay on this page — use Other UPI app or the QR.</p>
+      <ol class="mini-steps">
+        <li><span class="step-num">1</span><span><b>Save the QR</b> with the button above.</span></li>
+        <li><span class="step-num">2</span><span>Open your UPI app &rarr; <b>Scan</b> &rarr; choose the saved image from your gallery.</span></li>
+        <li><span class="step-num">3</span><span>Check the amount and <b>enter your UPI PIN</b>.</span></li>
+      </ol>
+      <p class="hint">Reading this on another phone or a computer? Just scan the QR above with your phone&rsquo;s camera or UPI app — no saving needed.</p>
+      <button type="button" class="paid-btn paid-wide" id="paid-btn" hidden>I&rsquo;ve paid ✓</button>
     </div>
 
-    <div class="webview-note" id="webview-note" hidden>You opened this page inside an app&rsquo;s built-in browser, which can block UPI apps from opening. If Pay does nothing, use the options below — or open this page in Chrome.</div>
-    <div class="fallback" id="pay-fallback" hidden>
-      <p>UPI app didn&rsquo;t open?</p>
-      <div class="fb-actions">
-        <a class="fb-btn" id="fallback-intent" href="intent://pay?pa=afsalkchattukappara@okhdfcbank&amp;pn=your%20fav%20stranger&amp;am=99&amp;cu=INR&amp;tn=Support%20Free%20CMA%20Mock%20Exam#Intent;scheme=upi;S.browser_fallback_url=https%3A%2F%2Fajmlbits-in.github.io%2Ffree-cma-usa-mock-exam%2Fsupport%2Fpay%2F%23qr;end">Try opening UPI app</a>
-        <button type="button" class="fb-btn secondary" id="fallback-copy">Copy UPI ID</button>
+    <div class="divider">or</div>
+
+    <div class="step-block" id="step2">
+      <p class="label step-head">Method 2 — Copy the UPI ID</p>
+      <p class="copy-amount-line">Amount to pay: <span class="copy-amount" id="copy-amount">₹99</span></p>
+      <div class="copy-row">
+        <input id="upi-id" type="text" readonly value="917559087564@wahdfcbank" aria-label="UPI ID">
+        <button type="button" class="copy-btn" id="copy-btn">Copy UPI ID</button>
       </div>
-      <p class="fb-note">Still nothing? Open this page in <b>Chrome</b> (tap ⋮ &rarr; Open in browser), or scan the QR code below with your UPI app. After paying, tap &ldquo;I&rsquo;ve paid ✓&rdquo; so your message reaches your fav stranger.</p>
+      <ol class="mini-steps">
+        <li><span class="step-num">1</span><span>Open your UPI app &rarr; <b>Pay UPI ID</b> (or &ldquo;Pay to UPI ID&rdquo;).</span></li>
+        <li><span class="step-num">2</span><span><b>Paste</b> the copied ID and enter <b id="copy-amount-step">₹99</b>.</span></li>
+        <li><span class="step-num">3</span><span><b>Enter your UPI PIN</b> to finish.</span></li>
+      </ol>
     </div>
 
-    <div class="divider">or scan the QR code</div>
-    <div class="qr-zone" id="qr">
-      <div class="qr-box"><canvas id="qr-canvas" width="264" height="264" role="img" aria-label="QR code to pay ₹99 by UPI"></canvas></div>
-      <p class="qr-caption" id="qr-caption">Scan to pay ₹99</p>
-      <p class="qr-id">afsalkchattukappara@okhdfcbank</p>
-      <p class="qr-sub">Scan with any UPI app — the amount is pre-filled.</p>
-      <div class="qr-actions">
-        <a class="dl-btn" id="download-qr" href="#" download="cma-support-qr-99.png">Download QR</a>
-        <button type="button" class="paid-btn" id="paid-btn">I&rsquo;ve paid ✓</button>
-      </div>
-    </div>
-
-    <div class="copy-row">
-      <input id="upi-id" type="text" readonly value="afsalkchattukappara@okhdfcbank" aria-label="UPI ID">
-      <button type="button" class="copy-btn" id="copy-btn">Copy</button>
-    </div>
-    <p class="hint">Prefer to pay from your UPI app yourself? Copy the ID and paste it there.</p>
   </section>
 
   <section class="how" aria-label="How it works">
     <h2>How it works</h2>
     <ol class="steps">
       <li><span class="step-num">1</span><span><b>Pick a treat</b> above — from a chai and snack to a full Mandhi, or type your own amount.</span></li>
-      <li><span class="step-num">2</span><span><b>Write your message</b>, then <b>tap Choose UPI app</b> and pick your app&rsquo;s logo, or <b>scan the QR code</b> if you are on a computer.</span></li>
-      <li><span class="step-num">3</span><span><b>Enter your UPI PIN.</b> The money reaches the creator&rsquo;s bank in seconds. No sign-up, no card — 100% reaches the creator.</span></li>
+      <li><span class="step-num">2</span><span><b>Write your message</b>, then <b>scan the QR code</b> (Method 1) or <b>copy the UPI ID</b> (Method 2) and pay from your UPI app.</span></li>
+      <li><span class="step-num">3</span><span><b>Enter your UPI PIN.</b> The money reaches the creator&rsquo;s bank in seconds. No sign-up, no card — 100% reaches the creator. Then tap <b>I&rsquo;ve paid ✓</b> so your message is saved with your support.</span></li>
     </ol>
   </section>
 
@@ -865,12 +509,10 @@ var QrM = (function () {
 <script>
 (function () {
   'use strict';
-  var UPI_ID = 'afsalkchattukappara@okhdfcbank';
-  var PAYMENT_PAGE_URL = 'https://ajmlbits-in.github.io/free-cma-usa-mock-exam/support/pay/#qr';
+  var UPI_ID = '917559087564@wahdfcbank';
   var CAPTURE_URL = 'https://script.google.com/macros/s/AKfycbx-74vgrYET31TKP1DkRcSDlDwN_KgTjrvUE1f1pm6ePdOBei99aWoZBZPwSQS5M-RxBQ/exec'; /* Supporters Inbox endpoint (Google Apps Script) */
   var amount = 99;
   var tierName = 'Chai + Shawarma';
-  var copyWarned = false;
   var amountValid = true;
 
   var payBtn = document.getElementById('pay-btn');
@@ -882,10 +524,10 @@ var QrM = (function () {
   var qrCanvas = document.getElementById('qr-canvas');
   var msgHint = document.getElementById('message-hint');
   var downloadBtn = document.getElementById('download-qr');
+  var copyAmountEl = document.getElementById('copy-amount');
+  var copyAmountStepEl = document.getElementById('copy-amount-step');
   var paidBtn = document.getElementById('paid-btn');
-  var paidSource = 'qr';
   var chips = Array.prototype.slice.call(document.querySelectorAll('.tier'));
-  var appLinks = Array.prototype.slice.call(document.querySelectorAll('.app-pay'));
   var toastEl = document.getElementById('toast');
   var toastTimer = null;
   var HINT_DEFAULT = 'Any amount helps — even a chai and snack keeps the mocks free for the next student.';
@@ -942,51 +584,6 @@ var QrM = (function () {
     return 'upi://pay?pa=' + UPI_ID + '&pn=your%20fav%20stranger&am=' + amount + '&cu=INR&tn=' + encodeURIComponent(paymentNote());
   }
 
-  function upiQuery() {
-    return 'pa=' + UPI_ID + '&pn=your%20fav%20stranger&am=' + amount + '&cu=INR&tn=' + encodeURIComponent(paymentNote());
-  }
-
-  /* Package-less Android intent: Android lists only the UPI apps installed
-     on the phone. If no app can handle it, Chrome falls back to this page's
-     QR section instead of leaving the supporter on a dead tap. */
-  function chooserLink() {
-    return 'intent://pay?' + upiQuery() +
-      '#Intent;scheme=upi;S.browser_fallback_url=' + encodeURIComponent(PAYMENT_PAGE_URL) + ';end';
-  }
-
-  /* App-specific Android intent: opens that one installed UPI app directly.
-     If it is not installed, Chrome falls back to this page's QR section. */
-  function intentLink(packageName) {
-    return 'intent://pay?' + upiQuery() + '#Intent;scheme=upi;package=' + packageName +
-      ';S.browser_fallback_url=' + encodeURIComponent(PAYMENT_PAGE_URL) + ';end';
-  }
-
-  var fallbackEl = document.getElementById('pay-fallback');
-  var fallbackIntent = document.getElementById('fallback-intent');
-  var fallbackTimer = null;
-  function showFallback() { fallbackEl.hidden = false; }
-  function hideFallback() { fallbackEl.hidden = true; }
-  function scheduleFallback() {
-    clearTimeout(fallbackTimer);
-    fallbackTimer = setTimeout(function () {
-      /* Still visible after the tap => no UPI app took over (or user came
-         straight back). Offer the retry/copy/QR routes. */
-      if (!document.hidden) showFallback();
-    }, 900);
-  }
-  document.addEventListener('visibilitychange', function () {
-    if (document.hidden) { clearTimeout(fallbackTimer); hideFallback(); }
-  });
-
-  /* In-app browsers (Android WebView and friends) often block upi://
-     intents with no error at all — warn up front when detected. */
-  (function () {
-    var ua = navigator.userAgent || '';
-    if (/;\s*wv\)/.test(ua) || /FBAN|FBAV|Instagram|Line\/|MicroMessenger/.test(ua)) {
-      document.getElementById('webview-note').hidden = false;
-    }
-  })();
-
   function drawQr(canvas, text) {
     var m = QrM.encode(text);
     var size = m.length, quiet = 4, scale = 8;
@@ -1002,26 +599,12 @@ var QrM = (function () {
     }
   }
 
-  /* iOS has no intent:// scheme — iPhones must get the plain upi:// link,
-     which iOS UPI apps register directly. Android gets intent:// links
-     (chooser + per-app), which survive in-app browsers better. */
-  var IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent || '') ||
-    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-
   function render() {
     if (messageValid()) clearPrompt();
     var link = upiLink();
-    payBtn.href = IS_IOS ? link : chooserLink();
-    fallbackIntent.href = IS_IOS ? link : chooserLink();
-    appLinks.forEach(function (appLink) {
-      var packageName = appLink.getAttribute('data-package');
-      /* Package-less tiles ("Other UPI app") use the chooser intent with
-         browser fallback — never a bare upi:// link, which can send
-         Android to the Play Store when no handler is found. */
-      appLink.href = IS_IOS ? link : (packageName ? intentLink(packageName) : chooserLink());
-      appLink.setAttribute('aria-disabled', amountValid ? 'false' : 'true');
-    });
-    payBtn.textContent = amountValid ? 'Choose UPI app · ' + formatINR(amount) : 'Enter an amount to pay';
+    payBtn.textContent = amountValid ? 'Pay ' + formatINR(amount) + ' — scan QR' : 'Enter an amount to pay';
+    copyAmountEl.textContent = formatINR(amount);
+    copyAmountStepEl.textContent = formatINR(amount);
     payBtn.setAttribute('aria-disabled', amountValid ? 'false' : 'true');
     qrCaption.textContent = amountValid ? 'Scan to pay ' + formatINR(amount) : 'Enter an amount to update the QR code';
     qrCanvas.setAttribute('aria-label', 'QR code to pay ' + formatINR(amount) + ' by UPI');
@@ -1029,7 +612,7 @@ var QrM = (function () {
       drawQr(qrCanvas, link);
       downloadBtn.href = qrCanvas.toDataURL('image/png');
       downloadBtn.setAttribute('download', 'cma-support-qr-' + amount + '.png');
-    } catch (e) { /* QR is one of three routes; Pay + copy ID still work */ }
+    } catch (e) { /* QR drawing failed; copy ID route still works */ }
   }
 
   function showToast(html) {
@@ -1079,7 +662,39 @@ var QrM = (function () {
   });
 
   nameInput.addEventListener('input', render);
-  messageInput.addEventListener('input', function () { copyWarned = false; render(); });
+  messageInput.addEventListener('input', render);
+
+  /* "I've paid" stays hidden until the supporter actually starts a
+     payment (Save QR or Copy ID); it fades in 8 seconds later, giving
+     them time to complete the payment in their UPI app first. */
+  var paidRevealTimer = null;
+  function schedulePaidReveal() {
+    if (paidBtn.classList.contains('show')) return;
+    clearTimeout(paidRevealTimer);
+    paidRevealTimer = setTimeout(function () {
+      paidBtn.hidden = false;
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () { paidBtn.classList.add('show'); });
+      });
+    }, 8000);
+  }
+
+  downloadBtn.addEventListener('click', function (ev) {
+    if (!amountValid) {
+      ev.preventDefault();
+      promptAmount();
+      return;
+    }
+    if (!messageValid()) {
+      ev.preventDefault();
+      promptMessage();
+      return;
+    }
+    sendCapture('qr-save');
+    try { if (window.goatcounter && goatcounter.count) goatcounter.count({ path: 'donate/qr-save', event: true }); } catch (e) {}
+    schedulePaidReveal();
+    showToast('QR saved ❤️ Open your UPI app &rarr; Scan &rarr; choose it from your gallery, then enter your PIN.');
+  });
 
   payBtn.addEventListener('click', function (ev) {
     if (!amountValid) {
@@ -1092,74 +707,32 @@ var QrM = (function () {
       promptMessage();
       return;
     }
-    /* The green button is a jump link to the app grid: supporters pick
-       their app's logo there (capture fires on the tile tap). The Android
-       installed-apps picker lives on the "Other UPI app" tile. */
+    /* The green button jumps to Method 1 (the QR code): NPCI rules block
+       link-initiated payments to personal UPI IDs in most apps, so QR
+       scan and manual ID entry are the two routes on this page. */
     ev.preventDefault();
-    var grid = document.querySelector('.app-pay-wrap');
-    grid.scrollIntoView({ block: 'start', behavior: 'smooth' });
-    grid.classList.add('flash');
-    setTimeout(function () { grid.classList.remove('flash'); }, 1400);
-    try { if (window.goatcounter && goatcounter.count) goatcounter.count({ path: 'donate/choose-scroll', event: true }); } catch (e) {}
-  });
-
-  appLinks.forEach(function (appLink) {
-    appLink.addEventListener('click', function (ev) {
-      if (!amountValid) {
-        ev.preventDefault();
-        promptAmount();
-        return;
-      }
-      if (!messageValid()) {
-        ev.preventDefault();
-        promptMessage();
-        return;
-      }
-      var source = appLink.getAttribute('data-source') || 'pay-other';
-      sendCapture(source);
-      try { if (window.goatcounter && goatcounter.count) goatcounter.count({ path: 'donate/' + source, event: true }); } catch (e) {}
-      scheduleFallback();
-    });
-  });
-
-  var moreAppsBtn = document.getElementById('more-apps-btn');
-  var moreApps = document.getElementById('more-apps');
-  moreAppsBtn.addEventListener('click', function () {
-    var open = moreApps.hidden;
-    moreApps.hidden = !open;
-    moreAppsBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    moreAppsBtn.firstChild.textContent = open ? 'Fewer UPI apps ' : 'More UPI apps ';
-  });
-
-  fallbackIntent.addEventListener('click', function (ev) {
-    if (!amountValid) {
-      ev.preventDefault();
-      promptAmount();
-      return;
-    }
-    if (!messageValid()) {
-      ev.preventDefault();
-      promptMessage();
-      return;
-    }
-    sendCapture('pay-chooser');
-    scheduleFallback();
-  });
-  document.getElementById('fallback-copy').addEventListener('click', function () {
-    document.getElementById('copy-btn').click();
+    var step1 = document.getElementById('step1');
+    step1.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    step1.classList.add('flash');
+    setTimeout(function () { step1.classList.remove('flash'); }, 1400);
+    try { if (window.goatcounter && goatcounter.count) goatcounter.count({ path: 'donate/qr-scroll', event: true }); } catch (e) {}
   });
 
   var copyBtn = document.getElementById('copy-btn');
   var upiField = document.getElementById('upi-id');
   function copyDone() {
-    paidSource = 'copy';
-    showToast('UPI ID copied: <b>' + UPI_ID + '</b><br>Paste it in your UPI app to pay. After paying, tap &ldquo;I&rsquo;ve paid&rdquo; so your message reaches your fav stranger.');
+    sendCapture('copy');
+    try { if (window.goatcounter && goatcounter.count) goatcounter.count({ path: 'donate/copy', event: true }); } catch (e) {}
+    schedulePaidReveal();
+    showToast('UPI ID copied: <b>' + UPI_ID + '</b><br>Open your UPI app &rarr; Pay UPI ID &rarr; paste &rarr; enter ' + formatINR(amount) + ' &rarr; PIN. After paying, tap &ldquo;I&rsquo;ve paid ✓&rdquo; so your message reaches your fav stranger.');
   }
   copyBtn.addEventListener('click', function () {
-    if (!messageValid() && !copyWarned) {
-      copyWarned = true;
+    if (!amountValid) {
+      promptAmount();
+      return;
+    }
+    if (!messageValid()) {
       promptMessage();
-      showToast('Write a small message first ❤️ — it reaches your fav stranger with your payment. Tap Copy again if you still want just the ID.');
       return;
     }
     function fallback() {
@@ -1184,7 +757,7 @@ var QrM = (function () {
       promptMessage();
       return;
     }
-    sendCapture(paidSource);
+    sendCapture('paid');
     paidBtn.disabled = true;
     paidBtn.textContent = 'Thank you ❤️';
     showToast('Thank you ❤️ Your message reached your fav stranger.');
