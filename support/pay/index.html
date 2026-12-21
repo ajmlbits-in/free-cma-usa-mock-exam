@@ -27,10 +27,10 @@
     --blue:#1457c8; --blue-soft:#e3edfd; --green:#0a7d3c; --green-dark:#086830;
     --green-soft:#e2f4e8; --chip:#f2f6fb; --shadow:0 10px 34px rgba(18,35,58,.10);
     --toast-bg:#12233a; --toast-ink:#ffffff; --error:#c0392b;
-    --veil:rgba(238,243,248,.30); --glass:rgba(255,255,255,.68);
-    --glass-soft:rgba(255,255,255,.42); --glass-border:rgba(255,255,255,.55);
+    --veil:rgba(238,243,248,0); --glass:rgba(255,255,255,.78);
+    --glass-soft:rgba(255,255,255,.55); --glass-border:rgba(255,255,255,.55);
     --glass-hi:rgba(255,255,255,.5); --input-bg:rgba(255,255,255,.85);
-    --header-shadow:0 1px 14px rgba(255,255,255,.45);
+    --header-shadow:0 1px 16px rgba(255,255,255,.7),0 0 3px rgba(255,255,255,.5);
   }
   @media (prefers-color-scheme: dark){
     :root{
@@ -38,15 +38,15 @@
       --blue:#6ea8ff; --blue-soft:#1b2c47; --green:#0a5c2e; --green-dark:#084a25;
       --green-soft:#14301f; --chip:#1a2940; --shadow:0 10px 34px rgba(0,0,0,.45);
       --toast-bg:#eaf1fa; --toast-ink:#12233a; --error:#ff9a8a;
-      --veil:rgba(11,18,32,.58); --glass:rgba(20,31,49,.62);
-      --glass-soft:rgba(255,255,255,.05); --glass-border:rgba(255,255,255,.14);
-      --glass-hi:rgba(255,255,255,.08); --input-bg:rgba(11,18,32,.55);
-      --header-shadow:0 1px 14px rgba(0,0,0,.5);
+      --veil:rgba(11,18,32,.20); --glass:rgba(20,31,49,.76);
+      --glass-soft:rgba(20,31,49,.48); --glass-border:rgba(255,255,255,.14);
+      --glass-hi:rgba(255,255,255,.08); --input-bg:rgba(11,18,32,.72);
+      --header-shadow:0 1px 16px rgba(0,0,0,.65),0 0 3px rgba(0,0,0,.45);
     }
   }
   *{box-sizing:border-box}
   body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.5;background:var(--bg);color:var(--ink)}
-  body::before{content:"";position:fixed;inset:-6%;z-index:-2;background:url('bg.svg') center/cover no-repeat;filter:blur(24px) saturate(1.15)}
+  body::before{content:"";position:fixed;inset:-6%;z-index:-2;background:url('bg.svg') center/cover no-repeat;filter:blur(8px) saturate(1.05);opacity:1}
   body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--veil)}
   .wrap{max-width:600px;margin:0 auto;padding:20px 16px calc(40px + env(safe-area-inset-bottom))}
   @media (min-width:760px){.wrap{padding:36px 20px calc(56px + env(safe-area-inset-bottom))}}
