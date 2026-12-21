@@ -2471,6 +2471,8 @@ function formatCaseText(raw){
       if(a.dataset.donateDone) return;
       a.dataset.donateDone='1';
       a.href=DONATE_URL;
+      a.target='_blank';
+      a.rel='noopener';
       a.classList.add('btn','primary','donate-btn');
       a.innerHTML=donateLabel();
     });
@@ -2480,6 +2482,8 @@ function formatCaseText(raw){
       if(a.closest('.support-card')) return;
       a.dataset.donateDone='1';
       a.href=DONATE_URL;
+      a.target='_blank';
+      a.rel='noopener';
       a.classList.add('btn','primary','donate-btn');
       a.innerHTML=donateLabel();
     });
@@ -11341,11 +11345,11 @@ window.__tamperPatchTest={enforceTamper:enforceTamper};
      trigger rules and tracking are untouched. */
   var PAY='https://ajmlbits-in.github.io/free-cma-usa-mock-exam/support/pay/';
   function swap(){
-    var list=document.querySelectorAll('a[href*="buymeatea.in"]');
+    var list=document.querySelectorAll('a[href*="buymeatea.in"], a[href*="support/pay"]');
     for(var i=0;i<list.length;i++){
       var a=list[i];
       a.href=PAY;
-      if(!a.getAttribute('target')) a.target='_blank';
+      a.target='_blank';
       a.rel='noopener';
       var walker=document.createTreeWalker(a, NodeFilter.SHOW_TEXT, null), n;
       while((n=walker.nextNode())){
