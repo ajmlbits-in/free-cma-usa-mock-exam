@@ -304,7 +304,7 @@
   @media (prefers-color-scheme: dark){ .copy-btn{background:#1d4fa3} }
   /* Hidden until 8s after the first trigger (selecting/typing an amount,
      typing the message, or Copy UPI ID) — or, once a QR download starts,
-     until the 5s post-download mark, in the background if he has left —
+     until the 7s post-download mark, in the background if he has left —
      then it fades in highlighted */
   .paid-btn{
     appearance:none;width:100%;margin-top:0;border:0 solid var(--green);
@@ -1151,11 +1151,11 @@
      When the QR download starts, a black pill toast (same family as
      the Send / Save QR buttons) toggles in at the bottom: "Download
      started — come back after payment". It auto-hides after a few
-     seconds and can be dismissed with its ✕. At the 5-second mark
+     seconds and can be dismissed with its ✕. At the 7-second mark
      the page moves to the "I've paid ✓" button in the background
      (revealed and scrolled into view) whether he is still here or
      has already left to pay — so when he returns, I've paid is
-     already on screen. Returning before 5 seconds does not move
+     already on screen. Returning before 7 seconds does not move
      it early. Tapping I've paid opens the thank-you dialog: a
      centred card over the whole page with everything behind it
      blurred, a close ✕, and a way back to the mock-exam landing. */
@@ -1748,7 +1748,7 @@ function schedulePaidReveal(){
   paidRevealTimer = setTimeout(revealPaidButton, 8000);
 }
 
-/* Download started: toggle the toast in, then wait 5 seconds before
+/* Download started: toggle the toast in, then wait 7 seconds before
    moving the flow to the "I've paid ✓" option in the background —
    no immediate scroll, so he can leave to pay first. During and
    after that wait the page tracks whether he leaves the site
@@ -1757,15 +1757,15 @@ function schedulePaidReveal(){
    captureSupport("exit-after-download", …) with how many seconds
    after the download it happened (a no-op in the preview, where
    CAPTURE_URL is empty, exactly like the other events). A leave
-   inside the 5s window counts the same as a later one.
-   - At the 5s mark, regardless of visibility: reveal I've paid
+   inside the 7s window counts the same as a later one.
+   - At the 7s mark, regardless of visibility: reveal I've paid
      and scroll down to it in the background — smoothly if he is
      still here, instantly setting the scroll position if he has
      already left/switched apps, so when he returns I've paid is
      already on screen and he directly sees it.
-   - Returned before the 5s mark (visibilitychange to visible, or
+   - Returned before the 7s mark (visibilitychange to visible, or
      pageshow from the back/forward cache): nothing scrolls early;
-     the 5s timer still owns the move. Returned after the mark:
+     the 7s timer still owns the move. Returned after the mark:
      the position is re-set instantly (in case the timer was
      throttled or paused while away), so there is still no visible
      scroll on return.
@@ -1818,7 +1818,7 @@ function positionPaidInView(){
     catch (e) { paidBtn.scrollIntoView({ block: "center" }); }
   }
 }
-/* The 5s move to I've paid: a smooth glide if he is still looking
+/* The 7s move to I've paid: a smooth glide if he is still looking
    at the page, an instant background reposition if he has left. */
 function scrollToPaidOption(instant){
   var reduceMotion = window.matchMedia &&
@@ -1850,7 +1850,7 @@ function onDownloadStarted(){
   paidScrollCancelled = false;
   /* A repeat download restarts the whole wait from now */
   cancelPendingPaidScroll();
-  /* The download flow owns the reveal timing from here (the 5s
+  /* The download flow owns the reveal timing from here (the 7s
      mark), so a still-pending 8s reveal no longer pre-empts it */
   if (paidRevealTimer !== null){
     clearTimeout(paidRevealTimer); paidRevealTimer = null;
@@ -1866,7 +1866,7 @@ function onDownloadStarted(){
   downloadToast.classList.add("show");
   if (downloadToastTimer !== null) clearTimeout(downloadToastTimer);
   downloadToastTimer = setTimeout(hideDownloadToast, 5000);
-  /* Wait 5 seconds, then scroll down to I've paid in the
+  /* Wait 7 seconds, then scroll down to I've paid in the
      background — even if he has already left by then, so it is
      already on screen when he returns. */
   if (!paidThanked){
@@ -1874,7 +1874,7 @@ function onDownloadStarted(){
     paidAutoScrollTimer = setTimeout(function(){
       paidAutoScrollTimer = null;
       performPaidScroll();
-    }, 5000);
+    }, 7000);
   }
 }
 document.getElementById("download-toast-close")
@@ -1882,7 +1882,7 @@ document.getElementById("download-toast-close")
 
 /* He left the site after the download: confirm it and record it
    once (with the seconds since the download, so a leave inside
-   the 5s wait is distinguishable from a later one). The 5s timer
+   the 7s wait is distinguishable from a later one). The 7s timer
    keeps running in the background and repositions the page while
    he is away. */
 function onLeaveAfterDownload(){
@@ -1894,12 +1894,12 @@ function onLeaveAfterDownload(){
     ? Math.max(0, (Date.now() - downloadStartedAt) / 1000) : 0;
   captureSupport("exit-after-download", {
     secondsSinceDownload: Math.round(seconds * 10) / 10,
-    leftWithin5Seconds: seconds <= 5
+    leftWithin7Seconds: seconds <= 7
   });
 }
-/* He came back. Before the 5s mark: nothing scrolls early — the
+/* He came back. Before the 7s mark: nothing scrolls early — the
    timer still owns the move. After the mark: I've paid should
-   already be positioned from the background scroll at 5s; re-set
+   already be positioned from the background scroll at 7s; re-set
    it instantly anyway (the timer may have been throttled or
    paused while he was away), so he directly sees it with no
    visible scroll. Whichever of visibilitychange-visible /
@@ -1909,7 +1909,7 @@ function onReturnAfterDownload(){
   if (document.visibilityState === "hidden") return;
   leftAfterDownload = false;
   if (paidScrollCancelled) return;
-  if (Date.now() - downloadStartedAt < 5000) return;
+  if (Date.now() - downloadStartedAt < 7000) return;
   cancelPendingPaidScroll();
   positionPaidInView();
 }
