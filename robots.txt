@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ajmlbits-in.github.io/free-cma-usa-mock-exam/sitemap.xml
