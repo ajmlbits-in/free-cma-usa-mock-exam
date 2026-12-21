@@ -1,966 +1,1789 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<link rel="stylesheet" href="fonts.css" />
+<meta name="description" content="Support our works by thanking — pick a treat and pay with UPI. The mock exams are free for every CMA student." />
+<meta property="og:title" content="Support our works by thanking — Pay with UPI" />
+<meta property="og:description" content="Pick a treat and pay with UPI — your support goes straight to the creator's bank, no platform, no fees." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://ajmlbits-in.github.io/free-cma-usa-mock-exam/support/pay/" />
+<meta property="og:image" content="https://ajmlbits-in.github.io/free-cma-usa-mock-exam/support/pay/og.svg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Support our works by thanking — pick a treat and pay with UPI" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Support our works by thanking — Pay with UPI" />
+<meta name="twitter:description" content="Pick a treat and pay with UPI — your support goes straight to the creator's bank, no platform, no fees." />
+<meta name="twitter:image" content="https://ajmlbits-in.github.io/free-cma-usa-mock-exam/support/pay/og.svg" />
 <title>Support our works by thanking — Pay with UPI</title>
-<meta name="description" content="Support the free CMA USA mock exams with a small UPI contribution. It goes straight to the creator's bank — no platform, no fees.">
-<link rel="canonical" href="https://ajmlbits-in.github.io/free-cma-usa-mock-exam/support/pay/">
-<meta property="og:title" content="Support our works by thanking — Pay with UPI">
-<meta property="og:description" content="The mock exams are free for every CMA student. Your support goes straight to the creator's bank via UPI — no platform, no fees.">
-<meta property="og:url" content="https://ajmlbits-in.github.io/free-cma-usa-mock-exam/support/pay/">
-<meta property="og:type" content="website">
-<meta property="og:image" content="https://ajmlbits-in.github.io/free-cma-usa-mock-exam/support/pay/og.svg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Support our works by thanking — pick a treat and pay with UPI">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Support our works by thanking — Pay with UPI">
-<meta name="twitter:description" content="The mock exams are free for every CMA student. Your support goes straight to the creator's bank via UPI — no platform, no fees.">
-<meta name="twitter:image" content="https://ajmlbits-in.github.io/free-cma-usa-mock-exam/support/pay/og.svg">
-<link rel="icon" href="data:,">
-<script>
-  window.goatcounter = {
-    referrer: function() {
-      return goatcounter.get_query('utm_source') ||
-        goatcounter.get_query('ref') ||
-        document.referrer;
-    }
-  };
-</script>
-<script data-goatcounter="https://ajmlbits.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<link rel="stylesheet" href="fonts.css">
 <style>
   :root{
-    --bg:#eef3f8; --ink:#17233b; --muted:#5a6b80; --line:#d7e1ec;
-    --blue:#1457c8; --blue-soft:#e3edfd;
-    --lime:#a8ec5f; --lime-dark:#7ed321; --lime-ink:#17300a;
-    --green:#0a7d3c; --green-soft:#e2f4e8;
-    --card:rgba(255,255,252,.64); --card-soft:rgba(255,255,255,.78);
-    --shadow:0 22px 44px rgba(23,35,59,.16),0 6px 16px rgba(23,35,59,.10);
-    --toast-bg:#17233b; --toast-ink:#ffffff; --error:#c0392b;
-    --veil:rgba(238,243,248,.10);
-    --input-bg:#ffffff; --input-line:#e3e9f2;
-    --m1-bg:rgba(120,205,150,.56); --m2-bg:rgba(255,201,140,.66);
-    --header-shadow:0 1px 16px rgba(255,255,255,.7),0 0 3px rgba(255,255,255,.5);
+    --bg:#d8ded2; --card:#ffffff; --ink:#12233a; --muted:#42536a;
+    --line:rgba(18,35,58,.16); --blue:#1457c8; --blue-soft:rgba(20,87,200,.15);
+    --green:#0a7d3c; --green-dark:#086830; --green-soft:rgba(210,240,220,.55);
+    --amber-bg:rgba(255,243,214,.85); --amber-line:#e8b93e; --amber-ink:#6b4e00;
+    --chip:rgba(255,255,255,.62); --shadow:0 18px 50px rgba(31,48,38,.18);
+    --toast-bg:rgba(18,35,58,.88); --toast-ink:#ffffff;
+    /* Liquid glass over the lightly blurred artwork (30% blur, 100% opacity) */
+    --glass:rgba(255,255,255,.62);
+    --glass-line:rgba(255,255,255,.68);
+    --glass-highlight:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -1px 0 rgba(255,255,255,.25);
+    --glass-inner:rgba(255,255,255,.52);
+    --input-bg:rgba(255,255,255,.74);
+    --veil:transparent;
+    --bg-filter:blur(9px) saturate(1.08);
+    --over-bg-shadow:0 1px 14px rgba(255,255,255,.55);
   }
   @media (prefers-color-scheme: dark){
     :root{
-      --bg:#0b1220; --ink:#eef3fb; --muted:#a7b7ca; --line:#2a3a52;
-      --blue:#6ea8ff; --blue-soft:#1b2c47;
-      --lime:#a8ec5f; --lime-dark:#8fe04a; --lime-ink:#17300a;
-      --green:#0a5c2e; --green-soft:#14301f;
-      --card:rgba(28,38,52,.62); --card-soft:rgba(22,33,52,.8);
-      --shadow:0 22px 44px rgba(0,0,0,.55),0 6px 16px rgba(0,0,0,.4);
-      --toast-bg:#eef3fb; --toast-ink:#17233b; --error:#ff9a8a;
-      --veil:rgba(11,18,32,.20);
-      --input-bg:#101b2e; --input-line:#2a3a52;
-      --m1-bg:rgba(46,125,80,.60); --m2-bg:rgba(104,68,34,.72);
-      --header-shadow:0 1px 16px rgba(0,0,0,.65),0 0 3px rgba(0,0,0,.45);
+      --bg:#0b1220; --card:#141f31; --ink:#eaf1fa; --muted:#b3c2d4;
+      --line:rgba(234,241,250,.18); --blue:#6ea8ff; --blue-soft:rgba(110,168,255,.20);
+      --green:#0e7a3d; --green-dark:#0a6331; --green-soft:rgba(18,58,36,.52);
+      --amber-bg:rgba(58,47,14,.85); --amber-line:#c79a2e; --amber-ink:#ffd97a;
+      --chip:rgba(255,255,255,.07); --shadow:0 18px 50px rgba(0,0,0,.5);
+      --toast-bg:rgba(234,241,250,.92); --toast-ink:#12233a;
+      --glass:rgba(15,25,38,.68);
+      --glass-line:rgba(255,255,255,.18);
+      --glass-highlight:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(255,255,255,.04);
+      --glass-inner:rgba(255,255,255,.08);
+      --input-bg:rgba(8,15,25,.65);
+      --veil:transparent;
+      --bg-filter:blur(9px) saturate(1.05);
+      --over-bg-shadow:0 1px 14px rgba(255,255,255,.65);
     }
   }
   *{box-sizing:border-box}
-  body{margin:0;font-family:"DM Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.5;background:var(--bg);color:var(--ink)}
-  html{scroll-behavior:smooth}
-  @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
-  body::before{content:"";position:fixed;inset:-12%;z-index:-2;background:url('bg.svg') center/cover no-repeat;filter:blur(9px) saturate(1.05);opacity:1;animation:kenburns 5s ease-in-out infinite;will-change:transform}
-  @keyframes kenburns{0%,100%{transform:scale(1.08) translate(0,0)}10%{transform:scale(1.24) translate(-1.2%,-1.2%)}20%{transform:scale(1.16) translate(-2.4%,-2.4%)}30%{transform:scale(1.24) translate(0,-2.4%)}40%{transform:scale(1.16) translate(2.4%,-2.4%)}50%{transform:scale(1.24) translate(2.4%,0)}60%{transform:scale(1.16) translate(2.4%,2.4%)}70%{transform:scale(1.24) translate(0,2.4%)}80%{transform:scale(1.16) translate(-2.4%,2.4%)}90%{transform:scale(1.24) translate(-1.2%,1.2%)}}
-  body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--veil)}
-  .wrap{max-width:600px;margin:0 auto;padding:18px 14px calc(40px + env(safe-area-inset-bottom))}
-  @media (min-width:760px){.wrap{padding:32px 20px calc(56px + env(safe-area-inset-bottom))}}
-  .cols,.col-left,.col-right{display:contents}
-  @media (min-width:1080px){
-    .wrap{max-width:1500px;padding:48px 36px calc(72px + env(safe-area-inset-bottom))}
-    .cols{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(400px,1fr);gap:32px;align-items:start}
-    .col-left,.col-right{display:block;min-width:0}
-    .col-right{position:sticky;top:28px}
-    .hero-card{padding:38px 44px 30px}
-    .hero-card .lede{max-width:62ch}
-    .tiers{grid-template-columns:repeat(3,1fr)!important;gap:16px}
-    .tier{min-height:200px}
-    .tier .t-art svg{width:124px;height:90px}
-    .duo{display:grid;grid-template-columns:1fr 1.3fr;gap:24px;align-items:stretch}
-    .duo .card{margin-bottom:24px;height:calc(100% - 24px)}
-    .pay-card{padding:24px 26px}
-    .methods .card{margin-bottom:24px}
-    .qr-box{padding:24px!important}
-    #qr-canvas{width:400px!important;max-width:100%}
-    footer{margin-top:8px}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    line-height:1.5;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  /* Ajmal's leaf/sun artwork as a fixed backdrop: light blur
+     (~30%, 9px) at 100% opacity so the artwork is clearly visible.
+     The layer is oversized so the blur and the zoom never expose an edge.
+     Ken Burns loop, 5 seconds per cycle: zoom in, travel through all
+     4 corners while zoomed in, then zoom back out to the centre,
+     then the cycle repeats. */
+  body::before{
+    content:"";position:fixed;inset:-6%;z-index:-2;pointer-events:none;
+    background:url("bg.svg") center / cover no-repeat;
+    filter:var(--bg-filter);opacity:1;
+    transform:scale(1.08) translateZ(0);
+    will-change:transform;
+  }
+  @media (prefers-reduced-motion: no-preference){
+    body::before{animation:bgKenBurns 5s ease-in-out infinite}
+  }
+  @keyframes bgKenBurns{
+    0%   {transform:scale(1.08) translate3d(0,0,0)}              /* zoomed out, centred */
+    14%  {transform:scale(1.38) translate3d(3.5%,3%,0)}          /* zoom in — corner 1 (top-left) */
+    34%  {transform:scale(1.38) translate3d(-3.5%,3%,0)}         /* corner 2 (top-right) */
+    54%  {transform:scale(1.38) translate3d(-3.5%,-3%,0)}        /* corner 3 (bottom-right) */
+    74%  {transform:scale(1.38) translate3d(3.5%,-3%,0)}         /* corner 4 (bottom-left) */
+    90%  {transform:scale(1.08) translate3d(0,0,0)}              /* zoom back out, coming back */
+    100% {transform:scale(1.08) translate3d(0,0,0)}              /* brief rest, then loop */
+  }
+  /* No dimming veil — artwork shows at full opacity */
+  body::after{
+    content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background:var(--veil);
+  }
+  .wrap{max-width:600px;margin:0 auto;padding:20px 16px 40px}
+  @media (min-width:760px){ .wrap{padding:36px 20px 56px} }
+
+  .preview-note{
+    text-align:center;color:var(--muted);font-size:.85rem;margin:0 0 16px;
   }
 
-  /* Hero / header card */
-  .hero-card{background:rgba(147,197,255,.62);-webkit-backdrop-filter:blur(22px) saturate(165%);backdrop-filter:blur(22px) saturate(165%);border-radius:30px;box-shadow:var(--shadow);padding:24px 20px 22px;text-align:center;margin-bottom:24px}
-  .social-card{text-align:center}
-  .card.social-card{background:rgba(65,105,225,.70);color:#fff}
-  .card.name-card{background:rgba(150,205,80,.55)}
-  @media (prefers-color-scheme: dark){.card.name-card{background:rgba(96,150,44,.6)}}
-  @media (prefers-color-scheme: dark){.card.social-card{background:rgba(38,64,175,.68)}}
-  .card.social-card{padding:9px 18px 11px}
-  .social-card .social-thanks{margin:2px 0 7px}
-  .social-card .social-row{justify-content:space-evenly;gap:8px}
-  .social-card .social-thanks{color:#fff}
-  .social-card .social-link{background:var(--card-soft);color:var(--ink);border-color:var(--line)}
-  .social-card .social-link{width:54px;height:54px}
-  .social-card .social-link svg{width:28px;height:28px}
-  @media (min-width:1080px){.social-card .social-link{width:64px;height:64px}.social-card .social-link svg{width:32px;height:32px}}
-  .avatar{width:64px;height:64px;border-radius:50%;background:var(--lime);display:flex;align-items:center;justify-content:center;font-size:1.5rem;margin:0 auto 12px;box-shadow:0 8px 20px rgba(126,211,33,.35)}
-  .heart-badge{position:relative;width:78px;height:78px;margin:2px auto 16px}
-  .heart-badge::before{content:"";position:absolute;inset:-22px;border-radius:50%;background:radial-gradient(circle,rgba(255,90,110,.5) 0%,rgba(255,120,140,.22) 45%,rgba(255,120,140,0) 70%);filter:blur(6px);z-index:0}
-  .heart-badge::after{content:"";position:absolute;left:12%;right:12%;bottom:-13px;height:12px;border-radius:50%;background:radial-gradient(ellipse,rgba(190,40,60,.35),rgba(190,40,60,0) 70%);filter:blur(3px);animation:heartshadow 3s ease-in-out infinite alternate}
-  .heart-badge svg{position:relative;z-index:1;width:78px;height:78px;display:block;animation:heartbob 3s ease-in-out infinite alternate}
-  @keyframes heartbob{from{transform:translateY(0)}to{transform:translateY(-5px)}}
-  @keyframes heartshadow{from{transform:scaleX(1);opacity:.9}to{transform:scaleX(.82);opacity:.6}}
-  h1{font-size:1.6rem;line-height:1.2;margin:0 0 8px;font-weight:850;letter-spacing:-.01em}
-  .lede{color:var(--muted);max-width:46ch;margin:0 auto;font-size:.98rem}
-  .social-thanks{margin:16px 0 10px;font-weight:800}
-  .social-row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
-  .social-link{width:46px;height:46px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:var(--card-soft);border:1.5px solid var(--line);color:var(--ink);text-decoration:none}
-  .social-link:hover{color:var(--blue);border-color:var(--blue)}
-  .social-link svg{width:24px;height:24px;display:block}
-
-  /* Cards */
-  .card{background:var(--card);-webkit-backdrop-filter:blur(22px) saturate(165%);backdrop-filter:blur(22px) saturate(165%);border-radius:30px;box-shadow:var(--shadow);padding:22px 18px;margin-bottom:24px}
-  /* Message card: same pastel product-card look as the treat cards */
-  .msg-card{position:relative;background:rgba(255,143,171,.62);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);color:#1c2430;border:2.5px solid transparent}
-  .msg-card .t-heart{position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;font-size:.85rem}
-  .msg-card .label{color:#1c2430;padding-right:40px}
-  .msg-card .hint{color:#42536b}
-  .msg-card .hint.error{color:#b02a1e}
-  .msg-card input{background:rgba(255,255,255,.85);border-color:rgba(255,255,255,.6);color:#1c2430}
-  @media (prefers-color-scheme: dark){.msg-card{background:rgba(255,143,171,.66)}.hero-card{background:rgba(37,99,180,.58)}}
-  .pay-card{padding:20px 18px}
-  .pay-card .pay{margin-top:0}
-  .label{font-weight:850;font-size:1.05rem;margin:0 0 14px;letter-spacing:-.01em}
-
-  /* Treat product grid */
-  .tiers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .tier{appearance:none;position:relative;border:2.5px solid transparent;border-radius:24px;padding:14px 14px 12px;text-align:left;color:#1c2430;cursor:pointer;min-height:168px;display:flex;flex-direction:column;box-shadow:0 10px 22px rgba(23,35,59,.10);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;font:inherit}
-  .tier:hover{transform:translateY(-2px)}
-  .tier .t-name{font-weight:800;font-size:.98rem;line-height:1.25;padding-right:34px}
-  .tier .t-heart{position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;font-size:.8rem}
-  .tier .t-art{flex:1;display:flex;align-items:center;justify-content:center;padding:6px 0 2px}
-  .tier .t-art svg{width:96px;height:72px;display:block;animation:floaty 3.4s ease-in-out infinite;will-change:transform}
-  .tier:nth-child(2n) .t-art svg{animation-delay:-1.2s}
-  .tier:nth-child(3n) .t-art svg{animation-delay:-2.1s}
-  @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-  .tier .steam{animation:steamrise 2.6s ease-in-out infinite;opacity:.55}
-  @keyframes steamrise{0%,100%{opacity:.25;transform:translateY(1px)}50%{opacity:.7;transform:translateY(-2px)}}
-  .tier .t-foot{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
-  .tier .price-pill{background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:999px;padding:5px 12px;font-weight:850;font-size:.92rem;white-space:nowrap}
-  .tier .t-check{width:30px;height:30px;border-radius:50%;background:rgba(23,35,59,.16);color:transparent;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.9rem;transition:background .15s,color .15s}
-  .tier[aria-pressed="true"]{border-color:#17233b;transform:scale(1.02);box-shadow:0 16px 30px rgba(23,35,59,.18)}
-  .tier[aria-pressed="true"] .t-check{background:var(--lime);color:var(--lime-ink)}
-  .tier.c1{background:#ffe3b3}.tier.c2{background:#ffd6c2}.tier.c3{background:#c9f29b}
-  .tier.c4{background:#ffc9d6}.tier.c5{background:#bfe3ff}.tier.c6{background:#e3d7ff}
-  @media (prefers-color-scheme: dark){
-    .tier.c1{background:#f7d9a0}.tier.c2{background:#f5c6ab}.tier.c3{background:#b7e583}
-    .tier.c4{background:#f2b3c4}.tier.c5{background:#a5d2f7}.tier.c6{background:#cdbcf5}
-    .tier[aria-pressed="true"]{border-color:#ffffff}
+  header{text-align:center;margin:6px 0 20px;text-shadow:var(--over-bg-shadow)}
+  .preview-note,footer{text-shadow:var(--over-bg-shadow)}
+  .avatar{
+    width:64px;height:64px;border-radius:50%;margin:0 auto 12px;
+    background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;
+    font-size:1.35rem;font-weight:800;letter-spacing:.02em;
+  }
+  h1{font-size:1.65rem;line-height:1.2;margin:0 0 8px}
+  .lede{color:var(--muted);margin:0 auto;max-width:46ch;font-size:1rem}
+  .thank-direct{margin:14px 0 0;color:var(--muted);font-size:.95rem;font-weight:650}
+  .social-row{
+    display:flex;justify-content:center;gap:4px;margin-top:6px;
+  }
+  /* Original social logo artwork, monochrome (currentColor); 44px tap area */
+  .social-btn{
+    width:44px;height:44px;flex:0 0 auto;
+    display:flex;align-items:center;justify-content:center;
+    text-decoration:none;line-height:0;color:var(--ink);
+    background:transparent;border:none;box-shadow:none;
+  }
+  .social-btn svg{width:26px;height:26px;display:block}
+  .social-btn:hover,.social-btn:active{filter:brightness(1.08)}
+  @media (prefers-reduced-motion: no-preference){
+    .social-btn{transition:transform .15s ease,filter .15s ease}
+    .social-btn:hover{transform:translateY(-2px)}
   }
 
-  /* Custom amount */
-  .custom-row{margin-top:14px;position:relative}
-  .custom-row[hidden]{display:none}
-  .custom-row .rs{position:absolute;left:20px;top:50%;transform:translateY(-50%);font-weight:850;color:var(--muted);pointer-events:none}
-  input{width:100%;border:1.5px solid var(--input-line);background:var(--input-bg);color:var(--ink);border-radius:999px;padding:14px 20px;font-size:1rem;min-height:54px;font:inherit}
-  #custom{padding-left:38px}
-  .hint{color:var(--muted);font-size:.86rem;margin:8px 4px 0}
-  .hint.error{color:var(--error);font-weight:700}
-  input.needs-input{border-color:var(--error);box-shadow:0 0 0 3px rgba(192,57,43,.20)}
+  /* Liquid glass: translucent fill, backdrop blur + saturation,
+     bright rim light along the top edge */
+  .card{
+    background:var(--glass);border:1px solid var(--glass-line);border-radius:24px;
+    box-shadow:var(--shadow),var(--glass-highlight);padding:22px 20px;
+    -webkit-backdrop-filter:blur(22px) saturate(165%);
+    backdrop-filter:blur(22px) saturate(165%);
+  }
+  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+    .card,.owner-note{background:rgba(255,255,255,.88)}
+    @media (prefers-color-scheme: dark){ .card,.owner-note{background:rgba(15,25,38,.92)} }
+  }
+  .label{font-weight:750;font-size:.95rem;margin:0 0 10px}
+  .treat-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
+  .treat-head .label{font-size:1.12rem;margin:0}
+  .treat-head span{color:var(--muted);font-size:.85rem;font-weight:650;white-space:nowrap}
+  /* E-commerce style treat cards: colourful rounded boxes, name top-left,
+     animated food illustration, glass price pill, select button bottom-right */
+  .chips{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .chip{
+    appearance:none;border:3px solid transparent;color:#16233a;
+    border-radius:24px;padding:14px 14px 12px;cursor:pointer;
+    min-height:172px;font-family:inherit;text-align:left;position:relative;overflow:hidden;
+    display:flex;flex-direction:column;
+    box-shadow:0 10px 24px rgba(22,35,58,.14);
+  }
+  .chip::after{content:"";position:absolute;width:120px;height:120px;border-radius:50%;
+    background:rgba(255,255,255,.38);right:-42px;top:-52px;pointer-events:none}
+  .chip.c1{background:#ffe873}.chip.c2{background:#ffd9b3}.chip.c3{background:#ffb9c6}
+  .chip.c4{background:#bfe3ff}.chip.c5{background:#c9f169}.chip.c6{background:#e2d4ff}
+  .chip .tier-name{font-size:1rem;font-weight:800;line-height:1.25;position:relative;z-index:2;max-width:11ch}
+  .chip .art{flex:1;display:flex;align-items:center;justify-content:center;position:relative;z-index:1;padding:2px 0 4px}
+  .chip .art svg{width:104px;height:88px;max-width:100%;display:block;overflow:visible}
+  .chip .card-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;position:relative;z-index:2}
+  .chip .tier-price{
+    font-size:1rem;font-weight:850;line-height:1;padding:9px 13px;border-radius:999px;
+    background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.75);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.8);
+  }
+  .chip .pick{
+    flex:0 0 auto;width:36px;height:36px;border-radius:50%;background:#141414;color:#c9f169;
+    display:flex;align-items:center;justify-content:center;font-size:1.15rem;font-weight:800;line-height:1;
+  }
+  .chip .pick::before{content:"+"}
+  .chip[aria-pressed="true"]{border-color:#141414;transform:scale(1.025);
+    box-shadow:0 16px 32px rgba(22,35,58,.24)}
+  .chip[aria-pressed="true"] .pick{background:#0a7d3c;color:#fff}
+  .chip[aria-pressed="true"] .pick::before{content:"✓";font-size:1rem}
+  .chip:active{transform:scale(.98)}
+  .chip[aria-pressed="true"]:active{transform:scale(1.01)}
+  @media (prefers-reduced-motion: no-preference){
+    .chip{transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+    .chip .art svg{animation:floaty 3.6s ease-in-out infinite}
+    .chip.c2 .art svg{animation-delay:-.7s}.chip.c3 .art svg{animation-delay:-1.4s}
+    .chip.c4 .art svg{animation-delay:-.4s}.chip.c5 .art svg{animation-delay:-2s}
+    .chip.c6 .art svg{animation-delay:-1s}
+    .steam path{animation:steam 2.4s ease-in-out infinite;opacity:0}
+    .steam path:nth-child(2){animation-delay:.7s}
+    .steam path:nth-child(3){animation-delay:1.3s}
+    .spin-slow{transform-origin:center;transform-box:fill-box;animation:spinSlow 14s linear infinite}
+    .custom-row.open{animation:expandIn .3s ease}
+  }
+  @keyframes floaty{0%,100%{transform:translate3d(0,0,0) rotate(-1deg)}50%{transform:translate3d(0,-6px,0) rotate(1.5deg)}}
+  @keyframes steam{0%{transform:translate3d(0,4px,0);opacity:0}35%{opacity:.85}100%{transform:translate3d(0,-7px,0);opacity:0}}
+  @keyframes spinSlow{to{transform:rotate(360deg)}}
+  @keyframes expandIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+  @media (max-width:380px){ .chip{min-height:158px;padding:12px} .chip .art svg{width:88px;height:76px} }
+  .chip:focus-visible,.pay:focus-visible,button:focus-visible,input:focus-visible,a:focus-visible{
+    outline:3px solid var(--blue);outline-offset:2px;
+  }
+  .custom-row{margin-top:12px;position:relative}
+  .custom-row .rupee{
+    position:absolute;left:14px;top:50%;transform:translateY(-50%);
+    font-weight:750;color:var(--muted);pointer-events:none;
+  }
+  input[type="text"],input[type="number"]{
+    width:100%;border:1.5px solid var(--line);background:var(--input-bg);color:var(--ink);
+    border-radius:12px;padding:13px 14px;font-size:1rem;font-family:inherit;min-height:50px;
+  }
+  #custom{padding-left:32px}
+  .hint{color:var(--muted);font-size:.85rem;margin:6px 2px 0}
+  .hint.error{color:#c0392b;font-weight:650}
+  @media (prefers-color-scheme: dark){ .hint.error{color:#ff9a8a} }
 
-  /* Message card */
-  .fields{display:grid;gap:16px}
-  .fields .label{margin-bottom:8px;font-size:.98rem}
-  .optional{color:var(--muted);font-weight:500}
-  .req-pill{display:inline-block;vertical-align:middle;background:#17233b;color:#fff;font-size:.68rem;font-weight:800;border-radius:999px;padding:2px 9px;margin-left:4px;letter-spacing:.02em}
-  .pay{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:20px;background:var(--lime);color:var(--lime-ink);text-decoration:none;font-size:1.12rem;font-weight:850;border-radius:999px;padding:17px 16px;min-height:60px;text-align:center;box-shadow:0 12px 26px rgba(126,211,33,.35)}
-  .pay:hover{background:var(--lime-dark)}
-  .pay[aria-disabled="true"]{opacity:.45;pointer-events:none}
+  .fields{margin-top:20px;display:grid;gap:14px}
+  .fields .label{margin-bottom:6px}
+  .fields .optional{color:var(--muted);font-weight:500}
+  .fields .required{color:#c0392b;font-weight:800}
+  .message-help{color:var(--muted);font-size:.88rem;line-height:1.45;margin:0 2px 8px}
+  @media (prefers-color-scheme: dark){ .fields .required{color:#ff9a8a} }
+  #supporter-message.needs-message{
+    border-color:var(--amber-line);background:var(--amber-bg);
+    box-shadow:0 0 0 3px var(--amber-bg);
+  }
+
+  .pay{
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    margin-top:22px;background:var(--green);color:#fff;text-decoration:none;
+    font-size:1.15rem;font-weight:800;border-radius:16px;padding:17px 16px;min-height:60px;
+    text-align:center;
+  }
+  .pay:hover{background:var(--green-dark)}
+  .pay[aria-disabled="true"]{opacity:.55;cursor:pointer}
   .pay-note{text-align:center;color:var(--muted);font-size:.88rem;margin:10px 0 0}
 
-  /* Method cards */
-  .method-card{scroll-margin-top:16px;transition:box-shadow .3s}
-  .method-card.m1{background:var(--m1-bg)}
-  .method-card.m2{background:var(--m2-bg)}
-  .method-card.flash{box-shadow:0 0 0 3px var(--blue),var(--shadow)}
-  .step-head{font-size:1.15rem}
-  .divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:.85rem;font-weight:700;margin:2px 0 16px;text-shadow:var(--header-shadow)}
-  .divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
-  .mini-steps{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:12px}
-  .mini-steps li{display:flex;gap:12px;align-items:flex-start}
-  .step-num{width:30px;height:30px;flex:0 0 30px;border-radius:50%;background:#17233b;color:#fff;font-weight:850;font-size:.92rem;display:flex;align-items:center;justify-content:center}
-  @media (prefers-color-scheme: dark){.step-num{background:var(--lime);color:var(--lime-ink)}}
-  .save-qr-btn{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--lime);color:var(--lime-ink);font-weight:850;font-size:1.05rem;border-radius:999px;padding:0 24px;min-height:56px;text-decoration:none;box-shadow:0 10px 22px rgba(126,211,33,.3)}
-  .save-qr-btn:hover{background:var(--lime-dark)}
-  .copy-amount-line{margin:0 0 10px;font-weight:700;font-size:1.05rem}
-  .copy-amount{font-weight:850;color:var(--green)}
-  @media (prefers-color-scheme: dark){.copy-amount{color:#5fd68d}}
-  .qr-zone{text-align:center}
-  .qr-box{display:inline-block;max-width:100%;background:#ffffff;border-radius:22px;padding:14px;line-height:0;box-shadow:0 10px 24px rgba(23,35,59,.12)}
-  #qr-canvas{width:min(220px,58vw);height:auto}
-  .qr-caption{font-weight:800;margin:14px 0 2px;font-size:1.05rem}
-  .qr-sub{color:var(--muted);font-size:.9rem;margin:0}
-  .qr-id{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92rem;font-weight:700;margin:2px 0 0;word-break:break-all}
-  .qr-actions{display:grid;gap:10px;margin-top:16px}
-  .paid-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:2px solid var(--lime-dark);background:transparent;color:var(--ink);font-weight:850;font-size:1rem;border-radius:999px;padding:0 22px;min-height:52px;cursor:pointer;font:inherit}
-  .paid-btn[disabled]{opacity:.75;cursor:default}
-  .paid-wide{display:flex;width:100%;margin-top:18px;min-height:56px}
-  #paid-btn{opacity:0;transform:translateY(6px);transition:opacity .6s ease,transform .6s ease}
-  #paid-btn.show{opacity:1;transform:none;background:var(--lime);color:var(--lime-ink);border-color:var(--lime)}
-  #paid-btn[hidden]{display:none}
-  .copy-row{display:flex;flex-direction:column;gap:10px;margin-top:6px}
-  #upi-id{width:100%;text-align:center;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.95rem}
-  .copy-btn{width:100%;border:none;background:#17233b;color:#fff;font-weight:850;border-radius:999px;padding:0 22px;min-height:56px;font-size:1.05rem;cursor:pointer;white-space:nowrap;font:inherit}
-  @media (prefers-color-scheme: dark){.copy-btn{background:var(--lime);color:var(--lime-ink)}}
 
-  footer{text-align:center;margin-top:26px;color:var(--muted);font-size:.92rem;text-shadow:var(--header-shadow)}
-  footer .bank{font-weight:700;color:var(--ink)}
-  .back{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;color:var(--blue);font-weight:800;text-decoration:none;padding:6px 10px}
-  .back:hover{text-decoration:underline}
-  .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,16px);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;background:var(--toast-bg);color:var(--toast-ink);border-radius:20px;padding:14px 18px;max-width:min(92vw,480px);text-align:center;font-size:.95rem;z-index:50;box-shadow:0 12px 32px rgba(0,0,0,.28)}
-  .toast.show{opacity:1;transform:translate(-50%,0)}
-  @media (prefers-reduced-motion: reduce){
-    .toast,#paid-btn,.tier{transition:none}
-    .tier .t-art svg,.tier .steam{animation:none}
-    body::before{animation:none}
-    .heart-badge svg,.heart-badge::after{animation:none}
+  .divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:.85rem;font-weight:650;margin:24px 0 16px}
+  .divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+
+  .qr-zone{text-align:center}
+  .qr-box{
+    display:inline-block;background:#ffffff;border:1px solid var(--line);
+    border-radius:18px;padding:16px;line-height:0;box-shadow:0 6px 22px rgba(18,35,58,.12);
   }
-  .tier:focus-visible,.pay:focus-visible,.copy-btn:focus-visible,.paid-btn:focus-visible,.save-qr-btn:focus-visible,.social-link:focus-visible,input:focus-visible,.back:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+  .qr-box{max-width:100%}
+  .qr-box canvas{width:min(300px,calc(100vw - 132px));height:auto;display:block}
+  @media (max-width:480px){ .card{padding:20px 16px} .step-block{padding:20px 16px 18px} .qr-box{padding:12px} }
+  [hidden]{display:none !important}
+  .qr-caption{font-weight:750;margin:12px 0 2px}
+  .qr-upi-id{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:.92rem;font-weight:650;margin:0 0 4px;word-break:break-all;
+  }
+  .qr-sub{color:var(--muted);font-size:.9rem;margin:0}
+  .download-btn{
+    appearance:none;display:block;width:100%;margin:18px auto 0;
+    border:none;background:var(--green);color:#fff;font-weight:800;
+    border-radius:14px;padding:15px 22px;min-height:56px;cursor:pointer;
+    font-family:inherit;font-size:1.05rem;
+  }
+  .download-btn:hover{background:var(--green-dark)}
+
+  .copy-row{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+  .copy-row input{text-align:center;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:1rem;font-weight:700;letter-spacing:.01em;padding:16px 12px}
+  .copy-btn{
+    appearance:none;width:100%;border:none;background:var(--blue);color:#fff;
+    font-weight:800;border-radius:14px;padding:15px 20px;min-height:56px;cursor:pointer;
+    font-family:inherit;font-size:1.05rem;
+  }
+  @media (prefers-color-scheme: dark){ .copy-btn{background:#1d4fa3} }
+  /* Hidden until 8s after the first trigger (selecting/typing an amount,
+     typing the message, Save QR, or Copy UPI ID), then fades in highlighted */
+  .paid-btn{
+    appearance:none;width:100%;margin-top:0;border:0 solid var(--green);
+    background:transparent;color:var(--green);font-weight:800;border-radius:14px;
+    padding:0 16px;min-height:0;max-height:0;overflow:hidden;cursor:pointer;
+    font-family:inherit;font-size:1rem;
+    opacity:0;visibility:hidden;pointer-events:none;transform:translateY(10px);
+    transition:opacity .6s ease,transform .6s ease,max-height .6s ease,
+      margin-top .6s ease,padding .6s ease,visibility 0s linear .6s;
+  }
+  .paid-btn.paid-visible{
+    margin-top:24px;border-width:1.5px;border-color:var(--green);
+    background:var(--green);color:#fff;
+    padding:14px 16px;min-height:54px;max-height:90px;
+    opacity:1;visibility:visible;pointer-events:auto;transform:none;
+    box-shadow:0 8px 24px rgba(10,125,60,.35);
+    transition:opacity .6s ease,transform .6s ease,max-height .6s ease,
+      margin-top .6s ease,padding .6s ease,visibility 0s;
+  }
+  .paid-btn.paid-visible:hover{background:var(--green-dark)}
+  .paid-btn:disabled{cursor:default}
+  .paid-btn.paid-visible:disabled{background:var(--green-dark)}
+  @media (prefers-reduced-motion: reduce){ .paid-btn,.paid-btn.paid-visible{transition:none} }
+
+
+  /* Payment steps: QR first, Copy ID second, app tiles last */
+  .methods-head{margin:30px 0 4px;text-align:center}
+  .methods-head .label{font-size:1.05rem;margin:0}
+  .methods-head p{color:var(--muted);font-size:.9rem;margin:4px 0 0}
+  .step-block{margin-top:18px;padding:22px 18px 20px;border:1px solid var(--glass-line);
+    background:var(--glass-inner);scroll-margin-top:14px;border-radius:20px;
+    box-shadow:var(--glass-highlight)}
+  .step-block.method-qr{border-color:rgba(10,125,60,.55);background:var(--green-soft)}
+  @media (prefers-color-scheme: dark){ .step-block.method-qr{border-color:rgba(95,214,141,.45)} }
+  .or-divider{display:flex;align-items:center;gap:12px;color:var(--muted);
+    font-size:.9rem;font-weight:700;margin:18px 4px 0}
+  .or-divider::before,.or-divider::after{content:"";flex:1;height:1px;background:var(--line)}
+  .step-block.flash{outline:3px solid var(--green);outline-offset:6px}
+  @media (prefers-reduced-motion: no-preference){ .step-block{transition:outline-color .3s ease} }
+  .step-head{display:flex;gap:12px;align-items:center;margin-bottom:16px}
+  .step-badge{flex:0 0 auto;width:34px;height:34px;border-radius:50%;
+    background:var(--green);color:#fff;font-weight:800;font-size:1.05rem;
+    display:flex;align-items:center;justify-content:center}
+  .step-title{font-size:1.25rem;margin:0;line-height:1.25}
+  .step-sub{color:var(--muted);font-size:.9rem;margin:1px 0 0}
+  .mini-steps{list-style:none;counter-reset:mini;margin:20px 0 0;padding:0;display:grid;gap:12px;font-size:.98rem}
+  .mini-steps li{display:flex;gap:11px;align-items:flex-start}
+  .mini-steps li::before{counter-increment:mini;content:counter(mini);
+    flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:var(--input-bg);
+    color:var(--green);border:1.5px solid var(--green);font-weight:800;font-size:.88rem;
+    display:flex;align-items:center;justify-content:center;margin-top:1px}
+  @media (prefers-color-scheme: dark){ .mini-steps li::before{color:#5fd68d} }
+  .step-note{color:var(--muted);font-size:.9rem;margin:14px 0 0}
+
+  footer{text-align:center;margin-top:30px;color:var(--muted);font-size:.92rem}
+  footer .bank{font-weight:650;color:var(--ink)}
+  .back{
+    display:inline-flex;align-items:center;min-height:44px;margin-top:8px;
+    color:var(--blue);font-weight:750;text-decoration:none;padding:6px 10px;
+  }
+  .back:hover{text-decoration:underline}
+
+  .owner-note{
+    margin-top:34px;border:1px dashed var(--line);border-radius:20px;padding:16px 18px;
+    color:var(--muted);font-size:.9rem;background:var(--glass);
+    box-shadow:var(--glass-highlight);
+    -webkit-backdrop-filter:blur(22px) saturate(165%);
+    backdrop-filter:blur(22px) saturate(165%);
+  }
+  .owner-note h2{font-size:.98rem;color:var(--ink);margin:0 0 8px}
+  .owner-note p{margin:0}
+  .owner-note ul{margin:8px 0 0;padding-left:20px}
+  .owner-note li{margin:3px 0}
+
+  /* In dark mode the artwork still shows at full opacity (it is a light
+     image), so text sitting directly on it uses dark ink for contrast.
+     Text inside the dark liquid-glass card is unaffected. */
+  @media (prefers-color-scheme: dark){
+    header,footer,.preview-note{color:#12233a}
+    header .lede,header .thank-direct,footer,.preview-note{color:#2e4258}
+    footer .bank{color:#12233a}
+    .social-btn{color:#12233a}
+    .back{color:#1457c8}
+  }
+
+  .toast{
+    position:fixed;left:50%;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,16px);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;
+    background:var(--toast-bg);color:var(--toast-ink);border-radius:16px;padding:14px 18px;
+    -webkit-backdrop-filter:blur(18px) saturate(160%);
+    backdrop-filter:blur(18px) saturate(160%);
+    max-width:min(92vw,480px);text-align:center;font-size:.95rem;z-index:50;
+    box-shadow:0 12px 32px rgba(0,0,0,.28);
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  @media (prefers-reduced-motion: reduce){ .toast{transition:none} }
+
+  /* ===== E-commerce app restyle (reference: clean pastel cards, pill
+     buttons, lime accent, big rounded corners) — artwork stays subtle
+     behind the solid pastel surfaces. Functionality unchanged. ===== */
+  body{font-family:"DM Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:620px}
+  .preview-note{
+    background:rgba(255,255,255,.82);border-radius:999px;padding:8px 16px;
+    width:fit-content;margin:0 auto 14px;font-weight:700;box-shadow:0 6px 18px rgba(22,35,58,.10);
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  }
+  header{
+    background:rgba(255,255,255,.92);border-radius:36px;padding:28px 22px 20px;
+    box-shadow:0 18px 44px rgba(22,35,58,.14);text-shadow:none;margin-bottom:16px;
+    -webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%);
+  }
+  .avatar{background:#c9f169;color:#141414;width:70px;height:70px;font-size:1.4rem;font-weight:900;
+    box-shadow:0 10px 24px rgba(120,160,40,.35)}
+  h1{font-weight:900;letter-spacing:-.01em}
+  .lede{font-weight:600}
+  .thank-direct{font-weight:800;color:var(--ink)}
+  .social-row{gap:10px;margin-top:10px}
+  .social-btn{background:#f2f4f8;border-radius:50%;box-shadow:0 4px 12px rgba(22,35,58,.08)}
+  .social-btn svg{width:23px;height:23px}
+  .card{
+    background:rgba(255,255,255,.94);border:none;border-radius:36px;
+    box-shadow:0 18px 44px rgba(22,35,58,.14);padding:24px 20px;
+  }
+  .label{font-weight:900}
+  input[type="text"],input[type="number"]{
+    background:#f2f4f8;border:2px solid transparent;border-radius:20px;
+    padding:15px 18px;font-weight:700;
+  }
+  input[type="text"]:focus,input[type="number"]:focus{
+    outline:none;border-color:#141414;background:#fff;
+  }
+  #custom{padding-left:36px;border-radius:999px}
+  .custom-row .rupee{left:18px;font-weight:900;color:var(--ink)}
+  .pay{
+    background:#c9f169;color:#141414;border-radius:999px;font-weight:900;
+    box-shadow:0 14px 30px rgba(120,160,40,.38);padding:18px 20px;
+  }
+  .pay:hover{background:#b8e653}
+  .pay-note{font-weight:700}
+  .methods-head .label{font-size:1.15rem}
+  .methods-head p{font-weight:650}
+  .step-block{
+    border:none;border-radius:30px;background:#eaf2ff;padding:24px 20px 22px;
+    box-shadow:0 12px 30px rgba(22,35,58,.10);
+  }
+  .step-block.method-qr{background:#e2f6df;border:none}
+  .step-badge{background:#141414;color:#c9f169;width:38px;height:38px;font-weight:900}
+  .step-title{font-weight:900}
+  .step-sub{font-weight:700}
+  .qr-box{border:none;border-radius:28px;box-shadow:0 12px 30px rgba(22,35,58,.14);padding:18px}
+  .qr-caption{font-weight:900;font-size:1.08rem}
+  .download-btn{
+    background:#141414;color:#c9f169;border-radius:999px;font-weight:900;
+    box-shadow:0 12px 26px rgba(20,20,20,.28);padding:16px 22px;
+  }
+  .download-btn:hover{background:#2a2a2a}
+  .copy-row input{border-radius:999px;background:#fff}
+  .copy-btn{
+    background:#1457e8;border-radius:999px;font-weight:900;
+    box-shadow:0 12px 26px rgba(20,87,232,.32);padding:16px 20px;
+  }
+  .copy-btn:hover{background:#0f46bd}
+  .mini-steps{font-weight:650}
+  .mini-steps li::before{background:#fff;border:none;color:#141414;font-weight:900;
+    box-shadow:0 4px 10px rgba(22,35,58,.10)}
+  .or-divider{font-weight:900}
+  .paid-btn{border-radius:999px;font-weight:900}
+  .paid-btn.paid-visible{
+    background:#c9f169;color:#141414;border-color:transparent;
+    box-shadow:0 14px 30px rgba(120,160,40,.40);padding:16px;
+  }
+  .paid-btn.paid-visible:hover{background:#b8e653}
+  .paid-btn.paid-visible:disabled{background:#c9f169;color:#141414}
+  footer{margin-top:22px;text-shadow:none}
+  footer .bank{
+    background:rgba(255,255,255,.88);border-radius:999px;padding:10px 18px;
+    width:fit-content;margin:0 auto;font-weight:800;box-shadow:0 6px 18px rgba(22,35,58,.10);
+  }
+  .back{
+    background:#141414;color:#c9f169;border-radius:999px;padding:12px 22px;
+    margin-top:14px;font-weight:900;box-shadow:0 10px 24px rgba(20,20,20,.25);
+  }
+  .back:hover{text-decoration:none;background:#2a2a2a}
+  .owner-note{
+    background:rgba(255,255,255,.92);border:none;border-radius:30px;
+    box-shadow:0 14px 34px rgba(22,35,58,.12);font-weight:600;
+  }
+  .owner-note h2{font-weight:900}
+  .toast{background:#141414;color:#fff;border-radius:999px;font-weight:800;padding:15px 22px}
+  @media (prefers-color-scheme: dark){
+    header,.card,.owner-note{background:rgba(20,28,42,.94);color:var(--ink)}
+    header .lede,header .thank-direct{color:var(--muted)}
+    .thank-direct{color:var(--ink)}
+    .social-btn{background:rgba(255,255,255,.09);color:var(--ink)}
+    .preview-note{background:rgba(20,28,42,.9);color:var(--muted)}
+    input[type="text"],input[type="number"]{background:rgba(255,255,255,.08)}
+    input[type="text"]:focus,input[type="number"]:focus{background:rgba(255,255,255,.12);border-color:#c9f169}
+    .custom-row .rupee{color:var(--ink)}
+    .step-block{background:rgba(46,74,120,.55)}
+    .step-block.method-qr{background:rgba(28,74,44,.55)}
+    .copy-row input{background:rgba(255,255,255,.10)}
+    .mini-steps li::before{background:rgba(255,255,255,.14);color:#c9f169}
+    footer .bank{background:rgba(20,28,42,.9);color:var(--ink)}
+    .back{color:#c9f169}
+    .toast{background:#c9f169;color:#141414}
+  }
+
+  /* ===== Independent floating cards: every section is its own card,
+     floating over the artwork with generous gaps and soft shadows ===== */
+  .wrap{display:flex;flex-direction:column;gap:22px}
+  .preview-note{margin-bottom:0}
+  header{margin:0;box-shadow:0 24px 48px rgba(22,35,58,.20),0 6px 18px rgba(22,35,58,.12),inset 0 1px 0 rgba(255,255,255,.9)}
+  .float-card{
+    background:rgba(255,255,255,.96);border:1px solid rgba(255,255,255,.9);
+    border-radius:34px;padding:24px 20px;
+    box-shadow:0 24px 48px rgba(22,35,58,.20),0 6px 18px rgba(22,35,58,.12),inset 0 1px 0 rgba(255,255,255,.9);
+  }
+  /* Connect card: full width, and the logos fill it — four equal
+     columns spread edge to edge, each logo full size (not shrunk
+     into a small cluster in the middle) */
+  .social-card{background:rgba(65,105,225,.70);text-align:center;padding:12px 20px 14px;
+    width:100%;border-radius:28px}
+  .social-card .thank-direct{margin:0;font-size:1.05rem;line-height:1.25}
+  .social-card .social-row{
+    display:grid;grid-template-columns:repeat(4,1fr);
+    justify-items:center;align-items:center;
+    width:100%;gap:8px;margin-top:9px;
+  }
+  .social-card .social-btn{background:rgba(255,255,255,.88);width:52px;height:52px}
+  .social-card .social-btn svg{width:29px;height:29px}
+  .field-card .label{font-size:1.12rem;margin:0 0 12px}
+  .field-card .optional{color:var(--muted);font-weight:600}
+  .name-card{background:#eaf2ff}
+  .name-card input{background:#fff}
+  /* Your message: same pastel product-card look as the treat selector
+     cards — pastel fill, big rounded corners, soft white circle,
+     glass pill, dark ink (in both colour schemes, like the treats) */
+  .message-card{
+    background:#ffb9c6;color:#16233a;border:3px solid rgba(255,255,255,.55);
+    border-radius:28px;position:relative;overflow:hidden;
+    box-shadow:0 18px 36px rgba(163,74,94,.30),0 6px 16px rgba(22,35,58,.14);
+  }
+  .message-card::after{content:"";position:absolute;width:150px;height:150px;border-radius:50%;
+    background:rgba(255,255,255,.38);right:-52px;top:-66px;pointer-events:none}
+  .message-card>*{position:relative;z-index:1}
+  .message-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+  .message-head .label{margin:0}
+  .message-pill{
+    flex:0 0 auto;font-size:.85rem;font-weight:850;line-height:1;padding:9px 13px;border-radius:999px;
+    background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.75);color:#16233a;
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.8);
+  }
+  .message-card .required{color:#b4232a}
+  .message-card .message-help{color:#5b2b38;font-weight:700}
+  .message-card input{background:rgba(255,255,255,.88);color:#16233a}
+  .message-card input::placeholder{color:#6b5560}
+  .message-card input:focus{background:#fff;border-color:#141414}
+  .message-card .hint{color:#5b2b38;font-weight:650;margin-top:10px}
+  .pay-card{background:#eef7cf;text-align:center}
+  .pay-card .pay{margin-top:0}
+  .methods-card{margin:0;text-align:center;padding:20px 22px}
+  .step-block{margin-top:0}
+  #step-copy{background:#eaf2ff}
+  .or-divider{margin:0 10px}
+  /* hidden paid button must not leave flex gaps behind */
+  .paid-btn{margin-top:-22px;margin-bottom:0}
+  .paid-btn.paid-visible{margin-top:0;margin-bottom:0}
+  footer{margin-top:0}
+  .owner-note{margin-top:0;box-shadow:0 24px 48px rgba(22,35,58,.18),0 6px 18px rgba(22,35,58,.10)}
+  @media (max-width:480px){ .float-card{padding:20px 16px} .message-card{border-radius:24px} }
+  @media (hover:hover) and (prefers-reduced-motion: no-preference){
+    .float-card,header{transition:transform .25s ease,box-shadow .25s ease}
+    .float-card:hover,header:hover{transform:translateY(-3px);
+      box-shadow:0 30px 56px rgba(22,35,58,.24),0 8px 20px rgba(22,35,58,.14),inset 0 1px 0 rgba(255,255,255,.9)}
+    .message-card:hover{box-shadow:0 24px 42px rgba(163,74,94,.36),0 8px 18px rgba(22,35,58,.16)}
+  }
+  @media (prefers-color-scheme: dark){
+    header{box-shadow:0 24px 48px rgba(0,0,0,.5),0 6px 18px rgba(0,0,0,.35)}
+    .float-card{background:rgba(20,28,42,.96);border-color:rgba(255,255,255,.14);
+      box-shadow:0 24px 48px rgba(0,0,0,.5),0 6px 18px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12)}
+    .social-card{background:rgba(38,64,175,.94)}
+    .social-card .social-btn{background:rgba(255,255,255,.12)}
+    .name-card{background:rgba(38,62,102,.94)}
+    .name-card input{background:rgba(255,255,255,.10)}
+    .pay-card{background:rgba(52,74,24,.94)}
+    #step-copy{background:rgba(46,74,120,.94)}
+    .owner-note{box-shadow:0 24px 48px rgba(0,0,0,.5),0 6px 18px rgba(0,0,0,.35)}
+    /* message card stays pastel pink with dark ink, like the treat cards */
+    .message-card{background:#ffb9c6;color:#16233a;border-color:rgba(255,255,255,.35)}
+    .message-card input{background:rgba(255,255,255,.88);color:#16233a}
+    .message-card input:focus{background:#fff;border-color:#141414}
+  }
+
+  /* ===== 3D glossy heart sphere: light glowing from behind,
+     soft ground shadow beneath, gentle floating bob ===== */
+  .heart-badge{
+    position:relative;width:70px;height:70px;margin:4px auto 20px;
+    display:block;background:none;box-shadow:none;
+  }
+  /* radial light halo behind the sphere */
+  .heart-glow{
+    position:absolute;inset:-34px;border-radius:50%;pointer-events:none;
+    background:radial-gradient(circle at 50% 50%,
+      rgba(255,92,76,.55) 0%,rgba(255,92,76,.34) 34%,
+      rgba(255,120,100,.16) 55%,rgba(255,120,100,0) 72%);
+    filter:blur(6px);
+  }
+  /* the glossy red sphere */
+  .heart-sphere{
+    position:relative;z-index:1;width:70px;height:70px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 32% 26%,
+      #ff9d8a 0%,#ff6a55 26%,#f23327 55%,#d81a1e 78%,#b30f18 100%);
+    box-shadow:
+      inset -11px -13px 20px rgba(110,0,8,.48),
+      inset 9px 11px 18px rgba(255,255,255,.34),
+      inset 0 -3px 8px rgba(255,170,150,.35),
+      0 14px 26px rgba(190,24,24,.34);
+  }
+  /* specular highlight, top-left */
+  .heart-sphere::before{
+    content:"";position:absolute;left:13px;top:8px;width:24px;height:15px;
+    border-radius:50%;transform:rotate(-28deg);pointer-events:none;
+    background:radial-gradient(ellipse at center,rgba(255,255,255,.95) 0%,rgba(255,255,255,0) 70%);
+    filter:blur(1px);
+  }
+  /* rim light catching the lower-right edge */
+  .heart-sphere::after{
+    content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+    box-shadow:inset -4px -6px 10px rgba(255,190,170,.55);
+  }
+  .heart-sphere svg{
+    width:38px;height:36px;display:block;position:relative;z-index:1;
+    filter:drop-shadow(0 2px 3px rgba(120,0,8,.35));
+  }
+  /* soft elliptical ground shadow the sphere floats above */
+  .heart-shadow{
+    position:absolute;left:50%;bottom:-15px;width:56px;height:12px;
+    transform:translateX(-50%);border-radius:50%;pointer-events:none;
+    background:radial-gradient(ellipse at center,rgba(96,12,14,.42) 0%,rgba(96,12,14,.18) 55%,rgba(96,12,14,0) 75%);
+    filter:blur(3px);
+  }
+  @media (prefers-reduced-motion: no-preference){
+    .heart-sphere{animation:heartFloat 3.2s ease-in-out infinite}
+    .heart-glow{animation:heartGlow 3.2s ease-in-out infinite}
+    .heart-shadow{animation:heartShadow 3.2s ease-in-out infinite}
+  }
+  @keyframes heartFloat{
+    0%,100%{transform:translate3d(0,0,0)}
+    50%{transform:translate3d(0,-7px,0)}
+  }
+  @keyframes heartGlow{
+    0%,100%{opacity:.75;transform:scale(1)}
+    50%{opacity:1;transform:scale(1.09)}
+  }
+  @keyframes heartShadow{
+    0%,100%{transform:translateX(-50%) scale(1);opacity:.9}
+    50%{transform:translateX(-50%) scale(.78);opacity:.55}
+  }
+  @media (prefers-color-scheme: dark){
+    .heart-glow{background:radial-gradient(circle at 50% 50%,
+      rgba(255,92,76,.68) 0%,rgba(255,92,76,.42) 34%,
+      rgba(255,120,100,.20) 55%,rgba(255,120,100,0) 72%)}
+    .heart-shadow{background:radial-gradient(ellipse at center,rgba(0,0,0,.55) 0%,rgba(0,0,0,.28) 55%,rgba(0,0,0,0) 75%)}
+  }
+
+  /* ===== Wide screens: use the full desktop width instead of the
+     phone column. Cards spread into a grid — header beside social,
+     treats beside name/message/pay, QR beside Copy UPI ID — while
+     the phone layout below 760px stays exactly as it was. ===== */
+  /* QR always sits on solid white (canvas is pure black on white with
+     a 4-module quiet zone baked in; the box padding adds more) */
+  .qr-box{background:#ffffff}
+  .qr-box canvas{background:#ffffff}
+
+  @media (min-width:760px){
+    .wrap{max-width:860px;padding:36px 32px 56px}
+    header{padding:36px 32px 26px}
+    h1{font-size:2.15rem}
+    .lede{font-size:1.08rem}
+    .float-card{padding:28px}
+    .social-card{padding:14px 24px 16px}
+    .social-card .social-btn{width:56px;height:56px}
+    .social-card .social-btn svg{width:31px;height:31px}
+    .chips{grid-template-columns:repeat(3,1fr);gap:16px}
+    .chip{min-height:196px}
+    .step-block{padding:30px 28px 28px}
+    .step-title{font-size:1.4rem}
+    /* Large, prominent QR: 360px here, 400px+ on desktop */
+    .qr-box{padding:24px;border-radius:30px;
+      box-shadow:0 16px 38px rgba(22,35,58,.18)}
+    .qr-box canvas{width:360px;max-width:100%}
+    .qr-caption{font-size:1.3rem;margin-top:18px}
+    .qr-upi-id{font-size:1rem}
+    .download-btn{width:min(520px,100%)}
+    .mini-steps{max-width:580px;margin-left:auto;margin-right:auto;font-size:1.02rem}
+    .step-note{max-width:580px;margin-left:auto;margin-right:auto}
+  }
+
+  @media (min-width:1080px){
+    .wrap{
+      max-width:1760px;width:100%;
+      padding:44px clamp(32px,3.5vw,64px) 64px;
+      display:grid;gap:24px;align-items:stretch;
+      grid-template-columns:repeat(12,minmax(0,1fr));
+      grid-template-areas:
+        "preview preview preview preview preview preview preview preview preview preview preview preview"
+        "header header header header header header header social social social social social"
+        "treat treat treat treat treat treat treat name name name name name"
+        "treat treat treat treat treat treat treat message message message message message"
+        "treat treat treat treat treat treat treat pay pay pay pay pay"
+        "methods methods methods methods methods methods methods methods methods methods methods methods"
+        "qr qr qr qr qr qr qr copy copy copy copy copy"
+        "paid paid paid paid paid paid paid paid paid paid paid paid"
+        "footer footer footer footer footer footer footer footer footer footer footer footer"
+        "owner owner owner owner owner owner owner owner owner owner owner owner";
+    }
+    .preview-note{grid-area:preview;justify-self:center}
+    header{grid-area:header;display:flex;flex-direction:column;
+      align-items:center;justify-content:center;padding:40px 36px 32px}
+    h1{font-size:clamp(2.3rem,3vw,3.3rem)}
+    .lede{font-size:1.16rem;max-width:54ch}
+    .social-card{grid-area:social;display:flex;flex-direction:column;
+      align-items:stretch;justify-content:center;align-self:center;padding:32px 24px}
+    .social-card .thank-direct{font-size:1.3rem}
+    .social-row{gap:14px;margin-top:16px}
+    .social-btn{width:58px;height:58px}
+    .social-btn svg{width:30px;height:30px}
+    .treat-card{grid-area:treat;padding:30px}
+    .treat-head .label{font-size:1.3rem}
+    .chip{min-height:204px;padding:16px}
+    .chip .tier-name{font-size:1.06rem}
+    .chip .art svg{width:118px;height:100px}
+    .name-card{grid-area:name}
+    .message-card{grid-area:message}
+    .pay-card{grid-area:pay;display:flex;flex-direction:column;justify-content:center}
+    .pay{font-size:1.28rem;padding:20px 24px}
+    .field-card .label{font-size:1.2rem}
+    .methods-card{grid-area:methods;padding:26px 32px}
+    .methods-head .label{font-size:1.4rem}
+    .methods-head p{font-size:1rem}
+    #step-qr{grid-area:qr;padding:34px 32px 30px}
+    #step-copy{grid-area:copy;align-self:start;padding:34px 28px 30px}
+    .step-title{font-size:1.5rem}
+    .step-sub{font-size:.98rem}
+    /* The QR is the hero of Method 1: 400px, solid white, deep
+       quiet-zone margin, centred in the card */
+    .qr-box{padding:26px}
+    .qr-box canvas{width:400px;max-width:100%}
+    .qr-caption{font-size:1.45rem}
+    .qr-sub{font-size:1rem}
+    .download-btn{font-size:1.12rem;padding:18px 24px}
+    .copy-row input{padding:18px 14px;font-size:1.05rem}
+    .copy-btn{font-size:1.12rem;padding:18px 22px}
+    .mini-steps{gap:14px}
+    /* "or" becomes a badge straddling the two method cards */
+    .or-divider{
+      grid-row:7;grid-column:7/9;place-self:start center;z-index:3;margin:200px 0 0;
+      width:58px;height:58px;border-radius:50%;
+      background:#141414;color:#c9f169;font-size:1rem;
+      display:flex;align-items:center;justify-content:center;
+      box-shadow:0 12px 26px rgba(20,20,20,.32);
+    }
+    .or-divider::before,.or-divider::after{display:none}
+    .paid-btn{grid-area:paid;justify-self:center;
+      width:min(760px,100%);margin-top:0;margin-bottom:0}
+    .paid-btn.paid-visible{margin-top:0;margin-bottom:0;padding:18px}
+    footer{grid-area:footer;margin-top:-24px}
+    .wrap:has(.paid-btn.paid-visible) footer{margin-top:0}
+    .owner-note{grid-area:owner;padding:28px 32px}
+    .owner-note ul{columns:2;column-gap:40px}
+  }
+
+  @media (min-width:1500px){
+    .wrap{gap:28px;padding-top:52px}
+    .chip{min-height:218px}
+    .qr-box canvas{width:420px;max-width:100%}
+    .or-divider{grid-row:7}
+  }
+
+  /* ===== Desktop, separate and wider (>=1080px): a full-width
+     dashboard instead of the stacked column, so the page is far
+     less lengthy. Header beside social, treats in one wide row,
+     name / message / pay side by side, and inside Method 1 the
+     big QR sits beside its steps instead of above them.
+     Phone and tablet layouts above are untouched. ===== */
+  @media (min-width:1080px){
+    .wrap{
+      max-width:1920px;width:100%;
+      padding:26px clamp(24px,2.5vw,48px) 38px;
+      gap:18px;
+      grid-template-columns:repeat(12,minmax(0,1fr));
+      grid-template-areas:
+        "preview preview preview preview preview preview preview preview preview preview preview preview"
+        "header header header header header header header header social social social social"
+        "treat treat treat treat treat treat treat treat treat treat treat treat"
+        "name name name name message message message message pay pay pay pay"
+        "methods methods methods methods methods methods methods methods methods methods methods methods"
+        "qr qr qr qr qr qr qr qr copy copy copy copy"
+        "paid paid paid paid paid paid paid paid paid paid paid paid"
+        "footer footer footer footer footer owner owner owner owner owner owner owner";
+    }
+
+    /* Header goes horizontal: heart left, title + lede beside it */
+    header{
+      display:grid;grid-template-columns:96px minmax(0,1fr);
+      column-gap:24px;align-items:center;text-align:left;
+      padding:26px 34px;
+    }
+    .heart-badge{grid-row:1/3;width:84px;height:84px;margin:0 auto}
+    .heart-sphere{width:84px;height:84px}
+    .heart-sphere svg{width:46px;height:44px}
+    .heart-sphere::before{left:16px;top:10px;width:28px;height:18px}
+    .heart-glow{inset:-38px}
+    .heart-shadow{width:66px;bottom:-14px}
+    h1{grid-column:2;font-size:clamp(1.95rem,2.6vw,2.9rem);margin:0}
+    .lede{grid-column:2;font-size:1.08rem;max-width:64ch;margin:7px 0 0}
+
+    .social-card{padding:16px 24px 18px}
+    .social-card .thank-direct{font-size:1.15rem}
+    .social-card .social-row{gap:10px;margin-top:11px;width:100%}
+    .social-card .social-btn{width:60px;height:60px}
+    .social-card .social-btn svg{width:33px;height:33px}
+
+    /* Treats spread across the full width */
+    .treat-card{padding:22px 24px}
+    .treat-head{margin-bottom:12px}
+    .chips{gap:14px}
+    .chip{min-height:180px;padding:15px}
+    .chip .art svg{width:104px;height:90px}
+    .hint{margin-top:10px}
+
+    /* Name, message and pay share one row */
+    .float-card{padding:22px 24px}
+    .name-card,.message-card,.pay-card{display:flex;flex-direction:column;justify-content:center}
+    .pay{font-size:1.18rem;padding:17px 22px}
+    .pay-note{margin-top:10px}
+
+    /* Methods heading becomes one slim bar */
+    .methods-card{
+      display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
+      gap:4px 20px;padding:16px 28px;text-align:center;
+    }
+    .methods-head .label{font-size:1.3rem;margin:0}
+    .methods-head p{font-size:.98rem;margin:0}
+
+    /* Method 1: QR left; caption, Save button and steps in the
+       column beside it — no tall stack under the QR */
+    #step-qr{
+      display:grid;grid-template-columns:auto minmax(210px,1fr);
+      grid-template-areas:
+        "head head" "qrbox caption" "qrbox upi" "qrbox sub"
+        "qrbox download" "qrbox steps" "qrbox note";
+      column-gap:30px;row-gap:9px;align-items:start;align-content:start;
+      padding:24px 28px 26px;
+    }
+    #step-qr .step-head{grid-area:head;margin-bottom:12px}
+    #step-qr .qr-zone{display:contents}
+    #step-qr .qr-box{grid-area:qrbox}
+    #step-qr .qr-caption{grid-area:caption;text-align:left;margin:2px 0 0}
+    #step-qr .qr-upi-id{grid-area:upi;text-align:left;margin:0}
+    #step-qr .qr-sub{grid-area:sub;text-align:left;margin:0}
+    #step-qr .download-btn{grid-area:download;margin:4px 0 0}
+    #step-qr .mini-steps{
+      grid-area:steps;margin:12px 0 0;max-width:none;font-size:1rem;gap:13px;
+    }
+    #step-qr .step-note{grid-area:note;margin:8px 0 0;max-width:none}
+    .qr-box{padding:20px}
+    .qr-box canvas{width:340px;max-width:100%}
+    .qr-caption{font-size:1.4rem}
+    .download-btn{width:100%;padding:15px 22px;font-size:1.08rem}
+
+    /* Method 2 stretches to match, content centred in the card */
+    #step-copy{
+      align-self:stretch;display:flex;flex-direction:column;
+      justify-content:center;padding:24px 26px 26px;
+    }
+    #step-copy .mini-steps{
+      margin:28px 0 0;max-width:none;gap:16px;font-size:1.03rem;
+    }
+    .copy-row input{padding:16px 14px}
+    .copy-btn{padding:16px 20px}
+
+    .or-divider{grid-row:6;grid-column:8/10;margin:196px 0 0}
+
+    .paid-btn{width:min(760px,100%)}
+
+    /* Footer and owner note share the last row */
+    footer{
+      display:flex;flex-direction:column;align-items:center;justify-content:center;
+      gap:14px;margin-top:-18px;
+    }
+    footer .bank{margin:0}
+    .back{margin-top:0}
+    .owner-note{padding:24px 28px;margin-top:-18px}
+    .wrap:has(.paid-btn.paid-visible) footer,
+    .wrap:has(.paid-btn.paid-visible) .owner-note{margin-top:0}
+  }
+
+  /* Wider still: all six treats in a single row, QR at a full 400px */
+  @media (min-width:1360px){
+    .wrap{
+      padding-inline:clamp(32px,2.8vw,56px);
+      grid-template-areas:
+        "preview preview preview preview preview preview preview preview preview preview preview preview"
+        "header header header header header header header header social social social social"
+        "treat treat treat treat treat treat treat treat treat treat treat treat"
+        "name name name name message message message message pay pay pay pay"
+        "methods methods methods methods methods methods methods methods methods methods methods methods"
+        "qr qr qr qr qr qr qr qr copy copy copy copy"
+        "paid paid paid paid paid paid paid paid paid paid paid paid"
+        "footer footer footer footer footer owner owner owner owner owner owner owner";
+    }
+    .chips{grid-template-columns:repeat(6,minmax(0,1fr))}
+    .chip{min-height:192px}
+    .chip .tier-name{font-size:1rem;max-width:none}
+    .chip .art svg{width:102px;height:88px}
+    .qr-box{padding:22px}
+    .qr-box canvas{width:400px;max-width:100%}
+    .or-divider{grid-column:8/10;margin-top:210px}
+  }
+
+  /* ===== Liquid glass cards: every card is translucent tinted glass,
+     so the animated artwork behind it shows through the card itself
+     (not just in the gaps), softened by backdrop blur + saturation.
+     Each card keeps its own original colour as a see-through tint —
+     e.g. the QR card's soft sage green. The QR code box itself stays
+     solid white so it always scans. ===== */
+  header,.card,.float-card,.preview-note,.owner-note,footer .bank{
+    -webkit-backdrop-filter:blur(11px) saturate(160%);
+    backdrop-filter:blur(11px) saturate(160%);
+    border:1px solid rgba(255,255,255,.65);
+    box-shadow:0 24px 48px rgba(22,35,58,.18),0 6px 18px rgba(22,35,58,.10),
+      inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.28);
+  }
+  /* Tints are deliberately saturated and a touch deeper than the
+     original solid pastels: at glass opacity over the green artwork,
+     the pale pastels washed out to grey. These read clearly as each
+     card's own colour while the animation still moves through them. */
+  /* Support/header card: same blue glass as Method 2 (Copy UPI ID) */
+  header{background:rgba(147,197,255,.58)}
+  .preview-note{background:rgba(255,250,238,.62)}
+  .card,.float-card{background:rgba(255,255,252,.64)}
+  /* Connect card: royal blue glass (#4169e1), white title; the logos
+     keep their older look — dark navy glyphs on solid white circles */
+  .float-card.social-card{background:rgba(65,105,225,.70);color:#fff}
+  .social-card .thank-direct{color:#fff}
+  .social-card .social-btn{background:rgba(255,255,255,.88);color:#12233a;
+    box-shadow:0 4px 12px rgba(22,35,58,.08)}
+  .social-card .social-btn:focus-visible{outline-color:#fff}
+  /* Your name card: apple green glass, dark ink like the message
+     card so the label stays readable on the bright tint */
+  .float-card.name-card{background:rgba(148,214,44,.62);color:#16233a}
+  .name-card .optional{color:#33501a;font-weight:650}
+  .name-card input{background:rgba(255,255,255,.88);color:#16233a}
+  .name-card input::placeholder{color:#55663f}
+  .name-card input:focus{background:#fff;border-color:#141414}
+  .float-card.message-card{background:rgba(255,143,171,.62);border-color:rgba(255,255,255,.55)}
+  .float-card.pay-card{background:rgba(190,242,100,.56)}
+  .float-card.step-block{background:rgba(147,197,255,.58)}
+  .float-card.step-block.method-qr{background:rgba(120,205,150,.56)}
+  #step-copy{background:rgba(147,197,255,.58)}
+  .owner-note{background:rgba(255,252,244,.62)}
+  footer .bank{background:rgba(255,252,244,.62)}
+  /* Treat selector cards are tinted glass too, so the motion reads
+     through them as well while their pastel colours stay recognisable */
+  .chip{
+    -webkit-backdrop-filter:blur(10px) saturate(165%);
+    backdrop-filter:blur(10px) saturate(165%);
+    box-shadow:0 10px 24px rgba(22,35,58,.14),inset 0 1px 0 rgba(255,255,255,.75);
+  }
+  .chip.c1{background:rgba(255,224,92,.82)}
+  .chip.c2{background:rgba(255,199,143,.82)}
+  .chip.c3{background:rgba(255,158,183,.82)}
+  .chip.c4{background:rgba(158,213,255,.82)}
+  .chip.c5{background:rgba(187,237,84,.82)}
+  .chip.c6{background:rgba(205,182,255,.82)}
+  @media (prefers-color-scheme: dark){
+    header,.card,.float-card,.preview-note,.owner-note,footer .bank{
+      border-color:rgba(255,255,255,.30);
+      box-shadow:0 24px 48px rgba(0,0,0,.42),0 6px 18px rgba(0,0,0,.28),
+        inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 0 rgba(255,255,255,.10);
+    }
+    header{background:rgba(37,99,180,.58)}
+    .preview-note{background:rgba(28,38,52,.62)}
+    .card,.float-card{background:rgba(28,38,52,.62)}
+    .float-card.social-card{background:rgba(38,64,175,.68)}
+    /* Older dark-mode logos: light glyphs on faint dark circles */
+    .social-card .social-btn{background:rgba(255,255,255,.12);color:#eaf1fa}
+    .float-card.name-card{background:rgba(132,204,32,.68)}
+    .float-card.message-card{background:rgba(255,143,171,.66)}
+    .float-card.pay-card{background:rgba(84,140,30,.60)}
+    .float-card.step-block{background:rgba(37,99,180,.58)}
+    .float-card.step-block.method-qr{background:rgba(46,125,80,.60)}
+    #step-copy{background:rgba(37,99,180,.58)}
+    .owner-note{background:rgba(28,38,52,.62)}
+    footer .bank{background:rgba(28,38,52,.62)}
+  }
+  /* No backdrop-filter support: keep the glass tint light enough that
+     the animation still shows through the translucent fill alone */
+  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+    header,.card,.float-card,.preview-note,.owner-note{background:rgba(255,255,252,.72)}
+    header{background:rgba(147,197,255,.68)}
+    .float-card.social-card{background:rgba(65,105,225,.80)}
+    .float-card.name-card{background:rgba(148,214,44,.72)}
+    .float-card.message-card{background:rgba(255,143,171,.72)}
+    .float-card.pay-card{background:rgba(190,242,100,.66)}
+    .float-card.step-block{background:rgba(147,197,255,.68)}
+    .float-card.step-block.method-qr{background:rgba(120,205,150,.66)}
+    @media (prefers-color-scheme: dark){
+      header,.card,.float-card,.preview-note,.owner-note{background:rgba(28,38,52,.72)}
+      header{background:rgba(37,99,180,.68)}
+      .float-card.social-card{background:rgba(38,64,175,.80)}
+      .float-card.name-card{background:rgba(132,204,32,.78)}
+      .float-card.message-card{background:rgba(255,143,171,.76)}
+      .float-card.pay-card{background:rgba(84,140,30,.70)}
+      .float-card.step-block{background:rgba(37,99,180,.68)}
+      .float-card.step-block.method-qr{background:rgba(46,125,80,.70)}
+    }
+  }
+
+  /* ===== 120Hz smooth scrolling =====
+     Every animation/transition runs on transform/opacity only, so the
+     compositor can move layers on the GPU without layout or paint.
+     Continuously animated layers get will-change so they are promoted
+     once, up front, instead of mid-scroll. Backdrop blur is kept as
+     small as the glass look allows, and removed from tiny pills where
+     it costs a full backdrop pass for almost no visible effect. */
+  @media (prefers-reduced-motion: no-preference){
+    html{scroll-behavior:smooth}
+  }
+  html{scroll-padding-top:16px}
+  body{overscroll-behavior-y:contain}
+
+  /* Promote the always-animating layers */
+  body::before{will-change:transform;backface-visibility:hidden}
+  .chip .art svg,.steam path,.spin-slow,
+  .heart-sphere,.heart-shadow{will-change:transform;backface-visibility:hidden}
+  .heart-glow{will-change:transform,opacity;backface-visibility:hidden}
+  .toast,.paid-btn{will-change:transform,opacity}
+
+  /* Transitions: composited properties only. Layout/paint properties
+     (max-height, margin, padding, box-shadow, border-color, filter,
+     outline-color) now change in one step instead of animating, so
+     nothing forces layout or repaint per frame. */
+  @media (prefers-reduced-motion: no-preference){
+    .social-btn{transition:transform .15s ease}
+    .chip{transition:transform .22s ease}
+    .float-card,header{transition:transform .25s ease}
+    .step-block{transition:none}
+  }
+  .paid-btn{
+    transition:opacity .6s ease,transform .6s ease,visibility 0s linear .6s;
+  }
+  .paid-btn.paid-visible{
+    transition:opacity .6s ease,transform .6s ease,visibility 0s;
+  }
+  @media (prefers-reduced-motion: reduce){
+    .paid-btn,.paid-btn.paid-visible{transition:none}
+  }
+
+  /* Efficient backdrop blur: 10px on the big glass cards, 8px on the
+     treat chips, none on the small glass pills inside them */
+  header,.card,.float-card,.preview-note,.owner-note,footer .bank{
+    -webkit-backdrop-filter:blur(10px) saturate(160%);
+    backdrop-filter:blur(10px) saturate(160%);
+  }
+  .chip{
+    -webkit-backdrop-filter:blur(8px) saturate(160%);
+    backdrop-filter:blur(8px) saturate(160%);
+  }
+  .chip .tier-price,.message-pill{
+    -webkit-backdrop-filter:none;backdrop-filter:none;
+  }
+  .toast{
+    -webkit-backdrop-filter:blur(12px) saturate(160%);
+    backdrop-filter:blur(12px) saturate(160%);
+  }
+
+  /* ===== Locked background =====
+     The page frame itself no longer scrolls: html/body are pinned to
+     the viewport and only the card column (.wrap) scrolls inside it.
+     That keeps the animated artwork backdrop locked in place while
+     the cards move over it — including inside app webviews/iframes
+     where a fixed layer can otherwise travel with the page scroll.
+     The 5s zoom/pan animation on the artwork itself is unchanged. */
+  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+  body{height:100dvh;padding-bottom:0}
+  /* Size the backdrop against the large viewport so mobile browser
+     chrome showing/hiding never resizes or shifts it mid-scroll */
+  body::before{
+    top:-6%;left:-6%;width:112%;height:112%;
+    top:-6lvh;left:-6lvw;width:112lvw;height:112lvh;
+  }
+  .wrap{
+    height:100%;overflow-y:auto;overflow-x:hidden;
+    overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+    align-content:start;
+    padding-bottom:calc(40px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    outline:none;
+  }
+  /* Cards keep their natural height inside the scroller — never
+     squeezed to fit the frame (message card has overflow:hidden,
+     which would otherwise let it shrink) */
+  .wrap>*{flex:0 0 auto}
+  @media (min-width:760px){
+    .wrap{padding-bottom:calc(56px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  }
+  @media (prefers-reduced-motion: no-preference){
+    .wrap{scroll-behavior:smooth}
+  }
+  /* Printing still gets the whole page, not just the visible frame */
+  @media print{
+    html,body{height:auto;overflow:visible}
+    .wrap{height:auto;overflow:visible}
+    body::before,body::after{display:none}
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="cols">
-  <div class="col-left">
-  <header class="hero-card">
-    <div class="heart-badge" aria-hidden="true"><svg viewBox="0 0 100 100"><defs><radialGradient id="sphere" cx="35%" cy="28%" r="80%"><stop offset="0%" stop-color="#ff8a94"/><stop offset="35%" stop-color="#fb3b4c"/><stop offset="75%" stop-color="#e81e33"/><stop offset="100%" stop-color="#c40f27"/></radialGradient><radialGradient id="heartg" cx="40%" cy="30%" r="85%"><stop offset="0%" stop-color="#ffffff"/><stop offset="70%" stop-color="#f4f6fb"/><stop offset="100%" stop-color="#d9dfea"/></radialGradient></defs><circle cx="50" cy="50" r="46" fill="url(#sphere)"/><ellipse cx="34" cy="26" rx="17" ry="10" fill="#ffffff" opacity=".35" transform="rotate(-24 34 26)"/><path d="M50 74C38 64 27 56 27 45.5 27 38.6 32 34 38.2 34c4.6 0 9.3 2.6 11.8 6.6C52.5 36.6 57.2 34 61.8 34 68 34 73 38.6 73 45.5 73 56 62 64 50 74z" fill="url(#heartg)"/><ellipse cx="38" cy="43" rx="5.5" ry="3.4" fill="#ffffff" opacity=".8" transform="rotate(-22 38 43)"/></svg></div>
+<main class="wrap" tabindex="0" aria-label="Support our works by thanking — pay with UPI">
+
+  <header>
+    <div class="heart-badge" aria-hidden="true">
+      <span class="heart-glow"></span>
+      <span class="heart-sphere">
+        <svg viewBox="0 0 100 92" role="presentation" aria-hidden="true">
+          <defs>
+            <radialGradient id="heartWhite" cx="38%" cy="30%" r="80%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="62%" stop-color="#ffffff"/>
+              <stop offset="100%" stop-color="#f3d9dc"/>
+            </radialGradient>
+          </defs>
+          <path fill="url(#heartWhite)" d="M50 84C22 62 6 46.5 6 29.6 6 15.9 16.4 6 28.6 6c8.7 0 17 5 21.4 12.6C54.4 11 62.7 6 71.4 6 83.6 6 94 15.9 94 29.6c0 16.9-16 32.4-44 54.4z"/>
+          <ellipse cx="31" cy="24" rx="11" ry="7" fill="#ffffff" opacity=".85" transform="rotate(-24 31 24)"/>
+        </svg>
+      </span>
+      <span class="heart-shadow"></span>
+    </div>
     <h1>Support our works by thanking</h1>
-    <p class="lede">The mock exams are free for every CMA student. If they helped you, your support goes straight to the creator&rsquo;s bank via UPI — no platform, no fees.</p>
+    <p class="lede">Our works are free for everyone. If they helped you,
+      your support goes straight to the creator&rsquo;s bank via UPI — no platform, no fees.</p>
   </header>
 
-  <section class="card social-card" aria-label="Connect on social">
-    <p class="social-thanks">Connect on social</p>
-    <div class="social-row" aria-label="Thank the creator directly">
-      <a class="social-link" href="https://www.instagram.com/ajmalasees_/" target="_blank" rel="noopener" aria-label="Instagram">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg>
+  <section class="float-card social-card" aria-label="Connect on social">
+    <p class="thank-direct">Connect on social</p>
+    <div class="social-row">
+      <a class="social-btn" href="https://www.instagram.com/ajmalasees_/" target="_blank" rel="noopener" aria-label="Instagram">
+        <svg viewBox="0 0 24 24" role="presentation" aria-hidden="true" fill="currentColor"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg>
       </a>
-      <a class="social-link" href="mailto:contact.ajmal@yahoo.com?subject=hi%20%F0%9F%91%8B%F0%9F%8F%BB&body=hi%20%F0%9F%91%8B%F0%9F%8F%BB" target="_blank" rel="noopener" aria-label="Email">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"/></svg>
+      <a class="social-btn" href="mailto:contact.ajmal@yahoo.com?body=hi%20%F0%9F%91%8B%F0%9F%8F%BB" target="_blank" rel="noopener" aria-label="Email">
+        <svg viewBox="0 0 24 24" role="presentation" aria-hidden="true" fill="currentColor"><path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"/></svg>
       </a>
-      <a class="social-link" href="https://t.me/share/url?url=https%3A%2F%2Fajmlbits-in.github.io%2Ffree-cma-usa-mock-exam%2Fsupport%2Fpay%2F&text=hi%20%F0%9F%91%8B%F0%9F%8F%BB" target="_blank" rel="noopener" aria-label="Telegram">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+      <a class="social-btn" href="https://t.me/therealajmal?text=hi%20%F0%9F%91%8B%F0%9F%8F%BB" target="_blank" rel="noopener" aria-label="Telegram">
+        <svg viewBox="0 0 24 24" role="presentation" aria-hidden="true" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
       </a>
-      <a class="social-link" href="https://www.linkedin.com/in/muhammad-ajmal-a6a504429/" target="_blank" rel="noopener" aria-label="LinkedIn">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+      <a class="social-btn" href="https://www.linkedin.com/in/muhammad-ajmal-a6a504429/" target="_blank" rel="noopener" aria-label="LinkedIn">
+        <svg viewBox="0 0 24 24" role="presentation" aria-hidden="true" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
       </a>
     </div>
   </section>
 
-  <section class="card" aria-label="Choose a treat">
-    <p class="label" id="amount-label">Choose a treat</p>
-    <div class="tiers" role="group" aria-labelledby="amount-label">
-      <button type="button" class="tier c1" data-amount="35" data-name="Chai + Snack" aria-pressed="false">
-        <span class="t-name">Chai + Snack</span><span class="t-heart" aria-hidden="true">❤️</span>
-        <span class="t-art" aria-hidden="true"><svg viewBox="0 0 120 90"><path class="steam" d="M38 12c-3 5 3 7 0 12M50 10c-3 5 3 7 0 12" stroke="#8a97a8" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M28 30h34l-4 26a6 6 0 0 1-6 5H38a6 6 0 0 1-6-5z" fill="#fff" stroke="#d99a4e" stroke-width="3"/><path d="M62 34h4a8 8 0 0 1 0 16h-6" fill="none" stroke="#d99a4e" stroke-width="3"/><ellipse cx="45" cy="68" rx="22" ry="4" fill="#f3c98a"/><path d="M78 58l26-16v24a4 4 0 0 1-4 4H82a4 4 0 0 1-4-4z" fill="#ffd98a" stroke="#d99a4e" stroke-width="3"/><path d="M80 56l22-13" stroke="#7ed321" stroke-width="4" stroke-linecap="round"/></svg></span>
-        <span class="t-foot"><span class="price-pill">₹35</span><span class="t-check" aria-hidden="true">✓</span></span>
+  <section class="card float-card treat-card" aria-label="Pick a treat">
+    <div class="treat-head"><p class="label" id="amount-label">Pick a treat</p><span>Tap a card</span></div>
+    <div class="chips" role="group" aria-labelledby="amount-label">
+      <button type="button" class="chip c1" data-amount="35" data-tier="Chai + Snack" aria-pressed="false" aria-label="Chai plus Snack, 35 rupees">
+        <span class="tier-name">Chai + Snack</span>
+        <span class="art" aria-hidden="true"><svg viewBox="0 0 120 96"><g class="steam" fill="none" stroke="#b7791f" stroke-width="3.5" stroke-linecap="round"><path d="M38 22c-4-6 4-8 0-14"/><path d="M52 22c-4-6 4-8 0-14"/></g><path d="M26 28h44l-5 52a8 8 0 0 1-8 7H39a8 8 0 0 1-8-7z" fill="#fff" opacity=".65"/><path d="M29 38h38l-3.4 40a7 7 0 0 1-7 6.4H39.4a7 7 0 0 1-7-6.4z" fill="#e08a2e"/><path d="M29 38h38l-.8 9H29.8z" fill="#f4b25e"/><path d="M70 88 96 52l14 36z" fill="#d99a3d"/><path d="M70 88 96 52l5 36z" fill="#b97a24"/><circle cx="95" cy="76" r="3" fill="#8a5a16"/><circle cx="88" cy="84" r="2.4" fill="#8a5a16"/></svg></span>
+        <span class="card-foot"><span class="tier-price">₹35</span><span class="pick" aria-hidden="true"></span></span>
       </button>
-      <button type="button" class="tier c2" data-amount="58" data-name="Chicken wrap" aria-pressed="false">
-        <span class="t-name">Chicken wrap</span><span class="t-heart" aria-hidden="true">❤️</span>
-        <span class="t-art" aria-hidden="true"><svg viewBox="0 0 120 90"><g transform="rotate(-18 60 45)"><rect x="28" y="28" width="58" height="34" rx="17" fill="#ffe9c4" stroke="#d99a4e" stroke-width="3"/><path d="M40 28v34M54 28v34M68 28v34" stroke="#f3c98a" stroke-width="3"/><ellipse cx="86" cy="45" rx="9" ry="17" fill="#fff3d9" stroke="#d99a4e" stroke-width="3"/><circle cx="86" cy="38" r="3.4" fill="#e2603f"/><circle cx="89" cy="47" r="3.2" fill="#7ed321"/><circle cx="84" cy="53" r="3" fill="#c94f30"/></g></svg></span>
-        <span class="t-foot"><span class="price-pill">₹58</span><span class="t-check" aria-hidden="true">✓</span></span>
+      <button type="button" class="chip c2" data-amount="58" data-tier="Chicken wrap" aria-pressed="false" aria-label="Chicken wrap, 58 rupees">
+        <span class="tier-name">Chicken wrap</span>
+        <span class="art" aria-hidden="true"><svg viewBox="0 0 120 96"><g transform="rotate(-24 60 50)"><rect x="22" y="34" width="76" height="34" rx="17" fill="#f3d9ae"/><path d="M22 51a17 17 0 0 1 17-17h10v34H39a17 17 0 0 1-17-17z" fill="#e6bd7f"/><circle cx="58" cy="44" r="3" fill="#c98d45"/><circle cx="72" cy="56" r="3" fill="#c98d45"/><circle cx="84" cy="45" r="2.4" fill="#c98d45"/></g><path d="M88 22c8-8 20-6 22 2-8 6-18 5-22-2z" fill="#57a84b"/><path d="M92 30c10-3 18 2 18 9-9 3-17-1-18-9z" fill="#79c46a"/><circle cx="90" cy="34" r="7" fill="#e4572e"/><circle cx="90" cy="34" r="3" fill="#f28b6c"/></svg></span>
+        <span class="card-foot"><span class="tier-price">₹58</span><span class="pick" aria-hidden="true"></span></span>
       </button>
-      <button type="button" class="tier c3" data-amount="99" data-name="Chai + Shawarma" aria-pressed="true">
-        <span class="t-name">Chai + Shawarma</span><span class="t-heart" aria-hidden="true">❤️</span>
-        <span class="t-art" aria-hidden="true"><svg viewBox="0 0 120 90"><path class="steam" d="M30 12c-3 5 3 7 0 12" stroke="#8a97a8" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M20 30h26l-3 22a5 5 0 0 1-5 4h-10a5 5 0 0 1-5-4z" fill="#fff" stroke="#d99a4e" stroke-width="3"/><path d="M46 34h3a6 6 0 0 1 0 12h-4" fill="none" stroke="#d99a4e" stroke-width="3"/><path d="M72 18l22 8-8 44a6 6 0 0 1-11 0l-8-44z" fill="#ffe9c4" stroke="#d99a4e" stroke-width="3"/><path d="M71 26l20 7M74 38l15 5" stroke="#f3c98a" stroke-width="3"/><circle cx="83" cy="24" r="3.4" fill="#e2603f"/><circle cx="90" cy="29" r="3" fill="#7ed321"/></svg></span>
-        <span class="t-foot"><span class="price-pill">₹99</span><span class="t-check" aria-hidden="true">✓</span></span>
+      <button type="button" class="chip c3" data-amount="99" data-tier="Chai + Shawarma" aria-pressed="true" aria-label="Chai plus Shawarma, 99 rupees">
+        <span class="tier-name">Chai + Shawarma</span>
+        <span class="art" aria-hidden="true"><svg viewBox="0 0 120 96"><g class="steam" fill="none" stroke="#a34a5e" stroke-width="3.5" stroke-linecap="round"><path d="M24 34c-4-6 4-8 0-14"/></g><path d="M10 40h30l-3.4 38a7 7 0 0 1-7 6.4h-9.2a7 7 0 0 1-7-6.4z" fill="#fff" opacity=".7"/><path d="M12.5 49h25l-2.3 27a6 6 0 0 1-6 5.5h-8.4a6 6 0 0 1-6-5.5z" fill="#e08a2e"/><g transform="rotate(18 78 50)"><path d="M56 18h44l-8 62a10 10 0 0 1-10 8h-8a10 10 0 0 1-10-8z" fill="#f3d9ae"/><path d="M56 18h44l-2.4 18H58.4z" fill="#79c46a"/><circle cx="68" cy="27" r="6" fill="#e4572e"/><circle cx="84" cy="27" r="6" fill="#f6c453"/><circle cx="76" cy="52" r="3" fill="#c98d45"/><circle cx="84" cy="68" r="3" fill="#c98d45"/></g></svg></span>
+        <span class="card-foot"><span class="tier-price">₹99</span><span class="pick" aria-hidden="true"></span></span>
       </button>
-      <button type="button" class="tier c4" data-amount="149" data-name="Hakka Noodles" aria-pressed="false">
-        <span class="t-name">Hakka Noodles</span><span class="t-heart" aria-hidden="true">❤️</span>
-        <span class="t-art" aria-hidden="true"><svg viewBox="0 0 120 90"><path class="steam" d="M48 10c-3 5 3 7 0 12M62 8c-3 5 3 7 0 12" stroke="#8a97a8" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M74 14l22-8M80 20l20-4" stroke="#8a5a2b" stroke-width="3.4" stroke-linecap="round"/><path d="M34 40c4-8 12-12 26-12s22 4 26 12" fill="#ffd98a" stroke="#d99a4e" stroke-width="3"/><path d="M44 36c3 3 7-3 10 0s7-3 10 0 7-3 10 0" fill="none" stroke="#d99a4e" stroke-width="2.6"/><path d="M28 42h64a6 6 0 0 1-6 6c-2 14-12 22-26 22S36 62 34 48a6 6 0 0 1-6-6z" fill="#fff" stroke="#e2603f" stroke-width="3"/><rect x="48" y="72" width="24" height="5" rx="2.5" fill="#e2603f"/></svg></span>
-        <span class="t-foot"><span class="price-pill">₹149</span><span class="t-check" aria-hidden="true">✓</span></span>
+      <button type="button" class="chip c4" data-amount="149" data-tier="Hakka Noodles" aria-pressed="false" aria-label="Hakka Noodles, 149 rupees">
+        <span class="tier-name">Hakka Noodles</span>
+        <span class="art" aria-hidden="true"><svg viewBox="0 0 120 96"><g class="steam" fill="none" stroke="#3d7ea6" stroke-width="3.5" stroke-linecap="round"><path d="M44 30c-4-6 4-8 0-14"/><path d="M60 30c-4-6 4-8 0-14"/><path d="M76 30c-4-6 4-8 0-14"/></g><path d="M74 8 98 40M86 6l16 36" stroke="#8a5a2b" stroke-width="4" stroke-linecap="round"/><path d="M24 44c8-9 64-9 72 0-6 7-18 10-36 10S30 51 24 44z" fill="#f6c453"/><path d="M32 46c10 6 18-6 28 0s18-6 28 0" fill="none" stroke="#e08a2e" stroke-width="4" stroke-linecap="round"/><path d="M18 48h84a42 34 0 0 1-84 0z" fill="#2f6fb2"/><path d="M18 48h84a42 34 0 0 1-10 22H28a42 34 0 0 1-10-22z" fill="#3d86cc"/><rect x="44" y="84" width="32" height="6" rx="3" fill="#245a91"/><circle cx="46" cy="42" r="4" fill="#57a84b"/><circle cx="70" cy="40" r="4" fill="#e4572e"/></svg></span>
+        <span class="card-foot"><span class="tier-price">₹149</span><span class="pick" aria-hidden="true"></span></span>
       </button>
-      <button type="button" class="tier c5" data-amount="229" data-name="Full his belly with Mandhi" aria-pressed="false">
-        <span class="t-name">Full his belly with Mandhi</span><span class="t-heart" aria-hidden="true">❤️</span>
-        <span class="t-art" aria-hidden="true"><svg viewBox="0 0 120 90"><path class="steam" d="M52 8c-3 5 3 7 0 12M66 8c-3 5 3 7 0 12" stroke="#8a97a8" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="60" cy="66" rx="40" ry="9" fill="#dfe9f5" stroke="#8a97a8" stroke-width="3"/><path d="M34 64c4-14 14-22 26-22s22 8 26 22z" fill="#fff6df" stroke="#d99a4e" stroke-width="3"/><circle cx="48" cy="52" r="2.4" fill="#f3c98a"/><circle cx="62" cy="47" r="2.4" fill="#f3c98a"/><circle cx="72" cy="55" r="2.4" fill="#f3c98a"/><path d="M66 34c8-6 18-4 20 3 2 8-6 13-13 11l-6 8-6-4 5-8c-3-3-3-7 0-10z" fill="#c94f30" stroke="#a63d24" stroke-width="2.6"/></svg></span>
-        <span class="t-foot"><span class="price-pill">₹229</span><span class="t-check" aria-hidden="true">✓</span></span>
+      <button type="button" class="chip c5" data-amount="229" data-tier="Full his belly with Mandhi" aria-pressed="false" aria-label="Full his belly with Mandhi, 229 rupees">
+        <span class="tier-name">Full his belly with Mandhi</span>
+        <span class="art" aria-hidden="true"><svg viewBox="0 0 120 96"><g class="steam" fill="none" stroke="#5c7a1e" stroke-width="3.5" stroke-linecap="round"><path d="M48 26c-4-6 4-8 0-14"/><path d="M66 26c-4-6 4-8 0-14"/></g><ellipse cx="60" cy="72" rx="52" ry="15" fill="#8a5a2b"/><ellipse cx="60" cy="68" rx="52" ry="15" fill="#c98d45"/><path d="M24 66c6-20 20-30 36-30s30 10 36 30c-12 6-60 6-72 0z" fill="#fdf3d8"/><circle cx="44" cy="52" r="2.6" fill="#e8b93e"/><circle cx="60" cy="44" r="2.6" fill="#e8b93e"/><circle cx="74" cy="54" r="2.6" fill="#e8b93e"/><path d="M52 34c10-8 26-4 30 6 3 9-4 16-14 16S48 44 52 34z" fill="#b85c28"/><path d="M80 36l12-10" stroke="#fdf3d8" stroke-width="7" stroke-linecap="round"/><circle cx="95" cy="24" r="5" fill="#fdf3d8"/><circle cx="38" cy="62" r="4" fill="#57a84b"/><circle cx="84" cy="64" r="4" fill="#e4572e"/></svg></span>
+        <span class="card-foot"><span class="tier-price">₹229</span><span class="pick" aria-hidden="true"></span></span>
       </button>
-      <button type="button" class="tier c6" id="custom-card" data-name="Custom amount" aria-pressed="false" aria-expanded="false">
-        <span class="t-name">Custom amount</span><span class="t-heart" aria-hidden="true">❤️</span>
-        <span class="t-art" aria-hidden="true"><svg viewBox="0 0 120 90"><rect x="34" y="34" width="52" height="38" rx="6" fill="#fff" stroke="#8a6fd6" stroke-width="3"/><rect x="30" y="24" width="60" height="12" rx="5" fill="#c9b3f5" stroke="#8a6fd6" stroke-width="3"/><path d="M60 24v48" stroke="#8a6fd6" stroke-width="3"/><path d="M60 24c-8 0-13-4-12-9 1-4 7-5 10-1 2 3 2 7 2 10zm0 0c8 0 13-4 12-9-1-4-7-5-10-1-2 3-2 7-2 10z" fill="#ffb3c9" stroke="#d65f8a" stroke-width="2.6"/><text x="60" y="62" text-anchor="middle" font-size="15" font-weight="800" fill="#8a6fd6">₹</text></svg></span>
-        <span class="t-foot"><span class="price-pill" id="custom-pill">Your pick</span><span class="t-check" aria-hidden="true">✓</span></span>
+      <button type="button" class="chip c6" id="custom-card" aria-pressed="false" aria-expanded="false" aria-controls="custom-row" aria-label="Custom amount, type your own">
+        <span class="tier-name">Custom amount</span>
+        <span class="art" aria-hidden="true"><svg viewBox="0 0 120 96"><g class="spin-slow"><circle cx="60" cy="48" r="34" fill="none" stroke="#8b6fd8" stroke-width="3" stroke-dasharray="4 9" stroke-linecap="round"/></g><circle cx="60" cy="48" r="27" fill="#f6c453"/><circle cx="60" cy="48" r="21" fill="#ffd970"/><text x="60" y="59" text-anchor="middle" font-size="30" font-weight="800" fill="#8a5a16" font-family="inherit">₹</text><path d="M96 18l2.4 6.6L105 27l-6.6 2.4L96 36l-2.4-6.6L87 27l6.6-2.4z" fill="#8b6fd8"/><path d="M20 66l1.8 5L27 73l-5.2 2L20 80l-1.8-5L13 73l5.2-2z" fill="#e4572e"/></svg></span>
+        <span class="card-foot"><span class="tier-price">You choose</span><span class="pick" aria-hidden="true"></span></span>
       </button>
     </div>
     <div class="custom-row" id="custom-row" hidden>
-      <span class="rs" aria-hidden="true">₹</span>
-      <input id="custom" type="number" inputmode="numeric" min="1" max="100000" step="1" placeholder="Type your own amount" aria-label="Custom amount in rupees">
+      <span class="rupee" aria-hidden="true">₹</span>
+      <input id="custom" type="number" inputmode="numeric" min="1" max="100000" step="1"
+             placeholder="Type your own amount" aria-label="Custom amount in rupees" />
     </div>
-    <p class="hint" id="amount-hint">Any amount helps — even a chai and snack keeps the mocks free for the next student.</p>
+    <p class="hint" id="amount-hint">Pick a treat above, or type any custom amount — every rupee supports our work.</p>
   </section>
 
-  <div class="duo">
-  <section class="card name-card" aria-label="Your name">
+  <section class="float-card field-card name-card" aria-label="Your name">
     <p class="label"><label for="supporter-name">Your name <span class="optional">(optional)</span></label></p>
-    <input id="supporter-name" type="text" maxlength="30" autocomplete="name" placeholder="So your fav stranger knows who to thank">
-    <p class="hint">Your name is optional — so your fav stranger knows who to thank.</p>
+    <input id="supporter-name" type="text" maxlength="30" autocomplete="name"
+           placeholder="So your fav stranger knows who to thank" />
   </section>
 
-  <section class="card msg-card" aria-label="Your message">
-    <span class="t-heart" aria-hidden="true">❤️</span>
-    <div class="fields">
-      <div>
-        <p class="label"><label for="supporter-message">Your message</label> <span class="req-pill">Required</span></p>
-        <input id="supporter-message" type="text" maxlength="300" placeholder="What helped you most? How was your last exam try? Any suggestions or bugs…">
-        <p class="hint">What helped you most? How was your last exam attempt? Any suggestions, upgrades or bugs — or anything at all ❤️</p>
-        <p class="hint">Your message is saved with your payment ❤️</p>
-        <p class="hint error" id="message-hint" hidden>Write a small message first ❤️ — it reaches your fav stranger with your payment</p>
-      </div>
+  <section class="float-card field-card message-card" aria-label="Your message">
+    <div class="message-head">
+      <p class="label"><label for="supporter-message">Your message <span class="required" aria-hidden="true">*</span></label></p>
+      <span class="message-pill">Required</span>
     </div>
+    <p class="message-help" id="message-help">Your message is saved with your payment ❤️</p>
+    <input id="supporter-message" type="text" maxlength="300" required aria-required="true"
+           aria-describedby="message-help"
+           placeholder="What helped you most? How was your last exam try? Any suggestions or bugs…" />
   </section>
 
-  </div>
-
-  </div>
-  <div class="col-right">
-  <section class="card pay-card" aria-label="Pay">
-    <a class="pay" id="pay-btn" href="#qr">Pay ₹99 — scan QR</a>
-    <p class="pay-note">Tap to jump to the QR code below — scan it with your UPI app, or copy the UPI ID. The amount is already filled.</p>
+  <section class="float-card pay-card" aria-label="Pay">
+    <a class="pay" id="pay-btn" href="#step-qr" aria-disabled="true">
+      Pay ₹99 — scan QR
+    </a>
+    <p class="pay-note">Two easy ways to pay below — scan the QR, or copy the UPI ID.</p>
   </section>
 
-  <div class="methods">
-  <section class="card method-card m1 step-block" id="step1" aria-label="Method 1 scan QR">
-    <p class="label step-head">Method 1 — Scan the QR code</p>
-    <div class="qr-zone" id="qr">
-      <div class="qr-box"><canvas id="qr-canvas" width="264" height="264" role="img" aria-label="QR code to pay ₹99 by UPI"></canvas></div>
+  <section class="float-card methods-head methods-card" aria-label="Ways to pay">
+    <p class="label">Pay in either of two ways</p>
+    <p>Both go straight to the creator&rsquo;s bank. No sign-up, no fees.</p>
+  </section>
+
+  <section class="float-card step-block method-qr" id="step-qr">
+      <div class="step-head"><span class="step-badge" aria-hidden="true">1</span>
+        <div><p class="label step-title">Method 1 &middot; Scan QR</p>
+        <p class="step-sub">Easiest — the amount is already filled in</p></div></div>
+      <div class="qr-zone" id="qr">
+      <div class="qr-box">
+        <canvas id="qr-canvas" width="264" height="264" role="img"
+                aria-label="QR code to pay ₹99 by UPI"></canvas>
+      </div>
       <p class="qr-caption" id="qr-caption">Scan to pay ₹99</p>
-      <p class="qr-id">917559087564@wahdfcbank</p>
-      <p class="qr-sub">Scan with any UPI app — the amount is pre-filled.</p>
-      <div class="qr-actions">
-        <a class="save-qr-btn" id="download-qr" href="#" download="cma-support-qr-99.png">Save QR image</a>
-      </div>
+      <p class="qr-upi-id">917559087564@wahdfcbank</p>
+      <p class="qr-sub" id="qr-sub">Scan with any UPI app — the amount is pre-filled.</p>
+      <button type="button" class="download-btn" id="download-qr-btn">Save QR image</button>
     </div>
-    <ol class="mini-steps">
-      <li><span class="step-num">1</span><span><b>Save the QR</b> with the button above.</span></li>
-      <li><span class="step-num">2</span><span>Open your UPI app &rarr; <b>Scan</b> &rarr; choose the saved image from your gallery.</span></li>
-      <li><span class="step-num">3</span><span>Check the amount and <b>enter your UPI PIN</b>.</span></li>
-    </ol>
-    <p class="hint">Reading this on another phone or a computer? Just scan the QR above with your phone&rsquo;s camera or UPI app — no saving needed.</p>
-    <button type="button" class="paid-btn paid-wide" id="paid-btn" hidden>I&rsquo;ve paid ✓</button>
+      <ol class="mini-steps">
+        <li><span>Tap <b>Save QR image</b> above.</span></li>
+        <li><span>Open your UPI app and tap <b>Scan</b>.</span></li>
+        <li><span>Choose the saved QR from your gallery.</span></li>
+        <li><span>Check the amount, then enter your UPI PIN.</span></li>
+      </ol>
+    <p class="step-note">Have another phone handy, or are you on a computer? Just point that phone&rsquo;s camera or UPI app at the QR above — no saving needed.</p>
   </section>
 
-  <div class="divider">or</div>
+  <div class="or-divider" aria-hidden="true"><span>or</span></div>
 
-  <section class="card method-card m2 step-block" id="step2" aria-label="Method 2 copy UPI ID">
-    <p class="label step-head">Method 2 — Copy the UPI ID</p>
-    <p class="copy-amount-line">Amount to pay: <span class="copy-amount" id="copy-amount">₹99</span></p>
-    <div class="copy-row">
-      <input id="upi-id" type="text" readonly value="917559087564@wahdfcbank" aria-label="UPI ID">
+  <section class="float-card step-block" id="step-copy">
+      <div class="step-head"><span class="step-badge" aria-hidden="true">2</span>
+        <div><p class="label step-title">Method 2 &middot; Copy UPI ID</p>
+        <p class="step-sub">Paste it inside any UPI app</p></div></div>
+      <div class="copy-row">
+      <input id="upi-id" type="text" readonly value="917559087564@wahdfcbank" aria-label="UPI ID" />
       <button type="button" class="copy-btn" id="copy-btn">Copy UPI ID</button>
     </div>
-    <ol class="mini-steps">
-      <li><span class="step-num">1</span><span>Open your UPI app &rarr; <b>Pay UPI ID</b> (or &ldquo;Pay to UPI ID&rdquo;).</span></li>
-      <li><span class="step-num">2</span><span><b>Paste</b> the copied ID and enter <b id="copy-amount-step">₹99</b>.</span></li>
-      <li><span class="step-num">3</span><span><b>Enter your UPI PIN</b> to finish.</span></li>
+      <ol class="mini-steps">
+        <li><span>Tap <b>Copy UPI ID</b> above.</span></li>
+        <li><span>Open your UPI app &rarr; <b>Pay UPI ID</b> &rarr; paste the ID.</span></li>
+        <li><span>Enter <b id="copy-amount">₹99</b>.</span></li>
+        <li><span>Enter your UPI PIN to finish.</span></li>
     </ol>
   </section>
 
-  </div>
-
-  </div>
-  </div>
+  <button type="button" class="paid-btn" id="paid-btn" aria-live="polite" aria-hidden="true" tabindex="-1" disabled>I&rsquo;ve paid ✓</button>
 
   <footer>
     <p class="bank">This page never holds your money — UPI pays bank to bank.</p>
     <a class="back" href="https://ajmlbits-in.github.io/free-cma-usa-mock-exam/">&larr; Back to free mock exams</a>
   </footer>
-</div>
+
+</main>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-/* Compact QR Code encoder: byte mode, error-correction level M,
-   versions 1-10 auto-selected (smallest that fits). No dependencies.
-   Returns a module matrix (array of rows of 0/1) WITHOUT quiet zone. */
-var QrM = (function () {
-  'use strict';
-  // GF(256) tables, primitive polynomial 0x11d
-  var EXP = new Array(512), LOG = new Array(256);
-  (function () {
-    var x = 1;
-    for (var i = 0; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; }
-    for (var j = 255; j < 512; j++) EXP[j] = EXP[j - 255];
-  })();
-  function gmul(a, b) { return (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]]; }
-  function rsGen(deg) {
-    var poly = [1];
-    for (var i = 0; i < deg; i++) {
-      var next = new Array(poly.length + 1).fill(0);
-      for (var j = 0; j < poly.length; j++) {
-        next[j] ^= gmul(poly[j], EXP[i]);
-        next[j + 1] ^= poly[j];
-      }
-      poly = next;
+"use strict";
+const CAPTURE_URL = "https://script.google.com/macros/s/AKfycbx-74vgrYET31TKP1DkRcSDlDwN_KgTjrvUE1f1pm6ePdOBei99aWoZBZPwSQS5M-RxBQ/exec";
+/* QR encoder (byte mode, EC level M, versions 1-10) inlined below —
+   no external dependency that could fail to load. */
+var QR_TABLE = {
+  1:{ec:10,blocks:[[1,16]]}, 2:{ec:16,blocks:[[1,28]]}, 3:{ec:26,blocks:[[1,44]]},
+  4:{ec:18,blocks:[[2,32]]}, 5:{ec:24,blocks:[[2,43]]}, 6:{ec:16,blocks:[[4,27]]},
+  7:{ec:18,blocks:[[4,31]]}, 8:{ec:22,blocks:[[2,38],[2,39]]},
+  9:{ec:22,blocks:[[3,36],[2,37]]}, 10:{ec:26,blocks:[[4,43],[1,44]]}
+};
+var QR_ALIGN = {1:[],2:[6,18],3:[6,22],4:[6,26],5:[6,30],6:[6,34],7:[6,22,38],8:[6,24,42],9:[6,26,46],10:[6,28,50]};
+var QR_REMAINDER = [0,7,7,7,7,7,0,0,0,0];
+
+var GF_EXP = new Array(512), GF_LOG = new Array(256);
+(function(){
+  var x = 1;
+  for (var i = 0; i < 255; i++){ GF_EXP[i] = x; GF_LOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; }
+  for (var j = 255; j < 512; j++) GF_EXP[j] = GF_EXP[j - 255];
+})();
+function gfMul(a, b){ return (a === 0 || b === 0) ? 0 : GF_EXP[GF_LOG[a] + GF_LOG[b]]; }
+
+function rsGenerator(deg){
+  var poly = [1];
+  for (var i = 0; i < deg; i++){
+    var root = GF_EXP[i], next = new Array(poly.length + 1).fill(0);
+    for (var j = 0; j < poly.length; j++){
+      next[j] ^= poly[j];
+      next[j + 1] ^= gfMul(poly[j], root);
     }
-    return poly; // coefficients, highest degree last? -> we build remainder below carefully
+    poly = next;
   }
-  function rsEcc(data, gen) {
-    var deg = gen.length - 1;
-    var res = new Array(deg).fill(0);
-    for (var i = 0; i < data.length; i++) {
-      var factor = data[i] ^ res[0];
-      res.shift(); res.push(0);
-      if (factor !== 0) {
-        for (var j = 0; j < deg; j++) res[j] ^= gmul(gen[deg - 1 - j], factor);
-      }
+  return poly;
+}
+function rsRemainder(data, gen){
+  var res = data.concat(new Array(gen.length - 1).fill(0));
+  for (var i = 0; i < data.length; i++){
+    var coef = res[i];
+    if (coef !== 0) for (var j = 0; j < gen.length; j++) res[i + j] ^= gfMul(gen[j], coef);
+  }
+  return res.slice(data.length);
+}
+
+function qrDataCodewords(bytes, version){
+  var totalData = 0, spec = QR_TABLE[version];
+  spec.blocks.forEach(function(b){ totalData += b[0] * b[1]; });
+  var bits = [];
+  function push(val, len){ for (var i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); }
+  push(0x4, 4);                                   /* byte mode */
+  push(bytes.length, version <= 9 ? 8 : 16);      /* length */
+  bytes.forEach(function(b){ push(b, 8); });
+  var capacity = totalData * 8;
+  var terminator = Math.min(4, capacity - bits.length);
+  for (var t = 0; t < terminator; t++) bits.push(0);
+  while (bits.length % 8 !== 0) bits.push(0);
+  var pad = [0xec, 0x11], p = 0;
+  while (bits.length < capacity){ push(pad[p % 2], 8); p++; }
+  var codewords = [];
+  for (var i = 0; i < bits.length; i += 8){
+    var byte = 0;
+    for (var j = 0; j < 8; j++) byte = (byte << 1) | bits[i + j];
+    codewords.push(byte);
+  }
+  return codewords;
+}
+
+function qrFinalBits(bytes, version){
+  var spec = QR_TABLE[version];
+  var data = qrDataCodewords(bytes, version);
+  var gen = rsGenerator(spec.ec);
+  var blocks = [], offset = 0;
+  spec.blocks.forEach(function(group){
+    for (var n = 0; n < group[0]; n++){
+      var blockData = data.slice(offset, offset + group[1]);
+      offset += group[1];
+      blocks.push({ data: blockData, ec: rsRemainder(blockData, gen) });
     }
-    return res;
+  });
+  var result = [];
+  var maxData = Math.max.apply(null, blocks.map(function(b){ return b.data.length; }));
+  for (var i = 0; i < maxData; i++)
+    blocks.forEach(function(b){ if (i < b.data.length) result.push(b.data[i]); });
+  for (var e = 0; e < spec.ec; e++)
+    blocks.forEach(function(b){ result.push(b.ec[e]); });
+  var bits = [];
+  result.forEach(function(byte){
+    for (var k = 7; k >= 0; k--) bits.push((byte >>> k) & 1);
+  });
+  for (var r = 0; r < QR_REMAINDER[version - 1]; r++) bits.push(0);
+  return bits;
+}
+
+function qrMaskBit(mask, x, y){
+  switch (mask){
+    case 0: return (x + y) % 2 === 0;
+    case 1: return y % 2 === 0;
+    case 2: return x % 3 === 0;
+    case 3: return (x + y) % 3 === 0;
+    case 4: return (Math.floor(y / 2) + Math.floor(x / 3)) % 2 === 0;
+    case 5: return ((x * y) % 2 + (x * y) % 3) === 0;
+    case 6: return (((x * y) % 2 + (x * y) % 3) % 2) === 0;
+    case 7: return (((x + y) % 2 + (x * y) % 3) % 2) === 0;
   }
-  // EC level M block table: [totalCodewords, ecPerBlock, [[blocks, dataPerBlock], ...]]
-  var TABLE = {
-    1: [26, 10, [[1, 16]]],
-    2: [44, 16, [[1, 28]]],
-    3: [70, 26, [[1, 44]]],
-    4: [100, 18, [[2, 32]]],
-    5: [134, 24, [[2, 43]]],
-    6: [172, 16, [[4, 27]]],
-    7: [196, 18, [[4, 31]]],
-    8: [242, 22, [[2, 38], [2, 39]]],
-    9: [292, 22, [[3, 36], [2, 37]]],
-    10: [346, 26, [[4, 43], [1, 44]]]
-  };
-  var REMAINDER = { 1: 0, 2: 7, 3: 7, 4: 7, 5: 7, 6: 7, 7: 0, 8: 0, 9: 0, 10: 0 };
-  var ALIGN = {
-    1: [], 2: [6, 18], 3: [6, 22], 4: [6, 26], 5: [6, 30], 6: [6, 34],
-    7: [6, 22, 38], 8: [6, 24, 42], 9: [6, 26, 46], 10: [6, 28, 50]
-  };
-  function dataCapacityBits(v) {
-    var t = TABLE[v], cw = 0;
-    t[2].forEach(function (g) { cw += g[0] * g[1]; });
-    return cw * 8;
+  return false;
+}
+
+function qrBuildMatrix(text){
+  var bytes = Array.prototype.slice.call(new TextEncoder().encode(text));
+  var version = 0;
+  for (var v = 1; v <= 10; v++){
+    var totalData = 0;
+    QR_TABLE[v].blocks.forEach(function(b){ totalData += b[0] * b[1]; });
+    if (4 + (v <= 9 ? 8 : 16) + bytes.length * 8 <= totalData * 8){ version = v; break; }
   }
-  function utf8Bytes(str) {
-    var out = [];
-    for (var i = 0; i < str.length; i++) {
-      var c = str.codePointAt(i);
-      if (c > 0xffff) i++;
-      if (c < 0x80) out.push(c);
-      else if (c < 0x800) { out.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f)); }
-      else if (c < 0x10000) { out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f)); }
-      else { out.push(0xf0 | (c >> 18), 0x80 | ((c >> 12) & 0x3f), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f)); }
+  if (!version) throw new Error("Text too long for QR version 10-M");
+  var size = 17 + 4 * version;
+  var bits = qrFinalBits(bytes, version);
+
+  function blankMatrix(){
+    var modules = [], func = [];
+    for (var y = 0; y < size; y++){
+      modules.push(new Array(size).fill(false));
+      func.push(new Array(size).fill(false));
     }
-    return out;
-  }
-  function buildDataCodewords(bytes, v) {
-    var bits = [];
-    function push(val, len) { for (var i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); }
-    push(0x4, 4); // byte mode
-    push(bytes.length, v >= 10 ? 16 : 8);
-    bytes.forEach(function (b) { push(b, 8); });
-    var cap = dataCapacityBits(v);
-    var term = Math.min(4, cap - bits.length);
-    for (var i = 0; i < term; i++) bits.push(0);
-    while (bits.length % 8 !== 0) bits.push(0);
-    var pads = [0xec, 0x11], p = 0;
-    while (bits.length < cap) { push(pads[p % 2], 8); p++; }
-    var cw = [];
-    for (var j = 0; j < bits.length; j += 8) {
-      var b = 0; for (var k = 0; k < 8; k++) b = (b << 1) | bits[j + k];
-      cw.push(b);
+    function setF(x, y, val){
+      if (x >= 0 && x < size && y >= 0 && y < size){ modules[y][x] = !!val; func[y][x] = true; }
     }
-    return cw;
-  }
-  function interleave(dataCw, v) {
-    var t = TABLE[v], ecLen = t[1], gen = rsGen(ecLen);
-    var blocks = [], idx = 0;
-    t[2].forEach(function (g) {
-      for (var b = 0; b < g[0]; b++) {
-        var d = dataCw.slice(idx, idx + g[1]); idx += g[1];
-        blocks.push({ d: d, e: rsEcc(d, gen) });
+    /* timing */
+    for (var i = 8; i < size - 8; i++){ setF(i, 6, i % 2 === 0); setF(6, i, i % 2 === 0); }
+    /* finder patterns + separators */
+    [[3,3],[size-4,3],[3,size-4]].forEach(function(c){
+      for (var dy = -4; dy <= 4; dy++) for (var dx = -4; dx <= 4; dx++){
+        var dist = Math.max(Math.abs(dx), Math.abs(dy));
+        setF(c[0] + dx, c[1] + dy, dist !== 2 && dist !== 4);
       }
     });
-    var out = [], maxD = Math.max.apply(null, blocks.map(function (b) { return b.d.length; }));
-    for (var i = 0; i < maxD; i++) blocks.forEach(function (b) { if (i < b.d.length) out.push(b.d[i]); });
-    for (var j = 0; j < ecLen; j++) blocks.forEach(function (b) { out.push(b.e[j]); });
-    return out;
-  }
-  function formatBits(mask) {
-    var data = (0 << 3) | mask; // EC level M = 00
-    var rem = data;
-    for (var i = 0; i < 10; i++) rem = (rem << 1) ^ (((rem >> 9) & 1) ? 0x537 : 0);
-    return ((data << 10) | rem) ^ 0x5412;
-  }
-  function versionBits(v) {
-    var rem = v;
-    for (var i = 0; i < 12; i++) rem = (rem << 1) ^ (((rem >> 11) & 1) ? 0x1f25 : 0);
-    return (v << 12) | rem;
-  }
-  function makeMatrix(v) {
-    var size = v * 4 + 17;
-    var m = [], fn = [];
-    for (var y = 0; y < size; y++) { m.push(new Array(size).fill(0)); fn.push(new Array(size).fill(false)); }
-    function set(x, y, val) { if (x >= 0 && x < size && y >= 0 && y < size) { m[y][x] = val; fn[y][x] = true; } }
-    function finder(cx, cy) {
-      for (var dy = -4; dy <= 4; dy++) for (var dx = -4; dx <= 4; dx++) {
-        var x = cx + dx, y = cy + dy;
-        if (x < 0 || x >= size || y < 0 || y >= size) continue;
-        var d = Math.max(Math.abs(dx), Math.abs(dy));
-        set(x, y, (d !== 2 && d !== 4) ? 1 : 0);
-      }
-    }
-    finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
-    for (var i = 0; i < size; i++) {
-      if (!fn[6][i]) set(i, 6, i % 2 === 0 ? 1 : 0);
-      if (!fn[i][6]) set(6, i, i % 2 === 0 ? 1 : 0);
-    }
-    var centers = ALIGN[v];
-    centers.forEach(function (cy) {
-      centers.forEach(function (cx) {
-        if ((cx === 6 && cy === 6) || (cx === 6 && cy === size - 7) || (cx === size - 7 && cy === 6)) return;
-        for (var dy = -2; dy <= 2; dy++) for (var dx = -2; dx <= 2; dx++) {
-          set(cx + dx, cy + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1 ? 1 : 0);
-        }
+    /* alignment patterns */
+    var centers = QR_ALIGN[version];
+    centers.forEach(function(cy){
+      centers.forEach(function(cx){
+        var corner = (cx === centers[0] && cy === centers[0]) ||
+                     (cx === centers[0] && cy === centers[centers.length - 1]) ||
+                     (cx === centers[centers.length - 1] && cy === centers[0]);
+        if (corner) return;
+        for (var dy = -2; dy <= 2; dy++) for (var dx = -2; dx <= 2; dx++)
+          setF(cx + dx, cy + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
       });
     });
-    // reserve format info areas
-    for (var f = 0; f < 9; f++) { if (!fn[8][f]) set(f, 8, 0); if (!fn[f][8]) set(8, f, 0); }
-    for (var g = 0; g < 8; g++) { set(size - 1 - g, 8, 0); set(8, size - 1 - g, 0); }
-    set(8, size - 8, 1); // dark module
-    if (v >= 7) {
-      for (var a = 0; a < 6; a++) for (var b = 0; b < 3; b++) {
-        set(size - 11 + b, a, 0); set(a, size - 11 + b, 0);
+    /* reserve format info */
+    for (var f = 0; f <= 8; f++){ if (!func[f][8]) setF(8, f, false); if (!func[8][f]) setF(f, 8, false); }
+    for (var g = 0; g < 8; g++) setF(size - 1 - g, 8, false);
+    for (var h = 0; h < 7; h++) setF(8, size - 1 - h, false);
+    setF(8, size - 8, true); /* dark module */
+    /* version info */
+    if (version >= 7){
+      var rem = version;
+      for (var k = 0; k < 12; k++) rem = (rem << 1) ^ (((rem >>> 11) & 1) * 0x1f25);
+      var vbits = (version << 12) | rem;
+      for (var n = 0; n < 18; n++){
+        var bit = ((vbits >>> n) & 1) === 1;
+        setF(size - 11 + (n % 3), Math.floor(n / 3), bit);
+        setF(Math.floor(n / 3), size - 11 + (n % 3), bit);
       }
     }
-    return { m: m, fn: fn, size: size };
+    return { modules: modules, func: func, setF: setF };
   }
-  function placeData(mtx, codewords, v) {
-    var bits = [];
-    codewords.forEach(function (c) { for (var i = 7; i >= 0; i--) bits.push((c >> i) & 1); });
-    for (var r = 0; r < REMAINDER[v]; r++) bits.push(0);
-    var size = mtx.size, m = mtx.m, fn = mtx.fn, idx = 0;
-    var upward = true;
-    for (var col = size - 1; col > 0; col -= 2) {
-      if (col === 6) col = 5;
-      for (var i = 0; i < size; i++) {
-        var y = upward ? size - 1 - i : i;
-        for (var k = 0; k < 2; k++) {
-          var x = col - k;
-          if (!fn[y][x]) { m[y][x] = idx < bits.length ? bits[idx++] : 0; }
+
+  function drawFormat(m, mask){
+    var data = mask; /* EC level M indicator bits are 00 */
+    var rem = data;
+    for (var i = 0; i < 10; i++) rem = (rem << 1) ^ (((rem >>> 9) & 1) * 0x537);
+    var fbits = ((data << 10) | rem) ^ 0x5412;
+    function bit(n){ return ((fbits >>> n) & 1) === 1; }
+    for (var a = 0; a <= 5; a++) m.setF(8, a, bit(a));
+    m.setF(8, 7, bit(6));
+    m.setF(8, 8, bit(7));
+    m.setF(7, 8, bit(8));
+    for (var b = 9; b <= 14; b++) m.setF(14 - b, 8, bit(b));
+    for (var c = 0; c <= 7; c++) m.setF(size - 1 - c, 8, bit(c));
+    for (var d = 8; d <= 14; d++) m.setF(8, size - 15 + d, bit(d));
+    m.setF(8, size - 8, true);
+  }
+
+  function penalty(modules){
+    var score = 0, x, y;
+    function runPenalty(line){
+      var s = 0, runColor = line[0], runLen = 1;
+      for (var i = 1; i < line.length; i++){
+        if (line[i] === runColor) runLen++;
+        else { if (runLen >= 5) s += 3 + (runLen - 5); runColor = line[i]; runLen = 1; }
+      }
+      if (runLen >= 5) s += 3 + (runLen - 5);
+      return s;
+    }
+    for (y = 0; y < size; y++){
+      score += runPenalty(modules[y]);
+      var col = [];
+      for (x = 0; x < size; x++) col.push(modules[x][y]);
+      score += runPenalty(col);
+    }
+    for (y = 0; y < size - 1; y++) for (x = 0; x < size - 1; x++)
+      if (modules[y][x] === modules[y][x+1] && modules[y][x] === modules[y+1][x] && modules[y][x] === modules[y+1][x+1])
+        score += 3;
+    var patA = [1,0,1,1,1,0,1,0,0,0,0], patB = [0,0,0,0,1,0,1,1,1,0,1];
+    function patternPenalty(line){
+      var s = 0;
+      for (var i = 0; i + 11 <= line.length; i++){
+        var matchA = true, matchB = true;
+        for (var j = 0; j < 11; j++){
+          var v = line[i + j] ? 1 : 0;
+          if (v !== patA[j]) matchA = false;
+          if (v !== patB[j]) matchB = false;
+        }
+        if (matchA || matchB) s += 40;
+      }
+      return s;
+    }
+    for (y = 0; y < size; y++){
+      score += patternPenalty(modules[y]);
+      var col2 = [];
+      for (x = 0; x < size; x++) col2.push(modules[x][y]);
+      score += patternPenalty(col2);
+    }
+    var dark = 0;
+    modules.forEach(function(row){ row.forEach(function(cell){ if (cell) dark++; }); });
+    var percent = dark * 100 / (size * size);
+    score += Math.floor(Math.abs(percent - 50) / 5) * 10;
+    return score;
+  }
+
+  var best = null, bestScore = Infinity;
+  for (var mask = 0; mask < 8; mask++){
+    var m = blankMatrix();
+    var idx = 0, upward = true;
+    for (var right = size - 1; right >= 1; right -= 2){
+      if (right === 6) right = 5;
+      for (var vert = 0; vert < size; vert++){
+        var yy = upward ? size - 1 - vert : vert;
+        for (var j = 0; j < 2; j++){
+          var xx = right - j;
+          if (!m.func[yy][xx]){
+            var bitVal = idx < bits.length ? bits[idx] === 1 : false;
+            idx++;
+            if (qrMaskBit(mask, xx, yy)) bitVal = !bitVal;
+            m.modules[yy][xx] = bitVal;
+          }
         }
       }
       upward = !upward;
     }
+    drawFormat(m, mask);
+    var score = penalty(m.modules);
+    if (score < bestScore){ bestScore = score; best = m.modules; }
   }
-  function applyMask(mtx, mask) {
-    var size = mtx.size, m = mtx.m, fn = mtx.fn;
-    for (var y = 0; y < size; y++) for (var x = 0; x < size; x++) {
-      if (fn[y][x]) continue;
-      var flip = false;
-      switch (mask) {
-        case 0: flip = (x + y) % 2 === 0; break;
-        case 1: flip = y % 2 === 0; break;
-        case 2: flip = x % 3 === 0; break;
-        case 3: flip = (x + y) % 3 === 0; break;
-        case 4: flip = (Math.floor(y / 2) + Math.floor(x / 3)) % 2 === 0; break;
-        case 5: flip = ((x * y) % 2) + ((x * y) % 3) === 0; break;
-        case 6: flip = (((x * y) % 2) + ((x * y) % 3)) % 2 === 0; break;
-        case 7: flip = (((x + y) % 2) + ((x * y) % 3)) % 2 === 0; break;
-      }
-      if (flip) m[y][x] ^= 1;
-    }
-  }
-  function drawFormat(mtx, mask) {
-    var size = mtx.size, m = mtx.m;
-    var bits = formatBits(mask);
-    function bit(i) { return (bits >> i) & 1; }
-    // first copy: MSB (bit 14) first along the path around the finder
-    for (var i = 0; i <= 5; i++) m[8][i] = bit(14 - i);
-    m[8][7] = bit(8); m[8][8] = bit(7); m[7][8] = bit(6);
-    for (var j = 9; j < 15; j++) m[14 - j][8] = bit(14 - j);
-    // second copy
-    for (var k = 0; k < 8; k++) m[8][size - 1 - k] = bit(k);
-    for (var l = 8; l < 15; l++) m[size - 15 + l][8] = bit(l);
-    m[size - 8][8] = 1; // dark module
-  }
-  function drawVersion(mtx, v) {
-    if (v < 7) return;
-    var size = mtx.size, m = mtx.m, bits = versionBits(v);
-    for (var i = 0; i < 18; i++) {
-      var b = (bits >> i) & 1;
-      m[Math.floor(i / 3)][size - 11 + (i % 3)] = b;
-      m[size - 11 + (i % 3)][Math.floor(i / 3)] = b;
-    }
-  }
-  function penalty(mtx) {
-    var size = mtx.size, m = mtx.m, score = 0, x, y, run, color, i;
-    // Rule 1: runs of >=5 same-color in row/col
-    for (y = 0; y < size; y++) {
-      run = 1; color = m[y][0];
-      for (x = 1; x < size; x++) {
-        if (m[y][x] === color) { run++; }
-        else { if (run >= 5) score += 3 + (run - 5); color = m[y][x]; run = 1; }
-      }
-      if (run >= 5) score += 3 + (run - 5);
-    }
-    for (x = 0; x < size; x++) {
-      run = 1; color = m[0][x];
-      for (y = 1; y < size; y++) {
-        if (m[y][x] === color) { run++; }
-        else { if (run >= 5) score += 3 + (run - 5); color = m[y][x]; run = 1; }
-      }
-      if (run >= 5) score += 3 + (run - 5);
-    }
-    // Rule 2: 2x2 blocks
-    for (y = 0; y < size - 1; y++) for (x = 0; x < size - 1; x++) {
-      if (m[y][x] === m[y][x + 1] && m[y][x] === m[y + 1][x] && m[y][x] === m[y + 1][x + 1]) score += 3;
-    }
-    // Rule 3: finder-like patterns
-    var pat1 = [1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0], pat2 = [0, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1];
-    function matches(arr, off, pat) { for (var k = 0; k < 11; k++) if (arr[off + k] !== pat[k]) return false; return true; }
-    for (y = 0; y < size; y++) for (x = 0; x + 11 <= size; x++) {
-      if (matches(m[y], x, pat1) || matches(m[y], x, pat2)) score += 40;
-    }
-    for (x = 0; x < size; x++) {
-      var col = []; for (y = 0; y < size; y++) col.push(m[y][x]);
-      for (i = 0; i + 11 <= size; i++) if (matches(col, i, pat1) || matches(col, i, pat2)) score += 40;
-    }
-    // Rule 4: proportion of dark modules
-    var dark = 0;
-    for (y = 0; y < size; y++) for (x = 0; x < size; x++) dark += m[y][x];
-    var percent = dark * 100 / (size * size);
-    var lower = Math.floor(percent / 5) * 5, upper = lower + 5;
-    score += Math.min(Math.abs(lower - 50), Math.abs(upper - 50)) / 5 * 10;
-    return score;
-  }
-  function encode(text) {
-    var bytes = utf8Bytes(text), v = 0;
-    for (var cand = 1; cand <= 10; cand++) {
-      var need = 4 + (cand >= 10 ? 16 : 8) + bytes.length * 8;
-      if (need <= dataCapacityBits(cand)) { v = cand; break; }
-    }
-    if (!v) throw new Error('QR payload too long');
-    var cw = interleave(buildDataCodewords(bytes, v), v);
-    var best = null, bestScore = Infinity;
-    for (var mask = 0; mask < 8; mask++) {
-      var mtx = makeMatrix(v);
-      placeData(mtx, cw, v);
-      applyMask(mtx, mask);
-      drawFormat(mtx, mask);
-      drawVersion(mtx, v);
-      var s = penalty(mtx);
-      if (s < bestScore) { bestScore = s; best = mtx.m; }
-    }
-    return best;
-  }
-  return { encode: encode };
-})();
+  return best;
+}
+
+function drawQr(canvas, text){
+  var modules = qrBuildMatrix(text);
+  var count = modules.length, quiet = 4, scale = 16;
+  var px = (count + quiet * 2) * scale;
+  canvas.width = px; canvas.height = px;
+  var ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, px, px);
+  ctx.fillStyle = "#000000";
+  for (var y = 0; y < count; y++)
+    for (var x = 0; x < count; x++)
+      if (modules[y][x]) ctx.fillRect((x + quiet) * scale, (y + quiet) * scale, scale, scale);
+}
 
 
-</script>
-<script>
-(function () {
-  'use strict';
-  var UPI_ID = '917559087564@wahdfcbank';
-  var CAPTURE_URL = 'https://script.google.com/macros/s/AKfycbx-74vgrYET31TKP1DkRcSDlDwN_KgTjrvUE1f1pm6ePdOBei99aWoZBZPwSQS5M-RxBQ/exec'; /* Supporters Inbox endpoint (Google Apps Script) */
-  var amount = 99;
-  var tierName = 'Chai + Shawarma';
-  var amountValid = true;
+var UPI_ID = "917559087564@wahdfcbank";
+var amount = 99;
+var tierName = "Chai + Shawarma";
+var amountValid = true;
 
-  var payBtn = document.getElementById('pay-btn');
-  var customInput = document.getElementById('custom');
-  var hint = document.getElementById('amount-hint');
-  var nameInput = document.getElementById('supporter-name');
-  var messageInput = document.getElementById('supporter-message');
-  var qrCaption = document.getElementById('qr-caption');
-  var qrCanvas = document.getElementById('qr-canvas');
-  var msgHint = document.getElementById('message-hint');
-  var downloadBtn = document.getElementById('download-qr');
-  var copyAmountEl = document.getElementById('copy-amount');
-  var copyAmountStepEl = document.getElementById('copy-amount-step');
-  var paidBtn = document.getElementById('paid-btn');
-  var chips = Array.prototype.slice.call(document.querySelectorAll('.tier[data-amount]'));
-  var customCard = document.getElementById('custom-card');
-  var customRow = document.getElementById('custom-row');
-  var customPill = document.getElementById('custom-pill');
-  var toastEl = document.getElementById('toast');
-  var toastTimer = null;
-  var HINT_DEFAULT = 'Any amount helps — even a chai and snack keeps the mocks free for the next student.';
+var payBtn = document.getElementById("pay-btn");
+var customInput = document.getElementById("custom");
+var nameInput = document.getElementById("supporter-name");
+var messageInput = document.getElementById("supporter-message");
+var hint = document.getElementById("amount-hint");
+var chips = Array.prototype.slice.call(document.querySelectorAll(".chip"));
+var paidBtn = document.getElementById("paid-btn");
+var toastEl = document.getElementById("toast");
+var toastTimer = null;
+/* "I've paid" stays hidden until 8 seconds after the first trigger —
+   selecting an amount tier or typing a custom amount, starting to type
+   the message, tapping Save QR image, or tapping Copy UPI ID — then
+   fades in highlighted. Repeat triggers don't reset the timer. */
+var paidRevealed = false;
+var paidThanked = false;
+var paidRevealTimer = null;
+function schedulePaidReveal(){
+  if (paidRevealed || paidRevealTimer) return;
+  paidRevealTimer = setTimeout(function(){
+    paidRevealTimer = null;
+    paidRevealed = true;
+    paidBtn.classList.add("paid-visible");
+    paidBtn.removeAttribute("aria-hidden");
+    paidBtn.removeAttribute("tabindex");
+    if (!paidThanked) paidBtn.disabled = false;
+  }, 8000);
+}
 
-  function formatINR(amt) { return '₹' + amt.toLocaleString('en-IN'); }
+function formatINR(amt){ return "₹" + amt.toLocaleString("en-IN"); }
 
-  function messageValid() { return messageInput.value.trim().length > 0; }
+function upiQuery(){
+  /* The UPI note is fixed — the supporter's message is saved straight to
+     the website instead of travelling in the UPI description. */
+  return "pa=" + UPI_ID +
+    "&pn=your%20fav%20stranger&am=" + amount +
+    "&cu=INR&tn=" + encodeURIComponent("Support our works by thanking");
+}
 
-  function promptMessage() {
-    msgHint.hidden = false;
-    messageInput.classList.add('needs-input');
-    showToast('Write a small message first ❤️ — then tap Pay again.');
-    messageInput.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    setTimeout(function () { messageInput.focus({ preventScroll: true }); }, 350);
-  }
+function upiLink(){
+  return "upi://pay?" + upiQuery();
+}
 
-  function clearPrompt() {
-    msgHint.hidden = true;
-    messageInput.classList.remove('needs-input');
-  }
 
-  function promptAmount() {
-    showToast('Enter an amount first ❤️ — then tap Pay again.');
-    openCustom(false);
-    customInput.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    setTimeout(function () { customInput.focus({ preventScroll: true }); }, 350);
-  }
+function captureSupport(source){
+  if (!CAPTURE_URL) return;
+  try {
+    fetch(CAPTURE_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify({
+        name: nameInput.value.trim(),
+        tier: tierName || "Custom",
+        amount: amount,
+        message: messageInput.value.trim(),
+        ts: new Date().toISOString(),
+        source: source
+      }),
+      keepalive: true
+    }).catch(function(){});
+  } catch (e) { /* fire-and-forget: never block the payment */ }
+}
 
-  function openCustom(focusIt) {
-    customRow.hidden = false;
-    customCard.setAttribute('aria-expanded', 'true');
-    customCard.setAttribute('aria-pressed', 'true');
-    if (focusIt) setTimeout(function () { customInput.focus({ preventScroll: true }); }, 60);
-  }
+function hasMessage(){ return messageInput.value.trim().length > 0; }
 
-  function closeCustom() {
-    customRow.hidden = true;
-    customCard.setAttribute('aria-expanded', 'false');
-    customCard.setAttribute('aria-pressed', 'false');
-    customPill.textContent = 'Your pick';
-  }
+function promptForMessage(){
+  messageInput.classList.add("needs-message");
+  showToast("Write a small message first ❤️ — what helped you most, your last exam try, suggestions or bugs…");
+  var reduceMotion = window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  messageInput.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+  setTimeout(function(){
+    try { messageInput.focus({ preventScroll: true }); }
+    catch (e) { messageInput.focus(); }
+  }, reduceMotion ? 0 : 350);
+}
 
-  function paymentNote() {
-    return 'Support Free CMA Mock Exam';
-  }
+function showToast(html){
+  toastEl.innerHTML = html;
+  toastEl.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, 5200);
+}
 
-  function sendCapture(source) {
-    if (!CAPTURE_URL) return;
-    var payload = {
-      name: nameInput.value.trim(),
-      tier: tierName,
-      amount: amount,
-      message: messageInput.value.trim(),
-      ts: new Date().toISOString(),
-      source: source
-    };
-    try {
-      fetch(CAPTURE_URL, {
-        method: 'POST',
-        mode: 'no-cors',
-        keepalive: true,
-        headers: { 'Content-Type': 'text/plain' },
-        body: JSON.stringify(payload)
-      }).catch(function () {});
-    } catch (e) {}
-  }
-
-  function upiLink() {
-    return 'upi://pay?pa=' + UPI_ID + '&pn=your%20fav%20stranger&am=' + amount + '&cu=INR&tn=' + encodeURIComponent(paymentNote());
-  }
-
-  function drawQr(canvas, text) {
-    var m = QrM.encode(text);
-    var size = m.length, quiet = 4, scale = 16;
-    var dim = (size + quiet * 2) * scale;
-    canvas.width = dim; canvas.height = dim;
-    var ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, dim, dim);
-    ctx.fillStyle = '#000000';
-    for (var y = 0; y < size; y++) {
-      for (var x = 0; x < size; x++) {
-        if (m[y][x] === 1) ctx.fillRect((x + quiet) * scale, (y + quiet) * scale, scale, scale);
-      }
-    }
-  }
-
-  function render() {
-    if (messageValid()) clearPrompt();
-    var link = upiLink();
-    payBtn.textContent = amountValid ? 'Pay ' + formatINR(amount) + ' — scan QR' : 'Enter an amount to pay';
-    copyAmountEl.textContent = formatINR(amount);
-    copyAmountStepEl.textContent = formatINR(amount);
-    payBtn.setAttribute('aria-disabled', amountValid ? 'false' : 'true');
-    qrCaption.textContent = amountValid ? 'Scan to pay ' + formatINR(amount) : 'Enter an amount to update the QR code';
-    qrCanvas.setAttribute('aria-label', 'QR code to pay ' + formatINR(amount) + ' by UPI');
-    try {
-      drawQr(qrCanvas, link);
-      downloadBtn.href = qrCanvas.toDataURL('image/png');
-      downloadBtn.setAttribute('download', 'cma-support-qr-' + amount + '.png');
-    } catch (e) { /* QR drawing failed; copy ID route still works */ }
-  }
-
-  function showToast(html) {
-    toastEl.innerHTML = html;
-    toastEl.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 5200);
-  }
-
-  chips.forEach(function (chip) {
-    chip.addEventListener('click', function () {
-      amount = parseInt(chip.getAttribute('data-amount'), 10);
-      tierName = chip.getAttribute('data-name') || 'Custom amount';
-      amountValid = true;
-      customInput.value = '';
-      hint.textContent = HINT_DEFAULT;
-      hint.classList.remove('error');
-      chips.forEach(function (c) { c.setAttribute('aria-pressed', c === chip ? 'true' : 'false'); });
-      closeCustom();
-      schedulePaidReveal();
-      render();
-    });
-  });
-
-  customCard.addEventListener('click', function () {
-    chips.forEach(function (c) { c.setAttribute('aria-pressed', 'false'); });
-    tierName = 'Custom amount';
-    openCustom(true);
-    schedulePaidReveal();
-    if (customInput.value.trim() === '') {
-      amountValid = false;
-      hint.textContent = 'Type an amount, or tap one of the treats above.';
-      hint.classList.add('error');
-    }
-    render();
-  });
-
-  customInput.addEventListener('input', function () {
-    chips.forEach(function (c) { c.setAttribute('aria-pressed', 'false'); });
-    tierName = 'Custom amount';
-    var raw = customInput.value.trim();
-    if (raw === '') {
-      amountValid = false;
-      customPill.textContent = 'Your pick';
-      hint.textContent = 'Type an amount, or tap one of the treats above.';
-      hint.classList.add('error');
-      render();
-      return;
-    }
-    var val = Math.floor(Number(raw));
-    if (!isFinite(val) || val < 1 || val > 100000) {
-      amountValid = false;
-      hint.textContent = 'Please enter an amount between ₹1 and ₹1,00,000.';
-      hint.classList.add('error');
-      render();
-      return;
-    }
-    amount = val;
-    amountValid = true;
-    customCard.setAttribute('aria-pressed', 'true');
-    customPill.textContent = formatINR(amount);
-    hint.textContent = 'You are supporting with ' + formatINR(amount) + '. Thank you!';
-    hint.classList.remove('error');
-    schedulePaidReveal();
-    render();
-  });
-
-  nameInput.addEventListener('input', render);
-  messageInput.addEventListener('input', function () {
-    if (messageInput.value.length > 0) schedulePaidReveal();
-    render();
-  });
-
-  /* "I've paid" stays hidden until the supporter starts engaging:
-     selecting an amount, typing the message, saving the QR, or copying
-     the UPI ID. The FIRST of those triggers starts an 8-second timer;
-     the button fades in when it fires, giving them time to complete
-     the payment in their UPI app first. Later triggers don't restart it. */
-  var paidRevealStarted = false;
-  function schedulePaidReveal() {
-    if (paidRevealStarted || paidBtn.classList.contains('show')) return;
-    paidRevealStarted = true;
-    setTimeout(function () {
-      paidBtn.hidden = false;
-      requestAnimationFrame(function () {
-        requestAnimationFrame(function () { paidBtn.classList.add('show'); });
-      });
-    }, 8000);
-  }
-
-  downloadBtn.addEventListener('click', function (ev) {
-    if (!amountValid) {
-      ev.preventDefault();
-      promptAmount();
-      return;
-    }
-    if (!messageValid()) {
-      ev.preventDefault();
-      promptMessage();
-      return;
-    }
-    sendCapture('qr-save');
-    try { if (window.goatcounter && goatcounter.count) goatcounter.count({ path: 'donate/qr-save', event: true }); } catch (e) {}
-    schedulePaidReveal();
-    showToast('QR saved ❤️ Open your UPI app &rarr; Scan &rarr; choose it from your gallery, then enter your PIN.');
-  });
-
-  payBtn.addEventListener('click', function (ev) {
-    if (!amountValid) {
-      ev.preventDefault();
-      promptAmount();
-      return;
-    }
-    if (!messageValid()) {
-      ev.preventDefault();
-      promptMessage();
-      return;
-    }
-    /* The green button jumps to Method 1 (the QR code): NPCI rules block
-       link-initiated payments to personal UPI IDs in most apps, so QR
-       scan and manual ID entry are the two routes on this page.
-       Capture fires here too (source pay-start) so supporters who scan
-       the QR straight off the screen are still recorded. */
-    sendCapture('pay-start');
-    schedulePaidReveal();
-    ev.preventDefault();
-    var step1 = document.getElementById('step1');
-    step1.scrollIntoView({ block: 'start', behavior: 'smooth' });
-    step1.classList.add('flash');
-    setTimeout(function () { step1.classList.remove('flash'); }, 1400);
-    try { if (window.goatcounter && goatcounter.count) goatcounter.count({ path: 'donate/pay-start', event: true }); } catch (e) {}
-  });
-
-  var copyBtn = document.getElementById('copy-btn');
-  var upiField = document.getElementById('upi-id');
-  function copyDone() {
-    sendCapture('copy');
-    try { if (window.goatcounter && goatcounter.count) goatcounter.count({ path: 'donate/copy', event: true }); } catch (e) {}
-    schedulePaidReveal();
-    showToast('UPI ID copied: <b>' + UPI_ID + '</b><br>Open your UPI app &rarr; Pay UPI ID &rarr; paste &rarr; enter ' + formatINR(amount) + ' &rarr; PIN. After paying, tap &ldquo;I&rsquo;ve paid ✓&rdquo; so your message reaches your fav stranger.');
-  }
-  copyBtn.addEventListener('click', function () {
-    if (!amountValid) {
-      promptAmount();
-      return;
-    }
-    if (!messageValid()) {
-      promptMessage();
-      return;
-    }
-    function fallback() {
-      upiField.select();
-      try { document.execCommand('copy'); } catch (e) {}
-      copyDone();
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(UPI_ID).then(copyDone, fallback);
-    } else {
-      fallback();
-    }
-  });
-
-  paidBtn.addEventListener('click', function () {
-    if (!amountValid) {
-      customInput.scrollIntoView({ block: 'center', behavior: 'smooth' });
-      setTimeout(function () { customInput.focus({ preventScroll: true }); }, 350);
-      return;
-    }
-    if (!messageValid()) {
-      promptMessage();
-      return;
-    }
-    sendCapture('paid');
+function render(){
+  if (paidThanked){
     paidBtn.disabled = true;
-    paidBtn.textContent = 'Thank you ❤️';
-    showToast('Thank you ❤️ Your message reached your fav stranger.');
-  });
+    paidBtn.textContent = "Thank you ❤️ Your message is saved";
+  } else {
+    paidBtn.disabled = !paidRevealed;
+    paidBtn.innerHTML = "I&rsquo;ve paid ✓";
+  }
+  var ready = amountValid && hasMessage();
+  var link = upiLink();
+  payBtn.href = "#step-qr";
+  payBtn.textContent = amountValid ? ("Pay " + formatINR(amount) + " — scan QR") : "Enter an amount to pay";
+  payBtn.setAttribute("aria-disabled", ready ? "false" : "true");
+  var canvas = document.getElementById("qr-canvas");
+  var caption = document.getElementById("qr-caption");
+  var sub = document.getElementById("qr-sub");
+  /* The QR is always visible and always encodes the current amount. */
+  caption.textContent = "Scan to pay " + formatINR(amount);
+  sub.textContent = hasMessage()
+    ? "Scan with any UPI app — the amount is pre-filled. After paying, tap “I’ve paid ✓” when it appears below to save your message."
+    : "Scan with any UPI app — the amount is pre-filled. Write your message above, then tap “I’ve paid ✓” when it appears after paying so it saves with your payment.";
+  canvas.setAttribute("aria-label", "QR code to pay " + formatINR(amount) + " by UPI");
+  var copyAmount = document.getElementById("copy-amount");
+  if (copyAmount) copyAmount.textContent = formatINR(amount);
+  try { drawQr(canvas, link); } catch (e) { /* fixed note, so this should not happen */ }
+}
 
+var customCard = document.getElementById("custom-card");
+var customRow = document.getElementById("custom-row");
+customCard.addEventListener("click", function(){
+  var open = customRow.hidden;
+  customRow.hidden = !open;
+  customRow.classList.toggle("open", open);
+  customCard.setAttribute("aria-expanded", open ? "true" : "false");
+  if (open) customInput.focus();
+});
+
+chips.forEach(function(chip){
+  chip.addEventListener("click", function(){
+    schedulePaidReveal();
+    customCard.setAttribute("aria-pressed", "false");
+    amount = parseInt(chip.getAttribute("data-amount"), 10);
+    tierName = chip.getAttribute("data-tier") || "";
+    amountValid = true;
+    customInput.value = "";
+    hint.textContent = "Pick a treat above, or type any custom amount — every rupee supports our work.";
+    hint.classList.remove("error");
+    chips.forEach(function(c){ c.setAttribute("aria-pressed", c === chip ? "true" : "false"); });
+    render();
+  });
+});
+
+customInput.addEventListener("input", function(){
+  if (customInput.value.trim() !== "") schedulePaidReveal();
+  customCard.setAttribute("aria-pressed", customInput.value.trim() !== "" ? "true" : "false");
+  tierName = "";
+  var raw = customInput.value.trim();
+  chips.forEach(function(c){ c.setAttribute("aria-pressed", "false"); });
+  if (raw === ""){
+    amountValid = false;
+    hint.textContent = "Type an amount, or tap one of the amounts above.";
+    hint.classList.add("error");
+    render();
+    return;
+  }
+  var val = Math.floor(Number(raw));
+  if (!isFinite(val) || val < 1 || val > 100000){
+    amountValid = false;
+    hint.textContent = "Please enter an amount between ₹1 and ₹1,00,000.";
+    hint.classList.add("error");
+    render();
+    return;
+  }
+  amount = val;
+  amountValid = true;
+  hint.textContent = "You are supporting with " + formatINR(amount) + ". Thank you!";
+  hint.classList.remove("error");
   render();
-})();
+});
+
+nameInput.addEventListener("input", render);
+messageInput.addEventListener("input", function(){
+  if (hasMessage()){
+    schedulePaidReveal();
+    messageInput.classList.remove("needs-message");
+  }
+  render();
+});
+
+
+payBtn.addEventListener("click", function(ev){
+  ev.preventDefault();
+  if (!hasMessage()){ promptForMessage(); return; }
+  if (!amountValid){
+    showToast("Pick a treat or type a custom amount first, then tap Pay.");
+    return;
+  }
+  captureSupport("pay-start");
+  var section = document.getElementById("step-qr");
+  var reduceMotion = window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  section.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+  section.classList.add("flash");
+  setTimeout(function(){ section.classList.remove("flash"); }, 1600);
+});
+
+
+paidBtn.addEventListener("click", function(){
+  if (!hasMessage()){ promptForMessage(); return; }
+  if (!amountValid){
+    showToast("Pick a treat or type a custom amount first, then tap I’ve paid ✓.");
+    return;
+  }
+  captureSupport("paid");
+  paidThanked = true;
+  paidBtn.disabled = true;
+  paidBtn.textContent = "Thank you ❤️ Your message is saved";
+  showToast("Thank you ❤️<br>Your message is saved with your payment.");
+});
+
+document.getElementById("copy-btn").addEventListener("click", function(){
+  schedulePaidReveal();
+  if (hasMessage()){ captureSupport("copy"); } else { promptForMessage(); }
+  var field = document.getElementById("upi-id");
+  function done(){
+    showToast("UPI ID copied: <b>" + UPI_ID + "</b><br>" +
+      "Open your UPI app &rarr; Pay UPI ID &rarr; paste &rarr; enter <b>" + formatINR(amount) + "</b>.");
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(UPI_ID).then(done, function(){
+      field.select(); document.execCommand("copy"); done();
+    });
+  } else {
+    field.select(); document.execCommand("copy"); done();
+  }
+});
+
+document.getElementById("download-qr-btn").addEventListener("click", function(){
+  schedulePaidReveal();
+  if (hasMessage()){ captureSupport("qr-save"); } else { promptForMessage(); }
+  var canvas = document.getElementById("qr-canvas");
+  var filename = "cma-support-qr-" + amount + ".png";
+  function save(href){
+    var a = document.createElement("a");
+    a.href = href;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+  if (canvas.toBlob){
+    canvas.toBlob(function(blob){
+      if (!blob){ save(canvas.toDataURL("image/png")); return; }
+      var url = URL.createObjectURL(blob);
+      save(url);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+    }, "image/png");
+  } else {
+    save(canvas.toDataURL("image/png"));
+  }
+  showToast("QR saved for <b>" + formatINR(amount) + "</b> \u2014 open your UPI app &rarr; Scan &rarr; choose it from your gallery.");
+});
+
+
+render();
 </script>
 </body>
 </html>
