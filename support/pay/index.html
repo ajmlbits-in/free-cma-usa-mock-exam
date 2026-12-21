@@ -46,9 +46,9 @@
   .lede{color:var(--muted);max-width:46ch;margin:0 auto}
   .social-thanks{margin:14px 0 10px;font-weight:700}
   .social-row{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
-  .social-link{width:52px;height:52px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:1.5px solid #E3EAF2;background:#ffffff;text-decoration:none}
-  .social-link:hover{border-color:var(--blue)}
-  .social-link svg{width:34px;height:34px;display:block}
+  .social-link{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;color:var(--ink);text-decoration:none}
+  .social-link:hover{color:var(--blue)}
+  .social-link svg{width:32px;height:32px;display:block}
   .card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:22px 20px}
   .label{font-weight:750;font-size:.95rem;margin:0 0 10px}
   .tiers{display:grid;gap:10px}
@@ -74,11 +74,17 @@
   .app-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
   .app-pay{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center;border:1.5px solid var(--line);background:var(--chip);color:var(--ink);text-decoration:none;font-weight:750;font-size:.78rem;line-height:1.2;border-radius:16px;padding:12px 6px 10px;min-height:88px;overflow-wrap:anywhere}
   .app-pay:hover{border-color:var(--blue);background:var(--blue-soft)}
-  .app-pay svg{width:46px;height:46px;flex:0 0 46px;border-radius:11px;box-shadow:0 1px 3px rgba(16,34,54,.18)}
+  .app-pay svg{width:46px;height:46px;flex:0 0 46px}
   .app-pay span{display:block}
   .app-pay[aria-disabled="true"]{opacity:.45}
   @media (max-width:380px){.app-grid{gap:8px}.app-pay{padding:10px 4px 8px;font-size:.72rem}.app-pay svg{width:42px;height:42px;flex-basis:42px}}
   .app-fallback{text-align:center;color:var(--muted);font-size:.88rem;margin:10px 0 0}
+  .more-apps-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;border:1.5px solid var(--line);background:var(--chip);color:var(--ink);font-weight:750;font-size:.92rem;border-radius:14px;min-height:48px;cursor:pointer}
+  .more-apps-btn:hover{border-color:var(--blue);background:var(--blue-soft)}
+  .more-apps-btn .chev{transition:transform .2s}
+  .more-apps-btn[aria-expanded="true"] .chev{transform:rotate(180deg)}
+  .more-apps{margin-top:10px}
+  .more-apps[hidden]{display:none}
   .fallback{margin-top:16px;border:1.5px solid var(--blue);background:var(--blue-soft);border-radius:16px;padding:16px;text-align:center}
   .fallback[hidden]{display:none}
   .fallback p{margin:0 0 12px;font-weight:650}
@@ -116,8 +122,8 @@
   .back:hover{text-decoration:underline}
   .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,16px);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;background:var(--toast-bg);color:var(--toast-ink);border:1px solid var(--line);border-radius:14px;padding:14px 18px;max-width:min(92vw,480px);text-align:center;font-size:.95rem;z-index:50;box-shadow:0 12px 32px rgba(0,0,0,.28)}
   .toast.show{opacity:1;transform:translate(-50%,0)}
-  @media (prefers-reduced-motion: reduce){.toast{transition:none}}
-  .tier:focus-visible,.pay:focus-visible,.app-pay:focus-visible,.fb-btn:focus-visible,.copy-btn:focus-visible,.paid-btn:focus-visible,.dl-btn:focus-visible,.social-link:focus-visible,input:focus-visible,.back:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+  @media (prefers-reduced-motion: reduce){.toast,.more-apps-btn .chev{transition:none}}
+  .tier:focus-visible,.pay:focus-visible,.app-pay:focus-visible,.more-apps-btn:focus-visible,.fb-btn:focus-visible,.copy-btn:focus-visible,.paid-btn:focus-visible,.dl-btn:focus-visible,.social-link:focus-visible,input:focus-visible,.back:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -129,16 +135,16 @@
     <p class="social-thanks">You can thank directly using these 👇</p>
     <div class="social-row" aria-label="Thank the creator directly">
       <a class="social-link" href="https://www.instagram.com/ajmalasees_/" target="_blank" rel="noopener" aria-label="Instagram">
-        <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect x="9" y="9" width="30" height="30" rx="9" fill="none" stroke="#111111" stroke-width="3.5"/><circle cx="24" cy="24" r="6.5" fill="none" stroke="#111111" stroke-width="3.5"/><circle cx="33.5" cy="14.5" r="2.2" fill="#111111"/></svg>
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="30" height="30" rx="9" stroke-width="3.5"/><circle cx="24" cy="24" r="6.5" stroke-width="3.5"/><circle cx="33.5" cy="14.5" r="1.9" stroke-width="3"/></svg>
       </a>
       <a class="social-link" href="mailto:contact.ajmal@yahoo.com" target="_blank" rel="noopener" aria-label="Email">
-        <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect x="5" y="11" width="38" height="27" rx="4" fill="none" stroke="#111111" stroke-width="3.5"/><path d="M7 14l17 13 17-13" fill="none" stroke="#111111" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="11" width="38" height="27" rx="4" stroke-width="3.5"/><path d="M7 14l17 13 17-13" stroke-width="3.5"/></svg>
       </a>
       <a class="social-link" href="https://t.me/therealajmal" target="_blank" rel="noopener" aria-label="Telegram">
-        <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="21" fill="#111111"/><path d="M36 13L12 22l8 3 3 9 4-6 7 5z" fill="#ffffff"/></svg>
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="20" stroke-width="3.5"/><path d="M35.5 13.5L12.5 22l8.7 3.2 3 9.3 4.6-5.8 6.7 4.8z" stroke-width="3"/><path d="M21.2 25.2L35.5 13.5" stroke-width="3"/></svg>
       </a>
       <a class="social-link" href="https://www.linkedin.com/in/muhammad-ajmal-a6a504429/" target="_blank" rel="noopener" aria-label="LinkedIn">
-        <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect width="48" height="48" rx="10" fill="#111111"/><text x="24" y="33" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="800" fill="#ffffff">in</text></svg>
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="5" width="38" height="38" rx="9" stroke-width="3.5"/><circle cx="16" cy="15.5" r="2" stroke-width="3"/><path d="M16 21v12" stroke-width="3.4"/><path d="M24 33V21"/><path d="M24 27c0-3.3 1.7-5 4.2-5s4.3 1.7 4.3 5v6" stroke-width="3.4"/></svg>
       </a>
     </div>
   </header>
@@ -179,49 +185,52 @@
     <div class="app-pay-wrap">
       <p class="label app-label" id="app-label">Or pay directly with</p>
       <div class="app-grid" role="group" aria-labelledby="app-label">
-        <a class="app-pay" data-app="gpay" data-source="pay-gpay" data-package="com.google.android.apps.nbu.paisa.user" href="intent://pay?pa=afsalkchattukappara@okhdfcbank&amp;pn=your%20fav%20stranger&amp;am=99&amp;cu=INR&amp;tn=Support%20Free%20CMA%20Mock%20Exam#Intent;scheme=upi;package=com.google.android.apps.nbu.paisa.user;S.browser_fallback_url=https%3A%2F%2Fajmlbits-in.github.io%2Ffree-cma-usa-mock-exam%2Fsupport%2Fpay%2F%23qr;end" aria-label="Pay with Google Pay">
-          <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect width="48" height="48" rx="10" fill="#ffffff"/><circle cx="24" cy="24" r="13" fill="none" stroke="#111111" stroke-width="7" stroke-dasharray="61 20.5" transform="rotate(45 24 24)"/><rect x="24" y="20.5" width="15" height="7" fill="#111111"/></svg>
-          <span>Google Pay</span>
+        <a class="app-pay" data-app="supermoney" data-source="pay-supermoney" data-package="money.super.payments" href="intent://pay?pa=afsalkchattukappara@okhdfcbank&amp;pn=your%20fav%20stranger&amp;am=99&amp;cu=INR&amp;tn=Support%20Free%20CMA%20Mock%20Exam#Intent;scheme=upi;package=money.super.payments;S.browser_fallback_url=https%3A%2F%2Fajmlbits-in.github.io%2Ffree-cma-usa-mock-exam%2Fsupport%2Fpay%2F%23qr;end" aria-label="Pay with SuperMoney">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M31.5 16.5c-1.6-2.8-4.3-4.3-7.7-4.3-4.4 0-7.8 2.7-7.8 6.7 0 9.2 16.2 5.4 16.2 12.3 0 4.2-3.5 6.8-8.4 6.8-3.6 0-6.6-1.7-8.2-4.7" stroke-width="3"/><circle cx="34" cy="13.5" r="1.7" stroke-width="2.6"/></svg>
+          <span>SuperMoney</span>
         </a>
         <a class="app-pay" data-app="phonepe" data-source="pay-phonepe" data-package="com.phonepe.app" href="intent://pay?pa=afsalkchattukappara@okhdfcbank&amp;pn=your%20fav%20stranger&amp;am=99&amp;cu=INR&amp;tn=Support%20Free%20CMA%20Mock%20Exam#Intent;scheme=upi;package=com.phonepe.app;S.browser_fallback_url=https%3A%2F%2Fajmlbits-in.github.io%2Ffree-cma-usa-mock-exam%2Fsupport%2Fpay%2F%23qr;end" aria-label="Pay with PhonePe">
-          <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect width="48" height="48" rx="10" fill="#111111"/><text x="24" y="32" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="800" fill="#ffffff">Pe</text></svg>
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 35V13h7a6.5 6.5 0 0 1 0 13h-7" stroke-width="3"/><path d="M26.5 27h8.5" stroke-width="3"/><path d="M35 27a4.4 4.4 0 1 0 .9 3.6" stroke-width="3"/></svg>
           <span>PhonePe</span>
         </a>
         <a class="app-pay" data-app="paytm" data-source="pay-paytm" data-package="net.one97.paytm" href="intent://pay?pa=afsalkchattukappara@okhdfcbank&amp;pn=your%20fav%20stranger&amp;am=99&amp;cu=INR&amp;tn=Support%20Free%20CMA%20Mock%20Exam#Intent;scheme=upi;package=net.one97.paytm;S.browser_fallback_url=https%3A%2F%2Fajmlbits-in.github.io%2Ffree-cma-usa-mock-exam%2Fsupport%2Fpay%2F%23qr;end" aria-label="Pay with Paytm">
-          <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect width="48" height="48" rx="10" fill="#ffffff"/><text x="24" y="31" text-anchor="middle" font-family="Arial,sans-serif" font-size="14.5" font-weight="800" fill="#111111">paytm</text></svg>
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.8 36V23h3.2a4 4 0 0 1 0 8H3.8" stroke-width="2.5"/><circle cx="15" cy="27" r="4" stroke-width="2.5"/><path d="M19 23v8" stroke-width="2.5"/><path d="M22 23l2.8 4.6L27.6 23" stroke-width="2.5"/><path d="M24.8 27.6V33c0 1.8-1 2.8-2.8 3" stroke-width="2.5"/><path d="M32.2 16v11.5c0 2 .9 3.2 3 3.5" stroke-width="2.5"/><path d="M29.6 20.5h5.2" stroke-width="2.5"/><path d="M37.4 31V23" stroke-width="2.5"/><path d="M37.4 26.5c0-2 .9-3.2 2.3-3.2s2.3 1.2 2.3 3.2V31" stroke-width="2.5"/><path d="M42 26.5c0-2 .9-3.2 2.3-3.2s2.3 1.2 2.3 3.2V31" stroke-width="2.5"/></svg>
           <span>Paytm</span>
         </a>
         <a class="app-pay" data-app="bhim" data-source="pay-bhim" data-package="in.org.npci.upiapp" href="intent://pay?pa=afsalkchattukappara@okhdfcbank&amp;pn=your%20fav%20stranger&amp;am=99&amp;cu=INR&amp;tn=Support%20Free%20CMA%20Mock%20Exam#Intent;scheme=upi;package=in.org.npci.upiapp;S.browser_fallback_url=https%3A%2F%2Fajmlbits-in.github.io%2Ffree-cma-usa-mock-exam%2Fsupport%2Fpay%2F%23qr;end" aria-label="Pay with BHIM">
-          <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect width="48" height="48" rx="10" fill="#ffffff"/><text x="24" y="20" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="800" fill="#111111">BHIM</text><path d="M9 31c8-11 20-15 30-11-6 2-10 5-12 10-3 6-10 7-18 1z" fill="#111111"/><path d="M11 37c9 3 19 1 26-7-2 9-13 12-26 7z" fill="#111111" opacity=".45"/></svg>
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 27V13h4.2a3.5 3.5 0 0 1 0 7H7" stroke-width="2.6"/><path d="M7 20h4.8a3.5 3.5 0 0 1 0 7H7" stroke-width="2.6"/><path d="M16.5 27V13M23.5 27V13M16.5 20h7" stroke-width="2.6"/><path d="M28 27V13" stroke-width="2.6"/><path d="M33 27V13l4 6.5 4-6.5v14" stroke-width="2.6"/><path d="M7 33.5c11 4 24 2.5 34-5.5" stroke-width="2.6"/></svg>
           <span>BHIM</span>
         </a>
         <a class="app-pay" data-app="amazonpay" data-source="pay-amazonpay" data-package="in.amazon.mShop.android.shopping" href="intent://pay?pa=afsalkchattukappara@okhdfcbank&amp;pn=your%20fav%20stranger&amp;am=99&amp;cu=INR&amp;tn=Support%20Free%20CMA%20Mock%20Exam#Intent;scheme=upi;package=in.amazon.mShop.android.shopping;S.browser_fallback_url=https%3A%2F%2Fajmlbits-in.github.io%2Ffree-cma-usa-mock-exam%2Fsupport%2Fpay%2F%23qr;end" aria-label="Pay with Amazon Pay">
-          <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect width="48" height="48" rx="10" fill="#ffffff"/><text x="24" y="30" text-anchor="middle" font-family="Arial,sans-serif" font-size="27" font-weight="700" fill="#111111">a</text><path d="M13 34c7 4 15 4 22 0" fill="none" stroke="#111111" stroke-width="3" stroke-linecap="round"/><path d="M35 34l-5-1 2 5z" fill="#111111"/></svg>
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="24" cy="21" r="7" stroke-width="3"/><path d="M31 14v14" stroke-width="3"/><path d="M13 34c7 4.5 15 4.5 22 0" stroke-width="3"/><path d="M29.8 32.8L35 34l-2 5.2" stroke-width="3"/></svg>
           <span>Amazon Pay</span>
         </a>
         <a class="app-pay" data-app="whatsapp" data-source="pay-whatsapp" data-package="com.whatsapp" href="intent://pay?pa=afsalkchattukappara@okhdfcbank&amp;pn=your%20fav%20stranger&amp;am=99&amp;cu=INR&amp;tn=Support%20Free%20CMA%20Mock%20Exam#Intent;scheme=upi;package=com.whatsapp;S.browser_fallback_url=https%3A%2F%2Fajmlbits-in.github.io%2Ffree-cma-usa-mock-exam%2Fsupport%2Fpay%2F%23qr;end" aria-label="Pay with WhatsApp Pay">
-          <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect width="48" height="48" rx="12" fill="#111111"/><path d="M15 11h18a5 5 0 0 1 5 5v13a5 5 0 0 1-5 5H23l-9 6v-6a5 5 0 0 1-4-5V16a5 5 0 0 1 5-5z" fill="#ffffff"/><path d="M20 19c0 6 4 10 10 10l2-3-4-2-2 1c-2-1-3-2-4-4l1-2-2-4z" fill="#111111"/></svg>
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 8h18a6 6 0 0 1 6 6v15a6 6 0 0 1-6 6H22.5L13 42v-7a6 6 0 0 1-4-6V14a6 6 0 0 1 6-6z" stroke-width="3"/><path d="M19.5 17.5c.4 5.8 4.2 9.6 10 10l2.4-3.4-4.4-2-2 1.8c-2-1-3.1-2.1-4.1-4.1l1.8-2-2-4.4z" stroke-width="2.8"/></svg>
           <span>WhatsApp Pay</span>
         </a>
-        <a class="app-pay" data-app="supermoney" data-source="pay-supermoney" data-package="money.super.payments" href="intent://pay?pa=afsalkchattukappara@okhdfcbank&amp;pn=your%20fav%20stranger&amp;am=99&amp;cu=INR&amp;tn=Support%20Free%20CMA%20Mock%20Exam#Intent;scheme=upi;package=money.super.payments;S.browser_fallback_url=https%3A%2F%2Fajmlbits-in.github.io%2Ffree-cma-usa-mock-exam%2Fsupport%2Fpay%2F%23qr;end" aria-label="Pay with SuperMoney">
-          <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect width="48" height="48" rx="10" fill="#111111"/><text x="24" y="33" text-anchor="middle" font-family="Arial,sans-serif" font-size="27" font-weight="800" fill="#ffffff">S</text></svg>
-          <span>SuperMoney</span>
-        </a>
         <a class="app-pay" data-app="navi" data-source="pay-navi" data-package="com.naviapp" href="intent://pay?pa=afsalkchattukappara@okhdfcbank&amp;pn=your%20fav%20stranger&amp;am=99&amp;cu=INR&amp;tn=Support%20Free%20CMA%20Mock%20Exam#Intent;scheme=upi;package=com.naviapp;S.browser_fallback_url=https%3A%2F%2Fajmlbits-in.github.io%2Ffree-cma-usa-mock-exam%2Fsupport%2Fpay%2F%23qr;end" aria-label="Pay with Navi">
-          <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect width="48" height="48" rx="10" fill="#111111"/><text x="24" y="31" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="800" fill="#ffffff">navi</text></svg>
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 31V21" stroke-width="2.8"/><path d="M7 26c0-3 1.4-5 4-5s4 2 4 5v5" stroke-width="2.8"/><circle cx="21" cy="26" r="5" stroke-width="2.8"/><path d="M26 21v10" stroke-width="2.8"/><path d="M29.5 21l3.5 10 3.5-10" stroke-width="2.8"/><circle cx="41.5" cy="16.5" r="1.7" stroke-width="2.4"/><path d="M41.5 22v9" stroke-width="2.8"/></svg>
           <span>Navi</span>
         </a>
+        <a class="app-pay" data-app="gpay" data-source="pay-gpay" data-package="com.google.android.apps.nbu.paisa.user" href="intent://pay?pa=afsalkchattukappara@okhdfcbank&amp;pn=your%20fav%20stranger&amp;am=99&amp;cu=INR&amp;tn=Support%20Free%20CMA%20Mock%20Exam#Intent;scheme=upi;package=com.google.android.apps.nbu.paisa.user;S.browser_fallback_url=https%3A%2F%2Fajmlbits-in.github.io%2Ffree-cma-usa-mock-exam%2Fsupport%2Fpay%2F%23qr;end" aria-label="Pay with Google Pay">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M31.1 15.6A11 11 0 1 0 31.1 32.4" stroke-width="3.2"/><path d="M24.5 24h10.5" stroke-width="3.2"/></svg>
+          <span>Google Pay</span>
+        </a>
+        <a class="app-pay" data-app="other" data-source="pay-other" data-package="" href="intent://pay?pa=afsalkchattukappara@okhdfcbank&amp;pn=your%20fav%20stranger&amp;am=99&amp;cu=INR&amp;tn=Support%20Free%20CMA%20Mock%20Exam#Intent;scheme=upi;S.browser_fallback_url=https%3A%2F%2Fajmlbits-in.github.io%2Ffree-cma-usa-mock-exam%2Fsupport%2Fpay%2F%23qr;end" aria-label="Pay with another UPI app">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 6h11l-5.5 6.5z" stroke-width="2.6"/><path d="M25 19h11l-5.5-6.5z" stroke-width="2.6"/><path d="M9 27v8a5 5 0 0 0 10 0v-8" stroke-width="2.6"/><path d="M22.5 41V27H27a4 4 0 0 1 0 8h-4.5" stroke-width="2.6"/><path d="M33.5 41V27" stroke-width="2.6"/></svg>
+          <span>Other UPI app</span>
+        </a>
+      </div>
+      <button type="button" class="more-apps-btn" id="more-apps-btn" aria-expanded="false" aria-controls="more-apps">More UPI apps <span class="chev" aria-hidden="true">▾</span></button>
+      <div class="app-grid more-apps" id="more-apps" hidden>
         <a class="app-pay" data-app="mobikwik" data-source="pay-mobikwik" data-package="com.mobikwik_new" href="intent://pay?pa=afsalkchattukappara@okhdfcbank&amp;pn=your%20fav%20stranger&amp;am=99&amp;cu=INR&amp;tn=Support%20Free%20CMA%20Mock%20Exam#Intent;scheme=upi;package=com.mobikwik_new;S.browser_fallback_url=https%3A%2F%2Fajmlbits-in.github.io%2Ffree-cma-usa-mock-exam%2Fsupport%2Fpay%2F%23qr;end" aria-label="Pay with Mobikwik">
-          <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect width="48" height="48" rx="10" fill="#ffffff"/><rect x="9" y="14" width="30" height="21" rx="5" fill="none" stroke="#111111" stroke-width="3"/><path d="M9 21h30" stroke="#111111" stroke-width="3"/><circle cx="32" cy="28" r="3" fill="#111111"/></svg>
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="14" width="30" height="21" rx="5" stroke-width="3"/><path d="M9 21.5h30" stroke-width="3"/><circle cx="32" cy="28.5" r="2.6" stroke-width="2.6"/></svg>
           <span>Mobikwik</span>
         </a>
         <a class="app-pay" data-app="cred" data-source="pay-cred" data-package="com.dreamplug.androidapp" href="intent://pay?pa=afsalkchattukappara@okhdfcbank&amp;pn=your%20fav%20stranger&amp;am=99&amp;cu=INR&amp;tn=Support%20Free%20CMA%20Mock%20Exam#Intent;scheme=upi;package=com.dreamplug.androidapp;S.browser_fallback_url=https%3A%2F%2Fajmlbits-in.github.io%2Ffree-cma-usa-mock-exam%2Fsupport%2Fpay%2F%23qr;end" aria-label="Pay with CRED">
-          <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect width="48" height="48" rx="10" fill="#111111"/><text x="24" y="30" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="800" letter-spacing="1" fill="#ffffff">CRED</text></svg>
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15.5 19.5A7 7 0 1 0 15.5 28.5" stroke-width="2.6"/><path d="M20 31V17h4a3.5 3.5 0 0 1 0 7h-4" stroke-width="2.6"/><path d="M23.5 24l3.5 7" stroke-width="2.6"/><path d="M31 31V17h6M31 24h5M31 31h6" stroke-width="2.6"/><path d="M40 31V17h3.5a7 7 0 0 1 0 14H40" stroke-width="2.6"/></svg>
           <span>CRED</span>
-        </a>
-        <a class="app-pay" data-app="other" data-source="pay-other" data-package="" href="intent://pay?pa=afsalkchattukappara@okhdfcbank&amp;pn=your%20fav%20stranger&amp;am=99&amp;cu=INR&amp;tn=Support%20Free%20CMA%20Mock%20Exam#Intent;scheme=upi;S.browser_fallback_url=https%3A%2F%2Fajmlbits-in.github.io%2Ffree-cma-usa-mock-exam%2Fsupport%2Fpay%2F%23qr;end" aria-label="Pay with another UPI app">
-          <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect width="48" height="48" rx="10" fill="#ffffff"/><path d="M12 10l12 14H12z" fill="#111111"/><path d="M36 38L24 24h12z" fill="#111111" opacity=".45"/><text x="24" y="46" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="800" fill="#111111">UPI</text></svg>
-          <span>Other UPI app</span>
         </a>
       </div>
       <p class="app-fallback">If an app isn&rsquo;t installed, you&rsquo;ll stay on this page — use Choose UPI app or the QR.</p>
@@ -809,6 +818,15 @@ var QrM = (function () {
       try { if (window.goatcounter && goatcounter.count) goatcounter.count({ path: 'donate/' + source, event: true }); } catch (e) {}
       scheduleFallback();
     });
+  });
+
+  var moreAppsBtn = document.getElementById('more-apps-btn');
+  var moreApps = document.getElementById('more-apps');
+  moreAppsBtn.addEventListener('click', function () {
+    var open = moreApps.hidden;
+    moreApps.hidden = !open;
+    moreAppsBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    moreAppsBtn.firstChild.textContent = open ? 'Fewer UPI apps ' : 'More UPI apps ';
   });
 
   fallbackIntent.addEventListener('click', function (ev) {
