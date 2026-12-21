@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
 <link rel="stylesheet" href="fonts.css" />
@@ -2338,6 +2338,105 @@ messageInput.addEventListener("input", function(){
      black Send button (see its click handler below) */
 });
 
+/* ===== Typing area vs the on-screen keyboard =====
+   The page frame is pinned and only the card column (.wrap)
+   scrolls, so when the keyboard opens it can cover the message
+   input and the black Send button (the browser's own focus scroll
+   only guarantees the input, not the whole card). When the name
+   or message field is focused and the keyboard is open, scroll
+   the column up a little — just enough that the whole card,
+   input + Send button included, sits fully visible above the
+   keyboard with a small margin. Re-adjusts as the keyboard opens
+   or changes height (visualViewport resize), so the type area
+   stays visible while typing. The keyboard is detected by the
+   visual viewport shrinking well below its no-keyboard height,
+   so on desktop (no on-screen keyboard, no shrink) focusing a
+   field never scrolls the page. */
+(function(){
+  var vv = window.visualViewport || null;
+  if (!vv) return;
+  var typingFields = [
+    { input: nameInput,
+      card: nameInput.closest ? nameInput.closest(".name-card") : null },
+    { input: messageInput,
+      card: messageInput.closest ? messageInput.closest(".message-card") : null }
+  ];
+  /* Visual-viewport height with no keyboard up; refreshed whenever
+     it changes while he is not typing (rotation, browser chrome) */
+  var baselineHeight = vv.height;
+  var adjustTimer = null;
+  function isTypingField(el){
+    return el === nameInput || el === messageInput;
+  }
+  function keyboardOpen(){
+    return vv.height < baselineHeight - 100;
+  }
+  function adjust(field){
+    if (!field || document.activeElement !== field.input) return;
+    if (!keyboardOpen()) return;
+    var target = field.card || field.input;
+    var rect = target.getBoundingClientRect();
+    var vvTop = vv.offsetTop || 0;
+    var vvBottom = vvTop + vv.height;
+    var margin = 18; /* breathing room above the keyboard */
+    var delta = rect.bottom - (vvBottom - margin);
+    if (delta <= 1) return; /* already fully visible — no scroll */
+    /* Scroll up only a little: never push the card's top off the
+       visible area when the whole card fits above the keyboard.
+       (If it cannot fit, the input row wins and delta stands.) */
+    if (rect.height <= vv.height - 24){
+      var maxDelta = rect.top - (vvTop + 12);
+      if (maxDelta < delta) delta = Math.max(0, maxDelta);
+    }
+    if (delta <= 1 || !scroller) return;
+    var reduceMotion = window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    try {
+      scroller.scrollBy({ top: delta, left: 0,
+        behavior: reduceMotion ? "auto" : "smooth" });
+    } catch (e) { scroller.scrollTop += delta; }
+  }
+  function scheduleAdjust(field){
+    /* Debounced: the keyboard opening fires a burst of viewport
+       resizes, and scrolling on every one would overshoot */
+    if (adjustTimer !== null) clearTimeout(adjustTimer);
+    adjustTimer = setTimeout(function(){
+      adjustTimer = null;
+      adjust(field);
+    }, 90);
+  }
+  function activeField(){
+    for (var i = 0; i < typingFields.length; i++)
+      if (document.activeElement === typingFields[i].input)
+        return typingFields[i];
+    return null;
+  }
+  typingFields.forEach(function(field){
+    if (!field.input) return;
+    field.input.addEventListener("focus", function(){
+      /* Keyboard may already be open (switching fields) or open a
+         beat later; the viewport-resize handler below catches the
+         opening, these timers are belt-and-braces */
+      setTimeout(function(){ adjust(field); }, 60);
+      setTimeout(function(){ adjust(field); }, 350);
+      setTimeout(function(){ adjust(field); }, 700);
+    });
+  });
+  vv.addEventListener("resize", function(){
+    if (!isTypingField(document.activeElement))
+      baselineHeight = vv.height;
+    else if (vv.height > baselineHeight)
+      baselineHeight = vv.height;
+    var field = activeField();
+    if (field) scheduleAdjust(field);
+  });
+  /* Visual-viewport panning (iOS) moves the visible area without
+     resizing it — keep the type area inside it the same way */
+  vv.addEventListener("scroll", function(){
+    var field = activeField();
+    if (field) scheduleAdjust(field);
+  });
+})();
 
 function goToSection(id){
   var section = document.getElementById(id);
