@@ -93,12 +93,14 @@
   .hero-card{background:rgba(147,197,255,.62);-webkit-backdrop-filter:blur(22px) saturate(165%);backdrop-filter:blur(22px) saturate(165%);border-radius:30px;box-shadow:var(--shadow);padding:24px 20px 22px;text-align:center;margin-bottom:24px}
   .social-card{text-align:center}
   .card.social-card{background:rgba(65,105,225,.70);color:#fff}
+  .card.name-card{background:rgba(150,205,80,.55)}
+  @media (prefers-color-scheme: dark){.card.name-card{background:rgba(96,150,44,.6)}}
   @media (prefers-color-scheme: dark){.card.social-card{background:rgba(38,64,175,.68)}}
   .card.social-card{padding:9px 18px 11px}
   .social-card .social-thanks{margin:2px 0 7px}
   .social-card .social-row{justify-content:space-evenly;gap:8px}
   .social-card .social-thanks{color:#fff}
-  .social-card .social-link{background:rgba(255,255,255,.24);color:#fff;border-color:rgba(255,255,255,.45)}
+  .social-card .social-link{background:var(--card-soft);color:var(--ink);border-color:var(--line)}
   .social-card .social-link{width:54px;height:54px}
   .social-card .social-link svg{width:28px;height:28px}
   @media (min-width:1080px){.social-card .social-link{width:64px;height:64px}.social-card .social-link svg{width:32px;height:32px}}
@@ -297,7 +299,7 @@
   </section>
 
   <div class="duo">
-  <section class="card" aria-label="Your name">
+  <section class="card name-card" aria-label="Your name">
     <p class="label"><label for="supporter-name">Your name <span class="optional">(optional)</span></label></p>
     <input id="supporter-name" type="text" maxlength="30" autocomplete="name" placeholder="So your fav stranger knows who to thank">
     <p class="hint">Your name is optional — so your fav stranger knows who to thank.</p>
