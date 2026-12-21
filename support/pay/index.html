@@ -100,10 +100,6 @@
   #upi-id{width:100%;text-align:center;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.95rem}
   .copy-btn{width:100%;border:1.5px solid var(--blue);background:var(--blue);color:#fff;font-weight:800;border-radius:12px;padding:0 22px;min-height:56px;font-size:1.05rem;cursor:pointer;white-space:nowrap}
   @media (prefers-color-scheme: dark){.copy-btn{color:#0b1220}}
-  .how{margin-top:26px}
-  .how h2{font-size:1.15rem;margin:0 0 14px}
-  .steps{list-style:none;margin:0;padding:0;display:grid;gap:12px}
-  .steps li{display:flex;gap:12px;align-items:flex-start}
   .step-num{width:30px;height:30px;flex:0 0 30px;border-radius:50%;background:var(--green-soft);color:var(--green);font-weight:800;font-size:.95rem;display:flex;align-items:center;justify-content:center}
   @media (prefers-color-scheme: dark){.step-num{color:#5fd68d}}
   footer{text-align:center;margin-top:30px;color:var(--muted);font-size:.92rem}
@@ -208,15 +204,6 @@
       </ol>
     </div>
 
-  </section>
-
-  <section class="how" aria-label="How it works">
-    <h2>How it works</h2>
-    <ol class="steps">
-      <li><span class="step-num">1</span><span><b>Pick a treat</b> above — from a chai and snack to a full Mandhi, or type your own amount.</span></li>
-      <li><span class="step-num">2</span><span><b>Write your message</b>, then <b>scan the QR code</b> (Method 1) or <b>copy the UPI ID</b> (Method 2) and pay from your UPI app.</span></li>
-      <li><span class="step-num">3</span><span><b>Enter your UPI PIN.</b> The money reaches the creator&rsquo;s bank in seconds. No sign-up, no card — 100% reaches the creator. Then tap <b>I&rsquo;ve paid ✓</b> so your message is saved with your support.</span></li>
-    </ol>
   </section>
 
   <footer>
@@ -631,6 +618,7 @@ var QrM = (function () {
       hint.textContent = HINT_DEFAULT;
       hint.classList.remove('error');
       chips.forEach(function (c) { c.setAttribute('aria-pressed', c === chip ? 'true' : 'false'); });
+      schedulePaidReveal();
       render();
     });
   });
@@ -658,20 +646,26 @@ var QrM = (function () {
     amountValid = true;
     hint.textContent = 'You are supporting with ' + formatINR(amount) + '. Thank you!';
     hint.classList.remove('error');
+    schedulePaidReveal();
     render();
   });
 
   nameInput.addEventListener('input', render);
-  messageInput.addEventListener('input', render);
+  messageInput.addEventListener('input', function () {
+    if (messageInput.value.length > 0) schedulePaidReveal();
+    render();
+  });
 
-  /* "I've paid" stays hidden until the supporter actually starts a
-     payment (Save QR or Copy ID); it fades in 8 seconds later, giving
-     them time to complete the payment in their UPI app first. */
-  var paidRevealTimer = null;
+  /* "I've paid" stays hidden until the supporter starts engaging:
+     selecting an amount, typing the message, saving the QR, or copying
+     the UPI ID. The FIRST of those triggers starts an 8-second timer;
+     the button fades in when it fires, giving them time to complete
+     the payment in their UPI app first. Later triggers don't restart it. */
+  var paidRevealStarted = false;
   function schedulePaidReveal() {
-    if (paidBtn.classList.contains('show')) return;
-    clearTimeout(paidRevealTimer);
-    paidRevealTimer = setTimeout(function () {
+    if (paidRevealStarted || paidBtn.classList.contains('show')) return;
+    paidRevealStarted = true;
+    setTimeout(function () {
       paidBtn.hidden = false;
       requestAnimationFrame(function () {
         requestAnimationFrame(function () { paidBtn.classList.add('show'); });
