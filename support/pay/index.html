@@ -1097,12 +1097,13 @@
 
   /* ===== Treat selection: pop first, then (mobile) scroll to Pay =====
      Picking or changing a treat highlights it with one pop. On mobile
-     the page then smooth-scrolls so the pay button is in view (see
+     the page then smooth-scrolls so the pay button is in view, and
+     when that scroll ends the pay button pops twice (see
      schedulePayScroll in the script). Scroll anchoring is off, so the
      re-render below (pay label, QR redraw) cannot shift the scroller
      on its own — the only scroll is that deliberate smooth one. On
      desktop, where the pay card sits beside the treats, the pay
-     button pops twice instead and there is no scrolling. */
+     button pops twice straight away and there is no scrolling. */
   html,body,.wrap,.wrap>*{overflow-anchor:none}
   @media (prefers-reduced-motion: no-preference){
     /* Same highlight as a selected treat card
@@ -1114,14 +1115,13 @@
       35%{transform:scale(1.06);box-shadow:0 16px 32px rgba(22,35,58,.24)}
       100%{transform:scale(1.025);box-shadow:0 16px 32px rgba(22,35,58,.24)}
     }
-    @media (min-width:1080px){
-      /* Desktop only: the pay button highlight pops twice */
-      .pay.pop{animation:payPop .45s ease 2}
-      @keyframes payPop{
-        0%{transform:scale(1)}
-        35%{transform:scale(1.03);box-shadow:0 16px 32px rgba(22,35,58,.24)}
-        100%{transform:scale(1)}
-      }
+    /* Pay button highlight pops twice — on desktop straight away,
+       on mobile when the scroll to it ends (script adds .pop then) */
+    .pay.pop{animation:payPop .45s ease 2}
+    @keyframes payPop{
+      0%{transform:scale(1)}
+      35%{transform:scale(1.03);box-shadow:0 16px 32px rgba(22,35,58,.24)}
+      100%{transform:scale(1)}
     }
   }
 </style>
@@ -1708,9 +1708,10 @@ var customRow = document.getElementById("custom-row");
    so remember the scroll position from pointerdown (before any focus
    scroll) and restore it after the update, instantly, bypassing
    smooth scroll. Then, on mobile only, once the pop has played
-   (~400ms), smooth-scroll so the pay button is in view. Desktop
-   (>=1080px, pay card beside the treats) never scrolls — the pay
-   button pops twice instead (CSS above). */
+   (~400ms), smooth-scroll so the pay button is in view and pop the
+   pay button twice when that scroll ends. Desktop (>=1080px, pay
+   card beside the treats) never scrolls — the pay button pops twice
+   straight away instead. */
 var scroller = document.querySelector(".wrap");
 var treatScrollTop = null;
 var treatScrollAt = 0;
@@ -1734,22 +1735,67 @@ function popOnce(el){
     el.classList.remove("pop");
     el.removeEventListener("animationend", handler);
   });
-  /* No animation runs for the pay button on mobile — clear anyway.
-     On desktop its pop plays twice (.45s x2), so clear after both. */
-  var clearAfter = (el === payBtn && window.matchMedia &&
-    window.matchMedia("(min-width: 1080px)").matches) ? 1000 : 550;
+  /* The pay button's pop plays twice (.45s x2) on every width, so
+     clear after both; a treat card pops once. */
+  var clearAfter = (el === payBtn) ? 1000 : 550;
   el._popTimer = setTimeout(function(){ el.classList.remove("pop"); }, clearAfter);
 }
 var payScrollTimer = null;
-function schedulePayScroll(){
+var payScrollGen = 0; /* bumped to cancel a pending scroll/pop */
+var payScrollCleanup = null;
+function cancelPayScroll(){
+  payScrollGen++;
   if (payScrollTimer !== null){ clearTimeout(payScrollTimer); payScrollTimer = null; }
-  /* Desktop layout: pay card is already beside the treats — no scroll */
+  if (payScrollCleanup){ payScrollCleanup(); payScrollCleanup = null; }
+}
+function schedulePayScroll(){
+  cancelPayScroll();
+  /* Desktop layout: pay card is already beside the treats — no scroll
+     (the pay button already popped twice on selection) */
   if (!window.matchMedia || !window.matchMedia("(max-width: 1079px)").matches) return;
+  var gen = payScrollGen;
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   /* Let the treat card's one pop (.45s) read first, then glide down */
   payScrollTimer = setTimeout(function(){
     payScrollTimer = null;
+    if (gen !== payScrollGen) return;
     payBtn.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+    /* When the scroll ends, pop the pay button twice — the same
+       double-pop highlight as desktop. scrollend where supported,
+       a scroll-quiet debounce otherwise, and a fallback timer in
+       case the button was already in view and nothing scrolls. */
+    var done = false;
+    var quietTimer = null;
+    var fallbackTimer = null;
+    function finish(){
+      if (done) return;
+      done = true;
+      cleanup();
+      if (gen === payScrollGen) popOnce(payBtn);
+    }
+    function onScroll(){
+      if (quietTimer !== null) clearTimeout(quietTimer);
+      quietTimer = setTimeout(finish, 140);
+    }
+    function cleanup(){
+      if (quietTimer !== null){ clearTimeout(quietTimer); quietTimer = null; }
+      if (fallbackTimer !== null){ clearTimeout(fallbackTimer); fallbackTimer = null; }
+      if (scroller){
+        scroller.removeEventListener("scroll", onScroll);
+        scroller.removeEventListener("scrollend", finish);
+      }
+      if (payScrollCleanup === cleanup) payScrollCleanup = null;
+    }
+    payScrollCleanup = cleanup;
+    if (reduceMotion){
+      fallbackTimer = setTimeout(finish, 60);
+    } else {
+      if (scroller){
+        scroller.addEventListener("scroll", onScroll, { passive: true });
+        scroller.addEventListener("scrollend", finish);
+      }
+      fallbackTimer = setTimeout(finish, 900);
+    }
   }, reduceMotion ? 60 : 420);
 }
 chips.forEach(function(chip){
@@ -1762,7 +1808,7 @@ chips.forEach(function(chip){
 
 customCard.addEventListener("click", function(){
   /* Custom amount needs the input in view, not the pay button */
-  if (payScrollTimer !== null){ clearTimeout(payScrollTimer); payScrollTimer = null; }
+  cancelPayScroll();
   var top = (treatScrollTop !== null && Date.now() - treatScrollAt < 1000)
     ? treatScrollTop : (scroller ? scroller.scrollTop : null);
   treatScrollTop = null;
@@ -1794,12 +1840,15 @@ chips.forEach(function(chip){
     hint.classList.remove("error");
     chips.forEach(function(c){ c.setAttribute("aria-pressed", c === chip ? "true" : "false"); });
     render();
-    /* One highlight pop on the selected treat; the pay button's
-       double pop is desktop-only in CSS (pay card beside the treats).
-       Hold the viewport steady through the pop (no jump from focus
-       or anchoring), then on mobile smooth-scroll to the pay button. */
+    /* One highlight pop on the selected treat. Hold the viewport
+       steady through the pop (no jump from focus or anchoring).
+       Desktop: the pay button pops twice right away (pay card beside
+       the treats, no scroll). Mobile: smooth-scroll to the pay
+       button, and it pops twice when the scroll ends. */
     popOnce(chip);
-    popOnce(payBtn);
+    if (!window.matchMedia || window.matchMedia("(min-width: 1080px)").matches){
+      popOnce(payBtn);
+    }
     keepTreatScroll(top);
     schedulePayScroll();
   });
