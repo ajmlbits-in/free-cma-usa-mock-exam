@@ -1630,7 +1630,7 @@ function showToast(html){
 function render(){
   if (paidThanked){
     paidBtn.disabled = true;
-    paidBtn.textContent = "Thank you ❤️ Your message is saved";
+    paidBtn.textContent = "Saved ✓ Your message is saved";
   } else {
     paidBtn.disabled = !paidRevealed;
     paidBtn.innerHTML = "I&rsquo;ve paid ✓";
@@ -1702,7 +1702,7 @@ customInput.addEventListener("input", function(){
   }
   amount = val;
   amountValid = true;
-  hint.textContent = "You are supporting with " + formatINR(amount) + ". Thank you!";
+  hint.textContent = "You are supporting with " + formatINR(amount) + ".";
   hint.classList.remove("error");
   render();
 });
@@ -1743,8 +1743,7 @@ paidBtn.addEventListener("click", function(){
   captureSupport("paid");
   paidThanked = true;
   paidBtn.disabled = true;
-  paidBtn.textContent = "Thank you ❤️ Your message is saved";
-  showToast("Thank you ❤️<br>Your message is saved with your payment.");
+  paidBtn.textContent = "Saved ✓ Your message is saved";
 });
 
 document.getElementById("copy-btn").addEventListener("click", function(){
