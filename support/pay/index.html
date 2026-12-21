@@ -73,6 +73,12 @@
   .social-card{text-align:center}
   .social-card .social-thanks{margin-top:0}
   .avatar{width:64px;height:64px;border-radius:50%;background:var(--lime);display:flex;align-items:center;justify-content:center;font-size:1.5rem;margin:0 auto 12px;box-shadow:0 8px 20px rgba(126,211,33,.35)}
+  .heart-badge{position:relative;width:78px;height:78px;margin:2px auto 16px}
+  .heart-badge::before{content:"";position:absolute;inset:-22px;border-radius:50%;background:radial-gradient(circle,rgba(255,90,110,.5) 0%,rgba(255,120,140,.22) 45%,rgba(255,120,140,0) 70%);filter:blur(6px);z-index:0}
+  .heart-badge::after{content:"";position:absolute;left:12%;right:12%;bottom:-13px;height:12px;border-radius:50%;background:radial-gradient(ellipse,rgba(190,40,60,.35),rgba(190,40,60,0) 70%);filter:blur(3px);animation:heartshadow 3s ease-in-out infinite alternate}
+  .heart-badge svg{position:relative;z-index:1;width:78px;height:78px;display:block;animation:heartbob 3s ease-in-out infinite alternate}
+  @keyframes heartbob{from{transform:translateY(0)}to{transform:translateY(-5px)}}
+  @keyframes heartshadow{from{transform:scaleX(1);opacity:.9}to{transform:scaleX(.82);opacity:.6}}
   h1{font-size:1.6rem;line-height:1.2;margin:0 0 8px;font-weight:850;letter-spacing:-.01em}
   .lede{color:var(--muted);max-width:46ch;margin:0 auto;font-size:.98rem}
   .social-thanks{margin:16px 0 10px;font-weight:800}
@@ -186,6 +192,7 @@
     .toast,#paid-btn,.tier{transition:none}
     .tier .t-art svg,.tier .steam{animation:none}
     body::before{animation:none}
+    .heart-badge svg,.heart-badge::after{animation:none}
   }
   .tier:focus-visible,.pay:focus-visible,.copy-btn:focus-visible,.paid-btn:focus-visible,.save-qr-btn:focus-visible,.social-link:focus-visible,input:focus-visible,.back:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 </style>
@@ -193,7 +200,7 @@
 <body>
 <div class="wrap">
   <header class="hero-card">
-    <div class="avatar" aria-hidden="true">❤️</div>
+    <div class="heart-badge" aria-hidden="true"><svg viewBox="0 0 100 100"><defs><radialGradient id="sphere" cx="35%" cy="28%" r="80%"><stop offset="0%" stop-color="#ff8a94"/><stop offset="35%" stop-color="#fb3b4c"/><stop offset="75%" stop-color="#e81e33"/><stop offset="100%" stop-color="#c40f27"/></radialGradient><radialGradient id="heartg" cx="40%" cy="30%" r="85%"><stop offset="0%" stop-color="#ffffff"/><stop offset="70%" stop-color="#f4f6fb"/><stop offset="100%" stop-color="#d9dfea"/></radialGradient></defs><circle cx="50" cy="50" r="46" fill="url(#sphere)"/><ellipse cx="34" cy="26" rx="17" ry="10" fill="#ffffff" opacity=".35" transform="rotate(-24 34 26)"/><path d="M50 74C38 64 27 56 27 45.5 27 38.6 32 34 38.2 34c4.6 0 9.3 2.6 11.8 6.6C52.5 36.6 57.2 34 61.8 34 68 34 73 38.6 73 45.5 73 56 62 64 50 74z" fill="url(#heartg)"/><ellipse cx="38" cy="43" rx="5.5" ry="3.4" fill="#ffffff" opacity=".8" transform="rotate(-22 38 43)"/></svg></div>
     <h1>Support Free CMA Mock Exams</h1>
     <p class="lede">The mock exams are free for every CMA student. If they helped you, your support goes straight to the creator&rsquo;s bank via UPI — no platform, no fees.</p>
   </header>
