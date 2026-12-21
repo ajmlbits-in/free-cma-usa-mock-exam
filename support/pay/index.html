@@ -450,6 +450,12 @@
     box-shadow:0 12px 26px rgba(20,20,20,.28);padding:16px 22px;
   }
   .download-btn:hover{background:#2a2a2a}
+  /* For 10s after the download starts the button reads
+     "Downloading..." in italic, normal weight, non-clickable */
+  .download-btn.downloading,.download-btn:disabled{
+    font-style:italic;font-weight:400;cursor:default;opacity:.85;
+  }
+  .download-btn.downloading:hover,.download-btn:disabled:hover{background:#141414}
   .copy-row input{border-radius:999px;background:#fff}
   .copy-btn{
     background:#1457e8;border-radius:999px;font-weight:900;
@@ -1729,6 +1735,14 @@ var paidThanked = false;
    does nothing — the QR download starts when he taps the black Send
    button in the message area. */
 var pendingQrSave = false;
+/* True during the 2-second wait after Send is tapped on the QR path,
+   before the download starts — extra Send/Save taps in that window
+   are ignored so timers never stack. */
+var qrDownloadPending = false;
+/* True for 10 seconds after the QR download starts: the Save QR
+   button then reads "Downloading..." in italic and is disabled.
+   After 10s it resets to "Save QR image", clickable again. */
+var qrDownloadStarted = false;
 /* Which button sent him to the message area: "qr" (Save QR image),
    "pay" (the Pay card button), "copy", "paid", or null if he typed
    here directly. The Send button follows it: from QR it starts the
@@ -2342,13 +2356,14 @@ payBtn.addEventListener("click", function(ev){
 
 /* The single black Send button on the message type area.
    - Came from Save QR (empty message): typing, then Send, starts
-     the held QR download.
+     the held QR download automatically after 2 seconds.
    - Came from the Pay card: typing, then Send, scrolls to the QR
      area instead — no download.
    - Typed here directly: Send goes to the QR area, the next step.
    - Empty message: nothing harmful, just a gentle prompt. */
 var sendBtn = document.getElementById("send-btn");
 sendBtn.addEventListener("click", function(){
+  if (qrDownloadPending) return; /* 2s wait running — don't stack */
   if (!hasMessage()){
     messageInput.classList.add("needs-message");
     pulseOnce(messageInput);
@@ -2356,13 +2371,21 @@ sendBtn.addEventListener("click", function(){
     catch (e) { messageInput.focus(); }
     return;
   }
-  schedulePaidReveal();
   if (pendingQrSave || messageOrigin === "qr"){
+    /* Download starts automatically 2 seconds after Send is tapped.
+       During the wait (and the 10s downloading state) extra Send/Save
+       taps are ignored, so timers never stack. */
+    if (qrDownloadPending || qrDownloadStarted) return;
     pendingQrSave = false;
     messageOrigin = null;
-    downloadQrImage();
+    qrDownloadPending = true;
+    setTimeout(function(){
+      qrDownloadPending = false;
+      downloadQrImage();
+    }, 2000);
     return;
   }
+  schedulePaidReveal();
   if (!amountValid){ promptForAmount(); return; }
   var origin = messageOrigin;
   messageOrigin = null;
@@ -2424,6 +2447,40 @@ document.getElementById("copy-btn").addEventListener("click", function(){
    constant is absent (this preview) or unusable, falls back to the
    generated QR PNG so the button never dead-ends. */
 function downloadQrImage(){
+  if (qrDownloadStarted) return; /* already downloading — no stacking */
+  qrDownloadStarted = true;
+  /* The Save QR button now reads "Downloading..." in italic, normal
+     weight, non-clickable for 10 seconds, then resets to
+     "Save QR image" and is clickable again for a new download. */
+  var downloadBtn = document.getElementById("download-qr-btn");
+  if (flashTimers[downloadBtn.id]) clearTimeout(flashTimers[downloadBtn.id]);
+  downloadBtn.textContent = "Downloading...";
+  /* Animate the dots: "Downloading." -> ".." -> "..." -> repeat,
+     about every 400ms. Reduced motion keeps static "Downloading...". */
+  var reduceMotionDots = window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var dotsTimer = null;
+  if (!reduceMotionDots){
+    var dotCount = 3;
+    dotsTimer = setInterval(function(){
+      dotCount = dotCount % 3 + 1;
+      downloadBtn.textContent = "Downloading" +
+        (dotCount === 1 ? "." : dotCount === 2 ? ".." : "...");
+    }, 400);
+  }
+  downloadBtn.classList.add("downloading");
+  downloadBtn.disabled = true;
+  downloadBtn.setAttribute("aria-disabled", "true");
+  /* Reset after 10s: dots stop, label and clickability return.
+     The 7s scroll to I've paid (onDownloadStarted) is unaffected. */
+  setTimeout(function(){
+    if (dotsTimer !== null) clearInterval(dotsTimer);
+    qrDownloadStarted = false;
+    downloadBtn.textContent = "Save QR image";
+    downloadBtn.classList.remove("downloading");
+    downloadBtn.disabled = false;
+    downloadBtn.removeAttribute("aria-disabled");
+  }, 10000);
   onDownloadStarted();
   var canvas = document.getElementById("qr-canvas");
   function save(href, filename){
@@ -2433,7 +2490,6 @@ function downloadQrImage(){
     document.body.appendChild(a);
     a.click();
     a.remove();
-    flashButtonText(document.getElementById("download-qr-btn"), "Saved ✓");
   }
   function saveBlob(blob, filename){
     var url = URL.createObjectURL(blob);
@@ -2479,6 +2535,9 @@ function downloadQrImage(){
 }
 
 document.getElementById("download-qr-btn").addEventListener("click", function(){
+  /* Already waiting on the 2s Send delay, or the download has
+     started (button disabled): never stack a second download */
+  if (qrDownloadPending || qrDownloadStarted) return;
   schedulePaidReveal();
   /* Message already typed: track the save and download immediately,
      no scroll, no blink — exactly as before. */
