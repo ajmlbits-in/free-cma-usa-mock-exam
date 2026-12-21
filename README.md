@@ -20,7 +20,7 @@ revision notes and case-based questions. No login, no payment, no locks.
 Everything here is free to use. If it helped your preparation, a small
 contribution keeps more free material coming:
 
-- Donate: <https://buymeatea.in/thatloyalguy>
+- Donate: <https://ajmlbits-in.github.io/free-cma-usa-mock-exam/support/pay/>
 - Support page: [`/support/`](support/) (also available as a
   [document (.docx)](support/support-our-works.docx) — opens on iPhone, Android, Windows,
   Linux and any other device)

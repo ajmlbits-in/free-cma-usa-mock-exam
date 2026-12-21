@@ -2157,7 +2157,7 @@ input[type=number]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--a
     wrap.style.marginTop = '14px';
     var a = document.createElement('a');
     a.className = 'btn primary effort-donate-btn';
-    a.href = 'https://buymeatea.in/thatloyalguy';
+    a.href = 'https://ajmlbits-in.github.io/free-cma-usa-mock-exam/support/pay/';
     a.target = '_blank';
     a.rel = 'noopener';
     a.textContent = 'Donate to this project \uD83D\uDCB2';
@@ -2256,7 +2256,7 @@ input[type=number]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--a
         bullet lists so the cases are readable on a phone. */
   var appEl=document.getElementById('app');
   if(!appEl) return;
-  var DONATE_URL='https://buymeatea.in/thatloyalguy';
+  var DONATE_URL='https://ajmlbits-in.github.io/free-cma-usa-mock-exam/support/pay/';
   function donateLabel(){ return 'Donate to this project \uD83D\uDCB2'; }
   var QR_PDFS={A:'1hyrgRPqSC_eCzg9R2c1yyjonPOf_3QBg',B:'10ul5ohyhIIUsWuzyWCA0P5eV0XofbkFm',C:'1Vl1oIjoY0vhS_E1eFkbP60wYpDsTwde1',D:'1KDo9NqZ2dGzqS84lfWFBBtC770ZMwyEC',E:'1zs-SEsuNNN9DTYzx_-0CG7PzukGEekOx',F:'15sUBMHFaCyHSUiOjOAiTEX3XUnHX6vte'};
   var QR_FOLDER='https://drive.google.com/drive/folders/1VC_-pzFCsPzpuX51Jduf8XjsNpLlW-tS';
@@ -2467,17 +2467,19 @@ function formatCaseText(raw){
 
   /* ---------- 1) Donate button ---------- */
   function patchDonate(){
-    appEl.querySelectorAll('.support-card a[href*="buymeatea.in"]').forEach(function(a){
+    appEl.querySelectorAll('.support-card a[href*="buymeatea.in"], .support-card a[href*="support/pay"]').forEach(function(a){
       if(a.dataset.donateDone) return;
       a.dataset.donateDone='1';
+      a.href=DONATE_URL;
       a.classList.add('btn','primary','donate-btn');
       a.innerHTML=donateLabel();
     });
-    appEl.querySelectorAll('a.donate-btn[href*="buymeatea.in"]').forEach(function(a){
+    appEl.querySelectorAll('a.donate-btn[href*="buymeatea.in"], a.donate-btn[href*="support/pay"]').forEach(function(a){
       if(a.dataset.donateDone) return;
       if(a.classList.contains('effort-donate-btn')) return;
       if(a.closest('.support-card')) return;
       a.dataset.donateDone='1';
+      a.href=DONATE_URL;
       a.classList.add('btn','primary','donate-btn');
       a.innerHTML=donateLabel();
     });
@@ -10158,7 +10160,7 @@ html.cap-celeb-flashing body,html.cap-celeb-flashing .card,html.cap-celeb-flashi
      No external error reporting: the watchdog, freeze detector and
      recovery banner all run locally in the page. */
   if (window.__WD) return; window.__WD = 1;
-  var VERSION = '2026.12.20d';
+  var VERSION = '2026.12.21a';
   window.__APP_VERSION = VERSION;
   var lastReport = null;
   function ctx(){
@@ -11227,7 +11229,7 @@ window.__tamperPatchTest={enforceTamper:enforceTamper};
 
 <script id="donateFloatPatch">
 (function(){
-  var LINK='https://buymeatea.in/thatloyalguy';
+  var LINK='https://ajmlbits-in.github.io/free-cma-usa-mock-exam/support/pay/';
   var ENGAGE_MS=90000, FLASH_MIN=7, MOCK_DELAY_MS=2000, RESHOW_MS=8*3600*1000;
   var KEY='donateFloatState';
   function load(){ try{ return JSON.parse(localStorage.getItem(KEY))||{}; }catch(e){ return {}; } }
@@ -11326,6 +11328,37 @@ window.__tamperPatchTest={enforceTamper:enforceTamper};
   },true);
   setInterval(check,500);
   window.__donateFloat={showButton:showButton,showCard:showCard,state:function(){return{usedMock:usedMock,usedFlash:usedFlash,flashDone:flashDone,flashCount:flashDone,st:st,canShow:canShowButton(),canShowCard:canShowCard()};}};
+})();
+</script>
+<script id="upiPaySwapPatch">
+(function(){
+  "use strict";
+  /* UPI PAY SWAP (2026-12-21): Buy Me a Tea's payment handoff is
+     broken, so donate links now open Ajmal's own UPI payment page.
+     The sealed app still renders support-card links with the old
+     buymeatea href and URL text; this patch rewrites the rendered
+     DOM only (href + visible URL text). Button styling, layout,
+     trigger rules and tracking are untouched. */
+  var PAY='https://ajmlbits-in.github.io/free-cma-usa-mock-exam/support/pay/';
+  function swap(){
+    var list=document.querySelectorAll('a[href*="buymeatea.in"]');
+    for(var i=0;i<list.length;i++){
+      var a=list[i];
+      a.href=PAY;
+      if(!a.getAttribute('target')) a.target='_blank';
+      a.rel='noopener';
+      var walker=document.createTreeWalker(a, NodeFilter.SHOW_TEXT, null), n;
+      while((n=walker.nextNode())){
+        if(n.nodeValue.indexOf('buymeatea.in/thatloyalguy')!==-1){
+          n.nodeValue=n.nodeValue.replace('buymeatea.in/thatloyalguy','support page');
+        }
+      }
+    }
+  }
+  swap();
+  var root=document.getElementById('app')||document.body;
+  if(window.MutationObserver){ new MutationObserver(swap).observe(root,{childList:true,subtree:true}); }
+  setInterval(swap,1500);
 })();
 </script>
 </body>

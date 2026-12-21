@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Support Free CMA Mock Exams — Pay with UPI</title>
+<meta name="description" content="Support the free CMA USA mock exams with a small UPI contribution. It goes straight to the creator's bank — no platform, no fees.">
+<link rel="canonical" href="https://ajmlbits-in.github.io/free-cma-usa-mock-exam/support/pay/">
+<meta property="og:title" content="Support Free CMA Mock Exams — Pay with UPI">
+<meta property="og:description" content="The mock exams are free for every CMA student. Your support goes straight to the creator's bank via UPI — no platform, no fees.">
+<meta property="og:url" content="https://ajmlbits-in.github.io/free-cma-usa-mock-exam/support/pay/">
+<link rel="icon" href="data:,">
+<script>
+  window.goatcounter = {
+    referrer: function() {
+      return goatcounter.get_query('utm_source') ||
+        goatcounter.get_query('ref') ||
+        document.referrer;
+    }
+  };
+</script>
+<script data-goatcounter="https://ajmlbits.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<style>
+  :root{
+    --bg:#eef3f8; --card:#ffffff; --ink:#12233a; --muted:#5a6b80; --line:#d7e1ec;
+    --blue:#1457c8; --blue-soft:#e3edfd; --green:#0a7d3c; --green-dark:#086830;
+    --green-soft:#e2f4e8; --chip:#f2f6fb; --shadow:0 10px 34px rgba(18,35,58,.10);
+    --toast-bg:#12233a; --toast-ink:#ffffff; --error:#c0392b;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0b1220; --card:#141f31; --ink:#eaf1fa; --muted:#a7b7ca; --line:#2a3a52;
+      --blue:#6ea8ff; --blue-soft:#1b2c47; --green:#0a5c2e; --green-dark:#084a25;
+      --green-soft:#14301f; --chip:#1a2940; --shadow:0 10px 34px rgba(0,0,0,.45);
+      --toast-bg:#eaf1fa; --toast-ink:#12233a; --error:#ff9a8a;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.5;background:var(--bg);color:var(--ink)}
+  .wrap{max-width:600px;margin:0 auto;padding:20px 16px calc(40px + env(safe-area-inset-bottom))}
+  @media (min-width:760px){.wrap{padding:36px 20px calc(56px + env(safe-area-inset-bottom))}}
+  header{text-align:center;margin:6px 0 20px}
+  .avatar{width:64px;height:64px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.35rem;font-weight:800;margin:0 auto 12px}
+  h1{font-size:1.65rem;line-height:1.2;margin:0 0 8px}
+  .lede{color:var(--muted);max-width:46ch;margin:0 auto}
+  .creator{margin:10px 0 0;font-weight:700}
+  .creator span{color:var(--muted);font-weight:500}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:22px 20px}
+  .label{font-weight:750;font-size:.95rem;margin:0 0 10px}
+  .tiers{display:grid;gap:10px}
+  .tier{appearance:none;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--chip);color:var(--ink);border-radius:14px;padding:13px 16px;font-size:1.02rem;font-weight:700;min-height:56px;cursor:pointer}
+  .tier .price{font-weight:800;white-space:nowrap}
+  .tier[aria-pressed="true"]{background:var(--blue-soft);border-color:var(--blue);color:var(--blue)}
+  .custom-row{margin-top:12px;position:relative}
+  .custom-row .rs{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-weight:750;color:var(--muted);pointer-events:none}
+  input{width:100%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:13px 14px;font-size:1rem;min-height:50px}
+  #custom{padding-left:32px}
+  .hint{color:var(--muted);font-size:.85rem;margin:6px 2px 0}
+  .hint.error{color:var(--error);font-weight:650}
+  input.needs-input{border-color:var(--error);box-shadow:0 0 0 3px rgba(192,57,43,.20)}
+  .qr-placeholder{width:min(232px,72vw);min-height:min(232px,72vw);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;line-height:1.45;border:2px dashed #d7e1ec;border-radius:12px;padding:16px;box-sizing:border-box}
+  .qr-placeholder .big{font-size:1.7rem;line-height:1}
+  .qr-placeholder .txt{font-weight:750;color:#12233a}
+  .qr-placeholder .sub2{font-size:.85rem;color:#5a6b80}
+  .fields{margin-top:20px;display:grid;gap:14px}
+  .fields .label{margin-bottom:6px}
+  .optional{color:var(--muted);font-weight:500}
+  .pay{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:22px;background:var(--green);color:#fff;text-decoration:none;font-size:1.15rem;font-weight:800;border-radius:16px;padding:17px 16px;min-height:60px;text-align:center}
+  .pay:hover{background:var(--green-dark)}
+  .pay[aria-disabled="true"]{opacity:.45;pointer-events:none}
+  .pay-note{text-align:center;color:var(--muted);font-size:.88rem;margin:10px 0 0}
+  .divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:.85rem;font-weight:650;margin:24px 0 16px}
+  .divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+  .qr-zone{text-align:center}
+  .qr-box{display:inline-block;background:#ffffff;border:1px solid var(--line);border-radius:16px;padding:14px;line-height:0}
+  #qr-canvas{width:min(232px,72vw);height:auto}
+  .qr-caption{font-weight:750;margin:12px 0 2px}
+  .qr-sub{color:var(--muted);font-size:.9rem;margin:0}
+  .copy-row{display:flex;gap:10px;margin-top:20px}
+  #upi-id{flex:1;min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92rem}
+  .copy-btn{border:1.5px solid var(--blue);background:var(--blue-soft);color:var(--blue);font-weight:750;border-radius:12px;padding:0 20px;min-height:50px;font-size:.98rem;cursor:pointer}
+  .how{margin-top:26px}
+  .how h2{font-size:1.15rem;margin:0 0 14px}
+  .steps{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+  .steps li{display:flex;gap:12px;align-items:flex-start}
+  .step-num{width:30px;height:30px;flex:0 0 30px;border-radius:50%;background:var(--green-soft);color:var(--green);font-weight:800;font-size:.95rem;display:flex;align-items:center;justify-content:center}
+  @media (prefers-color-scheme: dark){.step-num{color:#5fd68d}}
+  footer{text-align:center;margin-top:30px;color:var(--muted);font-size:.92rem}
+  footer .bank{font-weight:650;color:var(--ink)}
+  .back{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;color:var(--blue);font-weight:750;text-decoration:none;padding:6px 10px}
+  .back:hover{text-decoration:underline}
+  .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,16px);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;background:var(--toast-bg);color:var(--toast-ink);border:1px solid var(--line);border-radius:14px;padding:14px 18px;max-width:min(92vw,480px);text-align:center;font-size:.95rem;z-index:50;box-shadow:0 12px 32px rgba(0,0,0,.28)}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  @media (prefers-reduced-motion: reduce){.toast{transition:none}}
+  .tier:focus-visible,.pay:focus-visible,.copy-btn:focus-visible,input:focus-visible,.back:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="avatar" aria-hidden="true">❤️</div>
+    <h1>Support Free CMA Mock Exams</h1>
+    <p class="lede">The mock exams are free for every CMA student. If they helped you, your support goes straight to the creator&rsquo;s bank via UPI — no platform, no fees.</p>
+    <p class="creator">your fav stranger <span>&middot; creator</span></p>
+  </header>
+
+  <section class="card" aria-label="Pay with UPI">
+    <p class="label" id="amount-label">Choose a treat</p>
+    <div class="tiers" role="group" aria-labelledby="amount-label">
+      <button type="button" class="tier" data-amount="35" data-name="Chai + Snack" aria-pressed="false"><span>Chai + Snack 🥪</span><span class="price">₹35</span></button>
+      <button type="button" class="tier" data-amount="58" data-name="Chicken wrap" aria-pressed="false"><span>Chicken wrap 🌯</span><span class="price">₹58</span></button>
+      <button type="button" class="tier" data-amount="99" data-name="Chai + Shawarma" aria-pressed="true"><span>Chai + Shawarma 🥙</span><span class="price">₹99</span></button>
+      <button type="button" class="tier" data-amount="149" data-name="Hakka Noodles" aria-pressed="false"><span>Hakka Noodles 🍜</span><span class="price">₹149</span></button>
+      <button type="button" class="tier" data-amount="229" data-name="Full his belly with Mandhi" aria-pressed="false"><span>Full his belly with Mandhi 🤯</span><span class="price">₹229</span></button>
+    </div>
+    <div class="custom-row">
+      <span class="rs" aria-hidden="true">₹</span>
+      <input id="custom" type="number" inputmode="numeric" min="1" max="100000" step="1" placeholder="Or type your own amount" aria-label="Custom amount in rupees">
+    </div>
+    <p class="hint" id="amount-hint">Any amount helps — even a chai and snack keeps the mocks free for the next student.</p>
+
+    <div class="fields">
+      <div>
+        <p class="label"><label for="supporter-name">Your name <span class="optional">(optional)</span></label></p>
+        <input id="supporter-name" type="text" maxlength="30" autocomplete="name" placeholder="So your fav stranger knows who to thank">
+      </div>
+      <div>
+        <p class="label"><label for="supporter-message">Your message *</label></p>
+        <input id="supporter-message" type="text" maxlength="60" placeholder="What helped you most? How was your last exam try? Any suggestions or bugs…">
+        <p class="hint">What helped you most? How was your last exam attempt? Any suggestions, upgrades or bugs — or anything at all ❤️</p>
+        <p class="hint error" id="message-hint" hidden>Write a small message first ❤️ — it reaches your fav stranger with your payment</p>
+      </div>
+    </div>
+    <p class="hint">Your message travels with the payment so your fav stranger sees it. Your name is optional. Nothing is saved on this page.</p>
+
+    <a class="pay" id="pay-btn" href="upi://pay?pa=917559087564@wahdfcbank&amp;pn=your%20fav%20stranger&amp;am=99&amp;cu=INR&amp;tn=Support%20Free%20CMA%20Mock%20Exam">Pay ₹99 with UPI</a>
+    <p class="pay-note">On a phone, this opens GPay / PhonePe / Paytm with the amount already filled.</p>
+
+    <div class="divider">or scan the QR code</div>
+    <div class="qr-zone">
+      <div class="qr-box"><canvas id="qr-canvas" width="264" height="264" role="img" aria-label="QR code to pay ₹99 by UPI" hidden></canvas><div class="qr-placeholder" id="qr-placeholder"><span class="big" aria-hidden="true">✍️</span><span class="txt" id="qr-placeholder-text">Write your message to get your QR</span><span class="sub2">Your QR appears here once your message is written.</span></div></div>
+      <p class="qr-caption" id="qr-caption">Your QR appears after your message</p>
+      <p class="qr-sub">Scan with any UPI app — the amount is pre-filled.</p>
+    </div>
+
+    <div class="copy-row">
+      <input id="upi-id" type="text" readonly value="917559087564@wahdfcbank" aria-label="UPI ID">
+      <button type="button" class="copy-btn" id="copy-btn">Copy</button>
+    </div>
+    <p class="hint">Prefer to pay from your UPI app yourself? Copy the ID and paste it there.</p>
+  </section>
+
+  <section class="how" aria-label="How it works">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><span class="step-num">1</span><span><b>Pick a treat</b> above — from a chai and snack to a full Mandhi, or type your own amount.</span></li>
+      <li><span class="step-num">2</span><span><b>Write your message</b>, then <b>tap Pay</b> on your phone, or <b>scan the QR code</b> if you are on a computer.</span></li>
+      <li><span class="step-num">3</span><span><b>Enter your UPI PIN.</b> The money reaches the creator&rsquo;s bank in seconds. No sign-up, no card — 100% reaches the creator.</span></li>
+    </ol>
+  </section>
+
+  <footer>
+    <p class="bank">This page never holds your money — UPI pays bank to bank.</p>
+    <a class="back" href="https://ajmlbits-in.github.io/free-cma-usa-mock-exam/">&larr; Back to free mock exams</a>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* Compact QR Code encoder: byte mode, error-correction level M,
+   versions 1-10 auto-selected (smallest that fits). No dependencies.
+   Returns a module matrix (array of rows of 0/1) WITHOUT quiet zone. */
+var QrM = (function () {
+  'use strict';
+  // GF(256) tables, primitive polynomial 0x11d
+  var EXP = new Array(512), LOG = new Array(256);
+  (function () {
+    var x = 1;
+    for (var i = 0; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; }
+    for (var j = 255; j < 512; j++) EXP[j] = EXP[j - 255];
+  })();
+  function gmul(a, b) { return (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]]; }
+  function rsGen(deg) {
+    var poly = [1];
+    for (var i = 0; i < deg; i++) {
+      var next = new Array(poly.length + 1).fill(0);
+      for (var j = 0; j < poly.length; j++) {
+        next[j] ^= gmul(poly[j], EXP[i]);
+        next[j + 1] ^= poly[j];
+      }
+      poly = next;
+    }
+    return poly; // coefficients, highest degree last? -> we build remainder below carefully
+  }
+  function rsEcc(data, gen) {
+    var deg = gen.length - 1;
+    var res = new Array(deg).fill(0);
+    for (var i = 0; i < data.length; i++) {
+      var factor = data[i] ^ res[0];
+      res.shift(); res.push(0);
+      if (factor !== 0) {
+        for (var j = 0; j < deg; j++) res[j] ^= gmul(gen[deg - 1 - j], factor);
+      }
+    }
+    return res;
+  }
+  // EC level M block table: [totalCodewords, ecPerBlock, [[blocks, dataPerBlock], ...]]
+  var TABLE = {
+    1: [26, 10, [[1, 16]]],
+    2: [44, 16, [[1, 28]]],
+    3: [70, 26, [[1, 44]]],
+    4: [100, 18, [[2, 32]]],
+    5: [134, 24, [[2, 43]]],
+    6: [172, 16, [[4, 27]]],
+    7: [196, 18, [[4, 31]]],
+    8: [242, 22, [[2, 38], [2, 39]]],
+    9: [292, 22, [[3, 36], [2, 37]]],
+    10: [346, 26, [[4, 43], [1, 44]]]
+  };
+  var REMAINDER = { 1: 0, 2: 7, 3: 7, 4: 7, 5: 7, 6: 7, 7: 0, 8: 0, 9: 0, 10: 0 };
+  var ALIGN = {
+    1: [], 2: [6, 18], 3: [6, 22], 4: [6, 26], 5: [6, 30], 6: [6, 34],
+    7: [6, 22, 38], 8: [6, 24, 42], 9: [6, 26, 46], 10: [6, 28, 50]
+  };
+  function dataCapacityBits(v) {
+    var t = TABLE[v], cw = 0;
+    t[2].forEach(function (g) { cw += g[0] * g[1]; });
+    return cw * 8;
+  }
+  function utf8Bytes(str) {
+    var out = [];
+    for (var i = 0; i < str.length; i++) {
+      var c = str.codePointAt(i);
+      if (c > 0xffff) i++;
+      if (c < 0x80) out.push(c);
+      else if (c < 0x800) { out.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f)); }
+      else if (c < 0x10000) { out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f)); }
+      else { out.push(0xf0 | (c >> 18), 0x80 | ((c >> 12) & 0x3f), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f)); }
+    }
+    return out;
+  }
+  function buildDataCodewords(bytes, v) {
+    var bits = [];
+    function push(val, len) { for (var i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); }
+    push(0x4, 4); // byte mode
+    push(bytes.length, v >= 10 ? 16 : 8);
+    bytes.forEach(function (b) { push(b, 8); });
+    var cap = dataCapacityBits(v);
+    var term = Math.min(4, cap - bits.length);
+    for (var i = 0; i < term; i++) bits.push(0);
+    while (bits.length % 8 !== 0) bits.push(0);
+    var pads = [0xec, 0x11], p = 0;
+    while (bits.length < cap) { push(pads[p % 2], 8); p++; }
+    var cw = [];
+    for (var j = 0; j < bits.length; j += 8) {
+      var b = 0; for (var k = 0; k < 8; k++) b = (b << 1) | bits[j + k];
+      cw.push(b);
+    }
+    return cw;
+  }
+  function interleave(dataCw, v) {
+    var t = TABLE[v], ecLen = t[1], gen = rsGen(ecLen);
+    var blocks = [], idx = 0;
+    t[2].forEach(function (g) {
+      for (var b = 0; b < g[0]; b++) {
+        var d = dataCw.slice(idx, idx + g[1]); idx += g[1];
+        blocks.push({ d: d, e: rsEcc(d, gen) });
+      }
+    });
+    var out = [], maxD = Math.max.apply(null, blocks.map(function (b) { return b.d.length; }));
+    for (var i = 0; i < maxD; i++) blocks.forEach(function (b) { if (i < b.d.length) out.push(b.d[i]); });
+    for (var j = 0; j < ecLen; j++) blocks.forEach(function (b) { out.push(b.e[j]); });
+    return out;
+  }
+  function formatBits(mask) {
+    var data = (0 << 3) | mask; // EC level M = 00
+    var rem = data;
+    for (var i = 0; i < 10; i++) rem = (rem << 1) ^ (((rem >> 9) & 1) ? 0x537 : 0);
+    return ((data << 10) | rem) ^ 0x5412;
+  }
+  function versionBits(v) {
+    var rem = v;
+    for (var i = 0; i < 12; i++) rem = (rem << 1) ^ (((rem >> 11) & 1) ? 0x1f25 : 0);
+    return (v << 12) | rem;
+  }
+  function makeMatrix(v) {
+    var size = v * 4 + 17;
+    var m = [], fn = [];
+    for (var y = 0; y < size; y++) { m.push(new Array(size).fill(0)); fn.push(new Array(size).fill(false)); }
+    function set(x, y, val) { if (x >= 0 && x < size && y >= 0 && y < size) { m[y][x] = val; fn[y][x] = true; } }
+    function finder(cx, cy) {
+      for (var dy = -4; dy <= 4; dy++) for (var dx = -4; dx <= 4; dx++) {
+        var x = cx + dx, y = cy + dy;
+        if (x < 0 || x >= size || y < 0 || y >= size) continue;
+        var d = Math.max(Math.abs(dx), Math.abs(dy));
+        set(x, y, (d !== 2 && d !== 4) ? 1 : 0);
+      }
+    }
+    finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+    for (var i = 0; i < size; i++) {
+      if (!fn[6][i]) set(i, 6, i % 2 === 0 ? 1 : 0);
+      if (!fn[i][6]) set(6, i, i % 2 === 0 ? 1 : 0);
+    }
+    var centers = ALIGN[v];
+    centers.forEach(function (cy) {
+      centers.forEach(function (cx) {
+        if ((cx === 6 && cy === 6) || (cx === 6 && cy === size - 7) || (cx === size - 7 && cy === 6)) return;
+        for (var dy = -2; dy <= 2; dy++) for (var dx = -2; dx <= 2; dx++) {
+          set(cx + dx, cy + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1 ? 1 : 0);
+        }
+      });
+    });
+    // reserve format info areas
+    for (var f = 0; f < 9; f++) { if (!fn[8][f]) set(f, 8, 0); if (!fn[f][8]) set(8, f, 0); }
+    for (var g = 0; g < 8; g++) { set(size - 1 - g, 8, 0); set(8, size - 1 - g, 0); }
+    set(8, size - 8, 1); // dark module
+    if (v >= 7) {
+      for (var a = 0; a < 6; a++) for (var b = 0; b < 3; b++) {
+        set(size - 11 + b, a, 0); set(a, size - 11 + b, 0);
+      }
+    }
+    return { m: m, fn: fn, size: size };
+  }
+  function placeData(mtx, codewords, v) {
+    var bits = [];
+    codewords.forEach(function (c) { for (var i = 7; i >= 0; i--) bits.push((c >> i) & 1); });
+    for (var r = 0; r < REMAINDER[v]; r++) bits.push(0);
+    var size = mtx.size, m = mtx.m, fn = mtx.fn, idx = 0;
+    var upward = true;
+    for (var col = size - 1; col > 0; col -= 2) {
+      if (col === 6) col = 5;
+      for (var i = 0; i < size; i++) {
+        var y = upward ? size - 1 - i : i;
+        for (var k = 0; k < 2; k++) {
+          var x = col - k;
+          if (!fn[y][x]) { m[y][x] = idx < bits.length ? bits[idx++] : 0; }
+        }
+      }
+      upward = !upward;
+    }
+  }
+  function applyMask(mtx, mask) {
+    var size = mtx.size, m = mtx.m, fn = mtx.fn;
+    for (var y = 0; y < size; y++) for (var x = 0; x < size; x++) {
+      if (fn[y][x]) continue;
+      var flip = false;
+      switch (mask) {
+        case 0: flip = (x + y) % 2 === 0; break;
+        case 1: flip = y % 2 === 0; break;
+        case 2: flip = x % 3 === 0; break;
+        case 3: flip = (x + y) % 3 === 0; break;
+        case 4: flip = (Math.floor(y / 2) + Math.floor(x / 3)) % 2 === 0; break;
+        case 5: flip = ((x * y) % 2) + ((x * y) % 3) === 0; break;
+        case 6: flip = (((x * y) % 2) + ((x * y) % 3)) % 2 === 0; break;
+        case 7: flip = (((x + y) % 2) + ((x * y) % 3)) % 2 === 0; break;
+      }
+      if (flip) m[y][x] ^= 1;
+    }
+  }
+  function drawFormat(mtx, mask) {
+    var size = mtx.size, m = mtx.m;
+    var bits = formatBits(mask);
+    function bit(i) { return (bits >> i) & 1; }
+    // first copy: MSB (bit 14) first along the path around the finder
+    for (var i = 0; i <= 5; i++) m[8][i] = bit(14 - i);
+    m[8][7] = bit(8); m[8][8] = bit(7); m[7][8] = bit(6);
+    for (var j = 9; j < 15; j++) m[14 - j][8] = bit(14 - j);
+    // second copy
+    for (var k = 0; k < 8; k++) m[8][size - 1 - k] = bit(k);
+    for (var l = 8; l < 15; l++) m[size - 15 + l][8] = bit(l);
+    m[size - 8][8] = 1; // dark module
+  }
+  function drawVersion(mtx, v) {
+    if (v < 7) return;
+    var size = mtx.size, m = mtx.m, bits = versionBits(v);
+    for (var i = 0; i < 18; i++) {
+      var b = (bits >> i) & 1;
+      m[Math.floor(i / 3)][size - 11 + (i % 3)] = b;
+      m[size - 11 + (i % 3)][Math.floor(i / 3)] = b;
+    }
+  }
+  function penalty(mtx) {
+    var size = mtx.size, m = mtx.m, score = 0, x, y, run, color, i;
+    // Rule 1: runs of >=5 same-color in row/col
+    for (y = 0; y < size; y++) {
+      run = 1; color = m[y][0];
+      for (x = 1; x < size; x++) {
+        if (m[y][x] === color) { run++; }
+        else { if (run >= 5) score += 3 + (run - 5); color = m[y][x]; run = 1; }
+      }
+      if (run >= 5) score += 3 + (run - 5);
+    }
+    for (x = 0; x < size; x++) {
+      run = 1; color = m[0][x];
+      for (y = 1; y < size; y++) {
+        if (m[y][x] === color) { run++; }
+        else { if (run >= 5) score += 3 + (run - 5); color = m[y][x]; run = 1; }
+      }
+      if (run >= 5) score += 3 + (run - 5);
+    }
+    // Rule 2: 2x2 blocks
+    for (y = 0; y < size - 1; y++) for (x = 0; x < size - 1; x++) {
+      if (m[y][x] === m[y][x + 1] && m[y][x] === m[y + 1][x] && m[y][x] === m[y + 1][x + 1]) score += 3;
+    }
+    // Rule 3: finder-like patterns
+    var pat1 = [1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0], pat2 = [0, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1];
+    function matches(arr, off, pat) { for (var k = 0; k < 11; k++) if (arr[off + k] !== pat[k]) return false; return true; }
+    for (y = 0; y < size; y++) for (x = 0; x + 11 <= size; x++) {
+      if (matches(m[y], x, pat1) || matches(m[y], x, pat2)) score += 40;
+    }
+    for (x = 0; x < size; x++) {
+      var col = []; for (y = 0; y < size; y++) col.push(m[y][x]);
+      for (i = 0; i + 11 <= size; i++) if (matches(col, i, pat1) || matches(col, i, pat2)) score += 40;
+    }
+    // Rule 4: proportion of dark modules
+    var dark = 0;
+    for (y = 0; y < size; y++) for (x = 0; x < size; x++) dark += m[y][x];
+    var percent = dark * 100 / (size * size);
+    var lower = Math.floor(percent / 5) * 5, upper = lower + 5;
+    score += Math.min(Math.abs(lower - 50), Math.abs(upper - 50)) / 5 * 10;
+    return score;
+  }
+  function encode(text) {
+    var bytes = utf8Bytes(text), v = 0;
+    for (var cand = 1; cand <= 10; cand++) {
+      var need = 4 + (cand >= 10 ? 16 : 8) + bytes.length * 8;
+      if (need <= dataCapacityBits(cand)) { v = cand; break; }
+    }
+    if (!v) throw new Error('QR payload too long');
+    var cw = interleave(buildDataCodewords(bytes, v), v);
+    var best = null, bestScore = Infinity;
+    for (var mask = 0; mask < 8; mask++) {
+      var mtx = makeMatrix(v);
+      placeData(mtx, cw, v);
+      applyMask(mtx, mask);
+      drawFormat(mtx, mask);
+      drawVersion(mtx, v);
+      var s = penalty(mtx);
+      if (s < bestScore) { bestScore = s; best = mtx.m; }
+    }
+    return best;
+  }
+  return { encode: encode };
+})();
+
+
+</script>
+<script>
+(function () {
+  'use strict';
+  var UPI_ID = '917559087564@wahdfcbank';
+  var amount = 99;
+  var tierName = 'Chai + Shawarma';
+  var copyWarned = false;
+  var amountValid = true;
+
+  var payBtn = document.getElementById('pay-btn');
+  var customInput = document.getElementById('custom');
+  var hint = document.getElementById('amount-hint');
+  var nameInput = document.getElementById('supporter-name');
+  var messageInput = document.getElementById('supporter-message');
+  var qrCaption = document.getElementById('qr-caption');
+  var qrCanvas = document.getElementById('qr-canvas');
+  var qrPlaceholder = document.getElementById('qr-placeholder');
+  var qrPlaceholderText = document.getElementById('qr-placeholder-text');
+  var msgHint = document.getElementById('message-hint');
+  var chips = Array.prototype.slice.call(document.querySelectorAll('.tier'));
+  var toastEl = document.getElementById('toast');
+  var toastTimer = null;
+  var HINT_DEFAULT = 'Any amount helps — even a chai and snack keeps the mocks free for the next student.';
+
+  function formatINR(amt) { return '₹' + amt.toLocaleString('en-IN'); }
+
+  function messageValid() { return messageInput.value.trim().length > 0; }
+
+  function promptMessage() {
+    msgHint.hidden = false;
+    messageInput.classList.add('needs-input');
+    messageInput.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    setTimeout(function () { messageInput.focus({ preventScroll: true }); }, 350);
+  }
+
+  function clearPrompt() {
+    msgHint.hidden = true;
+    messageInput.classList.remove('needs-input');
+  }
+
+  function paymentNote() {
+    var name = nameInput.value.trim();
+    var message = messageInput.value.trim();
+    function compose(n, m) {
+      var note = 'Support Free CMA Mock Exam - ' + tierName;
+      if (n) note += ' - ' + n;
+      if (m) note += ' - ' + m;
+      return note;
+    }
+    var note = compose(name, message);
+    while ((note.length > 80 || encodeURIComponent(note).length > 120) && name.length > 0) {
+      name = name.slice(0, -1);
+      note = compose(name, message);
+    }
+    while ((note.length > 80 || encodeURIComponent(note).length > 120) && message.length > 0) {
+      message = message.slice(0, -1);
+      note = compose(name, message);
+    }
+    return note;
+  }
+
+  function upiLink() {
+    return 'upi://pay?pa=' + UPI_ID + '&pn=your%20fav%20stranger&am=' + amount + '&cu=INR&tn=' + encodeURIComponent(paymentNote());
+  }
+
+  function drawQr(canvas, text) {
+    var m = QrM.encode(text);
+    var size = m.length, quiet = 4, scale = 8;
+    var dim = (size + quiet * 2) * scale;
+    canvas.width = dim; canvas.height = dim;
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, dim, dim);
+    ctx.fillStyle = '#000000';
+    for (var y = 0; y < size; y++) {
+      for (var x = 0; x < size; x++) {
+        if (m[y][x] === 1) ctx.fillRect((x + quiet) * scale, (y + quiet) * scale, scale, scale);
+      }
+    }
+  }
+
+  function render() {
+    if (messageValid()) clearPrompt();
+    var link = upiLink();
+    payBtn.href = link;
+    payBtn.textContent = amountValid ? 'Pay ' + formatINR(amount) + ' with UPI' : 'Enter an amount to pay';
+    payBtn.setAttribute('aria-disabled', amountValid ? 'false' : 'true');
+    if (!amountValid) {
+      qrCanvas.hidden = true;
+      qrPlaceholder.hidden = false;
+      qrPlaceholderText.textContent = 'Enter an amount to get your QR';
+      qrCaption.textContent = 'Enter an amount to update the QR code';
+    } else if (!messageValid()) {
+      qrCanvas.hidden = true;
+      qrPlaceholder.hidden = false;
+      qrPlaceholderText.textContent = 'Write your message to get your QR';
+      qrCaption.textContent = 'Your QR appears after your message';
+    } else {
+      qrCanvas.hidden = false;
+      qrPlaceholder.hidden = true;
+      qrCaption.textContent = 'Scan to pay ' + formatINR(amount);
+      qrCanvas.setAttribute('aria-label', 'QR code to pay ' + formatINR(amount) + ' by UPI');
+      try { drawQr(qrCanvas, link); } catch (e) { /* QR is one of three routes; Pay + copy ID still work */ }
+    }
+  }
+
+  function showToast(html) {
+    toastEl.innerHTML = html;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 5200);
+  }
+
+  chips.forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      amount = parseInt(chip.getAttribute('data-amount'), 10);
+      tierName = chip.getAttribute('data-name') || 'Custom amount';
+      amountValid = true;
+      customInput.value = '';
+      hint.textContent = HINT_DEFAULT;
+      hint.classList.remove('error');
+      chips.forEach(function (c) { c.setAttribute('aria-pressed', c === chip ? 'true' : 'false'); });
+      render();
+    });
+  });
+
+  customInput.addEventListener('input', function () {
+    chips.forEach(function (c) { c.setAttribute('aria-pressed', 'false'); });
+    tierName = 'Custom amount';
+    var raw = customInput.value.trim();
+    if (raw === '') {
+      amountValid = false;
+      hint.textContent = 'Type an amount, or tap one of the treats above.';
+      hint.classList.add('error');
+      render();
+      return;
+    }
+    var val = Math.floor(Number(raw));
+    if (!isFinite(val) || val < 1 || val > 100000) {
+      amountValid = false;
+      hint.textContent = 'Please enter an amount between ₹1 and ₹1,00,000.';
+      hint.classList.add('error');
+      render();
+      return;
+    }
+    amount = val;
+    amountValid = true;
+    hint.textContent = 'You are supporting with ' + formatINR(amount) + '. Thank you!';
+    hint.classList.remove('error');
+    render();
+  });
+
+  nameInput.addEventListener('input', render);
+  messageInput.addEventListener('input', function () { copyWarned = false; render(); });
+
+  payBtn.addEventListener('click', function (ev) {
+    if (amountValid && !messageValid()) {
+      ev.preventDefault();
+      promptMessage();
+      return;
+    }
+    try { if (window.goatcounter && goatcounter.count) goatcounter.count({ path: 'donate/pay-click', event: true }); } catch (e) {}
+  });
+
+  var copyBtn = document.getElementById('copy-btn');
+  var upiField = document.getElementById('upi-id');
+  function copyDone() {
+    showToast('UPI ID copied: <b>' + UPI_ID + '</b><br>Paste it in your UPI app to pay.');
+  }
+  copyBtn.addEventListener('click', function () {
+    if (!messageValid() && !copyWarned) {
+      copyWarned = true;
+      promptMessage();
+      showToast('Write a small message first ❤️ — it reaches your fav stranger with your payment. Tap Copy again if you still want just the ID.');
+      return;
+    }
+    function fallback() {
+      upiField.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      copyDone();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(UPI_ID).then(copyDone, fallback);
+    } else {
+      fallback();
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
