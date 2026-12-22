@@ -17709,6 +17709,199 @@ window.__tamperPatchTest={enforceTamper:enforceTamper};
   window.__donateFloat={showButton:showButton,showCard:showCard,state:function(){return{usedMock:usedMock,usedFlash:usedFlash,flashDone:flashDone,flashCount:flashDone,st:st,canShow:canShowButton(),canShowCard:canShowCard()};}};
 })();
 </script>
+<script id="donateSideFloatPatch">
+(function(){
+  "use strict";
+  /* PROGRESS-TAB DONATE PILL (2026-12-22, Ajmal): Buy-me-a-tea pill
+     in the same style as the flashcard/mock donate pill (donateFloat:
+     rounded pill, cup icon + text, shadow, bottom-right), coloured
+     from each part's approved 6-colour palette via --accent /
+     --accent-ink (P1 Blue #2252A0 light / #B6CFF7 dark; P2 Green
+     #00665B light / #A3E0D6 dark), floating slowly.
+     Trigger (Ajmal, Dec 22 07:09): ONLY on the Progress tab — after
+     5 seconds of scrolling toward/at the end of the Progress tab it
+     slides in from the side. Once shown it stays on the page until
+     the user manually taps the tiny hide x (or clicks it), including
+     on other browsing tabs; never over mock/flashcard screens.
+     Shares donateFloatState: hide = 8h cooldown (dismissedAt),
+     click = clickedAt (never again), recent pill/card show blocks 8h. */
+  var LINK='https://ajmlbits-in.github.io/free-cma-usa-mock-exam/support/pay/';
+  var SCROLL_MS=5000, NEAR_END_PX=700, RESHOW_MS=8*3600*1000;
+  var KEY='donateFloatState';
+  function load(){ try{ return JSON.parse(localStorage.getItem(KEY))||{}; }catch(e){ return {}; } }
+  function save(s){ try{ localStorage.setItem(KEY, JSON.stringify(s)); }catch(e){} }
+  function track(path){ try{ if(window.goatcounter && goatcounter.count) goatcounter.count({path:path, event:true}); }catch(e){} }
+  var t0=Date.now(), scrollMs=0, lastAct=0, shown=false, dead=false, slidIn=false;
+
+  function canShow(){
+    var st=load();
+    if(st.clickedAt) return false;
+    if(st.dismissedAt && Date.now()-st.dismissedAt<RESHOW_MS) return false;
+    if(!shown){
+      if(st.shownAt && Date.now()-st.shownAt<RESHOW_MS) return false;
+      if(st.cardShownAt && Date.now()-st.cardShownAt<RESHOW_MS) return false;
+    }
+    return true;
+  }
+  function inExcludedScreen(){
+    if(document.getElementById('flashCard')) return true;
+    var a=document.getElementById('app');
+    var t=a? (a.innerText||'') : '';
+    return /Question \d+ of \d+/.test(t);
+  }
+  function onProgressTab(){
+    if(document.querySelector('button[data-bnav="progress"].on')) return true;
+    if(document.querySelector('[data-v="progress"][aria-current]')) return true;
+    return false;
+  }
+  function nearEnd(){
+    var doc=document.documentElement;
+    var y=window.scrollY||doc.scrollTop||0;
+    return y+window.innerHeight >= doc.scrollHeight-NEAR_END_PX;
+  }
+  /* 5 seconds of scrolling toward/at the end of the Progress tab.
+     Scroll/wheel/touch activity counts only on Progress and near
+     the end; gaps over 1.2s don't count (not continuous scrolling).
+     Wheel/touch count too so pushing against the very bottom,
+     where no scroll event fires, still registers. */
+  function activity(){
+    if(dead||shown||inExcludedScreen()||!onProgressTab()||!nearEnd()){ lastAct=0; return; }
+    var now=Date.now();
+    if(lastAct && now-lastAct<=1200) scrollMs+=now-lastAct;
+    lastAct=now;
+  }
+  document.addEventListener('scroll',activity,true);
+  window.addEventListener('scroll',activity,true);
+  document.addEventListener('wheel',activity,true);
+  document.addEventListener('touchmove',activity,true);
+
+  /* Same visual language as .donateFloat (flashcard/mock pill):
+     fixed bottom-right above the bottom nav, 999px pill, 11x16
+     padding, 600 14px, same shadow — but palette-coloured. */
+  var css='.donateSideFloat{position:fixed;right:14px;bottom:86px;z-index:9996;display:flex;align-items:center;gap:8px;'
+    +'background:var(--accent,#2252A0);color:var(--accent-ink,#fff);border:none;border-radius:999px;'
+    +'padding:11px 16px;font:600 14px/1 inherit;cursor:pointer;'
+    +'box-shadow:0 6px 18px rgba(0,0,0,.28);animation:dsfBob 3.6s ease-in-out infinite}'
+    +'.donateSideFloat.dsfSlideIn{animation:dsfIn .5s ease,dsfBob 3.6s ease-in-out .5s infinite}'
+    +'.donateSideFloat svg{display:block;height:22px;width:22px}'
+    +'.donateSideFloat .dsfX{margin-left:2px;background:rgba(255,255,255,.22);color:inherit;opacity:.55;'
+    +'border:none;width:15px;height:15px;border-radius:50%;font-size:8px;line-height:1;'
+    +'cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;flex:none}'
+    +'html.dsfPopupVisible .support-card,html.dsfPopupVisible a.bmt-static-btn{display:none!important}'
+    +'@keyframes dsfBob{0%,100%{transform:translateY(-4px)}50%{transform:translateY(4px)}}'
+    +'@keyframes dsfIn{from{transform:translateX(120%);opacity:0}to{transform:translateX(0);opacity:1}}'
+    /* Desktop (Ajmal Dec 22 07:19): centered, a little bigger, one-time floating entry. */
+    +'@media (min-width:901px){.donateSideFloat{left:50%;right:auto;bottom:36px;padding:14px 22px;'
+    +'font-size:16px;gap:10px;transform:translateX(-50%);animation:dsfBobD 3.6s ease-in-out infinite}'
+    +'.donateSideFloat.dsfSlideIn{animation:dsfInD .7s ease,dsfBobD 3.6s ease-in-out .7s infinite}'
+    +'.donateSideFloat svg{height:26px;width:26px}}'
+    +'@keyframes dsfBobD{0%,100%{transform:translate(-50%,-4px)}50%{transform:translate(-50%,4px)}}'
+    +'@keyframes dsfInD{from{transform:translate(-50%,56px);opacity:0}60%{transform:translate(-50%,-8px);opacity:1}to{transform:translate(-50%,0);opacity:1}}'
+    +'@media (prefers-reduced-motion:reduce){.donateSideFloat,.donateSideFloat.dsfSlideIn{animation:none}}';
+  var style=document.createElement('style'); style.textContent=css; document.head.appendChild(style);
+
+  /* Monochrome cup glyph (rule #1: logos not coloured), drawn in
+     currentColor so it follows the part theme in light and dark. */
+  var CUP='<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" '
+    +'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Buy me a tea">'
+    +'<path d="M8.5 2.8c-.9 1.1.9 1.7 0 2.8"/><path d="M12.5 2.8c-.9 1.1.9 1.7 0 2.8"/>'
+    +'<path d="M4 8h13l-1.6 10.2a2 2 0 0 1-2 1.8H7.6a2 2 0 0 1-2-1.8L4 8z"/>'
+    +'<path d="M17 10h1.2a2.8 2.8 0 0 1 0 5.6H16.6"/><path d="M3 8h15"/></svg>';
+
+  function build(){
+    var b=document.createElement('div');
+    b.className='donateSideFloat'+(slidIn?'':' dsfSlideIn'); b.id='donateSideFloatEl'; slidIn=true;
+    b.setAttribute('role','button'); b.setAttribute('aria-label','Support — buy me a tea');
+    b.innerHTML=CUP+'<span>Buy me a tea</span><button class="dsfX" aria-label="Hide">✕</button>';
+    b.onclick=function(){
+      var st=load(); st.clickedAt=Date.now(); save(st); track('donate/click');
+      dead=true; b.remove();
+      window.open(LINK,'_blank','noopener');
+    };
+    b.querySelector('.dsfX').onclick=function(ev){
+      ev.stopPropagation();
+      var st=load(); st.dismissedAt=Date.now(); save(st); track('donate/dismiss');
+      dead=true; b.remove();
+    };
+    return b;
+  }
+  function syncFixedCards(){
+    /* Interplay (Ajmal Dec 22 07:14): while any popup donate element
+       is showing (this pill, flashcard/mock pill or card), hide the
+       fixed tab-end Buy Me a Tea cards; when the popup is hidden/
+       dismissed, the fixed cards come back as the fallback. */
+    var popup=document.getElementById('donateSideFloatEl')||document.getElementById('donateFloatEl');
+    document.documentElement.classList.toggle('dsfPopupVisible',!!popup);
+  }
+  function check(){
+    if(dead){ syncFixedCards(); return; }
+    var el=document.getElementById('donateSideFloatEl');
+    if(!canShow()){ if(el) el.remove(); syncFixedCards(); return; }
+    if(!shown && scrollMs>=SCROLL_MS && onProgressTab()) shown=true; /* latch: stays until hide/click */
+    var eligible=shown && !inExcludedScreen();
+    if(eligible && !el){
+      el=build(); document.body.appendChild(el);
+      if(!el.dataset.counted){ el.dataset.counted='1';
+        var st=load();
+        if(!st.shownAt || Date.now()-st.shownAt>=RESHOW_MS){
+          st.shownAt=Date.now(); st.showCount=(st.showCount||0)+1; save(st);
+          track('donate/show-side');
+        }
+      }
+    } else if(!eligible && el && inExcludedScreen()){
+      el.remove(); /* suppressed during mock/flashcards; returns after */
+    }
+    syncFixedCards();
+  }
+  setInterval(check,500);
+  window.__donateSideFloat={state:function(){return{t0:t0,scrollMs:scrollMs,shown:shown,dead:dead,
+    onProgress:onProgressTab(),nearEnd:nearEnd(),excluded:inExcludedScreen(),canShow:canShow()};}};
+})();
+</script>
+<script id="donateStaticBmtPatch">
+(function(){
+  "use strict";
+  /* STATIC TAB-END DONATE -> BUY ME A TEA (2026-12-22, Ajmal):
+     the static "Donate to this project $" button / support-card link
+     at the end of tabs (About, exam-info, Flashcards, Progress,
+     Study material) is replaced with a Buy Me a Tea button matching
+     the app theme: app .btn.primary styling (palette colours via
+     --accent/--accent-ink, light+dark, app radius/typography) with
+     a monochrome cup glyph. Card container untouched. Links to the
+     UPI support page. Rendered-DOM patch only, idempotent. */
+  var LINK='https://ajmlbits-in.github.io/free-cma-usa-mock-exam/support/pay/';
+  var CUP='<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" '
+    +'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    +'<path d="M8.5 2.8c-.9 1.1.9 1.7 0 2.8"/><path d="M12.5 2.8c-.9 1.1.9 1.7 0 2.8"/>'
+    +'<path d="M4 8h13l-1.6 10.2a2 2 0 0 1-2 1.8H7.6a2 2 0 0 1-2-1.8L4 8z"/>'
+    +'<path d="M17 10h1.2a2.8 2.8 0 0 1 0 5.6H16.6"/><path d="M3 8h15"/></svg>';
+  function convert(a){
+    if(!a || a.dataset.bmtDone) return;
+    a.dataset.bmtDone='1';
+    a.href=LINK; a.target='_blank'; a.rel='noopener';
+    a.classList.add('btn','primary','bmt-static-btn');
+    a.innerHTML=CUP+'<span>Buy me a tea</span>';
+    a.style.display='inline-flex'; a.style.alignItems='center';
+    a.style.justifyContent='center'; a.style.gap='8px';
+    a.setAttribute('aria-label','Buy me a tea — support this project');
+  }
+  function patch(){
+    var list=document.querySelectorAll(
+      '.support-card a, a.donate-btn, a.effort-donate-btn');
+    for(var i=0;i<list.length;i++) convert(list[i]);
+    /* Any other rendered "Donate to this project" link, wherever it sits */
+    var all=document.querySelectorAll('#app a');
+    for(var j=0;j<all.length;j++){
+      if(/Donate to this project/.test(all[j].textContent||'')) convert(all[j]);
+    }
+  }
+  var root=document.getElementById('app')||document.body;
+  if(window.MutationObserver){
+    new MutationObserver(patch).observe(root,{childList:true,subtree:true});
+  }
+  patch(); setInterval(patch,1500);
+})();
+</script>
 <script id="upiPaySwapPatch">
 (function(){
   "use strict";
@@ -17989,6 +18182,5 @@ window.__tamperPatchTest={enforceTamper:enforceTamper};
 :root{--accent:#2252A0;--accent-ink:#ffffff;--accent-soft:#CADEFC;--bg:#f2f7ff;--surface2:#E0ECFF;--line:#c9d9f2}
 :root[data-theme="dark"]{--bg:#0b1e3d;--surface:#12294f;--surface2:#174082;--accent:#B6CFF7;--accent-ink:#0b1e3d;--accent-soft:#12294f;--line:#2a4a7d}
 </style>
-<div id="maintenanceBannerDec22" style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#111;color:#fff;text-align:center;padding:10px 14px;font:600 14px system-ui,sans-serif">Found some bugs and working on it — back soon with same power</div>
 </body>
 </html>
