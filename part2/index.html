@@ -11440,20 +11440,23 @@ window.__tamperPatchTest={enforceTamper:enforceTamper};
      from each part's approved 6-colour palette via --accent /
      --accent-ink (P1 Blue #2252A0 light / #B6CFF7 dark; P2 Green
      #00665B light / #A3E0D6 dark), floating slowly.
-     Trigger (Ajmal, Dec 22 07:09): ONLY on the Progress tab — after
-     5 seconds of scrolling toward/at the end of the Progress tab it
-     slides in from the side. Once shown it stays on the page until
+     Trigger (Ajmal, Dec 22 07:32, simplified): ONLY on the Progress
+     tab — 5 seconds after opening/staying on the Progress tab it
+     slides in from the side (no scroll requirement; the earlier
+     5s-continuous-scroll-at-end rule never fired for real users,
+     who reach the end in ~1s of near-end scrolling then stop).
+     Once shown it stays on the page until
      the user manually taps the tiny hide x (or clicks it), including
      on other browsing tabs; never over mock/flashcard screens.
      Shares donateFloatState: hide = 8h cooldown (dismissedAt),
      click = clickedAt (never again), recent pill/card show blocks 8h. */
   var LINK='https://ajmlbits-in.github.io/free-cma-usa-mock-exam/support/pay/';
-  var SCROLL_MS=5000, NEAR_END_PX=700, RESHOW_MS=8*3600*1000;
+  var PROGRESS_MS=5000, RESHOW_MS=8*3600*1000;
   var KEY='donateFloatState';
   function load(){ try{ return JSON.parse(localStorage.getItem(KEY))||{}; }catch(e){ return {}; } }
   function save(s){ try{ localStorage.setItem(KEY, JSON.stringify(s)); }catch(e){} }
   function track(path){ try{ if(window.goatcounter && goatcounter.count) goatcounter.count({path:path, event:true}); }catch(e){} }
-  var t0=Date.now(), scrollMs=0, lastAct=0, shown=false, dead=false, slidIn=false;
+  var t0=Date.now(), progressSince=0, shown=false, dead=false, slidIn=false;
 
   function canShow(){
     var st=load();
@@ -11476,26 +11479,10 @@ window.__tamperPatchTest={enforceTamper:enforceTamper};
     if(document.querySelector('[data-v="progress"][aria-current]')) return true;
     return false;
   }
-  function nearEnd(){
-    var doc=document.documentElement;
-    var y=window.scrollY||doc.scrollTop||0;
-    return y+window.innerHeight >= doc.scrollHeight-NEAR_END_PX;
-  }
-  /* 5 seconds of scrolling toward/at the end of the Progress tab.
-     Scroll/wheel/touch activity counts only on Progress and near
-     the end; gaps over 1.2s don't count (not continuous scrolling).
-     Wheel/touch count too so pushing against the very bottom,
-     where no scroll event fires, still registers. */
-  function activity(){
-    if(dead||shown||inExcludedScreen()||!onProgressTab()||!nearEnd()){ lastAct=0; return; }
-    var now=Date.now();
-    if(lastAct && now-lastAct<=1200) scrollMs+=now-lastAct;
-    lastAct=now;
-  }
-  document.addEventListener('scroll',activity,true);
-  window.addEventListener('scroll',activity,true);
-  document.addEventListener('wheel',activity,true);
-  document.addEventListener('touchmove',activity,true);
+  /* 5 seconds staying on the Progress tab (Ajmal, Dec 22 07:32:
+     "give progress tab after 5 sec"). Timer runs while Progress is
+     the active tab; leaving before 5s resets it. No scrolling
+     needed. Evaluated in check() below. */
 
   /* Same visual language as .donateFloat (flashcard/mock pill):
      fixed bottom-right above the bottom nav, 999px pill, 11x16
@@ -11559,7 +11546,12 @@ window.__tamperPatchTest={enforceTamper:enforceTamper};
     if(dead){ syncFixedCards(); return; }
     var el=document.getElementById('donateSideFloatEl');
     if(!canShow()){ if(el) el.remove(); syncFixedCards(); return; }
-    if(!shown && scrollMs>=SCROLL_MS && onProgressTab()) shown=true; /* latch: stays until hide/click */
+    if(!shown){
+      if(onProgressTab() && !inExcludedScreen()){
+        if(!progressSince) progressSince=Date.now();
+        else if(Date.now()-progressSince>=PROGRESS_MS) shown=true; /* latch: stays until hide/click */
+      } else progressSince=0; /* left Progress before 5s: reset */
+    }
     var eligible=shown && !inExcludedScreen();
     if(eligible && !el){
       el=build(); document.body.appendChild(el);
@@ -11576,8 +11568,9 @@ window.__tamperPatchTest={enforceTamper:enforceTamper};
     syncFixedCards();
   }
   setInterval(check,500);
-  window.__donateSideFloat={state:function(){return{t0:t0,scrollMs:scrollMs,shown:shown,dead:dead,
-    onProgress:onProgressTab(),nearEnd:nearEnd(),excluded:inExcludedScreen(),canShow:canShow()};}};
+  window.__donateSideFloat={state:function(){return{t0:t0,
+    progressMs:progressSince?Date.now()-progressSince:0,shown:shown,dead:dead,
+    onProgress:onProgressTab(),excluded:inExcludedScreen(),canShow:canShow()};}};
 })();
 </script>
 <script id="donateStaticBmtPatch">
@@ -12059,5 +12052,5 @@ window.__tamperPatchTest={enforceTamper:enforceTamper};
 :root{--accent:#00665B;--accent-ink:#ffffff;--accent-soft:#BAEEE5;--bg:#f0fbf8;--surface2:#D4F7F2;--line:#bfe6dd}
 :root[data-theme="dark"]{--bg:#04231f;--surface:#083830;--surface2:#00473F;--accent:#A3E0D6;--accent-ink:#04231f;--accent-soft:#083830;--line:#14524a}
 </style>
-<div id="maintenanceBannerDec22" style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#b45309;color:#fff;text-align:center;padding:8px 12px;font:600 14px system-ui,sans-serif">Maintenance in progress — back in a few minutes.</div></body>
+</body>
 </html>
