@@ -1395,7 +1395,7 @@
         <li><span>Choose the saved QR from your gallery.</span></li>
         <li><span>Check the amount, then enter your UPI PIN.</span></li>
       </ol>
-    <p class="step-note">Have another phone handy, or are you on a computer? Just point that phone&rsquo;s camera or UPI app at the QR above — no saving needed.</p>
+    <p class="step-note">Have another phone handy, or are you on a computer? Just point that phone&rsquo;s camera or UPI app at the QR above — no saving needed. If your app doesn&rsquo;t show the amount, type it in, or use Copy UPI ID below.</p>
   </section>
 
   <div class="or-divider" aria-hidden="true"><span>or</span></div>
@@ -1975,11 +1975,17 @@ document.addEventListener("keydown", function(ev){
 function formatINR(amt){ return "₹" + amt.toLocaleString("en-IN"); }
 
 function upiQuery(){
-  /* The UPI note is fixed — the supporter's message is saved straight to
-     the website instead of travelling in the UPI description. */
+  /* Amount-prefilled UPI payload. am must be present (with two
+     decimals, per the UPI spec) or scanner apps open with a blank
+     amount. The note is fixed — the supporter's message is saved
+     straight to the website instead of travelling in the UPI
+     description. This same payload feeds both the on-page QR and
+     the downloaded QR image, and render() redraws both whenever
+     the treat or custom amount changes. */
   return "pa=" + UPI_ID +
-    "&pn=your%20fav%20stranger&am=" + amount +
-    "&cu=INR&tn=" + encodeURIComponent("Support our works by thanking");
+    "&pn=" + encodeURIComponent("Mohd Ajmal") +
+    "&am=" + Number(amount).toFixed(2) +
+    "&cu=INR&tn=" + encodeURIComponent("Support Free CMA Mock Exam");
 }
 
 function upiLink(){
@@ -2563,11 +2569,16 @@ document.getElementById("copy-btn").addEventListener("click", function(){
 
 /* The actual QR download — called straight away when a message is
    already typed, or from the black Send button after a held
-   (empty-message) Save QR tap. Downloads Ajmal's designed QR card
-   photo (photo, bank name, UPI ID, big QR, "Pay with" line), which
-   the live build injects as window.__QR_CARD_DATA_URL__. When that
-   constant is absent (this preview) or unusable, falls back to the
-   generated QR PNG so the button never dead-ends. */
+   (empty-message) Save QR tap. The downloaded image keeps
+   Ajmal's exact designed card template (photo, bank name, UPI
+   ID, corner brackets, "Pay with" pill) with ONLY the QR inside
+   its box replaced, fresh on every tap, by the dynamic
+   amount-prefilled QR for the currently selected treat/custom
+   amount, on a pure-white (#FFFFFF) QR box. The template's own
+   static QR has no am= in its payload, so scanner apps opened
+   with a blank amount — that is the bug this fixes. Falls back
+   to the on-page QR PNG (same payload) only if the template
+   image itself cannot load, so the button never dead-ends. */
 /* Switch the Save QR button to "Downloading..." in italic, normal
    weight, non-clickable, with the dots animating "." -> ".." ->
    "..." about every 400ms (reduced motion keeps it static).
@@ -2648,31 +2659,97 @@ function downloadQrImage(){
       save(canvas.toDataURL("image/png"), filename);
     }
   }
-  var cardDataUrl = window.__QR_CARD_DATA_URL__;
-  if (typeof cardDataUrl === "string" && cardDataUrl.indexOf("data:") === 0){
-    try {
-      var comma = cardDataUrl.indexOf(",");
-      var meta = cardDataUrl.slice(5, comma);
-      var mime = meta.split(";")[0] || "image/png";
-      var payload = cardDataUrl.slice(comma + 1);
-      var bytes;
-      if (/;base64$/i.test(meta) || meta.indexOf(";base64") !== -1){
-        var binary = atob(payload);
-        bytes = new Uint8Array(binary.length);
-        for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-      } else {
-        bytes = new TextEncoder().encode(decodeURIComponent(payload));
-      }
-      if (!bytes.length) throw new Error("QR card empty");
-      saveBlob(new Blob([bytes], { type: mime }), "ajmal-upi-qr-card.png");
-    } catch (err) {
-      /* Unusable constant: try it directly as the href, else fall back */
-      try { save(cardDataUrl, "ajmal-upi-qr-card.png"); }
-      catch (err2) { saveGeneratedQr(); }
-    }
-  } else {
-    saveGeneratedQr();
+  /* Keep Ajmal's exact designed card template — photo, bank name,
+     UPI ID, corner brackets, "Pay with" pill, everything identical
+     — and replace ONLY the QR inside its box with the dynamic,
+     amount-prefilled QR for the selected treat/custom amount.
+     Template geometry measured on the 1080x1740 card: QR box
+     x=100..980, y=533..1413 (off-white #F5F5F7 in the template);
+     corner brackets inset 20px, 67px arms, 14px stroke; QR
+     modules x=147, y=580, 787x787. The box is painted pure
+     white (#FFFFFF, same as the card outside it) before the new
+     QR is drawn, the brackets are redrawn at the identical
+     geometry, and the white margin around the modules is the
+     quiet zone. Coordinates scale with the template's size, so
+     the live build's injected card (__QR_CARD_DATA_URL__) and
+     this preview's assets/qr-card-template.png composite the
+     same way. The QR encodes upiLink() — pa, pn,
+     am=<selected amount>, cu, tn — so scanning the saved image
+     opens the UPI app with the amount already filled in. */
+  function compositeTemplateCard(img){
+    var W = img.naturalWidth || 1080, H = img.naturalHeight || 1740;
+    var card = document.createElement("canvas");
+    card.width = W; card.height = H;
+    var ctx = card.getContext("2d");
+    ctx.drawImage(img, 0, 0, W, H);
+    var sx = W / 1080, sy = H / 1740;
+    function X(v){ return v * sx; }
+    function Y(v){ return v * sy; }
+    /* Paint the whole QR box pure white, keeping its rounded
+       corners (radius ~36) so nothing outside the box changes */
+    var bx = 100, by = 533, bw = 881, bh = 881, br = 36;
+    ctx.fillStyle = "#FFFFFF";
+    ctx.beginPath();
+    ctx.moveTo(X(bx + br), Y(by));
+    ctx.arcTo(X(bx + bw), Y(by), X(bx + bw), Y(by + bh), X(br));
+    ctx.arcTo(X(bx + bw), Y(by + bh), X(bx), Y(by + bh), X(br));
+    ctx.arcTo(X(bx), Y(by + bh), X(bx), Y(by), X(br));
+    ctx.arcTo(X(bx), Y(by), X(bx + bw), Y(by), X(br));
+    ctx.closePath();
+    ctx.fill();
+    /* Dynamic amount-prefilled QR in the template's module area */
+    var modules = qrBuildMatrix(upiLink());
+    var count = modules.length;
+    var qx = 147, qy = 580, qsize = 787;
+    var cell = qsize / count;
+    ctx.fillStyle = "#000000";
+    for (var y = 0; y < count; y++)
+      for (var x = 0; x < count; x++)
+        if (modules[y][x])
+          ctx.fillRect(X(qx + x * cell), Y(qy + y * cell),
+            Math.ceil(cell * sx), Math.ceil(cell * sy));
+    /* Corner brackets redrawn identical to the template:
+       inset 20px from the box, 67px arms, 14px stroke */
+    ctx.fillStyle = "#000000";
+    var inset = 20, arm = 67, stroke = 14;
+    var left = bx + inset, right = bx + bw - inset;
+    var top = by + inset, bottom = by + bh - inset;
+    /* top-left */
+    ctx.fillRect(X(left), Y(top), X(arm), Y(stroke));
+    ctx.fillRect(X(left), Y(top), X(stroke), Y(arm));
+    /* top-right */
+    ctx.fillRect(X(right - arm), Y(top), X(arm), Y(stroke));
+    ctx.fillRect(X(right - stroke), Y(top), X(stroke), Y(arm));
+    /* bottom-left */
+    ctx.fillRect(X(left), Y(bottom - stroke), X(arm), Y(stroke));
+    ctx.fillRect(X(left), Y(bottom - arm), X(stroke), Y(arm));
+    /* bottom-right */
+    ctx.fillRect(X(right - arm), Y(bottom - stroke), X(arm), Y(stroke));
+    ctx.fillRect(X(right - stroke), Y(bottom - arm), X(stroke), Y(arm));
+    return card;
   }
+  var filename = "cma-support-qr-" + amount + ".png";
+  var templateImg = new Image();
+  templateImg.onload = function(){
+    try {
+      var cardCanvas = compositeTemplateCard(templateImg);
+      if (cardCanvas.toBlob){
+        cardCanvas.toBlob(function(blob){
+          if (!blob){ saveGeneratedQr(); return; }
+          saveBlob(blob, filename);
+        }, "image/png");
+      } else {
+        save(cardCanvas.toDataURL("image/png"), filename);
+      }
+    } catch (err) {
+      saveGeneratedQr();
+    }
+  };
+  templateImg.onerror = function(){ saveGeneratedQr(); };
+  templateImg.src = (typeof window.__QR_CARD_DATA_URL__ === "string" &&
+      window.__QR_CARD_DATA_URL__.indexOf("data:") === 0)
+    ? window.__QR_CARD_DATA_URL__
+    : "assets/qr-card-template.png";
 }
 
 document.getElementById("download-qr-btn").addEventListener("click", function(){
