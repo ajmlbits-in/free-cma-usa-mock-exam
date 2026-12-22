@@ -12052,5 +12052,166 @@ window.__tamperPatchTest={enforceTamper:enforceTamper};
 :root{--accent:#00665B;--accent-ink:#ffffff;--accent-soft:#BAEEE5;--bg:#f0fbf8;--surface2:#D4F7F2;--line:#bfe6dd}
 :root[data-theme="dark"]{--bg:#04231f;--surface:#083830;--surface2:#00473F;--accent:#A3E0D6;--accent-ink:#04231f;--accent-soft:#083830;--line:#14524a}
 </style>
-<div id="maintenanceBannerDec22" style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#b45309;color:#fff;text-align:center;padding:10px 16px;font:600 14px/1.4 system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.25)">We found some bugs and are working on it — back soon with same power.</div></body>
+<script id="progressCoveragePatch">
+/* Progress section bars = coverage (Ajmal, Dec 22 09:01 IST: "reverse that —
+   bar fills by questions completed in section").
+   Bar fill + headline % = unique attempted / section total, fill in
+   var(--accent) (Part 1 blue / Part 2 green). Accuracy stays as small
+   colour-coded secondary text. Patch-layer DOM transform; core untouched. */
+(function(){
+  function fix(){
+    try{
+      var h2 = null;
+      document.querySelectorAll('#app h2').forEach(function(e){
+        if(/Accuracy by section/.test(e.textContent||'') && !e.dataset.covDone) h2 = e;
+      });
+      if(!h2) return;
+      var card = h2.closest('.card'); if(!card) return;
+      var uniq={}, seen={}, cor={};
+      SECTIONS.forEach(function(s){ uniq[s.id]=0; seen[s.id]=0; cor[s.id]=0; });
+      Object.keys(store.qstat).forEach(function(id){
+        var sec = secOfId(id); if(!(sec in uniq)) return;
+        uniq[sec]+=1; seen[sec]+=store.qstat[id].seen; cor[sec]+=store.qstat[id].correct;
+      });
+      var ths = card.querySelectorAll('tr th');
+      if(ths[1]) ths[1].textContent = 'Completed';
+      if(ths[2]) ths[2].textContent = 'Coverage';
+      var rows = card.querySelectorAll('tr');
+      SECTIONS.forEach(function(s,i){
+        var tr = rows[i+1]; if(!tr) return;
+        var tds = tr.querySelectorAll('td'); if(tds.length<3) return;
+        var tot = QMETA.qCounts[s.id], u = uniq[s.id];
+        var cov = tot ? u/tot*100 : 0;
+        var covTxt = (cov>0 && cov<10) ? cov.toFixed(1)+'%' : Math.round(cov)+'%';
+        var pc = seen[s.id] ? Math.round(cor[s.id]/seen[s.id]*100) : 0;
+        var accTxt = seen[s.id]
+          ? ' <span class="small" style="color:'+(pc>=70?'var(--ok)':pc>=50?'var(--warn)':'var(--bad)')+'">'+pc+'% accuracy</span>'
+          : '';
+        tds[1].textContent = u+' / '+tot;
+        tds[2].innerHTML = '<span class="bar"><i style="width:'+(u?Math.max(cov,1.5):0)+'%;background:var(--accent)"></i></span> '+covTxt+accTxt;
+      });
+      /* Keep the old heading text in a hidden span: the work-on-sections
+         card patch anchors on /Accuracy by section/ in h2 textContent. */
+      h2.innerHTML = 'Progress by section<span style="display:none">Accuracy by section</span>';
+      h2.dataset.covDone = '1';
+    }catch(e){}
+  }
+  setInterval(fix, 300);
+  fix();
+})();
+</script>
+<script id="weakPracticeFixPatch">
+/* Practice weak areas fix (Ajmal, Dec 22 12:59 IST: "practice weak areas
+   on that page not working anymore"). The old buttons only switched to
+   Build-a-test and ticked units (and Part 1's stayed disabled when the
+   review list was empty, Part 2's did nothing when miss IDs no longer
+   resolve to units after the harder-question upgrade). Now the button
+   ticks the weak units/sections AND starts the test. Patch-layer only. */
+(function(){
+  function store(){
+    var key = /part2/.test(location.pathname) ? 'cmaP2QB.v1' : 'cmaP1QB.v1';
+    try{ return JSON.parse(localStorage.getItem(key) || '{}') || {}; }catch(e){ return {}; }
+  }
+  function reviewItems(){
+    var key = /part2/.test(location.pathname) ? 'cmaP2QB.review.v1' : 'cmaP1QB.review.v1';
+    try{
+      var r = JSON.parse(localStorage.getItem(key) || 'null');
+      if(r && r.items) return r.items;
+    }catch(e){}
+    return [];
+  }
+  function weakPlan(){
+    var units = {};
+    reviewItems().forEach(function(it){
+      if(it && it.sec && it.unit) units[it.sec + '|' + it.unit] = 1;
+    });
+    if(Object.keys(units).length) return {units: units, secs: null};
+    var q = store().qstat || {}, seen = {}, cor = {};
+    Object.keys(q).forEach(function(id){
+      var sec = id.charAt(0);
+      if('ABCDEF'.indexOf(sec) < 0) return;
+      seen[sec] = (seen[sec] || 0) + (q[id].seen || 0);
+      cor[sec] = (cor[sec] || 0) + (q[id].correct || 0);
+    });
+    var rows = Object.keys(seen).filter(function(s){ return seen[s] > 0; })
+      .map(function(s){ return {s: s, acc: cor[s] / seen[s]}; })
+      .sort(function(a, b){ return a.acc - b.acc; });
+    var weak = rows.filter(function(r){ return r.acc < 0.7; }).slice(0, 3);
+    if(!weak.length && rows.length) weak = rows.slice(0, 1);
+    var secs = {};
+    weak.forEach(function(r){ secs[r.s] = 1; });
+    return {units: null, secs: secs};
+  }
+  function hasMisses(){
+    var q = store().qstat || {};
+    return Object.keys(q).some(function(id){ return q[id] && q[id].seen > q[id].correct; })
+      || reviewItems().length > 0;
+  }
+  /* Part 1 button ships disabled when the review list is empty even
+     though qstat has misses — enable it so weak practice is reachable. */
+  setInterval(function(){
+    var b = document.getElementById('uiPassPracticeMisses')
+      || document.getElementById('uiPracticeReviewBtn');
+    if(b && b.disabled && hasMisses()) b.disabled = false;
+  }, 500);
+  function tickAndStart(plan){
+    var tries = 0;
+    var iv = setInterval(function(){
+      tries++;
+      var boxes = document.querySelectorAll('.unitBox');
+      if(!boxes.length){ if(tries > 30) clearInterval(iv); return; }
+      clearInterval(iv);
+      var ticked = 0;
+      boxes.forEach(function(b){
+        var on = plan.units
+          ? !!plan.units[b.getAttribute('data-sec') + '|' + b.getAttribute('data-unit')]
+          : !!plan.secs[b.getAttribute('data-sec')];
+        if(on) ticked++;
+        if(b.checked !== on){
+          b.checked = on;
+          try{ b.dispatchEvent(new Event('change', {bubbles: true})); }catch(e){}
+        }
+      });
+      if(!ticked){
+        /* Unit names drifted: fall back to whole weak sections. */
+        var secs = {};
+        if(plan.units) Object.keys(plan.units).forEach(function(k){ secs[k.charAt(0)] = 1; });
+        else secs = plan.secs || {};
+        boxes.forEach(function(b){
+          var on = !!secs[b.getAttribute('data-sec')];
+          if(b.checked !== on){
+            b.checked = on;
+            try{ b.dispatchEvent(new Event('change', {bubbles: true})); }catch(e){}
+          }
+        });
+      }
+      setTimeout(function(){
+        var start = document.getElementById('startBtn');
+        if(start) start.click();
+        /* If that only revealed the picker, press Start again. */
+        setTimeout(function(){
+          if(!/Question \d+ of \d+/i.test(document.body.innerText || '')){
+            var s2 = document.getElementById('startBtn');
+            if(s2 && s2.offsetWidth) s2.click();
+          }
+        }, 700);
+      }, 350);
+    }, 120);
+  }
+  document.addEventListener('click', function(e){
+    var t = e.target && e.target.closest
+      ? e.target.closest('#uiPassPracticeMisses, #uiPracticeReviewBtn') : null;
+    if(!t) return;
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+    var plan = weakPlan();
+    var tab = document.querySelector('#tabs button[data-v="build"]')
+      || document.querySelector('button[data-bnav="build"]');
+    if(tab) tab.click();
+    tickAndStart(plan);
+  }, true);
+})();
+</script>
+</body>
 </html>
