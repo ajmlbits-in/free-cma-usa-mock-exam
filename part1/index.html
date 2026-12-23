@@ -17580,7 +17580,27 @@ window.__tamperPatchTest={enforceTamper:enforceTamper};
         b.classList.toggle('sel', b.dataset.l === sess.answers[i]);
       });
       var cb = document.getElementById('checkBtn');
-      if (cb) cb.disabled = !sess.answers[i];
+      if (cb){
+        cb.disabled = !sess.answers[i];
+        /* Dec 23, 2026 repeat-bug fix: the core Check onclick closure
+           captures the answer at render time (ans===q.correct). This
+           in-place select/change skips the core re-render, so that
+           closure went stale and correct answers were recorded as
+           seen+1/correct+0 — never mastered, "new" count never dropped,
+           fresh tests repeated them. Rebind Check to the same handler
+           reading the live answer. */
+        (function(idx){
+          cb.onclick = function(){
+            sess.checked[idx] = true;
+            try{
+              var q = qById(sess.ids[idx]);
+              if (q) recordQStat(q, sess.answers[idx] === q.correct);
+            }catch(err){}
+            saveSession();
+            renderTest();
+          };
+        })(i);
+      }
       syncProgress();
       syncPalette();
     }catch(err){}
@@ -18005,10 +18025,23 @@ window.__tamperPatchTest={enforceTamper:enforceTamper};
     for(var k = 0; k < rem; k++) base[order[k][1]]++;
     return base; /* [MT, MP, HT, HP] */
   }
-  function drawStratified(pool, n){
+  function drawStratified(pool, n, allowUsed){
     if(!pool || pool.length < n) return null;
     var nonEasy = pool.filter(function(q){ return difficultyOf(q) !== 'easy'; });
     var usePool = nonEasy.length >= n ? nonEasy : pool;
+    /* Dec 23, 2026 repeat-bug fix: never fill a cell with an already-
+       correct (mastered) question while fresh questions exist elsewhere
+       in the pool. Fresh non-easy first (medium floor kept); easy fresh
+       only if fresh non-easy cannot fill the draw; mastered only when
+       the whole pool has fewer than n fresh (the no-repeat wrapper then
+       offers the short test / all-mastered message). The mock exam
+       passes allowUsed and keeps sampling the full bank. */
+    if(!allowUsed){
+      var freshAll = pool.filter(isFresh);
+      var freshNonEasy = freshAll.filter(function(q){ return difficultyOf(q) !== 'easy'; });
+      if(freshNonEasy.length >= n) usePool = freshNonEasy;
+      else if(freshAll.length >= n) usePool = freshAll;
+    }
     var cells = {MT:[], MP:[], HT:[], HP:[]};
     usePool.forEach(function(q){
       var d = difficultyOf(q), p = isPractical(q);
@@ -18046,6 +18079,7 @@ window.__tamperPatchTest={enforceTamper:enforceTamper};
     var hard = pool.filter(isHarder);
     if(hard.length < n) return null;
     var fresh = shuffle(hard.filter(isFresh));
+    if(fresh.length >= n) return fresh.slice(0, n);
     var used = shuffle(hard.filter(function(q){ return !isFresh(q); }));
     return fresh.concat(used).slice(0, n);
   }
@@ -18065,7 +18099,7 @@ window.__tamperPatchTest={enforceTamper:enforceTamper};
     takes[li] += diff;
     var out = [];
     secs.forEach(function(s, i){
-      var d = drawStratified(bySec[s], takes[i]);
+      var d = drawStratified(bySec[s], takes[i], true); /* mock: full bank */
       if(!d) throw new Error('mock pool short');
       out = out.concat(d);
     });
