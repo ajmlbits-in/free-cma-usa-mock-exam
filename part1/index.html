@@ -19894,7 +19894,14 @@ window.__DEC25_PART="part1";
     +'#dec24DonateSlide .dec24Main.dmpLogo{background:transparent!important;'
     +'padding:2px 0 0!important;display:flex;justify-content:center}'
     +'#dec24DonateSlide .dec24Main.dmpLogo svg{height:50px;width:auto;display:block;'
-    +'filter:drop-shadow(0 4px 10px rgba(0,0,0,.25))}';
+    +'filter:drop-shadow(0 4px 10px rgba(0,0,0,.25))}'
+    /* 4) Card itself blurred at 30% (Ajmal 2026-12-23 23:27): card
+       background 30% opacity + backdrop blur; text/button stay solid. */
+    +'#dec24DonateSlide{background:color-mix(in srgb,var(--surface,#fff) 30%,transparent)!important;'
+    +'backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);'
+    +'border:1px solid color-mix(in srgb,var(--line,#d8dde6) 55%,transparent)}'
+    +'#dec24DonateSlide p{opacity:.94}'
+    +'#dec24DonateSlide .dec24Hide{background:color-mix(in srgb,var(--surface,#fff) 30%,transparent)}';
   var style=document.createElement('style'); style.id='donateMainVisibleStyle';
   style.textContent=css; (document.head||document.documentElement).appendChild(style);
 
