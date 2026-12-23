@@ -18383,6 +18383,8 @@ window.__DEC23_PART = "part1";
   var PART = (window.__DEC23_PART === 'part2') ? 'part2' : 'part1';
   var PREFIX = (PART === 'part2') ? 'cmaP2QB' : 'cmaP1QB';
   var busy = false;
+  var rotateTimers = [];
+  var missesTimer = null;
 
   var css =
     '#dec23BusyOverlay{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;background:rgba(10,14,20,.38);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:dec23Fade .25s ease}'
@@ -18480,9 +18482,30 @@ window.__DEC23_PART = "part1";
   }
   function hideBusy(){
     if (dotsTimer) { clearInterval(dotsTimer); dotsTimer = null; }
+    rotateTimers.forEach(function(id){ clearTimeout(id); });
+    rotateTimers = [];
+    if (missesTimer) { clearInterval(missesTimer); missesTimer = null; }
     var o = document.getElementById('dec23BusyOverlay');
     if (o) o.remove();
   }
+  /* BFCache/Back cleanup (Ajmal live bug, Dec 23): returning from the
+     support page restored the frozen saving overlay + busy state and
+     scroll stayed locked. Clean everything so the page is usable and
+     donate/misses can run again. Scroll is restored only when no
+     after-mock donate backdrop (which legitimately locks scroll while
+     open) is present. */
+  function cleanupBusy(){
+    var had = busy || !!document.getElementById('dec23BusyOverlay');
+    hideBusy();
+    busy = false;
+    if (had && !document.getElementById('donateBackdropEl')) {
+      document.documentElement.style.overflow = '';
+      if (document.body) document.body.style.overflow = '';
+    }
+  }
+  window.addEventListener('pageshow', function(){ cleanupBusy(); });
+  window.addEventListener('popstate', function(){ cleanupBusy(); });
+  window.addEventListener('pagehide', function(e){ if (e && e.isTrusted) cleanupBusy(); });
 
   function payUrl(){
     var p = location.pathname || '';
@@ -18523,17 +18546,17 @@ window.__DEC23_PART = "part1";
     window[logName || '__dec23DonateTextLog'] = log;
     messages.slice(1).forEach(function(msg, i){
       var swapAt = stepMs * (i + 1);
-      setTimeout(function(){
+      rotateTimers.push(setTimeout(function(){
         var title = document.querySelector('#dec23BusyOverlay .dec23Title');
         if (title) title.classList.add('dec23Swap');
-      }, Math.max(0, swapAt - 120));
-      setTimeout(function(){
+      }, Math.max(0, swapAt - 120)));
+      rotateTimers.push(setTimeout(function(){
         var title = document.querySelector('#dec23BusyOverlay .dec23Title');
         if (!title) return;
         setBusyTitle(msg);
         title.classList.remove('dec23Swap');
         log.push({ at: Date.now(), text: msg });
-      }, swapAt);
+      }, swapAt));
     });
     return stepMs * messages.length;
   }
@@ -18628,15 +18651,15 @@ window.__DEC23_PART = "part1";
     var t0 = Date.now();
     window.__dec23MissesShownAt = t0;
     var minMs = rotateBusy(messages, 440, '__dec23MissesTextLog');
-    var iv = setInterval(function(){
+    missesTimer = setInterval(function(){
       var t = appText();
       var elapsed = Date.now() - t0;
       if (/Question \d+ of \d+/.test(t) && elapsed >= minMs) {
-        clearInterval(iv);
+        clearInterval(missesTimer); missesTimer = null;
         window.__dec23MissesTestAt = Date.now();
         hideBusy();
       } else if (elapsed > 12000) {
-        clearInterval(iv);
+        clearInterval(missesTimer); missesTimer = null;
         hideBusy();
       }
     }, 100);
@@ -18657,7 +18680,7 @@ window.__DEC23_PART = "part1";
     onDonate(hit);
   }, true);
 
-  window.__dec23DonateMisses = { part: PART, payUrl: payUrl, showBusy: showBusy, hideBusy: hideBusy };
+  window.__dec23DonateMisses = { part: PART, payUrl: payUrl, showBusy: showBusy, hideBusy: hideBusy, cleanupBusy: cleanupBusy };
 })();
 </script>
 </body>
