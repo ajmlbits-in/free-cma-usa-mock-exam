@@ -12247,6 +12247,716 @@ window.__tamperPatchTest={enforceTamper:enforceTamper};
   }, true);
 })();
 </script>
+<script id="slideSearchDec23PreviewPatch">
+window.__DEC24_PART="part2";
+/* Dec 23, 2026 PREVIEW patch (Ajmal): Practice-my-misses left slide-in,
+   donate right slide-in after test results (replaces centered card),
+   QR-download/I've-paid = never again; accidental tap stays eligible, search fix + general suggestions.
+   Patch-layer only; sealed core untouched. Inserted BEFORE the Dec 23
+   donate/misses patch so its terminal/robot flows handle our clicks. */
+(function(){
+  "use strict";
+  var PART = (window.__DEC24_PART === 'part2') ? 'part2' : 'part1';
+  var PREFIX = (PART === 'part2') ? 'cmaP2QB' : 'cmaP1QB';
+  var ACCENT = (PART === 'part2') ? '#00665B' : '#2252A0';
+  var MISSES_HIDE_MS = 60*60*1000;          /* Ajmal: Hide = 1 hour */
+  var DONATE_HIDE_MS = 3*3600*1000;         /* donate Hide = 3 hours (Ajmal final) */
+  var DONATE_TAP_COOLDOWN_MS = 2*3600*1000; /* accidental tap, no QR download = 2 hours */
+  var ELIGIBLE_DELAY_MS = 2500;
+
+  function lsGet(k,d){ try{ var v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } }
+  function lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function appText(){ var a=document.getElementById('app'); return a?(a.innerText||''):''; }
+  function vis(el){ return !!(el && (el.offsetWidth||el.offsetHeight)); }
+
+  var css =
+    /* Ajmal final placement: slides in from the side, settles
+       BOTTOM-CENTER (thumb-reachable), fully visible, safe-area aware.
+       Nav/search are at the top, so nothing essential is blocked;
+       no blur/scroll-lock, Hide always available. */
+    '.dec24Slide{position:fixed;left:50%;transform:translateX(-50%);'
+    +'bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:9995;'
+    +'width:340px;max-width:calc(100vw - 28px);'
+    +'background:var(--surface,#fff);color:var(--ink,#14181f);border:1px solid var(--line,#d8dde6);'
+    +'border-radius:18px;padding:16px;box-shadow:0 16px 40px rgba(0,0,0,.28);font:inherit}'
+    +'.dec24Slide h4{margin:0 34px 6px 0;font-size:16px;line-height:1.3}'
+    +'.dec24Slide p{margin:0 0 12px;font-size:13px;opacity:.78;line-height:1.45}'
+    +'.dec24Slide .dec24Main{display:block;width:100%;border:0;border-radius:999px;padding:12px 16px;'
+    +'background:'+ACCENT+';color:#fff;font:700 15px/1.2 inherit;cursor:pointer;text-align:center;text-decoration:none}'
+    +'.dec24Slide .dec24Hide{position:absolute;top:10px;right:10px;border:1px solid var(--line,#d8dde6);'
+    +'background:transparent;color:inherit;border-radius:999px;padding:5px 10px;font:600 12px/1 inherit;cursor:pointer;opacity:.85}'
+    +'#dec24MissesSlide{animation:dec24InL .5s ease both}'
+    +'#dec24DonateSlide{animation:dec24InR .5s ease both}'
+    /* On results the slide replaces the centered card: hide legacy
+       card/backdrop via CSS too, so it can never flash in between ticks. */
+    +'html.dec24ResultsDonate .donateCard,html.dec24ResultsDonate #donateBackdropEl{display:none!important}'
+    +'.dec24Slide.dec24OutL{animation:dec24OutL .3s ease forwards}'
+    +'.dec24Slide.dec24OutR{animation:dec24OutR .3s ease forwards}'
+    +'@keyframes dec24InL{from{transform:translateX(calc(-50% - 100vw));opacity:0}to{transform:translateX(-50%);opacity:1}}'
+    +'@keyframes dec24OutL{to{transform:translateX(calc(-50% - 100vw));opacity:0}}'
+    +'@keyframes dec24InR{from{transform:translateX(calc(-50% + 100vw));opacity:0}to{transform:translateX(-50%);opacity:1}}'
+    +'@keyframes dec24OutR{to{transform:translateX(calc(-50% + 100vw));opacity:0}}'
+    +'html.dec24DonateNever a.bmt-static-btn,html.dec24DonateNever .support-card,'
+    +'html.dec24DonateNever #donateFloatEl,html.dec24DonateNever #donateSideFloatEl,'
+    +'html.dec24DonateNever #donateBackdropEl,html.dec24DonateNever #dec24DonateSlide{display:none!important}'
+    +'#dec24Suggest{position:absolute;z-index:10060;min-width:260px;max-width:min(92vw,420px);'
+    +'background:var(--surface,#fff);color:var(--ink,#14181f);border:1px solid var(--line,#d8dde6);'
+    +'border-radius:14px;box-shadow:0 18px 44px rgba(0,0,0,.30);padding:6px;overflow:hidden}'
+    +'#dec24Suggest button{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;'
+    +'border:0;background:transparent;color:inherit;padding:10px 11px;border-radius:9px;font:600 14px/1.3 inherit;cursor:pointer}'
+    +'#dec24Suggest button small{opacity:.62;font-weight:600;white-space:nowrap}'
+    +'#dec24Suggest button.dec24Sel,#dec24Suggest button:hover{background:var(--accent-soft,rgba(34,82,160,.12))}'
+    +'#dec24Suggest .dec24None{padding:10px 11px;font-size:13px;opacity:.75}'
+    +'#dec24SearchBar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0;padding:10px 12px;'
+    +'border:1px solid var(--line,#d8dde6);border-radius:12px;background:var(--surface,#fff)}'
+    +'#dec24SearchBar button{border:1px solid var(--line,#d8dde6);background:transparent;color:inherit;'
+    +'border-radius:999px;padding:5px 11px;font:600 12px/1 inherit;cursor:pointer}'
+    /* Search result panel: Study material / Flashcards / Mock test */
+    +'#dec24ResultPanel{margin:10px auto;max-width:720px;padding:16px;border:2px solid '+ACCENT+';border-radius:16px;'
+    +'background:var(--surface,#fff);color:var(--ink,#14181f);box-shadow:0 14px 36px rgba(0,0,0,.22)}'
+    +'#dec24ResultPanel h3{margin:0 34px 4px 0;font-size:17px}'
+    +'#dec24ResultPanel .dec24ResSub{margin:0 0 12px;font-size:13px;opacity:.75}'
+    +'#dec24ResultPanel .dec24ResUnit{padding:12px 0;border-top:1px solid var(--line,#d8dde6)}'
+    +'#dec24ResultPanel .dec24ResUnit:first-of-type{border-top:0}'
+    +'#dec24ResultPanel .dec24ResName{font-weight:700;margin-bottom:9px}'
+    +'#dec24ResultPanel .dec24ResName small{opacity:.65;font-weight:600}'
+    +'#dec24ResultPanel .dec24ResActions{display:flex;gap:8px;flex-wrap:wrap}'
+    +'#dec24ResultPanel .dec24ResActions button{flex:1 1 140px;border:0;border-radius:999px;'
+    +'padding:12px 10px;background:'+ACCENT+';color:#fff;font:700 14px/1.2 inherit;cursor:pointer}'
+    +'#dec24ResultPanel .dec24ResClose{float:right;border:1px solid var(--line,#d8dde6);background:transparent;'
+    +'color:inherit;border-radius:999px;padding:5px 10px;font:600 12px/1 inherit;cursor:pointer}'
+    +'.dec24Highlight{outline:3px solid '+ACCENT+'!important;outline-offset:3px}'
+    /* Searching state: plain fade, fixed height, dots only (no jump/pop) */
+    +'#dec24Searching{margin:10px auto;max-width:720px;padding:16px;border:2px solid '+ACCENT+';border-radius:16px;'
+    +'background:var(--surface,#fff);color:var(--ink,#14181f);min-height:118px;box-sizing:border-box;'
+    +'display:flex;flex-direction:column;justify-content:center;animation:dec24Fade .25s ease both}'
+    +'#dec24Searching .dec24SearchTitle{font:700 16px/1.35 inherit}'
+    +'#dec24Searching .dec24SearchSub{font-size:13px;opacity:.75;margin-top:4px}'
+    +'#dec24Searching .dec24Dots{display:inline-block;width:34px;text-align:left}'
+    +'@keyframes dec24Fade{from{opacity:0}to{opacity:1}}'
+    +'@media (prefers-reduced-motion:reduce){.dec24Slide{animation:none!important}}';
+  var style=document.createElement('style'); style.id='dec24Style'; style.textContent=css;
+  (document.head||document.documentElement).appendChild(style);
+
+  /* ---------- donate state: any tap = never again (all entries) ---------- */
+  function donateState(){ return lsGet('donateFloatState',{})||{}; }
+  var PAID_KEY='donatePaidForever.v1'; /* same-origin: shared Part1/Part2/payment */
+  function paidForever(){ return !!lsGet(PAID_KEY,null); }
+  function applyDonateNever(){
+    var st=donateState();
+    if(!paidForever() && st.clickedAt){
+      /* Accidental tap alone never suppresses (Ajmal final rule):
+         clear legacy/dec23 clickedAt so donate stays eligible. */
+      delete st.clickedAt; lsSet('donateFloatState',st);
+    }
+    var tapUntil=lsGet('donateTapCooldownUntil.v1',0)||0;
+    if(paidForever() || Date.now()<tapUntil){
+      document.documentElement.classList.add('dec24DonateNever');
+      ['donateFloatEl','donateSideFloatEl','donateBackdropEl','dec24DonateSlide'].forEach(function(id){
+        var n=document.getElementById(id); if(n) n.remove();
+      });
+      if(!document.querySelector('.modal[aria-modal="true"]:not([hidden])')){
+        document.documentElement.style.overflow=''; document.body.style.overflow='';
+      }
+      return true;
+    }
+    return false;
+  }
+  window.addEventListener('click',function(e){
+    var t=e.target; if(!t||!t.closest) return;
+    if(t.closest('.dfX,.dsfX,.dfClose,.dec24Hide,#dec23BusyOverlay')) return;
+    var hit=t.closest('#donateFloatEl,#donateSideFloatEl,#dec24DonateSlide a,a.bmt-static-btn,'
+      +'a.donate-btn,a.effort-donate-btn,a.dfBtnImg,.support-card a');
+    if(!hit){
+      var a=t.closest('a');
+      if(a && /support\/pay|buymeatea\.in/.test(a.getAttribute('href')||'')) hit=a;
+    }
+    if(!hit) return;
+    /* Mere tap: 2-hour cooldown (Ajmal final pick), not permanent.
+       QR download/I've-paid on payment page = never again (PAID_KEY).
+       Dec 23 handler still runs: terminal saving + origin redirect. */
+    if(!paidForever()) lsSet('donateTapCooldownUntil.v1',Date.now()+DONATE_TAP_COOLDOWN_MS);
+    setTimeout(applyDonateNever,50);
+  },true);
+
+  /* ---------- misses data + corrected-removal ---------- */
+  function store(){ return lsGet(PREFIX+'.v1',{})||{}; }
+  function reviewItems(){ var r=lsGet(PREFIX+'.review.v1',{})||{}; return Array.isArray(r.items)?r.items:[]; }
+  var CLEARED_KEY=PREFIX+'.missesCleared.v1';
+  var prevQstat=null;
+  function syncCleared(){
+    var q=store().qstat||{};
+    var cleared=lsGet(CLEARED_KEY,{})||{};
+    var changed=false;
+    if(prevQstat){
+      Object.keys(q).forEach(function(id){
+        var now=q[id]||{}, before=prevQstat[id]||{seen:0,correct:0};
+        var wasMiss=(before.seen||0)>(before.correct||0);
+        if(wasMiss && (now.correct||0)>(before.correct||0) && !cleared[id]){
+          cleared[id]=Date.now(); changed=true;
+          /* Remove matching review-list entries by stem. */
+          try{
+            var qq=(typeof window.qById==='function')?window.qById(id):null;
+            if(qq && qq.stem){
+              var items=reviewItems().filter(function(it){ return it.stem!==qq.stem; });
+              lsSet(PREFIX+'.review.v1',{items:items});
+            }
+          }catch(e){}
+        }
+        if(cleared[id] && (now.seen||0)>(before.seen||0) && (now.correct||0)===(before.correct||0)){
+          delete cleared[id]; changed=true; /* wrong again: back on the list */
+        }
+      });
+    }
+    if(changed) lsSet(CLEARED_KEY,cleared);
+    prevQstat=JSON.parse(JSON.stringify(q));
+    return cleared;
+  }
+  function missesCount(){
+    var cleared=syncCleared();
+    var q=store().qstat||{};
+    var ids={};
+    Object.keys(q).forEach(function(id){
+      if(q[id] && q[id].seen>q[id].correct && !cleared[id]) ids[id]=1;
+    });
+    var n=Object.keys(ids).length;
+    var rev=reviewItems().length;
+    return Math.max(n,rev);
+  }
+
+  /* ---------- screen eligibility ---------- */
+  function currentTab(){
+    var c=document.querySelector('#tabs button[aria-current="page"]');
+    if(c) return c.getAttribute('data-v')||'';
+    var b=document.querySelector('button[data-bnav].on,button[data-bnav][aria-current]');
+    return b?(b.getAttribute('data-bnav')||''):'';
+  }
+  function inTest(){ return !!document.querySelector('.testbar') || /Question \d+ of \d+/.test(appText()); }
+  function inFlashcards(){ return currentTab()==='flashcards' || !!document.getElementById('flashCard'); }
+  function modalOpen(){
+    var m=document.querySelectorAll('.modal,#profileModal');
+    for(var i=0;i<m.length;i++) if(vis(m[i])) return true;
+    return false;
+  }
+  function busyOrDonateCard(){
+    return !!document.getElementById('dec23BusyOverlay')
+      || !!document.getElementById('donateBackdropEl')
+      || !!document.querySelector('.donateCard');
+  }
+  function onResults(){
+    var sc=document.querySelector('#app .score');
+    return !!sc && /%/.test(sc.textContent||'') && /\d+\s+correct/.test(appText());
+  }
+  function missesEligible(){
+    if(inTest()||inFlashcards()||modalOpen()||busyOrDonateCard()) return false;
+    if(document.getElementById('dec24DonateSlide')) return false;
+    var tab=currentTab();
+    return ['build','mock','material','progress','about',''].indexOf(tab)!==-1 || onResults();
+  }
+
+  /* ---------- misses slide-in (left, 1h hide) ---------- */
+  var missesShownSession=false, eligibleSince=0;
+  function hideMissesSlide(slideOut){
+    var el=document.getElementById('dec24MissesSlide');
+    if(!el) return;
+    if(slideOut){ el.classList.add('dec24OutL'); setTimeout(function(){ el.remove(); },320); }
+    else el.remove();
+  }
+  function showMissesSlide(count){
+    if(document.getElementById('dec24MissesSlide')) return;
+    var el=document.createElement('div');
+    el.id='dec24MissesSlide'; el.className='dec24Slide';
+    el.setAttribute('role','complementary'); el.setAttribute('aria-label','Practice my misses');
+    el.innerHTML='<button type="button" class="dec24Hide" aria-label="Hide for 1 hour">✕ Hide</button>'
+      +'<h4>Practice my misses</h4>'
+      +'<p>You have <b>'+count+'</b> missed question'+(count===1?'':'s')+' waiting. '
+      +'Answer one correctly and it leaves your misses list.</p>'
+      +'<button type="button" class="dec24Main">Practice my misses →</button>';
+    el.querySelector('.dec24Hide').addEventListener('click',function(ev){
+      ev.stopPropagation();
+      lsSet(PREFIX+'.missesSlideHiddenUntil',Date.now()+MISSES_HIDE_MS);
+      hideMissesSlide(true);
+    });
+    el.querySelector('.dec24Main').addEventListener('click',function(){
+      hideMissesSlide(false);
+      var cnt=document.getElementById('cnt');
+      if(cnt && !(+cnt.value>0)) cnt.value='10';
+      missesShownSession=true;
+      var btn=document.getElementById('uiPassPracticeMisses')||document.getElementById('uiPracticeReviewBtn');
+      if(btn && !btn.disabled){ btn.click(); assistMissesStart(); return; }
+      /* Existing weak-practice + robot handlers listen for this id. */
+      var tmp=document.createElement('button');
+      tmp.id='uiPassPracticeMisses'; tmp.type='button'; tmp.textContent='Practice my misses';
+      tmp.style.display='none'; document.body.appendChild(tmp);
+      tmp.click(); setTimeout(function(){ tmp.remove(); },50);
+      assistMissesStart();
+    });
+    document.body.appendChild(el);
+    missesShownSession=true;
+  }
+  function assistMissesStart(){
+    /* Fresh profiles may have an empty question-count, so the weak
+       handler's Start click only reveals the picker. Fill a sensible
+       count and press Start again if Q1 has not appeared. */
+    var tries=0;
+    var iv=setInterval(function(){
+      tries++;
+      if(/Question \d+ of \d+/.test(appText()) || tries>14){ clearInterval(iv); return; }
+      var cnt=document.getElementById('cnt');
+      if(cnt && !(+cnt.value>0)){ cnt.value='10';
+        cnt.dispatchEvent(new Event('input',{bubbles:true}));
+        cnt.dispatchEvent(new Event('change',{bubbles:true})); }
+      if(tries===8){
+        /* Only re-press Start if the first press clearly did not take
+           (no loading text); re-pressing restarts question loading. */
+        if(!/Loading questions/.test(appText())){
+          var start=document.getElementById('startBtn');
+          if(start && vis(start)) start.click();
+        }
+      }
+    },250);
+  }
+  function checkMissesSlide(){
+    var hiddenUntil=lsGet(PREFIX+'.missesSlideHiddenUntil',0)||0;
+    if(Date.now()<hiddenUntil){ hideMissesSlide(false); eligibleSince=0; return; }
+    if(!missesEligible()){ hideMissesSlide(false); eligibleSince=0; return; }
+    var count=missesCount();
+    if(count<=0){ hideMissesSlide(false); eligibleSince=0; return; }
+    if(document.getElementById('dec24MissesSlide')) return;
+    if(missesShownSession && Date.now()>=hiddenUntil && hiddenUntil>0){
+      /* 1h hide expired during this session: may return. */
+    } else if(missesShownSession){
+      return; /* once per session until hide/click; no tab-switch nagging */
+    }
+    if(!eligibleSince) eligibleSince=Date.now();
+    if(Date.now()-eligibleSince>=ELIGIBLE_DELAY_MS) showMissesSlide(count);
+  }
+
+  /* ---------- donate slide-in (right, after ALL test results) ----------
+     Replaces the centered after-mock card in this preview: when results
+     show, we present the slide and suppress/remove the centered card +
+     backdrop (restoring scroll), so only one donate element shows. */
+  var resultsSince=0, donateSlideShownFor=0;
+  function donateSuppressed(){
+    var st=donateState();
+    if(st.dismissedAt && Date.now()-st.dismissedAt>=DONATE_HIDE_MS){
+      delete st.dismissedAt; lsSet('donateFloatState',st); st=donateState();
+    }
+    if(paidForever()) return true;                      /* QR download / I've paid = never again */
+    if(Date.now()<(lsGet('donateTapCooldownUntil.v1',0)||0)) return true; /* tap cooldown 2h */
+    if(st.dismissedAt && Date.now()-st.dismissedAt<DONATE_HIDE_MS) return true; /* Hide = 3h */
+    return false;
+  }
+  function showDonateSlide(){
+    if(document.getElementById('dec24DonateSlide')||donateSuppressed()) return;
+    ['donateFloatEl','donateSideFloatEl','donateBackdropEl'].forEach(function(id){
+      var n=document.getElementById(id); if(n) n.remove();
+    });
+    document.documentElement.style.overflow=''; document.body.style.overflow='';
+    hideMissesSlide(false);
+    var el=document.createElement('div');
+    el.id='dec24DonateSlide'; el.className='dec24Slide';
+    el.setAttribute('role','complementary'); el.setAttribute('aria-label','Support this project');
+    el.innerHTML='<button type="button" class="dec24Hide" aria-label="Hide for 3 hours">✕ Hide</button>'
+      +'<h4>Mock complete — nice work!</h4>'
+      +'<p>This app is free for every CMA student. If it helped you, a small support keeps it running.</p>'
+      +'<a class="dec24Main dfBtnImg" href="https://ajmlbits-in.github.io/free-cma-usa-mock-exam/support/pay/">Buy me a tea</a>';
+    el.querySelector('.dec24Hide').addEventListener('click',function(ev){
+      ev.stopPropagation(); ev.preventDefault();
+      var st=donateState(); st.dismissedAt=Date.now(); lsSet('donateFloatState',st);
+      el.classList.add('dec24OutR'); setTimeout(function(){ el.remove(); },320);
+    });
+    document.body.appendChild(el);
+    var st=donateState(); st.cardShownAt=Date.now(); st.shownAt=Date.now();
+    st.showCount=(st.showCount||0)+1; lsSet('donateFloatState',st);
+  }
+  function checkDonateSlide(){
+    applyDonateNever();
+    document.documentElement.classList.toggle('dec24ResultsDonate',onResults());
+    if(onResults() && !inTest() && !modalOpen() && !document.getElementById('dec23BusyOverlay')){
+      /* Suppress centered card whenever it appears on results. */
+      var bd=document.getElementById('donateBackdropEl');
+      var card=document.querySelector('.donateCard');
+      if(bd||card){
+        if(bd) bd.remove(); if(card) card.remove();
+        document.documentElement.style.overflow=''; document.body.style.overflow='';
+      }
+      if(!resultsSince) resultsSince=Date.now();
+      if(Date.now()-resultsSince>=1200 && donateSlideShownFor!==resultsSince){
+        donateSlideShownFor=resultsSince;
+        showDonateSlide();
+      }
+    } else {
+      resultsSince=0;
+      var el=document.getElementById('dec24DonateSlide');
+      if(el && !onResults()) el.remove();
+    }
+  }
+
+  /* ---------- search: general suggestions + unit filtering ---------- */
+  var SYNONYMS={
+    coasting:'costing', costing:'cost', budget:'budgeting', variance:'variance',
+    npv:'net present value', irr:'internal rate return', ratio:'ratio analysis',
+    ethics:'ethical governance sarbanes corrupt professional ethics', control:'internal control', inventory:'inventory',
+    depreciation:'depreciation', cashflow:'cash flow', 'cash flow':'cash flow',
+    overhead:'overhead allocation', abc:'activity-based costing',
+    fifo:'inventory', lifo:'inventory', wacc:'cost of capital',
+    roi:'return investment', eva:'economic value added', erm:'enterprise risk',
+    sox:'sarbanes oxley internal control', gaap:'financial statements',
+    ifrs:'financial statements', hedging:'risk derivatives', bond:'bonds debt',
+    equity:'owners equity', leverage:'leverage', forecasting:'forecasting budget'
+  };
+  var TOPIC_PHRASES=[
+    'Costing methods','Costing systems','Cost accumulation','Cost allocation',
+    'Activity-based costing','Process costing','Job-order costing','Variable costing',
+    'Absorption costing','Budgeting concepts','Master budget','Cash budget',
+    'Variance analysis','Standard costing','Internal control','Segregation of duties',
+    'Net present value','Internal rate of return','Ratio analysis','Financial statements',
+    'Statement of cash flows','Inventory valuation','Cost of goods sold','Overhead allocation',
+    'Professional ethics','Risk management','Capital budgeting','Working capital',
+    'Cost-volume-profit','Break-even analysis','Transfer pricing','Performance measures',
+    'Balanced scorecard','Forecasting techniques','Regression analysis','Decision analysis',
+    'Relevant costs','Make or buy','Special orders','Pricing decisions','Quality costs',
+    'Lean manufacturing','Theory of constraints','Information systems','Data analytics',
+    'Corporate governance','External auditing','Financial reporting','Consolidation',
+    'Foreign currency','Derivatives and hedging','Cost of capital','Dividend policy',
+    'Mergers and acquisitions','Business combinations','Taxation basics','Business law'
+  ];
+  function norm(s){ return String(s||'').toLowerCase().replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim(); }
+  function lev(a,b){
+    var m=a.length,n=b.length; if(Math.abs(m-n)>2) return 9;
+    var d=[]; for(var i=0;i<=m;i++){ d[i]=[i]; }
+    for(var j=0;j<=n;j++) d[0][j]=j;
+    for(i=1;i<=m;i++) for(j=1;j<=n;j++)
+      d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+    return d[m][n];
+  }
+  function unitIndex(){
+    var out=[], seen={};
+    document.querySelectorAll('.unitBox').forEach(function(b){
+      var sec=b.getAttribute('data-sec')||'', unit=b.getAttribute('data-unit')||'';
+      var key=sec+'|'+unit;
+      if(unit && !seen[key]){ seen[key]=1; out.push({label:unit,sec:sec,unit:unit,kind:'Unit'}); }
+    });
+    document.querySelectorAll('.dash-sec-card').forEach(function(c){
+      var name=c.getAttribute('data-name')||'';
+      if(name && !seen['sec|'+name]){ seen['sec|'+name]=1;
+        out.push({label:name.replace(/\b\w/g,function(x){return x.toUpperCase();}),sec:'',unit:'',kind:'Section'}); }
+    });
+    return out;
+  }
+  function scoreMatch(q,label){
+    var nq=norm(q), nl=norm(label);
+    if(!nq) return 0;
+    if(nl===nq) return 100;
+    if(nl.indexOf(nq)===0) return 90;
+    if(nl.indexOf(nq)!==-1) return 80;
+    var qw=nq.split(' '), lw=nl.split(' '), hits=0;
+    qw.forEach(function(w){
+      if(lw.some(function(x){ return x.indexOf(w)===0 || w.indexOf(x)===0; })) hits++;
+      else if(w.length>=5 && lw.some(function(x){ return lev(w,x)<=2; })) hits+=0.8;
+    });
+    return hits? Math.round(60*hits/qw.length):0;
+  }
+  function suggestions(q){
+    var nq=norm(q); if(nq.length<2) return [];
+    var expanded=SYNONYMS[nq]||SYNONYMS[nq.split(' ')[0]]||'';
+    var units=unitIndex();
+    var scored=[];
+    units.forEach(function(u){
+      var s=Math.max(scoreMatch(q,u.label), expanded?Math.max.apply(null,expanded.split(' ').map(function(w){return scoreMatch(w,u.label)-5;})):0);
+      if(s>=30) scored.push({label:u.label,kind:'Section '+u.sec,sec:u.sec,unit:u.unit,score:s});
+    });
+    TOPIC_PHRASES.forEach(function(p){
+      var s=Math.max(scoreMatch(q,p), expanded?Math.max.apply(null,expanded.split(' ').map(function(w){return scoreMatch(w,p)-5;})):0);
+      /* Only suggest a topic if some real unit matches its keywords. */
+      var kw=norm(p).split(' ').filter(function(w){return w.length>3;});
+      var grounded=units.some(function(u){ return kw.some(function(w){ return norm(u.label).indexOf(w)!==-1; }); });
+      if(s>=30 && grounded) scored.push({label:p,kind:'Topic',sec:'',unit:'',score:s-2});
+    });
+    scored.sort(function(a,b){ return b.score-a.score || a.label.localeCompare(b.label); });
+    var seen={}, out=[];
+    scored.forEach(function(s){ var k=norm(s.label); if(!seen[k]){ seen[k]=1; out.push(s); } });
+    return out.slice(0,8);
+  }
+  function unitMatches(q,unitLabel){
+    var expanded=SYNONYMS[norm(q)]||SYNONYMS[norm(q).split(' ')[0]]||'';
+    if(scoreMatch(q,unitLabel)>=30) return true;
+    if(expanded && expanded.split(' ').some(function(w){return scoreMatch(w,unitLabel)>=30;})) return true;
+    /* Topic phrases (e.g. Costing methods): match on keyword stems. */
+    var nl=norm(unitLabel);
+    return norm(q).split(' ').filter(function(w){return w.length>3;}).some(function(w){
+      var stem=w.replace(/ing$/,'').replace(/s$/,'');
+      return nl.indexOf(w)!==-1 || (stem.length>=4 && nl.indexOf(stem)!==-1);
+    });
+  }
+  function clearSearchFilter(){
+    document.querySelectorAll('.unitBox').forEach(function(b){
+      var row=b.closest('label,li,div'); if(row) row.style.display='';
+    });
+    document.querySelectorAll('.dash-sec-card').forEach(function(c){ c.style.display=''; });
+    var bar=document.getElementById('dec24SearchBar'); if(bar) bar.remove();
+  }
+  function applyUnitFilter(q){
+    var shown=0, total=0;
+    document.querySelectorAll('.unitBox').forEach(function(b){
+      total++;
+      var hit=!q || unitMatches(q,b.getAttribute('data-unit')||'');
+      var row=b.closest('label')||b.parentElement;
+      if(row) row.style.display=hit?'':'none';
+      if(hit){ shown++; var det=b.closest('details'); if(det) det.open=true; }
+    });
+    document.querySelectorAll('.dash-sec-card').forEach(function(c){
+      var hit=!q || scoreMatch(q,c.getAttribute('data-name')||'')>=35;
+      c.style.display=hit?'':'none';
+    });
+    var tree=document.querySelector('#tree');
+    var bar=document.getElementById('dec24SearchBar');
+    if(q && tree){
+      if(!bar){ bar=document.createElement('div'); bar.id='dec24SearchBar';
+        tree.parentNode.insertBefore(bar,tree); }
+      bar.innerHTML='<span>'+(shown? shown+' matching unit'+(shown===1?'':'s')+' for “'+esc(q)+'”'
+        :'No units match “'+esc(q)+'” — try a topic like costing, budget or variance.')+'</span>'
+        +'<button type="button" id="dec24SearchClear">Clear search</button>';
+      bar.querySelector('#dec24SearchClear').addEventListener('click',function(){
+        var inp=document.getElementById('dashSearch'); if(inp) inp.value='';
+        clearSearchFilter(); hideSuggest();
+      });
+    } else if(bar) bar.remove();
+    return {shown:shown,total:total};
+  }
+  /* ---------- search result panel: material / flashcards / mock ---------- */
+  function matchedUnits(q,sugg){
+    if(sugg && sugg.unit) return [{sec:sugg.sec,unit:sugg.unit,label:sugg.unit}];
+    return unitIndex().filter(function(u){ return u.unit && unitMatches(q,u.unit); })
+      .map(function(u){ return {sec:u.sec,unit:u.unit,label:u.unit,score:scoreMatch(q,u.unit)}; })
+      .sort(function(a,b){ return b.score-a.score; }).slice(0,3);
+  }
+  function goTab(name){
+    var tab=document.querySelector('#tabs button[data-v="'+name+'"]')
+      ||document.querySelector('button[data-bnav="'+name+'"]');
+    if(tab) tab.click();
+  }
+  function panelHost(){
+    var tree=document.querySelector('#tree');
+    if(tree && tree.parentNode) return {parent:tree.parentNode,before:tree};
+    var app=document.getElementById('app');
+    return app?{parent:app,before:app.firstChild}:null;
+  }
+  function removeSearchPanels(){
+    ['dec24Searching','dec24ResultPanel'].forEach(function(id){
+      var n=document.getElementById(id); if(n) n.remove();
+    });
+    if(window.__dec24DotsTimer){ clearInterval(window.__dec24DotsTimer); window.__dec24DotsTimer=null; }
+  }
+  function openStudyMaterial(u){
+    removeSearchPanels(); goTab('material');
+    var tries=0;
+    var iv=setInterval(function(){
+      tries++;
+      var notes=document.querySelector('[data-mtab="notes"]');
+      if(notes && notes.getAttribute('aria-pressed')!=='true') notes.click();
+      var cards=document.querySelectorAll('#app .card');
+      for(var i=0;i<cards.length;i++){
+        if(cards[i].textContent.indexOf('Section '+u.sec+' ·')!==-1
+           ||cards[i].textContent.indexOf('Section '+u.sec+' ')!==-1){
+          cards[i].classList.add('dec24Highlight');
+          cards[i].setAttribute('data-dec24-material-sec',u.sec);
+          cards[i].scrollIntoView({behavior:'smooth',block:'center'});
+          clearInterval(iv); return;
+        }
+      }
+      if(tries>20) clearInterval(iv);
+    },250);
+  }
+  function openFlashcards(u){
+    removeSearchPanels(); goTab('flashcards');
+    var tries=0, secDone=false;
+    var iv=setInterval(function(){
+      tries++;
+      var secBtn=document.querySelector('[data-csec="'+u.sec+'"]')
+        ||document.querySelector('[data-fsec="'+u.sec+'"]');
+      if(secBtn && !secDone){ secDone=true; secBtn.click(); }
+      var sel=document.getElementById('cardUnitSel')||document.getElementById('flashUnitSel');
+      if(sel && sel.options.length>1 && !sel.disabled){
+        var best=null,bestScore=0;
+        for(var i=0;i<sel.options.length;i++){
+          var v=sel.options[i].value;
+          var sc=(v===u.unit)?100:Math.max(scoreMatch(u.unit,v),scoreMatch(v,u.unit));
+          /* Abbreviation units (NPV/IRR computations vs Net Present
+             Value and Internal Rate of Return): keyword overlap. */
+          var syn=(SYNONYMS[norm(v).split(' ')[0]]||'');
+          if(syn && syn.split(' ').some(function(w){return norm(u.unit).indexOf(w)!==-1;}))
+            sc=Math.max(sc,55);
+          if(sc>bestScore){ bestScore=sc; best=v; }
+        }
+        if(best && bestScore>=30 && sel.value!==best){
+          sel.value=best;
+          sel.dispatchEvent(new Event('change',{bubbles:true}));
+          if(sel.onchange) sel.onchange();
+        }
+        var start=document.getElementById('flashSelStart');
+        if(start && !start.disabled){ start.click(); clearInterval(iv); return; }
+        if(document.getElementById('flashCard')){ clearInterval(iv); return; }
+      }
+      if(tries>24) clearInterval(iv);
+    },300);
+  }
+  function openMock(u){
+    removeSearchPanels(); goTab('build');
+    setTimeout(function(){
+      clearSearchFilter();
+      var boxes=document.querySelectorAll('.unitBox');
+      var hit=null;
+      boxes.forEach(function(b){
+        var match=b.getAttribute('data-sec')===u.sec && b.getAttribute('data-unit')===u.unit;
+        if(match) hit=b;
+        if(b.checked!==match){ b.checked=match;
+          b.dispatchEvent(new Event('change',{bubbles:true}));
+          b.dispatchEvent(new Event('input',{bubbles:true})); }
+      });
+      var cnt=document.getElementById('cnt');
+      if(cnt && !(+cnt.value>0)){ cnt.value='10';
+        cnt.dispatchEvent(new Event('input',{bubbles:true}));
+        cnt.dispatchEvent(new Event('change',{bubbles:true})); }
+      var row=hit?(hit.closest('label')||hit.parentElement):null;
+      if(row){ row.classList.add('dec24Highlight');
+        row.scrollIntoView({behavior:'smooth',block:'center'}); }
+      var start=document.getElementById('startBtn');
+      if(start) start.classList.add('dec24Highlight');
+    },400);
+  }
+  function showResultPanel(q,units){
+    removeSearchPanels();
+    var host=panelHost(); if(!host) return;
+    var el=document.createElement('div');
+    el.id='dec24ResultPanel';
+    el.setAttribute('role','region'); el.setAttribute('aria-label','Search result');
+    var rows=units.length?units.map(function(u,i){
+      return '<div class="dec24ResUnit"><div class="dec24ResName">'+esc(u.unit)
+        +' <small>Section '+esc(u.sec)+'</small></div>'
+        +'<div class="dec24ResActions">'
+        +'<button type="button" data-dec24-action="material" data-i="'+i+'">Study material</button>'
+        +'<button type="button" data-dec24-action="flashcards" data-i="'+i+'">Flashcards</button>'
+        +'<button type="button" data-dec24-action="mock" data-i="'+i+'">Mock test</button>'
+        +'</div></div>';
+    }).join('')
+      :'<div class="dec24ResUnit">No matching unit found. Try costing, budget, variance, NPV…</div>';
+    el.innerHTML='<button type="button" class="dec24ResClose">✕ Close</button>'
+      +'<h3>Result for “'+esc(q)+'”</h3>'
+      +'<p class="dec24ResSub">Study it, flashcard it, or test it — pick one:</p>'+rows;
+    el.querySelector('.dec24ResClose').addEventListener('click',removeSearchPanels);
+    el.querySelectorAll('[data-dec24-action]').forEach(function(b){
+      b.addEventListener('click',function(){
+        var u=units[+b.getAttribute('data-i')]; if(!u) return;
+        var a=b.getAttribute('data-dec24-action');
+        if(a==='material') openStudyMaterial(u);
+        else if(a==='flashcards') openFlashcards(u);
+        else openMock(u);
+      });
+    });
+    host.parent.insertBefore(el,host.before);
+    el.scrollIntoView({behavior:'smooth',block:'center'});
+  }
+  function runSearch(q,sugg){
+    hideSuggest();
+    if(currentTab()!=='build') goTab('build');
+    setTimeout(function(){
+      applyUnitFilter(q);
+      removeSearchPanels();
+      var host=panelHost(); if(!host){ showResultPanel(q,matchedUnits(q,sugg)); return; }
+      var el=document.createElement('div');
+      el.id='dec24Searching'; el.setAttribute('role','status');
+      el.innerHTML='<div class="dec24SearchTitle">Searching for “'+esc(q)+'”'
+        +'<span class="dec24Dots">.</span></div>'
+        +'<div class="dec24SearchSub">Finding study material, flashcards and mock test…</div>';
+      host.parent.insertBefore(el,host.before);
+      el.scrollIntoView({behavior:'smooth',block:'center'});
+      var dots=['.','..','...','....'], di=0;
+      var dotEl=el.querySelector('.dec24Dots');
+      window.__dec24DotsTimer=setInterval(function(){
+        di=(di+1)%dots.length; if(dotEl) dotEl.textContent=dots[di];
+      },180);
+      setTimeout(function(){ showResultPanel(q,matchedUnits(q,sugg)); },850);
+    },currentTab()==='build'?60:400);
+  }
+  var suggestEl=null, suggestItems=[], suggestSel=-1;
+  function hideSuggest(){ if(suggestEl) suggestEl.remove(); suggestEl=null; suggestItems=[]; suggestSel=-1; }
+  function showSuggest(inp){
+    var q=inp.value||'';
+    hideSuggest();
+    if(norm(q).length<2) return;
+    suggestItems=suggestions(q);
+    suggestEl=document.createElement('div'); suggestEl.id='dec24Suggest';
+    suggestEl.setAttribute('role','listbox');
+    if(!suggestItems.length){
+      suggestEl.innerHTML='<div class="dec24None">No matches for “'+esc(q)+'”. Try costing, budget, variance, NPV…</div>';
+    } else {
+      suggestEl.innerHTML=suggestItems.map(function(s,i){
+        return '<button type="button" role="option" data-i="'+i+'"><span>'+esc(s.label)+'</span><small>'+esc(s.kind)+'</small></button>';
+      }).join('');
+      suggestEl.querySelectorAll('button').forEach(function(b){
+        b.addEventListener('mousedown',function(ev){ ev.preventDefault(); pickSuggest(inp,+b.getAttribute('data-i')); });
+      });
+    }
+    var r=inp.getBoundingClientRect();
+    suggestEl.style.left=Math.max(8,Math.min(r.left,window.innerWidth-280))+'px';
+    suggestEl.style.top=(r.bottom+6+window.scrollY)+'px';
+    suggestEl.style.position='absolute';
+    document.body.appendChild(suggestEl);
+  }
+  function pickSuggest(inp,i){
+    var s=suggestItems[i]; if(!s) return;
+    inp.value=s.label;
+    runSearch(s.label,s);
+  }
+  function initSearch(){
+    var inp=document.getElementById('dashSearch');
+    if(!inp || inp.getAttribute('data-dec24search')==='1') return;
+    /* Clone to drop the old section-only listeners (root cause: search
+       only filtered section cards, so unit topics found nothing). */
+    var clone=inp.cloneNode(true);
+    clone.setAttribute('data-dec24search','1');
+    clone.setAttribute('autocomplete','off');
+    inp.parentNode.replaceChild(clone,inp);
+    clone.addEventListener('input',function(){
+      showSuggest(clone);
+      if(currentTab()==='build') applyUnitFilter(clone.value.trim());
+      else document.querySelectorAll('.dash-sec-card').forEach(function(c){
+        c.style.display=(!clone.value.trim()||scoreMatch(clone.value,c.getAttribute('data-name')||'')>=35)?'':'none';
+      });
+    });
+    clone.addEventListener('keydown',function(e){
+      if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+        e.preventDefault();
+        if(!suggestItems.length) return;
+        suggestSel=(suggestSel+(e.key==='ArrowDown'?1:-1)+suggestItems.length)%suggestItems.length;
+        suggestEl.querySelectorAll('button').forEach(function(b,i){ b.classList.toggle('dec24Sel',i===suggestSel); });
+      } else if(e.key==='Enter'){
+        if(suggestSel>=0){ e.preventDefault(); pickSuggest(clone,suggestSel); }
+        else if(clone.value.trim()){ runSearch(clone.value.trim(),null); }
+      } else if(e.key==='Escape'){ hideSuggest(); }
+    });
+    clone.addEventListener('blur',function(){ setTimeout(hideSuggest,180); });
+  }
+
+  function tick(){
+    try{ initSearch(); }catch(e){}
+    try{ checkDonateSlide(); }catch(e){}
+    try{ checkMissesSlide(); }catch(e){}
+  }
+  setInterval(tick,700);
+  setTimeout(tick,600);
+  window.addEventListener('pageshow',function(){ setTimeout(tick,60); });
+  window.__dec24={part:PART,missesCount:missesCount,suggestions:suggestions,
+    applyUnitFilter:applyUnitFilter,clearSearchFilter:clearSearchFilter,
+    runSearch:runSearch,matchedUnits:matchedUnits,showResultPanel:showResultPanel,
+    showMissesSlide:showMissesSlide,showDonateSlide:showDonateSlide,
+    missesEligible:missesEligible,donateSuppressed:donateSuppressed};
+})();
+
+</script>
 <script id="donateMissesDec23Patch">
 window.__DEC23_PART = "part2";
 /* Dec 23, 2026 preview patch (Ajmal): donate saving card + origin,
@@ -12558,6 +13268,150 @@ window.__DEC23_PART = "part2";
   }, true);
 
   window.__dec23DonateMisses = { part: PART, payUrl: payUrl, showBusy: showBusy, hideBusy: hideBusy, cleanupBusy: cleanupBusy };
+})();
+</script>
+<script id="startTerminalDec23Patch">
+/* Dec 23, 2026 (Aju): same B/W terminal animation on Start test.
+   Patch-layer only; sealed core untouched. Shows exactly once when a
+   Start test tap will actually start (units ticked + count chosen, or
+   the count dialog's Start confirmed). No-unit / dialog-open / invalid
+   count taps show nothing — existing validation owns those. The core
+   handler is never stopped; the overlay only covers the transition
+   and hides when Question 1 is on screen (min ~1.76s, under 2s rule),
+   or immediately if a validation modal/alert appears instead. */
+(function(){
+  "use strict";
+  var active = false;
+  var timers = [];
+  var poll = null;
+
+  /* Aju styling: background/card at 60% opacity, text at 100% with
+     contrast raised ~20% so it stays clearly readable (light+dark).
+     Scoped to the start overlay only; donate/misses unchanged. */
+  var style = document.createElement('style');
+  style.id = 'startTerminalDec23Style';
+  style.textContent =
+    '#dec23BusyOverlay.dec23StartTerm{background:rgba(10,14,20,.60)}'
+    + '#dec23BusyOverlay.dec23StartTerm .dec23Card{background:color-mix(in srgb,var(--surface,#ffffff) 60%,transparent);color:var(--ink,#14181f)}'
+    + '#dec23BusyOverlay.dec23StartTerm .dec23Term{background:rgba(5,5,5,.60);color:#ffffff;border-color:rgba(255,255,255,.45)}'
+    + '#dec23BusyOverlay.dec23StartTerm .dec23TermLine,#dec23BusyOverlay.dec23StartTerm .dec23TermType{color:#ffffff;opacity:1;font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.9)}'
+    + '#dec23BusyOverlay.dec23StartTerm .dec23TermOk{color:#f2f2f2;opacity:0;font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.9)}'
+    + '#dec23BusyOverlay.dec23StartTerm .dec23Title{opacity:1;font-weight:800;filter:contrast(1.2)}'
+    + '#dec23BusyOverlay.dec23StartTerm .dec23Sub{opacity:1;font-weight:600;filter:contrast(1.2)}';
+  (document.head || document.documentElement).appendChild(style);
+
+  function anyUnitChecked(){ return !!document.querySelector('.unitBox:checked'); }
+  function chosenCount(){
+    var els = document.querySelectorAll('#cnt');
+    for (var i = 0; i < els.length; i++) {
+      var v = parseInt(els[i].value, 10);
+      if (v >= 1) return v;
+    }
+    return 0;
+  }
+  function isStep2Btn(t){
+    if (!t || !t.closest) return false;
+    var b = t.closest('button');
+    if (!b || b.id === 'startBtn' || b.id === 'mockBtn' || b.id === 'qcountGo') return false;
+    if (b.textContent.replace(/\s+/g, ' ').trim() !== 'Start test') return false;
+    var card = b.closest ? b.closest('.card') : null;
+    return !!(card && card.classList.contains('flow-pick'));
+  }
+  function clearTimers(){
+    timers.forEach(function(id){ clearTimeout(id); });
+    timers = [];
+    if (poll) { clearInterval(poll); poll = null; }
+  }
+  function finish(reason){
+    if (!active) return;
+    active = false;
+    clearTimers();
+    try { window.__dec23DonateMisses.hideBusy(); } catch (e) {}
+    if (window.__startTerminalLog) {
+      window.__startTerminalLog.hiddenAt = Date.now();
+      window.__startTerminalLog.reason = reason;
+    }
+  }
+  function showStartTerminal(){
+    if (active) return;
+    var api = window.__dec23DonateMisses;
+    if (!api || !api.showBusy) return;
+    active = true;
+    var shuf = document.getElementById('shuf');
+    var messages = ['Preparing your test…', 'Loading your questions…',
+      (shuf && shuf.checked) ? 'Shuffling your questions…' : 'Selecting your questions…',
+      'Opening Question 1…'];
+    var t0 = Date.now();
+    window.__startTerminalLog = { shownAt: t0, messages: [messages[0]], hiddenAt: null, reason: null };
+    api.showBusy(messages[0], 'One moment…', 'donate', 'starting_test...');
+    var overlay = document.getElementById('dec23BusyOverlay');
+    if (overlay) overlay.classList.add('dec23StartTerm');
+    var ok = document.querySelector('#dec23BusyOverlay .dec23TermOk');
+    if (ok) ok.textContent = '> ready \u2713';
+    /* Rotate with plain fade only, ~440ms per message (same as donate). */
+    messages.slice(1).forEach(function(msg, i){
+      var swapAt = 440 * (i + 1);
+      timers.push(setTimeout(function(){
+        var title = document.querySelector('#dec23BusyOverlay .dec23Title');
+        if (title) title.classList.add('dec23Swap');
+      }, Math.max(0, swapAt - 120)));
+      timers.push(setTimeout(function(){
+        var title = document.querySelector('#dec23BusyOverlay .dec23Title');
+        var msgEl = document.querySelector('#dec23BusyOverlay .dec23Msg');
+        if (!title || !msgEl) return;
+        msgEl.textContent = msg.replace(/[….\s]+$/, '');
+        title.classList.remove('dec23Swap');
+        window.__startTerminalLog.messages.push(msg);
+      }, swapAt));
+    });
+    var minMs = 440 * messages.length;
+    poll = setInterval(function(){
+      if (!document.getElementById('dec23BusyOverlay')) { finish('overlay-gone'); return; }
+      var elapsed = Date.now() - t0;
+      var app = document.getElementById('app');
+      var t = app ? (app.innerText || '') : '';
+      if (/Question \d+ of \d+/.test(t) && elapsed >= minMs) { finish('q1'); return; }
+      /* Validation modal/alert instead of a test: get out of the way. */
+      var modal = document.querySelector('.modal[style*="grid"], .modal[style*="flex"], #qcountModal[style*="grid"]');
+      var alertBox = document.querySelector('.inpage-alert, .alert-box, [role="alertdialog"]');
+      if ((modal || alertBox) && elapsed > 300 && !/Question \d+ of \d+/.test(t)) {
+        /* qcount dialog opening is handled before show; any modal now
+           means the start was blocked (e.g. pool exhausted confirm). */
+        finish('validation-modal'); return;
+      }
+      if (elapsed > 12000) finish('timeout');
+    }, 100);
+  }
+
+  window.addEventListener('click', function(e){
+    if (!e.isTrusted) return; /* programmatic re-fires pass through */
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest('#qcountGo')) {
+      var input = document.getElementById('qcountInput');
+      var n = input ? parseInt((input.value || '').trim(), 10) : 0;
+      if (!n || n < 1) return; /* dialog shows its own error */
+      if (!anyUnitChecked()) return;
+      showStartTerminal();
+      return;
+    }
+    if (t.closest('#startBtn') || isStep2Btn(t)) {
+      var btn = document.getElementById('startBtn');
+      if (btn && btn.disabled) return;
+      if (!anyUnitChecked()) return; /* reveal/scroll/alert owns it */
+      if (chosenCount() < 1) return; /* count dialog opens first */
+      showStartTerminal();
+    }
+  }, true);
+
+  /* Back/BFCache: dec23 cleanup hides the overlay; reset our state too. */
+  ['pageshow', 'popstate'].forEach(function(ev){
+    window.addEventListener(ev, function(){
+      if (active && !document.getElementById('dec23BusyOverlay')) finish('back-cleanup');
+      else if (active) finish('back-cleanup');
+    });
+  });
+  window.__startTerminal = { show: showStartTerminal, finish: finish };
 })();
 </script>
 </body>
