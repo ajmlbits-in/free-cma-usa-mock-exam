@@ -19537,5 +19537,330 @@ window.__DEC23_PART = "part1";
   window.__startTerminal = { show: showStartTerminal, finish: finish };
 })();
 </script>
+<script id="searchMockXProgressDec23PreviewPatch">
+window.__DEC25_PART="part1";
+/* Dec 23, 2026 PREVIEW patch (Aju, 3 changes). Patch-layer only.
+   1) Search result Mock test -> unit preselected -> same "how many
+      questions" count dialog -> Start -> terminal -> Q1.
+   2) X button in search box = Clear search exactly.
+   3) Progress: Practice my misses card first, above progress bars
+      and Questions to review. */
+(function(){
+  "use strict";
+  var PART=(window.__DEC25_PART==='part2')?'part2':'part1';
+  var PREFIX=(PART==='part2')?'cmaP2QB':'cmaP1QB';
+  var ACCENT=(PART==='part2')?'#00665B':'#2252A0';
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  function lsGet(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+  function currentTab(){
+    var c=document.querySelector('#tabs button[aria-current="page"]');
+    if(c) return c.getAttribute('data-v')||'';
+    var b=document.querySelector('button[data-bnav].on,button[data-bnav][aria-current]');
+    return b?(b.getAttribute('data-bnav')||''):'';
+  }
+  function goTab(name){
+    var tab=document.querySelector('#tabs button[data-v="'+name+'"]')
+      ||document.querySelector('button[data-bnav="'+name+'"]');
+    if(tab) tab.click();
+  }
+
+  var style=document.createElement('style'); style.id='dec25Style';
+  style.textContent=
+    '.dash-search{position:relative}'
+    +'.dec25SearchX{position:absolute;right:8px;top:50%;transform:translateY(-50%);z-index:5;'
+    +'width:30px;height:30px;border:0;border-radius:999px;background:transparent;color:inherit;'
+    +'font:700 16px/1 inherit;cursor:pointer;opacity:.75;display:none;align-items:center;justify-content:center;padding:0}'
+    +'.dec25SearchX:hover{opacity:1;background:var(--accent-soft,rgba(0,0,0,.08))}'
+    +'.dash-search.dec25HasText .dec25SearchX{display:flex}'
+    +'.dash-search.dec25HasText input{padding-right:42px!important}'
+    +'#dec25ProgressMisses{border:2px solid '+ACCENT+'}'
+    +'#dec25ProgressMisses h2{margin-top:0}'
+    +'#dec25ProgressMisses .dec25Count{font-weight:700}'
+    +'#dec25ProgressMisses .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}'
+    +'.dec25StatsMisses{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}'
+    +'.dec25StatsMisses button{flex:1 1 200px;border:0;border-radius:999px;padding:12px 16px;'
+    +'background:'+ACCENT+';color:#fff;font:700 14px/1.2 inherit;cursor:pointer}'
+    +'.dec25StatsMisses button:disabled{opacity:.5;cursor:default}'
+    +'.dec25StatsMisses span{font-size:13px;opacity:.78}';
+  (document.head||document.documentElement).appendChild(style);
+
+  /* ---------- 2) Search X = Clear search exactly ---------- */
+  function fullClearSearch(){
+    var inp=document.getElementById('dashSearch');
+    if(inp) inp.value='';
+    if(window.__dec24 && window.__dec24.clearSearchFilter) window.__dec24.clearSearchFilter();
+    ['dec24Searching','dec24ResultPanel','dec24Suggest','dec24SearchBar'].forEach(function(id){
+      var n=document.getElementById(id); if(n) n.remove();
+    });
+    if(window.__dec24DotsTimer){clearInterval(window.__dec24DotsTimer);window.__dec24DotsTimer=null;}
+    document.querySelectorAll('.dash-sec-card').forEach(function(c){c.style.display='';});
+    syncX();
+    if(inp) inp.focus();
+  }
+  function syncX(){
+    var inp=document.getElementById('dashSearch');
+    var wrap=inp?inp.closest('.dash-search'):null;
+    if(wrap) wrap.classList.toggle('dec25HasText',!!(inp.value||'').length);
+  }
+  function initSearchX(){
+    var inp=document.getElementById('dashSearch');
+    if(!inp) return;
+    var wrap=inp.closest('.dash-search')||inp.parentNode;
+    if(wrap && !wrap.querySelector('.dec25SearchX')){
+      var x=document.createElement('button');
+      x.type='button'; x.className='dec25SearchX'; x.textContent='✕';
+      x.setAttribute('aria-label','Clear search'); x.title='Clear search';
+      x.addEventListener('mousedown',function(e){e.preventDefault();});
+      x.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();fullClearSearch();});
+      wrap.appendChild(x);
+    }
+    if(inp.getAttribute('data-dec25x')!=='1'){
+      inp.setAttribute('data-dec25x','1');
+      inp.addEventListener('input',syncX);
+    }
+    syncX();
+  }
+  /* Existing Clear search button: also drop result/searching panels. */
+  document.addEventListener('click',function(e){
+    if(e.target && e.target.closest && e.target.closest('#dec24SearchClear')){
+      setTimeout(function(){
+        ['dec24Searching','dec24ResultPanel','dec24Suggest'].forEach(function(id){
+          var n=document.getElementById(id); if(n) n.remove();
+        });
+        syncX();
+      },0);
+    }
+  },true);
+
+  /* ---------- 1) Search Mock test -> count dialog -> Start ---------- */
+  function openCountDialog(u,pool){
+    var modal=document.getElementById('qcountModal');
+    var created=false;
+    if(!modal){
+      created=true;
+      modal=document.createElement('div');
+      modal.className='modal'; modal.id='qcountModal';
+      modal.setAttribute('role','dialog'); modal.setAttribute('aria-modal','true');
+      modal.setAttribute('aria-labelledby','qcountTitle');
+      modal.innerHTML='<div class="box">'
+        +'<h2 id="qcountTitle" style="margin:0 0 6px">Please select how many questions you want</h2>'
+        +'<p class="muted" style="margin:0 0 14px">Enter how many questions you want in this test.</p>'
+        +'<div class="row" style="align-items:center;gap:10px"><input type="number" id="qcountInput" class="qcount-input" min="1" inputmode="numeric" placeholder="0" aria-label="Number of questions"><span class="muted small" id="qcountOf"></span></div>'
+        +'<p class="qcount-err" id="qcountErr" style="display:none;margin:10px 0 0"></p>'
+        +'<div class="row" style="margin-top:16px"><button class="btn primary" id="qcountGo" type="button">Start test</button><button class="btn" id="qcountCancel" type="button">Cancel</button></div>'
+        +'</div>';
+      document.body.appendChild(modal);
+    }
+    var input=modal.querySelector('#qcountInput');
+    var ofEl=modal.querySelector('#qcountOf');
+    var errEl=modal.querySelector('#qcountErr');
+    var sub=modal.querySelector('.box p.muted');
+    var seed=Math.min(20,pool||20);
+    if(input){input.setAttribute('max',String(pool||seed));input.value=String(seed);input.placeholder=String(seed);}
+    if(ofEl) ofEl.textContent='of '+(pool||seed)+' selected';
+    if(errEl){errEl.style.display='none';errEl.textContent='';}
+    if(sub) sub.textContent='Enter how many questions you want in this test — '+u.unit+' (Section '+u.sec+').';
+    modal.style.display='grid';
+    modal.setAttribute('data-dec25-unit',u.unit);
+    setTimeout(function(){try{input&&input.focus();input&&input.select();}catch(e){}},40);
+    if(created){
+      var close=function(){modal.remove();document.removeEventListener('keydown',onKey,true);};
+      var confirm=function(){
+        var raw=(input.value||'').trim(); var n=parseInt(raw,10);
+        if(raw===''||isNaN(n)||n<1){
+          errEl.textContent='Enter at least 1 question.'; errEl.style.display='';
+          try{input.focus();}catch(e){} return;
+        }
+        if(pool&&n>pool)n=pool;
+        document.querySelectorAll('#cnt').forEach(function(c){c.value=String(n);});
+        var btn=document.getElementById('startBtn');
+        close();
+        if(btn) btn.click(); /* terminal already shown by trusted qcountGo listener */
+      };
+      var onKey=function(e){
+        if(e.key==='Escape') close();
+        else if(e.key==='Enter'&&document.activeElement===input){e.preventDefault();confirm();}
+      };
+      modal.querySelector('#qcountGo').addEventListener('click',confirm);
+      modal.querySelector('#qcountCancel').addEventListener('click',close);
+      modal.addEventListener('click',function(e){if(e.target===modal)close();});
+      document.addEventListener('keydown',onKey,true);
+    }
+  }
+  function openMockWithCount(u){
+    ['dec24Searching','dec24ResultPanel'].forEach(function(id){
+      var n=document.getElementById(id); if(n) n.remove();
+    });
+    if(currentTab()!=='build') goTab('build');
+    var tries=0;
+    var iv=setInterval(function(){
+      tries++;
+      var boxes=document.querySelectorAll('.unitBox');
+      var hit=null;
+      boxes.forEach(function(b){
+        var match=b.getAttribute('data-sec')===u.sec&&b.getAttribute('data-unit')===u.unit;
+        if(match)hit=b;
+        if(b.checked!==match){b.checked=match;
+          b.dispatchEvent(new Event('change',{bubbles:true}));
+          b.dispatchEvent(new Event('input',{bubbles:true}));}
+      });
+      if(hit||tries>20){
+        clearInterval(iv);
+        if(window.__dec24&&window.__dec24.clearSearchFilter)window.__dec24.clearSearchFilter();
+        /* Count not chosen yet: dialog must ask (existing flow rule). */
+        document.querySelectorAll('#cnt').forEach(function(c){c.value='0';});
+        var pool=0;
+        if(hit){
+          var row=hit.closest('label')||hit.parentElement;
+          var cntEl=row?row.querySelector('.count'):null;
+          pool=cntEl?parseInt(cntEl.textContent,10)||0:0;
+          if(row)row.scrollIntoView({behavior:'smooth',block:'center'});
+        }
+        setTimeout(function(){openCountDialog(u,pool);},250);
+      }
+    },250);
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest?e.target.closest('[data-dec24-action="mock"]'):null;
+    if(!b) return;
+    var row=b.closest('.dec24ResUnit');
+    var nameEl=row?row.querySelector('.dec24ResName'):null;
+    var txt=nameEl?nameEl.textContent.replace(/\s+/g,' ').trim():'';
+    var m=txt.match(/^(.*?)\s+Section\s+([A-F])\s*$/);
+    if(!m) return; /* fall through to existing behaviour */
+    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+    openMockWithCount({unit:m[1].trim(),sec:m[2]});
+  },true);
+
+  /* ---------- 3) Progress: misses card first ---------- */
+  function reviewCount(){
+    var r=lsGet(PREFIX+'.review.v1',{})||{};
+    return Array.isArray(r.items)?r.items.length:0;
+  }
+  function missesTotal(){
+    var n=reviewCount();
+    try{ if(window.__dec24&&window.__dec24.missesCount) n=Math.max(n,window.__dec24.missesCount()); }catch(e){}
+    return n;
+  }
+  function ensureProgressCard(){
+    var app=document.getElementById('app');
+    if(!app) return;
+    var onProgress=currentTab()==='progress'
+      || !!document.getElementById('uiPassReview')
+      || !!document.getElementById('uiPassHistory');
+    var existing=document.getElementById('dec25ProgressMisses');
+    if(!onProgress || document.querySelector('.testbar')){
+      if(existing) existing.remove();
+      return;
+    }
+    var n=missesTotal();
+    if(!existing){
+      existing=document.createElement('div');
+      existing.className='card'; existing.id='dec25ProgressMisses';
+      existing.innerHTML='<h2>Practice my misses</h2>'
+        +'<p class="muted small dec25Sub"></p>'
+        +'<div class="row"><button class="btn primary" id="dec25PracticeMisses" type="button">Practice my misses</button>'
+        +'<button class="btn" id="dec25ClearReview" type="button">Clear review list</button></div>';
+      existing.querySelector('#dec25PracticeMisses').addEventListener('click',function(){
+        var real=document.getElementById('uiPassPracticeMisses');
+        if(real&&!real.disabled){real.click();return;}
+        var slideBtn=document.querySelector('#dec24MissesSlide .dec24Main');
+        if(slideBtn){slideBtn.click();return;}
+        goTab('build');
+      });
+      existing.querySelector('#dec25ClearReview').addEventListener('click',function(){
+        var real=document.getElementById('uiPassClearReview');
+        if(real){real.click();}
+        else{try{localStorage.setItem(PREFIX+'.review.v1',JSON.stringify({items:[]}));}catch(e){}}
+        setTimeout(ensureProgressCard,300);
+      });
+    }
+    /* First card in Progress: before progress bars/window + review. */
+    if(app.firstElementChild!==existing) app.insertBefore(existing,app.firstElementChild);
+    var sub=existing.querySelector('.dec25Sub');
+    var html=n?('<span class="dec25Count">'+n+' missed question'+(n===1?'':'s')+' waiting.</span> '
+      +'Answer one correctly and it leaves your misses list.')
+      :'No missed questions yet. Wrong answers land here when you check an answer in practice mode, or open Review after a test.';
+    if(sub&&sub.innerHTML!==html) sub.innerHTML=html;
+    var pm=existing.querySelector('#dec25PracticeMisses');
+    if(pm) pm.disabled=!n;
+    var cl=existing.querySelector('#dec25ClearReview');
+    if(cl) cl.disabled=!reviewCount();
+    /* Moved, not duplicated: hide the old button row in review card. */
+    var old=document.getElementById('uiPassPracticeMisses');
+    if(old){var r=old.closest('.row'); if(r&&r.style.display!=='none')r.style.display='none';}
+  }
+
+  /* ---------- 4) Your stats: collapsed first load, auto-expand
+     on return to Build home after mock/flashcards + misses button --- */
+  var pendingStatsExpand=false, wasActive=false;
+  function statsEls(){
+    var toggle=document.getElementById('dashStatsToggle')
+      ||document.querySelector('[data-stats-toggle]');
+    var wrap=document.getElementById('dashStatsWrap')
+      ||document.getElementById('dashStatsGrid');
+    return {toggle:toggle,wrap:wrap};
+  }
+  function statsExpanded(){
+    var e=statsEls();
+    return !!(e.wrap && !e.wrap.hidden && e.wrap.offsetHeight);
+  }
+  function ensureStatsMissesBtn(){
+    var e=statsEls(); if(!e.wrap) return;
+    var row=e.wrap.querySelector('.dec25StatsMisses');
+    if(!row){
+      row=document.createElement('div'); row.className='dec25StatsMisses';
+      row.innerHTML='<button type="button" id="dec25StatsPracticeMisses">Practice my misses</button><span class="dec25StatsCount"></span>';
+      row.querySelector('button').addEventListener('click',function(){
+        var main=document.querySelector('#dec24MissesSlide .dec24Main');
+        if(main){main.click();return;}
+        if(window.__dec24&&window.__dec24.showMissesSlide){
+          window.__dec24.showMissesSlide();
+          setTimeout(function(){
+            var m=document.querySelector('#dec24MissesSlide .dec24Main');
+            if(m)m.click();
+          },120);
+        }
+      });
+      e.wrap.appendChild(row);
+    }
+    var n=missesTotal();
+    var btn=row.querySelector('button');
+    btn.textContent='Practice my misses'+(n?' ('+n+')':'');
+    btn.disabled=!n;
+    row.querySelector('.dec25StatsCount').textContent=n
+      ?(n+' missed question'+(n===1?'':'s')+' waiting'):'No missed questions yet';
+  }
+  function checkStats(){
+    var app=document.getElementById('app');
+    var txt=app?(app.innerText||''):'';
+    var active=!!document.querySelector('.testbar')
+      || /Question \d+ of \d+/.test(txt)
+      || (!!document.querySelector('#app .score') && /\d+\s+correct/.test(txt))
+      || currentTab()==='flashcards' || !!document.getElementById('flashCard');
+    if(active){wasActive=true;pendingStatsExpand=true;}
+    var e=statsEls();
+    if(!e.toggle||!e.wrap) return;
+    ensureStatsMissesBtn();
+    var onBuild=['build',''].indexOf(currentTab())!==-1 && !active;
+    if(onBuild && pendingStatsExpand && wasActive){
+      if(!statsExpanded()) e.toggle.click();
+      if(statsExpanded()){pendingStatsExpand=false;wasActive=false;}
+    }
+  }
+
+  function tick(){
+    try{initSearchX();}catch(e){}
+    try{ensureProgressCard();}catch(e){}
+    try{checkStats();}catch(e){}
+  }
+  setInterval(tick,700);
+  setTimeout(tick,500);
+  window.addEventListener('pageshow',function(){setTimeout(tick,60);});
+  window.__dec25={part:PART,fullClearSearch:fullClearSearch,
+    openMockWithCount:openMockWithCount,ensureProgressCard:ensureProgressCard};
+})();
+
+</script>
 </body>
 </html>
