@@ -13739,6 +13739,112 @@ window.__DEC25_PART="part2";
 })();
 
 </script>
-<div id="maintenanceBannerDec23" style="position:fixed;top:0;left:0;right:0;z-index:100000;background:#2252A0;color:#fff;text-align:center;padding:10px 14px;font:600 14px/1.4 system-ui,sans-serif">Maintenance in progress — fixing the donate button visibility. Back in a few minutes.</div>
+<script id="donateMainVisibleDec23Patch">
+(function(){
+  "use strict";
+  /* DONATE ALWAYS VISIBLE ON MAIN PAGES (2026-12-23, Ajmal):
+     users told him they can't see the donate button in main pages.
+     Root causes: (1) dec24DonateNever (accidental-tap 2h cooldown /
+     QR-download paid-forever) hid the static tab-end buttons and
+     support cards; (2) dsfPopupVisible hid them while a popup pill
+     showed; (3) the floating pill was suppressed by hide/click/
+     recent-show state. Fix, main pages only: static tab-end buttons
+     + support cards are ALWAYS visible; an always-on main-page pill
+     (no hide x, no cooldown) shows on the main tabs. Mock/flashcard
+     in-session behaviour unchanged: pill steps aside during a test,
+     flashcard session, results slide, modal or busy overlay, and
+     the after-mock slide keeps its Hide (3h) + suppression rules.
+     After-mock slide restyled to the previous logo-card look
+     (Ajmal Dec 23): yellow Buy-me-a-tea logo button, centered. */
+  var LINK='https://ajmlbits-in.github.io/free-cma-usa-mock-exam/support/pay/';
+  var css=
+    /* 1) Static tab-end donate: never hidden, whatever the state. */
+    'html.dec24DonateNever a.bmt-static-btn,html.dsfPopupVisible a.bmt-static-btn'
+    +'{display:inline-flex!important}'
+    +'html.dec24DonateNever .support-card,html.dsfPopupVisible .support-card'
+    +'{display:block!important}'
+    /* 2) Main-page pill: same palette pill as donateSideFloat. */
+    +'#donateMainPillEl{text-decoration:none}'
+    +'#donateMainPillEl .dmpCup{display:block;height:22px;width:22px}'
+    +'@media (min-width:901px){#donateMainPillEl .dmpCup{height:26px;width:26px}}'
+    /* 3) After-mock slide: previous logo-card style. */
+    +'#dec24DonateSlide .dec24Main.dmpLogo{background:transparent!important;'
+    +'padding:2px 0 0!important;display:flex;justify-content:center}'
+    +'#dec24DonateSlide .dec24Main.dmpLogo svg{height:50px;width:auto;display:block;'
+    +'filter:drop-shadow(0 4px 10px rgba(0,0,0,.25))}';
+  var style=document.createElement('style'); style.id='donateMainVisibleStyle';
+  style.textContent=css; (document.head||document.documentElement).appendChild(style);
+
+  var CUP='<svg class="dmpCup" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" '
+    +'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Buy me a tea">'
+    +'<path d="M8.5 2.8c-.9 1.1.9 1.7 0 2.8"/><path d="M12.5 2.8c-.9 1.1.9 1.7 0 2.8"/>'
+    +'<path d="M4 8h13l-1.6 10.2a2 2 0 0 1-2 1.8H7.6a2 2 0 0 1-2-1.8L4 8z"/>'
+    +'<path d="M17 10h1.2a2.8 2.8 0 0 1 0 5.6H16.6"/><path d="M3 8h15"/></svg>';
+
+  /* Previous after-mock logo (donateFloat card button, pre-slide). */
+  var LOGO='<svg xmlns="http://www.w3.org/2000/svg" width="176" height="50" viewBox="0 0 176 50" role="img" aria-label="Buy me a tea"><rect x="4" y="4" width="172" height="46" rx="23" fill="#1B0D07"/><rect x="1.5" y="1.5" width="169" height="43" rx="21.5" fill="#FFB302" stroke="#1B0D07" stroke-width="3"/><g transform="translate(16 10)"><path d="M4.33 7.58 L7.58 21.67 h10.83 L21.67 7.58 Z" fill="#FFF6E3" stroke="#1B0D07" stroke-width="2.06" stroke-linejoin="round"/><path d="M5.52 12.46 L7.58 21.67 h10.83 L20.47 12.46 Z" fill="#C88A2E"/><path d="M4.33 7.58 L7.58 21.67 h10.83 L21.67 7.58 Z" fill="none" stroke="#1B0D07" stroke-width="2.06" stroke-linejoin="round"/><path d="M2.82 7.58 h20.37" stroke="#1B0D07" stroke-width="2.06" stroke-linecap="round"/><path d="M6.07 15.17 h13.87" stroke="#0E8F8F" stroke-width="2.06" stroke-linecap="round"/><g fill="none" stroke="#1B0D07" stroke-width="1.63" stroke-linecap="round" opacity="0.7"><path d="M9.21 4.77 c-1.73 -2.38 1.73 -3.57 0 -5.96"/><path d="M15.17 4.77 c-1.73 -2.38 1.73 -3.57 0 -5.96"/></g></g><text x="51" y="23" dominant-baseline="central" font-family="ui-rounded, \'Segoe UI\', \'Helvetica Neue\', Arial, system-ui, sans-serif" font-size="15" font-weight="800" fill="#1B0D07" letter-spacing="0.2">Buy me a tea</text></svg>';
+
+  function appText(){ var a=document.getElementById('app'); return a?(a.innerText||''):''; }
+  function vis(el){ return !!(el && (el.offsetWidth||el.offsetHeight)); }
+  function currentTab(){
+    var c=document.querySelector('#tabs button[aria-current="page"]');
+    if(c) return c.getAttribute('data-v')||'';
+    var b=document.querySelector('button[data-bnav].on,button[data-bnav][aria-current]');
+    return b?(b.getAttribute('data-bnav')||''):'';
+  }
+  function onResults(){
+    var sc=document.querySelector('#app .score');
+    return !!sc && /%/.test(sc.textContent||'') && /\d+\s+correct/.test(appText());
+  }
+  function mainEligible(){
+    var tab=currentTab();
+    if(['build','mock','flashcards','material','progress','about',''].indexOf(tab)===-1) return false;
+    /* Flashcards tab opens a session immediately; it is a main page,
+       so the pill stays. It steps aside only when the in-session
+       flashcard donate pill (donateFloatEl, after 7 cards) shows. */
+    if(/Question \d+ of \d+/.test(appText())) return false;          /* test running */
+    if(onResults()) return false;                                    /* results: slide owns it */
+    if(document.getElementById('dec23BusyOverlay')) return false;
+    if(document.getElementById('dec24DonateSlide')) return false;
+    if(document.getElementById('donateFloatEl')) return false;       /* mock/flash pill or card */
+    if(document.getElementById('donateSideFloatEl')) return false;   /* progress pill showing */
+    var m=document.querySelectorAll('.modal,#profileModal');
+    for(var i=0;i<m.length;i++){
+      if(m[i].id==='flashSelectModal') continue; /* flashcards main-page picker */
+      if(vis(m[i])) return false;
+    }
+    return true;
+  }
+  function buildPill(){
+    var a=document.createElement('a');
+    a.id='donateMainPillEl'; a.className='donateSideFloat dsfSlideIn';
+    a.href=LINK; a.setAttribute('aria-label','Support — buy me a tea');
+    a.innerHTML=CUP+'<span>Buy me a tea</span>';
+    return a;
+  }
+  function restyleSlide(){
+    var slide=document.getElementById('dec24DonateSlide');
+    if(!slide) return;
+    var main=slide.querySelector('.dec24Main');
+    if(main && !main.classList.contains('dmpLogo')){
+      main.classList.add('dmpLogo');
+      main.innerHTML=LOGO;
+    }
+  }
+  function check(){
+    restyleSlide();
+    var el=document.getElementById('donateMainPillEl');
+    if(mainEligible()){
+      if(!el) document.body.appendChild(buildPill());
+    } else if(el){
+      el.remove();
+    }
+  }
+  setInterval(check,400);
+  check();
+  window.__donateMainVisible={check:check,eligible:mainEligible,tab:currentTab};
+})();
+</script>
+
 </body>
 </html>
