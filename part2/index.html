@@ -12247,5 +12247,295 @@ window.__tamperPatchTest={enforceTamper:enforceTamper};
   }, true);
 })();
 </script>
+<script id="donateMissesDec23Patch">
+window.__DEC23_PART = "part2";
+/* Dec 23, 2026 preview patch (Ajmal): donate saving card + origin,
+   Practice-my-misses collecting card. Patch-layer only; sealed core
+   untouched. Registered on window in the capture phase so it runs
+   before the existing donate / weak-practice handlers, whose click
+   state rules are replicated exactly below (float/pill/card click =
+   clickedAt, never again; static tab-end buttons never set it). */
+(function(){
+  "use strict";
+  var PART = (window.__DEC23_PART === 'part2') ? 'part2' : 'part1';
+  var PREFIX = (PART === 'part2') ? 'cmaP2QB' : 'cmaP1QB';
+  var busy = false;
+
+  var css =
+    '#dec23BusyOverlay{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;background:rgba(10,14,20,.38);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:dec23Fade .25s ease}'
+    + '#dec23BusyOverlay .dec23Card{background:var(--surface,#ffffff);color:var(--ink,#14181f);border:1px solid var(--line,#d8dde6);border-radius:18px;padding:22px 26px;max-width:320px;width:100%;box-sizing:border-box;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.35);animation:dec23Fade .25s ease}'
+    /* Terminal: black and white only (Ajmal, Dec 23). */
+    + '#dec23BusyOverlay .dec23Term{width:196px;max-width:100%;margin:0 auto 16px;background:#050505;color:#ffffff;border:1px solid #333333;border-radius:13px;padding:11px 12px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;text-align:left;box-sizing:border-box}'
+    + '#dec23BusyOverlay .dec23TermDots{display:flex;gap:5px;margin-bottom:9px}'
+    + '#dec23BusyOverlay .dec23TermDots i{width:8px;height:8px;border-radius:50%;background:#ffffff}'
+    + '#dec23BusyOverlay .dec23TermDots i:nth-child(2){background:#aaaaaa}'
+    + '#dec23BusyOverlay .dec23TermDots i:nth-child(3){background:#666666}'
+    + '#dec23BusyOverlay .dec23TermLine{white-space:nowrap;overflow:hidden}'
+    + '#dec23BusyOverlay .dec23TermType{display:inline-block;overflow:hidden;vertical-align:bottom;max-width:150px;animation:dec23Type 1.65s steps(20) forwards}'
+    + '#dec23BusyOverlay .dec23TermCursor{display:inline-block;width:7px;height:14px;background:#ffffff;vertical-align:-2px;animation:dec23Blink .55s steps(1) infinite}'
+    + '#dec23BusyOverlay .dec23TermOk{color:#bbbbbb;opacity:0;animation:dec23Ok 1.65s ease forwards}'
+    + '@keyframes dec23Type{0%{width:0}55%,100%{width:150px}}'
+    + '@keyframes dec23Blink{50%{opacity:0}}'
+    + '@keyframes dec23Ok{0%,62%{opacity:0}78%,100%{opacity:1}}'
+    /* Robot: eyes only, no mouth/cheeks/chin (Ajmal, Dec 23). */
+    + '#dec23BusyOverlay .dec23Robot{position:relative;width:96px;height:76px;margin:0 auto 10px;animation:dec23Bob 1s ease-in-out infinite}'
+    + '#dec23BusyOverlay .dec23Antenna{position:absolute;left:46px;top:0;width:4px;height:17px;background:var(--accent,#2252A0);border-radius:99px}'
+    + '#dec23BusyOverlay .dec23Antenna:after{content:"";position:absolute;left:-6px;top:-8px;width:16px;height:16px;border-radius:50%;background:var(--accent,#2252A0);animation:dec23Pulse .7s ease-in-out infinite alternate}'
+    + '#dec23BusyOverlay .dec23Visor{position:absolute;left:8px;top:20px;width:80px;height:48px;border:3px solid var(--accent,#2252A0);border-bottom:0;border-radius:24px 24px 8px 8px;background:var(--surface,#ffffff);overflow:hidden;box-sizing:border-box}'
+    + '#dec23BusyOverlay .dec23Visor:after{content:"";position:absolute;left:0;right:0;bottom:0;height:16px;background:linear-gradient(to bottom,transparent,var(--surface,#ffffff))}'
+    + '#dec23BusyOverlay .dec23Eyes{position:absolute;top:15px;left:17px;right:17px;display:flex;justify-content:space-between;z-index:2}'
+    + '#dec23BusyOverlay .dec23Eyes i{width:11px;height:17px;border-radius:99px;background:var(--accent,#2252A0);animation:dec23Look 2.2s ease-in-out infinite,dec23BlinkEye 1.9s infinite}'
+    + '#dec23BusyOverlay .dec23Ear{position:absolute;top:39px;width:9px;height:18px;background:var(--accent,#2252A0);border-radius:4px}'
+    + '#dec23BusyOverlay .dec23EarL{left:0}#dec23BusyOverlay .dec23EarR{right:0}'
+    + '@keyframes dec23Bob{0%,100%{transform:translateY(3px) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}'
+    + '@keyframes dec23Pulse{from{transform:scale(.75);opacity:.55}to{transform:scale(1.15);opacity:1}}'
+    + '@keyframes dec23Look{0%,100%{transform:translateX(-3px)}50%{transform:translateX(3px)}}'
+    + '@keyframes dec23BlinkEye{0%,88%,100%{scale:1 1}93%{scale:1 .12}}'
+    /* Rotating text: gentle opacity fade ONLY, fixed height, no
+       translate/scale/slide/pop (Ajmal, Dec 23). Dots cycle in a
+       fixed-width slot so nothing shifts. */
+    + '#dec23BusyOverlay .dec23Title{font:700 16px/1.35 inherit;margin:0 0 6px;min-height:44px;display:flex;align-items:flex-start;justify-content:center;transition:opacity .12s ease}'
+    + '#dec23BusyOverlay .dec23Title.dec23Swap{opacity:0}'
+    + '#dec23BusyOverlay .dec23Dots{display:inline-block;width:1.55em;text-align:left;flex:0 0 1.55em}'
+    + '#dec23BusyOverlay .dec23Sub{font:400 13px/1.45 inherit;margin:0;opacity:.75}'
+    + '@keyframes dec23Fade{from{opacity:0}to{opacity:1}}'
+    + '@media (prefers-reduced-motion:reduce){#dec23BusyOverlay,#dec23BusyOverlay .dec23Card,#dec23BusyOverlay .dec23TermType,#dec23BusyOverlay .dec23TermCursor,#dec23BusyOverlay .dec23TermOk,#dec23BusyOverlay .dec23Robot,#dec23BusyOverlay .dec23Antenna:after,#dec23BusyOverlay .dec23Eyes i{animation:none}#dec23BusyOverlay .dec23TermType{width:auto}#dec23BusyOverlay .dec23TermOk{opacity:1}#dec23BusyOverlay .dec23Title{transition:none}}';
+  var style = document.createElement('style');
+  style.id = 'dec23BusyStyle';
+  style.textContent = css;
+  (document.head || document.documentElement).appendChild(style);
+
+  var dotsTimer = null;
+  function stripDots(t){ return String(t).replace(/[\u2026.]+\s*$/, ''); }
+  function setBusyTitle(title){
+    var msg = document.querySelector('#dec23BusyOverlay .dec23Msg');
+    if (msg) msg.textContent = stripDots(title);
+  }
+  function showBusy(title, sub, kind, termCmd){
+    hideBusy();
+    var o = document.createElement('div');
+    o.id = 'dec23BusyOverlay';
+    o.setAttribute('role', 'status');
+    o.setAttribute('aria-live', 'polite');
+    o.setAttribute('aria-label', title);
+    var art;
+    if (kind === 'misses') {
+      art = '<div class="dec23Robot" aria-hidden="true"><span class="dec23Antenna"></span>'
+        + '<span class="dec23Ear dec23EarL"></span><span class="dec23Ear dec23EarR"></span>'
+        + '<div class="dec23Visor"><div class="dec23Eyes"><i></i><i></i></div></div></div>';
+    } else {
+      art = '<div class="dec23Term" aria-hidden="true"><div class="dec23TermDots"><i></i><i></i><i></i></div>'
+        + '<div class="dec23TermLine">&gt; <span class="dec23TermType"></span><span class="dec23TermCursor"></span></div>'
+        + '<div class="dec23TermOk">&gt; saved \u2713</div></div>';
+    }
+    o.innerHTML = '<div class="dec23Card">' + art
+      + '<p class="dec23Title" aria-hidden="true"><span class="dec23Msg"></span><span class="dec23Dots">.</span></p>'
+      + '<p class="dec23Sub"></p></div>';
+    if (kind !== 'misses') o.querySelector('.dec23TermType').textContent = termCmd || 'saving_progress...';
+    o.querySelector('.dec23Sub').textContent = sub;
+    document.body.appendChild(o);
+    setBusyTitle(title);
+    /* Ellipsis dots cycle . .. ... .... in fixed-width slot. */
+    var reduced = false;
+    try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    var dotsEl = o.querySelector('.dec23Dots');
+    if (reduced) {
+      dotsEl.textContent = '...';
+    } else {
+      var seq = ['.', '..', '...', '....'], di = 0;
+      window.__dec23DotsLog = [{ at: Date.now(), dots: seq[0] }];
+      dotsTimer = setInterval(function(){
+        di = (di + 1) % seq.length;
+        var d = document.querySelector('#dec23BusyOverlay .dec23Dots');
+        if (!d) { clearInterval(dotsTimer); dotsTimer = null; return; }
+        d.textContent = seq[di];
+        if (window.__dec23DotsLog.length < 40) window.__dec23DotsLog.push({ at: Date.now(), dots: seq[di] });
+      }, 150);
+    }
+    void o.offsetHeight;
+    return o;
+  }
+  function hideBusy(){
+    if (dotsTimer) { clearInterval(dotsTimer); dotsTimer = null; }
+    var o = document.getElementById('dec23BusyOverlay');
+    if (o) o.remove();
+  }
+
+  function payUrl(){
+    var p = location.pathname || '';
+    var m = p.match(/^(.*\/)part[12]\/(?:index\.html)?$/);
+    if (m) return m[1] + 'support/pay/?from=' + PART;
+    return 'https://ajmlbits-in.github.io/free-cma-usa-mock-exam/support/pay/?from=' + PART;
+  }
+
+  function appText(){
+    var a = document.getElementById('app');
+    return a ? (a.innerText || '') : '';
+  }
+  function donateContext(){
+    if (document.getElementById('flashCard') || document.querySelector('.card.flash')) {
+      return { kind: 'flashcards', term: 'saving_flashcards...', messages: ['Saving your flashcards…',
+        'Saving your flashcard progress…', 'Saving your data…',
+        'Taking you to the support page…'] };
+    }
+    var t = appText();
+    var score = document.querySelector('#app .score');
+    if ((score && /%/.test(score.textContent || '')) || /Mock complete/.test(document.body.innerText || '')
+        || /Question \d+ of \d+/.test(t)) {
+      return { kind: 'mock', term: 'saving_mock...', messages: ['Saving your mock…',
+        'Saving your mock result…', 'Saving your data…',
+        'Taking you to the support page…'] };
+    }
+    return { kind: 'progress', term: 'saving_progress...', messages: ['Saving your progress…',
+      'Saving your data…', 'Keeping your place…',
+      'Taking you to the support page…'] };
+  }
+
+  /* Rotate the saving text 3-4 times (Ajmal, Dec 23) with a smooth
+     fade/swap, ~440 ms per message, whole sequence under 2 s (Ajmal rule), then redirect. The overlay's
+     aria-label stays on the first message so screen readers are not
+     spammed; reduced-motion users get instant swaps via CSS. */
+  function rotateBusy(messages, stepMs, logName){
+    var log = [{ at: Date.now(), text: messages[0] }];
+    window[logName || '__dec23DonateTextLog'] = log;
+    messages.slice(1).forEach(function(msg, i){
+      var swapAt = stepMs * (i + 1);
+      setTimeout(function(){
+        var title = document.querySelector('#dec23BusyOverlay .dec23Title');
+        if (title) title.classList.add('dec23Swap');
+      }, Math.max(0, swapAt - 120));
+      setTimeout(function(){
+        var title = document.querySelector('#dec23BusyOverlay .dec23Title');
+        if (!title) return;
+        setBusyTitle(msg);
+        title.classList.remove('dec23Swap');
+        log.push({ at: Date.now(), text: msg });
+      }, swapAt);
+    });
+    return stepMs * messages.length;
+  }
+
+  /* Persist/flush everything the app keeps, so coming back from the
+     support page resumes exactly where the user left off. */
+  function flushState(contextKind){
+    var called = [], touched = [];
+    ['bankTime', 'saveSession', 'saveStore', 'saveFlashSession'].forEach(function(fn){
+      try {
+        if (typeof window[fn] === 'function') { window[fn](); called.push(fn); }
+      } catch (e) {}
+    });
+    /* The app's own pagehide handler banks test time + stamps the exit
+       so Resume excludes time away (Part 1); harmless elsewhere. */
+    try {
+      if (document.querySelector('.testbar')) {
+        window.dispatchEvent(new Event('pagehide'));
+        called.push('pagehide');
+      }
+    } catch (e) {}
+    [PREFIX + '.v1', PREFIX + '.review.v1', PREFIX + '.flashConf',
+     PREFIX + '.flashSession', PREFIX + '.profile.v1', PREFIX + '.theme',
+     'donateFloatState', 'wdFlashPos'].forEach(function(k){
+      try {
+        var v = localStorage.getItem(k);
+        if (v !== null) { localStorage.setItem(k, v); touched.push(k); }
+      } catch (e) {}
+    });
+    var rec = { at: Date.now(), part: PART, context: contextKind, called: called, touched: touched };
+    window.__dec23LastFlush = rec;
+    try { sessionStorage.setItem('dec23DonateFlush', JSON.stringify(rec)); } catch (e) {}
+    return rec;
+  }
+
+  function isDonateTap(el){
+    if (!el || !el.closest) return null;
+    if (el.closest('.dfX, .dsfX, .dfClose, #dec23BusyOverlay')) return null;
+    var hit = el.closest('#donateFloatEl, #donateSideFloatEl, a.bmt-static-btn, '
+      + 'a.donate-btn, a.effort-donate-btn, a.dfBtnImg, .support-card a');
+    if (!hit) {
+      var a = el.closest('a');
+      if (a && /support\/pay|buymeatea\.in/.test(a.getAttribute('href') || '')) hit = a;
+    }
+    if (!hit) return null;
+    var floating = !!(hit.closest && hit.closest('#donateFloatEl, #donateSideFloatEl'));
+    return { el: hit, floating: floating };
+  }
+
+  function onDonate(hit){
+    if (busy) return;
+    busy = true;
+    var ctx = donateContext();
+    showBusy(ctx.messages[0], 'Please keep this tab open…', 'donate', ctx.term);
+    if (hit.floating) {
+      /* Same click state as the existing float/pill/card handlers. */
+      try {
+        var st = JSON.parse(localStorage.getItem('donateFloatState') || '{}') || {};
+        st.clickedAt = Date.now();
+        localStorage.setItem('donateFloatState', JSON.stringify(st));
+      } catch (e) {}
+      try {
+        if (window.goatcounter && goatcounter.count) {
+          goatcounter.count({ path: 'donate/click', event: true });
+        }
+      } catch (e) {}
+      ['donateFloatEl', 'donateSideFloatEl', 'donateBackdropEl'].forEach(function(id){
+        var n = document.getElementById(id);
+        if (n) n.remove();
+      });
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+    }
+    flushState(ctx.kind);
+    var url = payUrl();
+    window.__dec23DonateRedirect = url;
+    var totalMs = rotateBusy(ctx.messages, 440);
+    setTimeout(function(){ location.href = url; }, totalMs);
+  }
+
+  function onMisses(){
+    /* Show first, in this same tap, before the weak-practice handler's
+       slow collect/tick/start work runs. The handler itself is left
+       completely untouched (this listener does not stop the event).
+       Text rotates through 4 messages (Ajmal, Dec 23), ~440 ms each;
+       the card stays for the full sequence (~1.76 s minimum, under 2 s rule, matching
+       the gap he feels) even if the test is ready sooner, and stays
+       on the final message if building takes longer. */
+    var messages = ['Collecting your misses…', 'Collecting wrong answers…',
+      'Verifying your mistakes…', 'Creating your misses mock…'];
+    showBusy(messages[0], 'One moment…', 'misses');
+    var t0 = Date.now();
+    window.__dec23MissesShownAt = t0;
+    var minMs = rotateBusy(messages, 440, '__dec23MissesTextLog');
+    var iv = setInterval(function(){
+      var t = appText();
+      var elapsed = Date.now() - t0;
+      if (/Question \d+ of \d+/.test(t) && elapsed >= minMs) {
+        clearInterval(iv);
+        window.__dec23MissesTestAt = Date.now();
+        hideBusy();
+      } else if (elapsed > 12000) {
+        clearInterval(iv);
+        hideBusy();
+      }
+    }, 100);
+  }
+
+  window.addEventListener('click', function(e){
+    var t = e.target;
+    if (t && t.closest && t.closest('#uiPassPracticeMisses, #uiPracticeReviewBtn')) {
+      var btn = t.closest('#uiPassPracticeMisses, #uiPracticeReviewBtn');
+      if (!btn.disabled) onMisses();
+      return;
+    }
+    var hit = isDonateTap(t);
+    if (!hit) return;
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+    onDonate(hit);
+  }, true);
+
+  window.__dec23DonateMisses = { part: PART, payUrl: payUrl, showBusy: showBusy, hideBusy: hideBusy };
+})();
+</script>
 </body>
 </html>
