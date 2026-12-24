@@ -17672,14 +17672,14 @@ window.__tamperPatchTest={enforceTamper:enforceTamper};
   function markShown(kind){ st.shownAt=Date.now(); if(kind==='card') st.cardShownAt=Date.now(); st.showCount=(st.showCount||0)+1; save(st); track('donate/show-'+kind); }
   function showButton(){ if(!canShowButton()||document.getElementById('donateFloatEl')) return;
     var b=document.createElement('div'); b.className='donateFloat'; b.id='donateFloatEl'; b.setAttribute('role','button');
-    b.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" width="176" height="50" viewBox="0 0 176 50" role="img" aria-label="Buy me a tea"><rect x="4" y="4" width="172" height="46" rx="23" fill="#1B0D07"/><rect x="1.5" y="1.5" width="169" height="43" rx="21.5" fill="#FFB302" stroke="#1B0D07" stroke-width="3"/><g transform="translate(16 10)"><path d="M4.33 7.58 L7.58 21.67 h10.83 L21.67 7.58 Z" fill="#FFF6E3" stroke="#1B0D07" stroke-width="2.06" stroke-linejoin="round"/><path d="M5.52 12.46 L7.58 21.67 h10.83 L20.47 12.46 Z" fill="#C88A2E"/><path d="M4.33 7.58 L7.58 21.67 h10.83 L21.67 7.58 Z" fill="none" stroke="#1B0D07" stroke-width="2.06" stroke-linejoin="round"/><path d="M2.82 7.58 h20.37" stroke="#1B0D07" stroke-width="2.06" stroke-linecap="round"/><path d="M6.07 15.17 h13.87" stroke="#0E8F8F" stroke-width="2.06" stroke-linecap="round"/><g fill="none" stroke="#1B0D07" stroke-width="1.63" stroke-linecap="round" opacity="0.7"><path d="M9.21 4.77 c-1.73 -2.38 1.73 -3.57 0 -5.96"/><path d="M15.17 4.77 c-1.73 -2.38 1.73 -3.57 0 -5.96"/></g></g><text x="51" y="23" dominant-baseline="central" font-family="ui-rounded, &#39;Segoe UI&#39;, &#39;Helvetica Neue&#39;, Arial, system-ui, sans-serif" font-size="15" font-weight="800" fill="#1B0D07" letter-spacing="0.2">Buy me a tea</text></svg><button class="dfX" aria-label="Hide">✕</button>';
+    b.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" width="176" height="50" viewBox="0 0 176 50" role="img" aria-label="Donate"><rect x="4" y="4" width="172" height="46" rx="23" fill="#1B0D07"/><rect x="1.5" y="1.5" width="169" height="43" rx="21.5" fill="#FFB302" stroke="#1B0D07" stroke-width="3"/><g transform="translate(16 10)"><path d="M4.33 7.58 L7.58 21.67 h10.83 L21.67 7.58 Z" fill="#FFF6E3" stroke="#1B0D07" stroke-width="2.06" stroke-linejoin="round"/><path d="M5.52 12.46 L7.58 21.67 h10.83 L20.47 12.46 Z" fill="#C88A2E"/><path d="M4.33 7.58 L7.58 21.67 h10.83 L21.67 7.58 Z" fill="none" stroke="#1B0D07" stroke-width="2.06" stroke-linejoin="round"/><path d="M2.82 7.58 h20.37" stroke="#1B0D07" stroke-width="2.06" stroke-linecap="round"/><path d="M6.07 15.17 h13.87" stroke="#0E8F8F" stroke-width="2.06" stroke-linecap="round"/><g fill="none" stroke="#1B0D07" stroke-width="1.63" stroke-linecap="round" opacity="0.7"><path d="M9.21 4.77 c-1.73 -2.38 1.73 -3.57 0 -5.96"/><path d="M15.17 4.77 c-1.73 -2.38 1.73 -3.57 0 -5.96"/></g></g><text x="51" y="23" dominant-baseline="central" font-family="ui-rounded, &#39;Segoe UI&#39;, &#39;Helvetica Neue&#39;, Arial, system-ui, sans-serif" font-size="15" font-weight="800" fill="#1B0D07" letter-spacing="0.2">Donate</text></svg><button class="dfX" aria-label="Hide">✕</button>';
     b.onclick=function(){ onDonateClick(); window.open(LINK,'_blank','noopener'); };
     b.querySelector('.dfX').onclick=function(ev){ ev.stopPropagation(); dismiss(); };
     document.body.appendChild(b); markShown('button'); }
   function showCard(){ if(!canShowCard()) return; var old=document.getElementById('donateFloatEl'); if(old) old.remove(); removeBackdrop(); document.documentElement.style.overflow='hidden'; document.body.style.overflow='hidden';
     var bd=document.createElement('div'); bd.className='donateBackdrop'; bd.id='donateBackdropEl'; bd.onclick=dismiss; document.body.appendChild(bd);
     var c=document.createElement('div'); c.className='donateCard'; c.id='donateFloatEl';
-    c.innerHTML='<button class="dfClose" aria-label="Close">✕</button><h4>Mock complete — nice work!</h4><p>This app is free for every CMA student. If it helped you, a small support keeps it running.</p><a class="dfBtnImg" target="_blank" rel="noopener" href="'+LINK+'"><svg xmlns="http://www.w3.org/2000/svg" width="176" height="50" viewBox="0 0 176 50" role="img" aria-label="Buy me a tea"><rect x="4" y="4" width="172" height="46" rx="23" fill="#1B0D07"/><rect x="1.5" y="1.5" width="169" height="43" rx="21.5" fill="#FFB302" stroke="#1B0D07" stroke-width="3"/><g transform="translate(16 10)"><path d="M4.33 7.58 L7.58 21.67 h10.83 L21.67 7.58 Z" fill="#FFF6E3" stroke="#1B0D07" stroke-width="2.06" stroke-linejoin="round"/><path d="M5.52 12.46 L7.58 21.67 h10.83 L20.47 12.46 Z" fill="#C88A2E"/><path d="M4.33 7.58 L7.58 21.67 h10.83 L21.67 7.58 Z" fill="none" stroke="#1B0D07" stroke-width="2.06" stroke-linejoin="round"/><path d="M2.82 7.58 h20.37" stroke="#1B0D07" stroke-width="2.06" stroke-linecap="round"/><path d="M6.07 15.17 h13.87" stroke="#0E8F8F" stroke-width="2.06" stroke-linecap="round"/><g fill="none" stroke="#1B0D07" stroke-width="1.63" stroke-linecap="round" opacity="0.7"><path d="M9.21 4.77 c-1.73 -2.38 1.73 -3.57 0 -5.96"/><path d="M15.17 4.77 c-1.73 -2.38 1.73 -3.57 0 -5.96"/></g></g><text x="51" y="23" dominant-baseline="central" font-family="ui-rounded, &#39;Segoe UI&#39;, &#39;Helvetica Neue&#39;, Arial, system-ui, sans-serif" font-size="15" font-weight="800" fill="#1B0D07" letter-spacing="0.2">Buy me a tea</text></svg></a>';
+    c.innerHTML='<button class="dfClose" aria-label="Close">✕</button><h4>Mock complete — nice work!</h4><p>This app is free for every CMA student. If it helped you, a small support keeps it running.</p><a class="dfBtnImg" target="_blank" rel="noopener" href="'+LINK+'"><svg xmlns="http://www.w3.org/2000/svg" width="176" height="50" viewBox="0 0 176 50" role="img" aria-label="Donate"><rect x="4" y="4" width="172" height="46" rx="23" fill="#1B0D07"/><rect x="1.5" y="1.5" width="169" height="43" rx="21.5" fill="#FFB302" stroke="#1B0D07" stroke-width="3"/><g transform="translate(16 10)"><path d="M4.33 7.58 L7.58 21.67 h10.83 L21.67 7.58 Z" fill="#FFF6E3" stroke="#1B0D07" stroke-width="2.06" stroke-linejoin="round"/><path d="M5.52 12.46 L7.58 21.67 h10.83 L20.47 12.46 Z" fill="#C88A2E"/><path d="M4.33 7.58 L7.58 21.67 h10.83 L21.67 7.58 Z" fill="none" stroke="#1B0D07" stroke-width="2.06" stroke-linejoin="round"/><path d="M2.82 7.58 h20.37" stroke="#1B0D07" stroke-width="2.06" stroke-linecap="round"/><path d="M6.07 15.17 h13.87" stroke="#0E8F8F" stroke-width="2.06" stroke-linecap="round"/><g fill="none" stroke="#1B0D07" stroke-width="1.63" stroke-linecap="round" opacity="0.7"><path d="M9.21 4.77 c-1.73 -2.38 1.73 -3.57 0 -5.96"/><path d="M15.17 4.77 c-1.73 -2.38 1.73 -3.57 0 -5.96"/></g></g><text x="51" y="23" dominant-baseline="central" font-family="ui-rounded, &#39;Segoe UI&#39;, &#39;Helvetica Neue&#39;, Arial, system-ui, sans-serif" font-size="15" font-weight="800" fill="#1B0D07" letter-spacing="0.2">Donate</text></svg></a>';
     c.querySelector('.dfClose').onclick=dismiss;
     c.querySelector('.dfBtnImg').addEventListener('click',onDonateClick);
     document.body.appendChild(c); markShown('card'); }
@@ -17810,7 +17810,7 @@ window.__tamperPatchTest={enforceTamper:enforceTamper};
   /* Monochrome cup glyph (rule #1: logos not coloured), drawn in
      currentColor so it follows the part theme in light and dark. */
   var CUP='<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" '
-    +'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Buy me a tea">'
+    +'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Donate">'
     +'<path d="M8.5 2.8c-.9 1.1.9 1.7 0 2.8"/><path d="M12.5 2.8c-.9 1.1.9 1.7 0 2.8"/>'
     +'<path d="M4 8h13l-1.6 10.2a2 2 0 0 1-2 1.8H7.6a2 2 0 0 1-2-1.8L4 8z"/>'
     +'<path d="M17 10h1.2a2.8 2.8 0 0 1 0 5.6H16.6"/><path d="M3 8h15"/></svg>';
@@ -17818,8 +17818,8 @@ window.__tamperPatchTest={enforceTamper:enforceTamper};
   function build(){
     var b=document.createElement('div');
     b.className='donateSideFloat'+(slidIn?'':' dsfSlideIn'); b.id='donateSideFloatEl'; slidIn=true;
-    b.setAttribute('role','button'); b.setAttribute('aria-label','Support — buy me a tea');
-    b.innerHTML=CUP+'<span>Buy me a tea</span><button class="dsfX" aria-label="Hide">✕</button>';
+    b.setAttribute('role','button'); b.setAttribute('aria-label','Support — donate');
+    b.innerHTML=CUP+'<span>Donate</span><button class="dsfX" aria-label="Hide">✕</button>';
     b.onclick=function(){
       var st=load(); st.clickedAt=Date.now(); save(st); track('donate/click');
       dead=true; b.remove();
@@ -17835,7 +17835,7 @@ window.__tamperPatchTest={enforceTamper:enforceTamper};
   function syncFixedCards(){
     /* Interplay (Ajmal Dec 22 07:14): while any popup donate element
        is showing (this pill, flashcard/mock pill or card), hide the
-       fixed tab-end Buy Me a Tea cards; when the popup is hidden/
+       fixed tab-end Donate cards; when the popup is hidden/
        dismissed, the fixed cards come back as the fallback. */
     var popup=document.getElementById('donateSideFloatEl')||document.getElementById('donateFloatEl');
     document.documentElement.classList.toggle('dsfPopupVisible',!!popup);
@@ -17877,7 +17877,7 @@ window.__tamperPatchTest={enforceTamper:enforceTamper};
   /* STATIC TAB-END DONATE -> BUY ME A TEA (2026-12-22, Ajmal):
      the static "Donate to this project $" button / support-card link
      at the end of tabs (About, exam-info, Flashcards, Progress,
-     Study material) is replaced with a Buy Me a Tea button matching
+     Study material) is replaced with a Donate button matching
      the app theme: app .btn.primary styling (palette colours via
      --accent/--accent-ink, light+dark, app radius/typography) with
      a monochrome cup glyph. Card container untouched. Links to the
@@ -17893,10 +17893,10 @@ window.__tamperPatchTest={enforceTamper:enforceTamper};
     a.dataset.bmtDone='1';
     a.href=LINK; a.target='_blank'; a.rel='noopener';
     a.classList.add('btn','primary','bmt-static-btn');
-    a.innerHTML=CUP+'<span>Buy me a tea</span>';
+    a.innerHTML=CUP+'<span>Donate</span>';
     a.style.display='inline-flex'; a.style.alignItems='center';
     a.style.justifyContent='center'; a.style.gap='8px';
-    a.setAttribute('aria-label','Buy me a tea — support this project');
+    a.setAttribute('aria-label','Donate — support this project');
   }
   function patch(){
     var list=document.querySelectorAll(
@@ -17918,7 +17918,7 @@ window.__tamperPatchTest={enforceTamper:enforceTamper};
 <script id="upiPaySwapPatch">
 (function(){
   "use strict";
-  /* UPI PAY SWAP (2026-12-21): Buy Me a Tea's payment handoff is
+  /* UPI PAY SWAP (2026-12-21): Donate's payment handoff is
      broken, so donate links now open Ajmal's own UPI payment page.
      The sealed app still renders support-card links with the old
      buymeatea href and URL text; this patch rewrites the rendered
@@ -18726,7 +18726,7 @@ window.__DEC24_PART="part1";
     el.innerHTML='<button type="button" class="dec24Hide" aria-label="Hide for 3 hours">✕ Hide</button>'
       +'<h4>Mock complete — nice work!</h4>'
       +'<p>This app is free for every CMA student. If it helped you, a small support keeps it running.</p>'
-      +'<a class="dec24Main dfBtnImg" href="https://ajmlbits-in.github.io/free-cma-usa-mock-exam/support/pay/">Buy me a tea</a>';
+      +'<a class="dec24Main dfBtnImg" href="https://ajmlbits-in.github.io/free-cma-usa-mock-exam/support/pay/">Donate</a>';
     el.querySelector('.dec24Hide').addEventListener('click',function(ev){
       ev.stopPropagation(); ev.preventDefault();
       var st=donateState(); st.dismissedAt=Date.now(); lsSet('donateFloatState',st);
@@ -19948,13 +19948,13 @@ window.__DEC25_PART="part1";
   style.textContent=css; (document.head||document.documentElement).appendChild(style);
 
   var CUP='<svg class="dmpCup" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" '
-    +'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Buy me a tea">'
+    +'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Donate">'
     +'<path d="M8.5 2.8c-.9 1.1.9 1.7 0 2.8"/><path d="M12.5 2.8c-.9 1.1.9 1.7 0 2.8"/>'
     +'<path d="M4 8h13l-1.6 10.2a2 2 0 0 1-2 1.8H7.6a2 2 0 0 1-2-1.8L4 8z"/>'
     +'<path d="M17 10h1.2a2.8 2.8 0 0 1 0 5.6H16.6"/><path d="M3 8h15"/></svg>';
 
   /* Previous after-mock logo (donateFloat card button, pre-slide). */
-  var LOGO='<svg xmlns="http://www.w3.org/2000/svg" width="176" height="50" viewBox="0 0 176 50" role="img" aria-label="Buy me a tea"><rect x="4" y="4" width="172" height="46" rx="23" fill="#12315F"/><rect x="1.5" y="1.5" width="169" height="43" rx="21.5" fill="#2252A0" stroke="#12315F" stroke-width="3"/><g transform="translate(16 10)"><path d="M4.33 7.58 L7.58 21.67 h10.83 L21.67 7.58 Z" fill="#FFF6E3" stroke="#12315F" stroke-width="2.06" stroke-linejoin="round"/><path d="M5.52 12.46 L7.58 21.67 h10.83 L20.47 12.46 Z" fill="#C88A2E"/><path d="M4.33 7.58 L7.58 21.67 h10.83 L21.67 7.58 Z" fill="none" stroke="#12315F" stroke-width="2.06" stroke-linejoin="round"/><path d="M2.82 7.58 h20.37" stroke="#12315F" stroke-width="2.06" stroke-linecap="round"/><path d="M6.07 15.17 h13.87" stroke="#B6CFF7" stroke-width="2.06" stroke-linecap="round"/><g fill="none" stroke="#B6CFF7" stroke-width="1.63" stroke-linecap="round" opacity="0.7"><path d="M9.21 4.77 c-1.73 -2.38 1.73 -3.57 0 -5.96"/><path d="M15.17 4.77 c-1.73 -2.38 1.73 -3.57 0 -5.96"/></g></g><text x="51" y="23" dominant-baseline="central" font-family="ui-rounded, \'Segoe UI\', \'Helvetica Neue\', Arial, system-ui, sans-serif" font-size="15" font-weight="800" fill="#FFFFFF" letter-spacing="0.2">Buy me a tea</text></svg>';
+  var LOGO='<svg xmlns="http://www.w3.org/2000/svg" width="176" height="50" viewBox="0 0 176 50" role="img" aria-label="Donate"><rect x="4" y="4" width="172" height="46" rx="23" fill="#12315F"/><rect x="1.5" y="1.5" width="169" height="43" rx="21.5" fill="#2252A0" stroke="#12315F" stroke-width="3"/><g transform="translate(16 10)"><path d="M4.33 7.58 L7.58 21.67 h10.83 L21.67 7.58 Z" fill="#FFF6E3" stroke="#12315F" stroke-width="2.06" stroke-linejoin="round"/><path d="M5.52 12.46 L7.58 21.67 h10.83 L20.47 12.46 Z" fill="#C88A2E"/><path d="M4.33 7.58 L7.58 21.67 h10.83 L21.67 7.58 Z" fill="none" stroke="#12315F" stroke-width="2.06" stroke-linejoin="round"/><path d="M2.82 7.58 h20.37" stroke="#12315F" stroke-width="2.06" stroke-linecap="round"/><path d="M6.07 15.17 h13.87" stroke="#B6CFF7" stroke-width="2.06" stroke-linecap="round"/><g fill="none" stroke="#B6CFF7" stroke-width="1.63" stroke-linecap="round" opacity="0.7"><path d="M9.21 4.77 c-1.73 -2.38 1.73 -3.57 0 -5.96"/><path d="M15.17 4.77 c-1.73 -2.38 1.73 -3.57 0 -5.96"/></g></g><text x="51" y="23" dominant-baseline="central" font-family="ui-rounded, \'Segoe UI\', \'Helvetica Neue\', Arial, system-ui, sans-serif" font-size="15" font-weight="800" fill="#FFFFFF" letter-spacing="0.2">Donate</text></svg>';
 
   function appText(){ var a=document.getElementById('app'); return a?(a.innerText||''):''; }
   function vis(el){ return !!(el && (el.offsetWidth||el.offsetHeight)); }
@@ -19990,8 +19990,8 @@ window.__DEC25_PART="part1";
   function buildPill(){
     var a=document.createElement('a');
     a.id='donateMainPillEl'; a.className='donateSideFloat dsfSlideIn';
-    a.href=LINK; a.setAttribute('aria-label','Support — buy me a tea');
-    a.innerHTML=CUP+'<span>Buy me a tea</span>';
+    a.href=LINK; a.setAttribute('aria-label','Support — donate');
+    a.innerHTML=CUP+'<span>Donate</span>';
     return a;
   }
   function restyleSlide(){
@@ -21330,38 +21330,22 @@ s.textContent='#dec24MissesSlide{top:calc(84px + env(safe-area-inset-top,0px))!i
 <script id="donateFixedTabsDec24Patch">
 (function(){
   "use strict";
-  /* Ajmal Dec 24 11:04 + 11:14 correction: FIXED bottom button +40% size (76px tall, 22px font); floating pill stays previous/normal size (156x47, 15px). Keep a FIXED donate button at the bottom
-     of the Progress and Study material tabs, both parts —
-     always visible on those tabs (not scroll-to-end), liquid
-     glass. On those tabs it replaces the floating main pill so
-     there is never a duplicate donate element. Other tabs keep
-     the existing floating-pill behaviour unchanged. */
+  /* Ajmal Dec 24 11:49-11:50: OLD plain Donate button placed
+     IN-FLOW in the gap between the Questions to review card and
+     the Report a bug footer (Progress), and in the same tab-end
+     gap before the footer (Study material), both parts. NOT
+     bottom-fixed/floating, no glass. About left as-is. */
   var LINK='https://ajmlbits-in.github.io/free-cma-usa-mock-exam/support/pay/';
   var TABS=['progress','material'];
-  var YEL='255,179,2', YEL_L='255,213,79', YEL_D='230,145,0';
   var css=
-    '#donateFixedTabsEl{position:fixed;left:50%;transform:translateX(-50%);'
-    +'bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9990;'
-    +'width:min(476px,calc(100vw - 32px));height:76px;border-radius:999px;'
-    +'display:flex;align-items:center;justify-content:center;gap:9px;'
-    +'font:800 22px/1 ui-rounded,"Segoe UI","Helvetica Neue",Arial,system-ui,sans-serif;'
-    +'letter-spacing:.2px;text-decoration:none;color:#1B0D07!important;'
-    +'background:linear-gradient(145deg,rgba('+YEL_L+',.62),rgba('+YEL+',.55) 52%,rgba('+YEL_D+',.60))!important;'
-    +'-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);'
-    +'border:1px solid rgba(255,255,255,.55)!important;'
-    +'box-shadow:inset 0 1px 1px rgba(255,255,255,.70),inset 0 -10px 18px rgba('+YEL_D+',.30),'
-    +'inset 0 10px 18px rgba(255,255,255,.22),0 10px 28px rgba('+YEL+',.40),0 4px 12px rgba(0,0,0,.22)!important}'
-    +'#donateFixedTabsEl::before{content:"";position:absolute;left:12px;right:12px;top:3px;height:44%;'
-    +'border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0));'
-    +'pointer-events:none;z-index:0}'
-    +'#donateFixedTabsEl>*{position:relative;z-index:1}'
-    +'#donateFixedTabsEl .dftCup{display:block;height:34px;width:34px}'
-    /* no duplicate: floating main pill steps aside on these tabs */
+    '#donateGapWrap{display:flex;justify-content:center;padding:20px 0 8px}'
+    +'#donateFixedTabsEl{position:static;transform:none;'
+    +'display:inline-flex;align-items:center;justify-content:center;gap:8px}'
+    +'#donateFixedTabsEl svg{display:block}'
     +'html.dftOn #donateMainPillEl{display:none!important}'
-    /* keep tab content clear of the fixed button */
-    +'html.dftOn body{padding-bottom:106px}'
-    /* About (Ajmal 11:06-11:07): hide top donate, keep the
-       centred Effort-card one with details, size +40%. */
+    +'html.dftOn body #app a.bmt-static-btn{display:none!important}'
+    +'html.dftOn body #app .support-card{display:none!important}'
+    /* About left as-is (Ajmal 11:46 fine): top hidden, centred +40% */
     +'html.dftAbout body #app .support-card{display:none!important}'
     +'html.dftAbout #donateMainPillEl{display:none!important}'
     +'html.dftAbout body #app .card:not(.support-card) a.donate-btn.bmt-static-btn,'
@@ -21370,23 +21354,27 @@ s.textContent='#dec24MissesSlide{top:calc(84px + env(safe-area-inset-top,0px))!i
     +'margin:10px auto 4px;width:fit-content;max-width:94%;min-height:62px;'
     +'padding:18px 36px!important;font-size:22px!important;font-weight:800;'
     +'border-radius:999px!important;text-align:center}'
-    +'html.dftAbout body #app .card:not(.support-card){text-align:left}'
     +'html.dftAbout body #app .card:not(.support-card) a.donate-btn.bmt-static-btn svg,'
     +'html.dftAbout body #app a.effort-donate-btn.bmt-static-btn svg{width:28px;height:28px}'
-    /* Loading bug (Ajmal 11:08): no floating donate pill/card on
-       the loading screen; floating pills wait for app loaded +
-       the 1-minute use rule. Fixed tab button: loaded gate only. */
+    /* NO liquid glass on fixed/About buttons (Ajmal 11:47): plain old Donate */
+    +'#donateFixedTabsEl,html.dftAbout body #app a.bmt-static-btn{'
+    +'background:var(--accent)!important;color:var(--accent-ink)!important;'
+    +'-webkit-backdrop-filter:none!important;backdrop-filter:none!important}'
+    +'#donateFixedTabsEl::before,html.dftAbout body #app a.bmt-static-btn::before{display:none!important;content:none!important}'
     +'html:not(.dftReady) #donateMainPillEl,html:not(.dftReady) #donateSideFloatEl,'
+    /* NO liquid glass on fixed/About buttons (Ajmal 11:47): plain old Donate */
+    +'#donateFixedTabsEl,html.dftAbout body #app a.bmt-static-btn{'
+    +'background:var(--accent)!important;color:var(--accent-ink)!important;'
+    +'-webkit-backdrop-filter:none!important;backdrop-filter:none!important}'
+    +'#donateFixedTabsEl::before,html.dftAbout body #app a.bmt-static-btn::before{display:none!important;content:none!important}'
     +'html:not(.dftReady) #donateFloatEl,html:not(.dftReady) .donateCard{display:none!important}';
   var style=document.createElement('style'); style.id='donateFixedTabsStyle';
   style.textContent=css; (document.head||document.documentElement).appendChild(style);
-
-  var CUP='<svg class="dftCup" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" '
-    +'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Buy me a tea">'
+  var CUP='<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" '
+    +'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
     +'<path d="M8.5 2.8c-.9 1.1.9 1.7 0 2.8"/><path d="M12.5 2.8c-.9 1.1.9 1.7 0 2.8"/>'
     +'<path d="M4 8h13l-1.6 10.2a2 2 0 0 1-2 1.8H7.6a2 2 0 0 1-2-1.8L4 8z"/>'
     +'<path d="M17 10h1.2a2.8 2.8 0 0 1 0 5.6H16.6"/><path d="M3 8h15"/></svg>';
-
   function currentTab(){
     var c=document.querySelector('#tabs button[aria-current="page"]');
     if(c) return c.getAttribute('data-v')||'';
@@ -21420,20 +21408,27 @@ s.textContent='#dec24MissesSlide{top:calc(84px + env(safe-area-inset-top,0px))!i
     return true;
   }
   function build(){
+    var w=document.createElement('div'); w.id='donateGapWrap';
     var a=document.createElement('a');
-    a.id='donateFixedTabsEl'; a.href=LINK;
-    a.setAttribute('aria-label','Support — buy me a tea');
-    a.innerHTML=CUP+'<span>Buy me a tea</span>';
-    return a;
+    a.id='donateFixedTabsEl'; a.className='btn primary';
+    a.href=LINK; a.target='_blank'; a.rel='noopener';
+    a.setAttribute('aria-label','Donate — support this project');
+    a.innerHTML=CUP+'<span>Donate</span>';
+    w.appendChild(a); return w;
+  }
+  function place(w){
+    var app=document.getElementById('app'); if(!app) return;
+    var stack=app.querySelector('.stack')||app;
+    if(w.parentNode!==stack||stack.lastElementChild!==w) stack.appendChild(w);
   }
   function check(){
     document.documentElement.classList.toggle('dftAbout',loaded()&&currentTab()==='about');
     document.documentElement.classList.toggle('dftReady',ready());
     var on=eligible();
     document.documentElement.classList.toggle('dftOn',on);
-    var el=document.getElementById('donateFixedTabsEl');
-    if(on){ if(!el) document.body.appendChild(build()); }
-    else if(el){ el.remove(); }
+    var w=document.getElementById('donateGapWrap');
+    if(on){ if(!w) w=build(); place(w); }
+    else if(w){ w.remove(); }
   }
   setInterval(check,400);
   check();
@@ -21450,5 +21445,5 @@ s.textContent='#dec24MissesSlide{top:calc(84px + env(safe-area-inset-top,0px))!i
 .donateCard .dfBtnImg{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:0!important;box-shadow:none!important;padding:0!important}
 .donateCard .dfBtnImg::before{display:none!important}
 </style>
-</body>
+<script id="maintBannerDec24">(function(){var d=document.createElement('div');d.id='maintBannerDec24El';d.style.cssText='position:fixed;inset:0;z-index:99999;background:#0b1e3a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:sans-serif';d.innerHTML='<h1>Website under maintenance</h1><p>Please come back later. Sorry for the inconvenience, and thank you for your cooperation.</p>';function add(){document.body.appendChild(d)}if(document.body)add();else document.addEventListener('DOMContentLoaded',add);setTimeout(function(){location.reload()},45000)})();</script></body>
 </html>
