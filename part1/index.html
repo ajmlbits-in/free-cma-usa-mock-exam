@@ -19976,5 +19976,287 @@ window.__DEC25_PART="part1";
 })();
 </script>
 
+<script id="bugfixerDec24Patch">
+/* Bug-fixer Dec 24, 2026 (Ajmal: fix first, report after).
+   Fixes, patch layer only, sealed core untouched:
+   1) Multiple saved tests: starting a new test no longer silently
+      overwrites the saved one — the previous unfinished test is kept
+      in a saved list on Build-a-test with Resume / Delete each.
+   2) Timer pause on leave: time away from a saved timed test no
+      longer eats the clock or auto-submits on resume; remaining
+      time is preserved (old expired saves are rescued from the
+      per-question time already spent).
+   3) Practice-my-misses: review list deduped, a correct answer
+      removes the entry (the old removal compared against a
+      non-existent stem field), wrong answers in BOTH parts add an
+      entry, and stale question ids from older banks no longer
+      inflate misses / progress counts and accuracy. */
+(function(){
+  "use strict";
+  var PART = /part2/.test(location.pathname) ? 'part2' : 'part1';
+  var PREFIX = PART === 'part2' ? 'cmaP2QB' : 'cmaP1QB';
+  var SAVED_KEY = PREFIX + '.savedTests.v1';
+  var REV_KEY = PREFIX + '.review.v1';
+  var CLEARED_KEY = PREFIX + '.missesCleared.v1';
+
+  function lsGet(k, d){ try{ var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
+  function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+  function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function norm(s){ return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
+  function stemKey(sec, unit, stem){ return sec + '|' + unit + '|' + norm(stem).slice(0, 120); }
+  function clone(o){ try{ return JSON.parse(JSON.stringify(o)); }catch(e){ return null; } }
+  function getStore(){ try{ return store; }catch(e){ return null; } }
+  function getSess(){ try{ return sess; }catch(e){ return null; } }
+  function qOf(id){ try{ return (typeof qById === 'function') ? qById(id) : null; }catch(e){ return null; } }
+
+  /* ---------- 3a) review list: dedupe + removal helpers ---------- */
+  function readReview(){ var r = lsGet(REV_KEY, {}) || {}; return Array.isArray(r.items) ? r.items : []; }
+  function dedupeReview(items){
+    var byKey = {}, out = [];
+    items.forEach(function(it){
+      if(!it || !it.stem) return;
+      var k = stemKey(it.sec || '', it.unit || '', it.stem);
+      if(byKey[k]){
+        var prev = byKey[k];
+        prev.times = Math.max(prev.times || 1, it.times || 1);
+        if(String(it.date || '') > String(prev.date || '')){ prev.date = it.date; prev.your = it.your; prev.correct = it.correct; }
+      } else { byKey[k] = it; out.push(it); }
+    });
+    return out;
+  }
+  function removeReviewForQuestion(q){
+    if(!q) return;
+    var qn = norm(q.q).slice(0, 120);
+    if(!qn) return;
+    var items = readReview();
+    var kept = items.filter(function(it){
+      return !(it.sec === q.section && norm(it.stem).slice(0, 120) === qn);
+    });
+    if(kept.length !== items.length) lsSet(REV_KEY, {items: dedupeReview(kept)});
+  }
+  function addReviewForQuestion(q, your, times){
+    if(!q) return;
+    var items = dedupeReview(readReview());
+    var k = stemKey(q.section, q.unit, q.q);
+    var found = null;
+    for(var i = 0; i < items.length; i++){
+      if(stemKey(items[i].sec || '', items[i].unit || '', items[i].stem) === k){ found = items[i]; break; }
+    }
+    if(found){
+      found.times = Math.max(found.times || 1, times || 1);
+      found.date = new Date().toISOString();
+      if(your) found.your = your;
+      found.correct = q.correct;
+    } else {
+      items.push({sec: q.section, unit: q.unit, stem: String(q.q || '').slice(0, 200),
+        your: your || '', correct: q.correct, date: new Date().toISOString(), times: times || 1});
+      if(items.length > 300) items = items.slice(-300);
+    }
+    lsSet(REV_KEY, {items: items});
+  }
+
+  /* ---------- 3b) qstat watcher: wrong adds, correct removes ---------- */
+  var prevQstat = null;
+  function watchQstat(){
+    var st = getStore(); if(!st || !st.qstat) return;
+    var q = st.qstat;
+    if(prevQstat){
+      Object.keys(q).forEach(function(id){
+        var now = q[id] || {}, before = prevQstat[id] || {seen: 0, correct: 0};
+        if((now.seen || 0) <= (before.seen || 0)) return;
+        var qq = qOf(id); if(!qq) return;
+        if((now.correct || 0) > (before.correct || 0)){
+          removeReviewForQuestion(qq);
+        } else {
+          var your = '';
+          var s = getSess();
+          if(s && s.ids){ var ix = s.ids.indexOf(id); if(ix > -1 && s.answers) your = s.answers[ix] || ''; }
+          addReviewForQuestion(qq, your, (now.seen || 0) - (now.correct || 0));
+        }
+      });
+    }
+    prevQstat = clone(q);
+  }
+
+  /* ---------- 3c) stale-id prune + cleared-entry removal ---------- */
+  var pruned = false;
+  function pruneStale(){
+    var st = getStore(); if(!st || !st.qstat) return;
+    var total = 0, loaded = 0;
+    try{ total = QMETA.qTotal || 0; loaded = QUESTIONS.length || 0; }catch(e){}
+    if(total && loaded >= total && !pruned){
+      var changed = false;
+      Object.keys(st.qstat).forEach(function(id){
+        if(!qOf(id)){ delete st.qstat[id]; changed = true; }
+      });
+      var cleared = lsGet(CLEARED_KEY, {}) || {};
+      Object.keys(cleared).forEach(function(id){ if(!qOf(id)) delete cleared[id]; });
+      lsSet(CLEARED_KEY, cleared);
+      if(changed){ try{ saveStore(); }catch(e){} prevQstat = clone(st.qstat); }
+      pruned = true;
+    }
+    /* Remove review entries for questions already cleared by a
+       later correct answer (covers entries stuck by the old bug). */
+    var cleared2 = lsGet(CLEARED_KEY, {}) || {};
+    var ids = Object.keys(cleared2);
+    if(ids.length){
+      var missing = ids.filter(function(id){ return !qOf(id); });
+      if(missing.length && typeof ensureQForIds === 'function'){
+        try{ ensureQForIds(missing, function(){}); }catch(e){}
+      }
+      ids.forEach(function(id){ var qq = qOf(id); if(qq) removeReviewForQuestion(qq); });
+    }
+    /* Keep the stored list deduped even if another patch wrote it. */
+    var items = readReview();
+    var ded = dedupeReview(items);
+    if(ded.length !== items.length) lsSet(REV_KEY, {items: ded});
+  }
+
+  /* ---------- 1+2) saved tests list + timer pause ---------- */
+  function readSaved(){ var a = lsGet(SAVED_KEY, []); return Array.isArray(a) ? a : []; }
+  function writeSaved(a){ lsSet(SAVED_KEY, a.slice(0, 10)); }
+  function sessKey(s){ return s ? ((s.label || '') + '|' + (s.ids || []).join(',')) : ''; } /* not startedAt: timer pause shifts it */
+  function archiveSession(s){
+    if(!s || !s.ids || !s.ids.length || s.done) return;
+    var dead = lsGet(PREFIX + '.savedDeleted.v1', []) || [];
+    if(dead.indexOf(sessKey(s)) > -1) return;
+    var list = readSaved();
+    var k = sessKey(s);
+    list = list.filter(function(x){ return sessKey(x) !== k; });
+    list.unshift(clone(s));
+    writeSaved(list);
+  }
+  var lastSnapshot = null, lastKey = '';
+  function watchSession(){
+    var st = getStore(); if(!st) return;
+    var cur = st.session || null;
+    var k = sessKey(cur);
+    if(cur && lastSnapshot && k !== lastKey){
+      /* A new test replaced the saved one: keep the old one. */
+      archiveSession(lastSnapshot);
+    }
+    if(!cur){ lastSnapshot = null; lastKey = ''; return; }
+    lastSnapshot = clone(cur); lastKey = k;
+    /* Stamp activity while the test is actually open, so resume can
+       tell time-away from time-in-test. */
+    var s = getSess();
+    var inTest = false;
+    try{ inTest = (view === 'test') && s && !s.done && sessKey(s) === k; }catch(e){}
+    if(inTest){
+      var now = Date.now();
+      if(!s.lastActiveAt || now - s.lastActiveAt > 4000){
+        s.lastActiveAt = now;
+        try{ saveSession(); }catch(e){}
+        lastSnapshot = clone(st.session || s);
+      }
+    }
+  }
+  function shiftForAway(s){
+    if(!s) return s;
+    var now = Date.now();
+    var awayFrom = s.lastActiveAt || s.pausedAt || 0;
+    if(s.deadline && s.deadline > now && awayFrom && now > awayFrom + 5000){
+      var away = now - awayFrom;
+      s.deadline += away;
+      if(s.startedAt) s.startedAt += away;
+    } else if(s.deadline && s.deadline <= now){
+      /* Old save with no activity stamp and an expired deadline:
+         rescue the remaining time from per-question time spent. */
+      var spent = (s.qTimes || []).reduce(function(a, b){ return a + (b || 0); }, 0);
+      var totalSec = (s.mins || 0) * 60;
+      var remain = totalSec > 0 ? Math.max(60, totalSec - spent) : 600;
+      s.deadline = now + remain * 1000;
+      s.startedAt = now - spent * 1000;
+    }
+    s.lastActiveAt = now;
+    s.qShownAt = now;
+    return s;
+  }
+  /* Resume button: shift the clock before the core resumes. */
+  document.addEventListener('click', function(e){
+    var t = e.target && e.target.closest ? e.target.closest('#resumeBtn') : null;
+    if(!t) return;
+    var st = getStore();
+    if(st && st.session){ shiftForAway(st.session); try{ saveStore(); }catch(err){} }
+  }, true);
+  window.addEventListener('pagehide', function(){
+    var s = getSess();
+    if(s && !s.done){ s.lastActiveAt = s.lastActiveAt || Date.now(); try{ saveSession(); }catch(e){} }
+  });
+
+  function renderSavedCard(){
+    var app = document.getElementById('app'); if(!app) return;
+    var onBuild = false;
+    try{ onBuild = (view === 'build'); }catch(e){}
+    var existing = document.getElementById('bugfixSavedCard');
+    if(!onBuild){ if(existing) existing.remove(); return; }
+    var list = readSaved();
+    var st = getStore();
+    var curKey = st && st.session ? sessKey(st.session) : '';
+    list = list.filter(function(s){ return sessKey(s) !== curKey; });
+    if(!list.length){ if(existing) existing.remove(); return; }
+    var html = '<h2>Saved tests</h2><p class="muted small">Tests you left unfinished. Resuming one keeps your current saved test here too.</p>';
+    list.forEach(function(s, i){
+      var ans = (s.answers || []).filter(function(a){ return a !== null && a !== undefined; }).length;
+      var when = s.startedAt ? new Date(s.startedAt).toLocaleString() : '';
+      html += '<div class="row" style="align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px">'
+        + '<div style="flex:1 1 200px"><b>' + esc(s.label || 'Practice test') + '</b>'
+        + '<div class="muted small">' + ans + ' of ' + (s.ids || []).length + ' answered'
+        + (when ? ' · started ' + esc(when) : '') + '</div></div>'
+        +  '<button class="btn primary" data-bugfix-resume="' + encodeURIComponent(sessKey(s)) + '">Resume</button>'
+        +  '<button class="btn danger" data-bugfix-delete="' + encodeURIComponent(sessKey(s)) + '">Delete</button></div>';
+    });
+    if(existing && existing.getAttribute('data-sig') === html) return;
+    var card = existing || document.createElement('div');
+    card.id = 'bugfixSavedCard'; card.className = 'card';
+    card.innerHTML = html; card.setAttribute('data-sig', html);
+    if(!existing){
+      var stack = app.querySelector('.stack') || app;
+      var resumeBtn = document.getElementById('resumeBtn');
+      var resumeCard = resumeBtn && resumeBtn.closest ? resumeBtn.closest('.card') : null;
+      if(resumeCard && resumeCard.parentNode === stack) stack.insertBefore(card, resumeCard.nextSibling);
+      else stack.insertBefore(card, stack.firstChild);
+    }
+    card.querySelectorAll('[data-bugfix-delete]').forEach(function(b){
+      b.onclick = function(){
+        var k = decodeURIComponent(b.getAttribute('data-bugfix-delete'));
+        var dead = lsGet(PREFIX + '.savedDeleted.v1', []) || [];
+        if(dead.indexOf(k) === -1) dead.push(k);
+        lsSet(PREFIX + '.savedDeleted.v1', dead.slice(-30));
+        writeSaved(readSaved().filter(function(x){ return sessKey(x) !== k; }));
+        renderSavedCard();
+      };
+    });
+    card.querySelectorAll('[data-bugfix-resume]').forEach(function(b){
+      b.onclick = function(){
+        var k = decodeURIComponent(b.getAttribute('data-bugfix-resume'));
+        var l = readSaved();
+        var pick = null;
+        l.forEach(function(x){ if(sessKey(x) === k) pick = x; });
+        if(!pick) return;
+        writeSaved(l.filter(function(x){ return sessKey(x) !== k; }));
+        var st2 = getStore(); if(!st2) return;
+        if(st2.session && sessKey(st2.session) !== sessKey(pick)) archiveSession(st2.session);
+        st2.session = shiftForAway(clone(pick));
+        try{ saveStore(); }catch(e){}
+        lastSnapshot = clone(st2.session); lastKey = sessKey(st2.session);
+        try{ renderBuild(); }catch(e){}
+        setTimeout(function(){
+          var rb = document.getElementById('resumeBtn');
+          if(rb) rb.click();
+        }, 350);
+      };
+    });
+  }
+
+  setInterval(function(){ try{ watchQstat(); }catch(e){} }, 800);
+  setInterval(function(){ try{ watchSession(); }catch(e){} }, 1000);
+  setInterval(function(){ try{ pruneStale(); }catch(e){} }, 2500);
+  setInterval(function(){ try{ renderSavedCard(); }catch(e){} }, 700);
+  try{ watchQstat(); watchSession(); pruneStale(); renderSavedCard(); }catch(e){}
+  window.__bugfixerDec24 = {readSaved: readSaved, archiveSession: archiveSession, shiftForAway: shiftForAway};
+})();
+</script>
+
 </body>
 </html>
