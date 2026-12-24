@@ -15328,7 +15328,11 @@ s.textContent='#dec24MissesSlide{top:calc(84px + env(safe-area-inset-top,0px))!i
     try{
       if(localStorage.getItem('donatePaidForever.v1')) return true;
       var until=JSON.parse(localStorage.getItem('donateTapCooldownUntil.v1')||'0')||0;
-      return Date.now()<until;
+      if(Date.now()<until) return true;               /* tap, no QR: 2h */
+      var st=JSON.parse(localStorage.getItem('donateFloatState')||'{}')||{};
+      if(st.dismissedAt && Date.now()-st.dismissedAt<3*3600*1000) return true; /* Hide: 3h */
+      if(Date.now()<(Number(localStorage.getItem('donatePillDragHideUntil'))||0)) return true; /* drag-X: 3h */
+      return false;
     }catch(e){ return false; }
   }
   function apply(){
