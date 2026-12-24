@@ -11659,7 +11659,7 @@ body.dash-in-test #app .qmeta{font-size:13px}
      14 px. The size is saved on the device and applied to every question
      and its answer options (and to the review), so it survives reloads
      and new questions. */
-  var FONT_MIN = 14, FONT_MAX = 22, FONT_DEF = 18;
+  var FONT_MIN = 14, FONT_MAX = 22, FONT_DEF = 16, FONT_A = 18; /* 14=80% smallest, 16=90% default, 18=100% (A) */
   var FONT_KEY = 'cmaP1QB.qfont';
   function qfont(){
     try{
@@ -12002,9 +12002,9 @@ body.dash-in-test #app .qmeta{font-size:13px}
       b.title = cfg[2];
       b.setAttribute('aria-label', cfg[2]);
       b.onclick = function(){
-        if(cfg[0] === '-') setQfont(qfont() - 1);
-        else if(cfg[0] === '+') setQfont(qfont() + 1);
-        else setQfont(FONT_DEF);
+        if(cfg[0] === '-') setQfont(qfont() - 2);
+        else if(cfg[0] === '+') setQfont(qfont() + 2);
+        else setQfont(FONT_A);
       };
       if(endBtn && endBtn.parentNode) endBtn.parentNode.insertBefore(b, endBtn);
       else row.appendChild(b);
@@ -12031,9 +12031,9 @@ body.dash-in-test #app .qmeta{font-size:13px}
       b.title = cfg[2];
       b.setAttribute('aria-label', cfg[2]);
       b.onclick = function(){
-        if(cfg[0] === '-') setQfont(qfont() - 1);
-        else if(cfg[0] === '+') setQfont(qfont() + 1);
-        else setQfont(FONT_DEF);
+        if(cfg[0] === '-') setQfont(qfont() - 2);
+        else if(cfg[0] === '+') setQfont(qfont() + 2);
+        else setQfont(FONT_A);
       };
       row.appendChild(b);
     });
