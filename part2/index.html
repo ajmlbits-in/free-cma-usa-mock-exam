@@ -15308,5 +15308,45 @@ s.textContent='#dec24MissesSlide{top:calc(84px + env(safe-area-inset-top,0px))!i
 .donateCard .dfBtnImg{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:0!important;box-shadow:none!important;padding:0!important}
 .donateCard .dfBtnImg::before{display:none!important}
 </style>
+<script id="donatePaidNeverDec24Patch">
+(function(){
+  "use strict";
+  /* Ajmal Dec 24 13:13-13:14, floating pill ONLY:
+     tap floating Donate, no QR save -> back after 2h (tap cooldown);
+     QR save / I've paid (donatePaidForever.v1) -> never again.
+     Root cause: donateMainPillEl (main-page floating pill) ignored
+     paid-forever/cooldown, so it reappeared on Build tab.
+     Fixed/static Donate (gap, About, tab-end) untouched. */
+  var css='html.donateFloatSuppressedDec24 #donateMainPillEl,'
+    +'html.donateFloatSuppressedDec24 #donateSideFloatEl,'
+    +'html.donateFloatSuppressedDec24 #donateFloatEl,'
+    +'html.donateFloatSuppressedDec24 #donateBackdropEl,'
+    +'html.donateFloatSuppressedDec24 #dec24DonateSlide{display:none!important}';
+  var st=document.createElement('style'); st.id='donatePaidNeverDec24Style';
+  st.textContent=css; (document.head||document.documentElement).appendChild(st);
+  function suppressed(){
+    try{
+      if(localStorage.getItem('donatePaidForever.v1')) return true;
+      var until=JSON.parse(localStorage.getItem('donateTapCooldownUntil.v1')||'0')||0;
+      return Date.now()<until;
+    }catch(e){ return false; }
+  }
+  function apply(){
+    var s=suppressed();
+    document.documentElement.classList.toggle('donateFloatSuppressedDec24',s);
+    if(s){
+      ['donateMainPillEl','donateSideFloatEl','donateFloatEl','donateBackdropEl','dec24DonateSlide']
+        .forEach(function(id){var n=document.getElementById(id); if(n) n.remove();});
+    }
+    return s;
+  }
+  apply();
+  setInterval(apply,400);
+  window.addEventListener('storage',apply);
+  window.addEventListener('pageshow',apply);
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) apply(); });
+  window.__donatePaidNeverDec24={apply:apply,suppressed:suppressed};
+})();
+</script>
 </body>
 </html>
