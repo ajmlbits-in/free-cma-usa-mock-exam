@@ -2825,22 +2825,32 @@ render();
 })();
 </script>
 <script id="buttonVibrate">
-/* Vibration on every button tap: amount chips, custom amount, Send,
-   Pay, Save QR, Copy UPI ID, social, back links and dialog closes get
-   only a light, short pulse (15ms) — not hard. The "I've paid"
-   button alone gets the normal/default-type vibrate (50ms).
-   One delegated listener covers them all, including any button added
-   later. Android Chrome/Brave support it; iPhone Safari has no
+/* Vibration ONLY in two cases (Ajmal, Dec 24 11:13):
+   1) Warning: user taps Pay (#pay-btn) or Save QR (#download-qr-btn)
+      while the message box (#supporter-message) is still empty
+      -> warning pattern [50,40,50].
+   2) "I've paid" (#paid-btn) -> normal/default vibrate (50ms).
+   Nothing else vibrates: no treat/amount option, no normal
+   Pay/Save-QR tap with a message typed, no other button, link,
+   input or background tap.
+   Android Chrome/Brave support it; iPhone Safari has no
    Vibration API, so it silently skips there. */
 (function(){
   "use strict";
   document.addEventListener("pointerdown", function(e){
     var t = e.target;
     if (!t || !t.closest) return;
-    if (!t.closest('button, a[href], [role="button"], input[type="button"], input[type="submit"]')) return;
+    var pattern = null;
+    if (t.closest("#paid-btn")) {
+      pattern = 50;
+    } else if (t.closest("#pay-btn, #download-qr-btn")) {
+      var msg = document.getElementById("supporter-message");
+      if (!msg || !msg.value || !msg.value.trim()) pattern = [50, 40, 50];
+    }
+    if (!pattern) return;
     try {
       if (!navigator.vibrate) return;
-      navigator.vibrate(t.closest("#paid-btn") ? 50 : 15);
+      navigator.vibrate(pattern);
     } catch (err) {}
   }, true);
 })();
