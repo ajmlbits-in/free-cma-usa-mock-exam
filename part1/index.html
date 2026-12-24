@@ -18723,7 +18723,7 @@ window.__DEC24_PART="part1";
     var el=document.createElement('div');
     el.id='dec24DonateSlide'; el.className='dec24Slide';
     el.setAttribute('role','complementary'); el.setAttribute('aria-label','Support this project');
-    el.innerHTML='<button type="button" class="dec24Hide" aria-label="Hide for 3 hours">✕ Hide</button>'
+    el.innerHTML='<button type="button" class="dec24Hide" aria-label="Hide for 3 hours">✕</button>'
       +'<h4>Mock complete — nice work!</h4>'
       +'<p>This app is free for every CMA student. If it helped you, a small support keeps it running.</p>'
       +'<a class="dec24Main dfBtnImg" href="https://ajmlbits-in.github.io/free-cma-usa-mock-exam/support/pay/">Donate</a>';
@@ -21663,6 +21663,29 @@ s.textContent='#dec24MissesSlide{top:calc(84px + env(safe-area-inset-top,0px))!i
   normalise();
   setInterval(normalise,300);
   window.__aftermockCardNormalDec24={normalise:normalise};
+})();
+</script>
+<script id="hideXOnlyDec24Patch">
+(function(){
+  "use strict";
+  /* Ajmal Dec 24 15:19: mock-complete card Hide button - hide the
+     "Hide" text, keep X icon only, no outline/border, both parts. */
+  var css='html body #dec24DonateSlide .dec24Hide{width:32px!important;height:32px!important;'
+    +'padding:0!important;display:grid!important;place-items:center!important;'
+    +'border:0!important;outline:none!important;box-shadow:none!important;'
+    +'background:transparent!important;backdrop-filter:none!important;'
+    +'-webkit-backdrop-filter:none!important;font-size:15px!important;line-height:1!important}';
+  var style=document.createElement('style');
+  style.id='hideXOnlyDec24Style'; style.textContent=css;
+  (document.head||document.documentElement).appendChild(style);
+  function normalise(){
+    document.querySelectorAll('#dec24DonateSlide .dec24Hide').forEach(function(b){
+      if(b.textContent.trim()!=='\u2715') b.textContent='\u2715';
+    });
+  }
+  normalise();
+  setInterval(normalise,300);
+  window.__hideXOnlyDec24={normalise:normalise};
 })();
 </script>
 </body>
