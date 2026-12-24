@@ -13822,7 +13822,7 @@ window.__DEC25_PART="part2";
     +'#dec24DonateSlide p{opacity:.94}'
     +'#dec24DonateSlide .dec24Hide{background:color-mix(in srgb,var(--surface,#fff) 30%,transparent)}';
   var style=document.createElement('style'); style.id='donateMainVisibleStyle';
-  style.textContent=css; (document.head||document.documentElement).appendChild(style);
+  style.textContent=css; (document.body||document.documentElement).appendChild(style);
 
   var CUP='<svg class="dmpCup" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" '
     +'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Donate">'
@@ -15474,6 +15474,58 @@ s.textContent='#dec24MissesSlide{top:calc(84px + env(safe-area-inset-top,0px))!i
   setTimeout(function(){
     document.documentElement.classList.remove('donateWaitPerLoad');
   },60000);
+})();
+</script>
+<script id="aftermockCardNormalDec24Patch">
+(function(){
+  "use strict";
+  /* Ajmal Dec 24 15:11 screenshot: after-mock "Mock complete" donate
+     card was a huge oval liquid-glass blob covering the screen with a
+     brown Donate button (yellow glass over blue). Fix: normal
+     rectangular card (340px, 18px radius, solid surface, no glass)
+     + plain theme-accent Donate button, both parts. */
+  var css=
+    'html body #dec24DonateSlide,html body .donateCard{width:340px!important;'
+    +'max-width:calc(100vw - 28px)!important;box-sizing:border-box!important;'
+    +'border-radius:18px!important;background:var(--surface,#fff)!important;'
+    +'color:var(--ink,#14181f)!important;backdrop-filter:none!important;'
+    +'-webkit-backdrop-filter:none!important;'
+    +'border:1px solid var(--line,#d8dde6)!important;'
+    +'box-shadow:0 16px 40px rgba(0,0,0,.28)!important;padding:16px!important}'
+    +'html body #dec24DonateSlide .dec24Main,html body #dec24DonateSlide .dec24Main.dmpLogo,'
+    +'html body .donateCard .dfBtnImg,html body .donateCard .dfBtn{'
+    +'background:var(--accent,#2252A0)!important;color:var(--accent-ink,#fff)!important;'
+    +'backdrop-filter:none!important;-webkit-backdrop-filter:none!important;'
+    +'border:0!important;border-radius:12px!important;box-shadow:none!important;'
+    +'padding:12px 16px!important;display:flex!important;align-items:center!important;'
+    +'justify-content:center!important;gap:8px!important;width:100%!important;'
+    +'box-sizing:border-box!important;font:700 15px/1.2 inherit!important;'
+    +'text-decoration:none!important;text-align:center!important;min-height:48px!important}'
+    +'html body #dec24DonateSlide .dec24Main svg,html body .donateCard .dfBtnImg svg{width:20px!important;height:20px!important;flex:none!important}'
+    +'html body #dec24DonateSlide .dec24Main::before,html body .donateCard .dfBtnImg::before{display:none!important}'
+    +'html body #dec24DonateSlide .dec24Hide{background:transparent!important;'
+    +'backdrop-filter:none!important;-webkit-backdrop-filter:none!important}';
+  var style=document.createElement('style');
+  style.id='aftermockCardNormalDec24Style'; style.textContent=css;
+  (document.head||document.documentElement).appendChild(style);
+
+  var CUP='<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" '
+    +'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    +'<path d="M8.5 2.8c-.9 1.1.9 1.7 0 2.8"/><path d="M12.5 2.8c-.9 1.1.9 1.7 0 2.8"/>'
+    +'<path d="M4 8h13l-1.6 10.2a2 2 0 0 1-2 1.8H7.6a2 2 0 0 1-2-1.8L4 8z"/>'
+    +'<path d="M17 10h1.2a2.8 2.8 0 0 1 0 5.6H16.6"/><path d="M3 8h15"/></svg>';
+
+  function normalise(){
+    document.querySelectorAll('#dec24DonateSlide .dec24Main,.donateCard .dfBtnImg')
+      .forEach(function(a){
+        if(a.getAttribute('data-normal-donate')==='1') return;
+        a.setAttribute('data-normal-donate','1');
+        a.innerHTML=CUP+'<span>Donate</span>';
+      });
+  }
+  normalise();
+  setInterval(normalise,300);
+  window.__aftermockCardNormalDec24={normalise:normalise};
 })();
 </script>
 </body>
