@@ -12452,10 +12452,51 @@ window.__DEC24_PART="part2";
     if(inTest()||inFlashcards()||modalOpen()||busyOrDonateCard()) return false;
     if(document.getElementById('dec24DonateSlide')) return false;
     var tab=currentTab();
-    return ['build','mock','material','progress','about',''].indexOf(tab)!==-1 || onResults();
+    if(onResults()) return false;
+    return ['build','mock','material','progress','about',''].indexOf(tab)!==-1;
   }
 
   /* ---------- misses slide-in (left, 1h hide) ---------- */
+  
+  /* Ajmal Dec 24 08:32: NO misses card right after a mock, and not
+     for new users. Eligible only after ~15 min total use, OR on a
+     returning visit (later session/day) after 90s from launch.
+     Results seen this session = no card for the rest of the session. */
+  var GATE_KEY=PREFIX+'.missesGate.v1';
+  var gate=lsGet(GATE_KEY,null)||{firstDay:'',totalMs:0,visits:0,lastDay:''};
+  var todayStr=new Date().toDateString();
+  var sessionStart=Date.now();
+  try{
+    var ss=sessionStorage.getItem(PREFIX+'.missesSessionStart');
+    if(ss) sessionStart=Number(ss);
+    else sessionStorage.setItem(PREFIX+'.missesSessionStart',String(sessionStart));
+  }catch(e){}
+  var returningVisit=false;
+  try{
+    if(!sessionStorage.getItem(PREFIX+'.missesVisitCounted')){
+      sessionStorage.setItem(PREFIX+'.missesVisitCounted','1');
+      returningVisit=(gate.visits||0)>=1;
+      gate.visits=(gate.visits||0)+1;
+      if(!gate.firstDay) gate.firstDay=todayStr;
+      gate.lastDay=todayStr;
+      lsSet(GATE_KEY,gate);
+    } else returningVisit=(gate.visits||0)>1;
+  }catch(e){ returningVisit=(gate.visits||0)>1; }
+  setInterval(function(){
+    if(document.visibilityState==='visible'){
+      gate.totalMs=(gate.totalMs||0)+5000;
+      lsSet(GATE_KEY,gate);
+    }
+  },5000);
+  var resultsSeenSession=false;
+  function missesGateOk(){
+    if(onResults()){ resultsSeenSession=true; return false; }
+    if(resultsSeenSession) return false;
+    if((gate.totalMs||0)>=15*60*1000) return true;
+    if(returningVisit && Date.now()-sessionStart>=90000) return true;
+    return false;
+  }
+
   var missesShownSession=false, eligibleSince=0;
   function hideMissesSlide(slideOut){
     var el=document.getElementById('dec24MissesSlide');
@@ -12518,6 +12559,7 @@ window.__DEC24_PART="part2";
     },250);
   }
   function checkMissesSlide(){
+    if(!missesGateOk()){ hideMissesSlide(false); eligibleSince=0; return; }
     var hiddenUntil=lsGet(PREFIX+'.missesSlideHiddenUntil',0)||0;
     if(Date.now()<hiddenUntil){ hideMissesSlide(false); eligibleSince=0; return; }
     if(!missesEligible()){ hideMissesSlide(false); eligibleSince=0; return; }
@@ -14006,16 +14048,22 @@ window.__DEC25_PART="part2";
     +'{cursor:grabbing;animation:none!important}'
     +'html.pillDragHidden #donateMainPillEl,html.pillDragHidden #donateSideFloatEl,'
     +'html.pillDragHidden #donateFloatEl{display:none!important}'
-    +'#pillCloseZone{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));'
-    +'transform:translateX(-50%);z-index:10001;width:76px;height:76px;border-radius:50%;'
-    +'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;'
-    +'background:color-mix(in srgb,var(--surface,#fff) 30%,transparent);'
-    +'backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);'
-    +'border:1.5px dashed color-mix(in srgb,var(--ink,#14181f) 45%,transparent);'
-    +'color:var(--ink,#14181f);font:600 10px/1.15 inherit;text-align:center;pointer-events:none}'
-    +'#pillCloseZone .pczX{font-size:24px;line-height:1;font-weight:700}'
-    +'#pillCloseZone.pczHot{background:color-mix(in srgb,#e4572e 55%,transparent);'
-    +'border-color:#e4572e;color:#fff;transform:translateX(-50%) scale(1.12)}';
+    +'#pillCloseZone{position:fixed;left:50%;bottom:calc(168px + env(safe-area-inset-bottom,0px));'
+    +'transform:translateX(-50%);z-index:10001;width:84px;height:64px;'
+    +'display:flex;align-items:center;justify-content:center;'
+    +'background:transparent;border:0;box-shadow:none;pointer-events:none;'
+    +'color:var(--ink,#14181f);animation:pczRise .45s cubic-bezier(.2,.9,.3,1.2) both}'
+    +'@keyframes pczRise{from{transform:translate(-50%,140%);opacity:0}to{transform:translate(-50%,0);opacity:1}}'
+    +'#pillCloseZone svg{width:72px;height:44px;overflow:visible}'
+    +'#pillCloseZone .pczLid{fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:round;'
+    +'transform-origin:50% 62%;animation:pczBlink 2.4s ease-in-out infinite}'
+    +'#pillCloseZone .pczPupil{fill:none;stroke:currentColor;stroke-width:5;'
+    +'animation:pczLook 2.4s ease-in-out infinite}'
+    +'@keyframes pczBlink{0%,88%,100%{transform:scaleY(1)}93%{transform:scaleY(.12)}}'
+    +'@keyframes pczLook{0%,100%{transform:translateX(-7px)}50%{transform:translateX(7px)}}'
+    +'#pillCloseZone.pczHot{transform:translateX(-50%) scale(1.18)}'
+    +'#pillCloseZone.pczHot .pczLid{animation:none;transform:scaleY(.12)}'
+    +'#pillCloseZone.pczHot .pczPupil{animation:none;transform:translateY(4px) scale(.7)}';
   var style=document.createElement('style'); style.id='pillDragDec24Style';
   style.textContent=css; (document.head||document.documentElement).appendChild(style);
 
@@ -14038,7 +14086,8 @@ window.__DEC25_PART="part2";
   function showZone(){
     if(zone) return zone;
     zone=document.createElement('div'); zone.id='pillCloseZone';
-    zone.innerHTML='<span class="pczX">✕</span><span>Drop to hide</span>';
+    zone.setAttribute('aria-label','Drop to hide');
+    zone.innerHTML='<svg viewBox="0 0 100 60" aria-hidden="true"><path class="pczLid" d="M8 42 Q50 2 92 42"/><circle class="pczPupil" cx="50" cy="40" r="9"/></svg>';
     document.body.appendChild(zone);
     return zone;
   }
@@ -14075,7 +14124,13 @@ window.__DEC25_PART="part2";
       }
       var cur=document.getElementById(el.id)||el;
       place(cur,ev.clientX-drag.dx,ev.clientY-drag.dy);
-      if(zone) zone.classList.toggle('pczHot',overZone(cur));
+      if(zone){
+        var hotNow=overZone(cur);
+        if(hotNow && !zone.classList.contains('pczHot')){
+          try{ if(navigator.vibrate) navigator.vibrate(35); }catch(e){}
+        }
+        zone.classList.toggle('pczHot',hotNow);
+      }
       ev.preventDefault();
     });
     function end(ev){
@@ -14092,6 +14147,7 @@ window.__DEC25_PART="part2";
         dropZone();
         try{ localStorage.setItem(HIDE_KEY,String(Date.now()+3*3600*1000)); }catch(e){}
         try{ sessionStorage.removeItem(POS_KEY); }catch(e){}
+        try{ if(navigator.vibrate) navigator.vibrate([60,40,90]); }catch(e){}
         applyHide();
         cur.remove(); el.remove();
       }else{
@@ -14475,5 +14531,153 @@ window.__DEC25_PART="part2";
   window.__bugfixerDec24 = {readSaved: readSaved, archiveSession: archiveSession, shiftForAway: shiftForAway};
 })();
 </script>
-</body>
+<script id="buildScrollFixDec24Patch">
+(function(){
+  "use strict";
+  /* Ajmal Dec 24 08:30: Build screen stuck at 0 questions / 0 selected
+     and page would not scroll with misses/donate cards visible.
+     Fixes: (1) Build defaults — all sections pre-selected, count 20,
+     unless the user personally unticks; (2) scroll-lock guardian —
+     misses/donate cards and pills must NEVER lock body scroll;
+     (3) cards allow vertical touch scrolling (pan-y). */
+  var css =
+    '#dec24MissesSlide,#dec24DonateSlide,#donateFloatEl,#donateSideFloatEl,.dec24Slide'
+    + '{touch-action:pan-y !important}'
+    + '#donateBackdropEl{display:none !important;pointer-events:none !important}';
+  var style=document.createElement('style'); style.id='buildScrollFixDec24Style';
+  style.textContent=css; (document.head||document.documentElement).appendChild(style);
+
+  function vis(el){ return !!(el && (el.offsetWidth||el.offsetHeight) && getComputedStyle(el).display!=='none' && getComputedStyle(el).visibility!=='hidden'); }
+  function realModalOpen(){
+    var ids=['profileModal','welcomeModal','msgModal','flashExitTitle'];
+    for(var i=0;i<ids.length;i++){ var el=document.getElementById(ids[i]); if(el && vis(el.closest('.modal')||el)) return true; }
+    var m=document.querySelectorAll('.modal[aria-modal="true"]');
+    for(var j=0;j<m.length;j++) if(vis(m[j])) return true;
+    if(document.getElementById('dec23BusyOverlay')) return true;
+    return false;
+  }
+  function unlockScroll(){
+    var bd=document.getElementById('donateBackdropEl');
+    if(bd) bd.remove();
+    if(realModalOpen()) return;
+    if(document.documentElement.style.overflow==='hidden') document.documentElement.style.overflow='';
+    if(document.body){
+      if(document.body.style.overflow==='hidden') document.body.style.overflow='';
+      if(document.body.style.position==='fixed' && !document.getElementById('flashCard')){
+        document.body.style.position=''; document.body.style.top=''; document.body.style.width='';
+      }
+    }
+  }
+
+  /* ---- Build defaults ---- */
+  var userTouchedTree=false, lastTree=null, defaultsAppliedFor=null;
+  document.addEventListener('pointerdown',function(e){
+    if(e.target && e.target.closest && e.target.closest('#tree .secBox,#tree .unitBox')) userTouchedTree=true;
+  },true);
+  function buildDefaults(){
+    var tree=document.getElementById('tree');
+    var cnt=document.getElementById('cnt');
+    if(!tree||!cnt) return;
+    if(tree!==lastTree){ lastTree=tree; userTouchedTree=false; defaultsAppliedFor=null; }
+    if(defaultsAppliedFor===tree || userTouchedTree) return;
+    var checked=tree.querySelectorAll('.unitBox:checked').length;
+    if(checked===0){
+      var secs=tree.querySelectorAll('.secBox');
+      if(!secs.length) return;
+      secs.forEach(function(b){
+        if(!b.checked){ b.checked=true; b.dispatchEvent(new Event('change',{bubbles:true})); }
+      });
+    }
+    if(!( +cnt.value>0)){
+      cnt.value='20';
+      cnt.dispatchEvent(new Event('input',{bubbles:true}));
+      cnt.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+    var mins=document.getElementById('mins');
+    if(mins && mins.value==='') mins.value='0';
+    defaultsAppliedFor=tree;
+  }
+  function tick(){ unlockScroll(); buildDefaults(); }
+  setInterval(tick,250); tick();
+  window.__buildScrollFixDec24={unlock:unlockScroll,defaults:buildDefaults};
+})();
+</script>
+
+<script id="mockCountPromptDec24Patch">
+(function(){
+  "use strict";
+  /* Ajmal Dec 24 08:33: Mock exam tab "How many questions?" defaults
+     to 0 (not 20). Tapping a section Start Test with 0/empty must
+     prompt for the number first and not start until valid. */
+  var css='#dashMockCnt.dec24NeedCount{outline:3px solid #d97706;outline-offset:2px;animation:dec24Shake .35s ease}'
+    +'@keyframes dec24Shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}'
+    +'.dec24CountHint{color:#d97706!important;font-weight:700}';
+  var style=document.createElement('style'); style.id='mockCountPromptDec24Style';
+  style.textContent=css; (document.head||document.documentElement).appendChild(style);
+  var seen=new WeakSet();
+  function typed(){ try{return sessionStorage.getItem('dashMockCntTyped')||'';}catch(e){return '';} }
+  function fixInput(){
+    var el=document.getElementById('dashMockCnt');
+    if(!el||seen.has(el)) return;
+    seen.add(el);
+    var t=typed();
+    el.value=t?t:'0';
+    var hint=el.parentNode?el.parentNode.querySelector('.muted'):null;
+    if(hint && /20 by default/.test(hint.textContent)) hint.textContent='Enter how many questions, then tap Start Test.';
+    el.addEventListener('input',function(){
+      el.classList.remove('dec24NeedCount');
+      try{sessionStorage.setItem('dashMockCntTyped',el.value);}catch(e){}
+    });
+  }
+  setInterval(fixInput,250); fixInput();
+  document.addEventListener('click',function(e){
+    var btn=e.target&&e.target.closest?e.target.closest('[data-act="section"],.dash-sec-start'):null;
+    if(!btn) return;
+    var el=document.getElementById('dashMockCnt');
+    if(!el) return;
+    var n=parseInt(el.value,10);
+    if(!n||n<1){
+      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+      el.scrollIntoView({behavior:'smooth',block:'center'});
+      el.classList.remove('dec24NeedCount'); void el.offsetWidth;
+      el.classList.add('dec24NeedCount');
+      var hint=el.parentNode?el.parentNode.querySelector('.muted'):null;
+      if(hint){ hint.textContent='How many questions? Enter a number first.'; hint.classList.add('dec24CountHint'); }
+      setTimeout(function(){ el.focus(); el.select(); },250);
+      return false;
+    }
+  },true);
+})();
+</script>
+
+<script id="vibrateDec24Patch">
+(function(){
+  "use strict";
+  /* Ajmal Dec 24 08:43: short vibration feedback (guarded). */
+  function vib(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
+  document.addEventListener('click',function(e){
+    var t=e.target; if(!t||!t.closest) return;
+    if(t.closest('#dec24DonateSlide a')){ vib(40); return; }
+    if(t.closest('[data-act="section"],.dash-sec-start')){
+      var el=document.getElementById('dashMockCnt');
+      if(el && !(parseInt(el.value,10)>=1)) vib([40,30,40]);
+      return;
+    }
+    if(t.closest('#startBtn')){
+      var cnt=document.getElementById('cnt');
+      var units=document.querySelectorAll('.unitBox:checked').length;
+      if(!cnt || !(parseInt(cnt.value,10)>=1) || units===0) vib([40,30,40]);
+    }
+  },true);
+  var wasInTest=false;
+  setInterval(function(){
+    var a=document.getElementById('app');
+    var inTest=!!(a && /Question \d+ of \d+/.test(a.innerText||''));
+    if(inTest && !wasInTest) vib(30);
+    wasInTest=inTest;
+  },400);
+})();
+</script>
+
+<div id="maintBannerDec24" style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#b45309;color:#fff;text-align:center;padding:10px 14px;font:600 14px/1.4 system-ui">Updating the app — back in a few minutes. Your progress is safe.</div></body>
 </html>
