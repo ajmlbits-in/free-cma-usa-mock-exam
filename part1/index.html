@@ -17672,14 +17672,14 @@ window.__tamperPatchTest={enforceTamper:enforceTamper};
   function markShown(kind){ st.shownAt=Date.now(); if(kind==='card') st.cardShownAt=Date.now(); st.showCount=(st.showCount||0)+1; save(st); track('donate/show-'+kind); }
   function showButton(){ if(!canShowButton()||document.getElementById('donateFloatEl')) return;
     var b=document.createElement('div'); b.className='donateFloat'; b.id='donateFloatEl'; b.setAttribute('role','button');
-    b.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" width="176" height="50" viewBox="0 0 176 50" role="img" aria-label="Buy me a tea"><rect x="4" y="4" width="172" height="46" rx="23" fill="#12315F"/><rect x="1.5" y="1.5" width="169" height="43" rx="21.5" fill="#2252A0" stroke="#12315F" stroke-width="3"/><g transform="translate(16 10)"><path d="M4.33 7.58 L7.58 21.67 h10.83 L21.67 7.58 Z" fill="#FFF6E3" stroke="#12315F" stroke-width="2.06" stroke-linejoin="round"/><path d="M5.52 12.46 L7.58 21.67 h10.83 L20.47 12.46 Z" fill="#C88A2E"/><path d="M4.33 7.58 L7.58 21.67 h10.83 L21.67 7.58 Z" fill="none" stroke="#12315F" stroke-width="2.06" stroke-linejoin="round"/><path d="M2.82 7.58 h20.37" stroke="#12315F" stroke-width="2.06" stroke-linecap="round"/><path d="M6.07 15.17 h13.87" stroke="#B6CFF7" stroke-width="2.06" stroke-linecap="round"/><g fill="none" stroke="#B6CFF7" stroke-width="1.63" stroke-linecap="round" opacity="0.7"><path d="M9.21 4.77 c-1.73 -2.38 1.73 -3.57 0 -5.96"/><path d="M15.17 4.77 c-1.73 -2.38 1.73 -3.57 0 -5.96"/></g></g><text x="51" y="23" dominant-baseline="central" font-family="ui-rounded, &#39;Segoe UI&#39;, &#39;Helvetica Neue&#39;, Arial, system-ui, sans-serif" font-size="15" font-weight="800" fill="#FFFFFF" letter-spacing="0.2">Buy me a tea</text></svg><button class="dfX" aria-label="Hide">✕</button>';
+    b.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" width="176" height="50" viewBox="0 0 176 50" role="img" aria-label="Buy me a tea"><rect x="4" y="4" width="172" height="46" rx="23" fill="#1B0D07"/><rect x="1.5" y="1.5" width="169" height="43" rx="21.5" fill="#FFB302" stroke="#1B0D07" stroke-width="3"/><g transform="translate(16 10)"><path d="M4.33 7.58 L7.58 21.67 h10.83 L21.67 7.58 Z" fill="#FFF6E3" stroke="#1B0D07" stroke-width="2.06" stroke-linejoin="round"/><path d="M5.52 12.46 L7.58 21.67 h10.83 L20.47 12.46 Z" fill="#C88A2E"/><path d="M4.33 7.58 L7.58 21.67 h10.83 L21.67 7.58 Z" fill="none" stroke="#1B0D07" stroke-width="2.06" stroke-linejoin="round"/><path d="M2.82 7.58 h20.37" stroke="#1B0D07" stroke-width="2.06" stroke-linecap="round"/><path d="M6.07 15.17 h13.87" stroke="#0E8F8F" stroke-width="2.06" stroke-linecap="round"/><g fill="none" stroke="#1B0D07" stroke-width="1.63" stroke-linecap="round" opacity="0.7"><path d="M9.21 4.77 c-1.73 -2.38 1.73 -3.57 0 -5.96"/><path d="M15.17 4.77 c-1.73 -2.38 1.73 -3.57 0 -5.96"/></g></g><text x="51" y="23" dominant-baseline="central" font-family="ui-rounded, &#39;Segoe UI&#39;, &#39;Helvetica Neue&#39;, Arial, system-ui, sans-serif" font-size="15" font-weight="800" fill="#1B0D07" letter-spacing="0.2">Buy me a tea</text></svg><button class="dfX" aria-label="Hide">✕</button>';
     b.onclick=function(){ onDonateClick(); window.open(LINK,'_blank','noopener'); };
     b.querySelector('.dfX').onclick=function(ev){ ev.stopPropagation(); dismiss(); };
     document.body.appendChild(b); markShown('button'); }
   function showCard(){ if(!canShowCard()) return; var old=document.getElementById('donateFloatEl'); if(old) old.remove(); removeBackdrop(); document.documentElement.style.overflow='hidden'; document.body.style.overflow='hidden';
     var bd=document.createElement('div'); bd.className='donateBackdrop'; bd.id='donateBackdropEl'; bd.onclick=dismiss; document.body.appendChild(bd);
     var c=document.createElement('div'); c.className='donateCard'; c.id='donateFloatEl';
-    c.innerHTML='<button class="dfClose" aria-label="Close">✕</button><h4>Mock complete — nice work!</h4><p>This app is free for every CMA student. If it helped you, a small support keeps it running.</p><a class="dfBtnImg" target="_blank" rel="noopener" href="'+LINK+'"><svg xmlns="http://www.w3.org/2000/svg" width="176" height="50" viewBox="0 0 176 50" role="img" aria-label="Buy me a tea"><rect x="4" y="4" width="172" height="46" rx="23" fill="#12315F"/><rect x="1.5" y="1.5" width="169" height="43" rx="21.5" fill="#2252A0" stroke="#12315F" stroke-width="3"/><g transform="translate(16 10)"><path d="M4.33 7.58 L7.58 21.67 h10.83 L21.67 7.58 Z" fill="#FFF6E3" stroke="#12315F" stroke-width="2.06" stroke-linejoin="round"/><path d="M5.52 12.46 L7.58 21.67 h10.83 L20.47 12.46 Z" fill="#C88A2E"/><path d="M4.33 7.58 L7.58 21.67 h10.83 L21.67 7.58 Z" fill="none" stroke="#12315F" stroke-width="2.06" stroke-linejoin="round"/><path d="M2.82 7.58 h20.37" stroke="#12315F" stroke-width="2.06" stroke-linecap="round"/><path d="M6.07 15.17 h13.87" stroke="#B6CFF7" stroke-width="2.06" stroke-linecap="round"/><g fill="none" stroke="#B6CFF7" stroke-width="1.63" stroke-linecap="round" opacity="0.7"><path d="M9.21 4.77 c-1.73 -2.38 1.73 -3.57 0 -5.96"/><path d="M15.17 4.77 c-1.73 -2.38 1.73 -3.57 0 -5.96"/></g></g><text x="51" y="23" dominant-baseline="central" font-family="ui-rounded, &#39;Segoe UI&#39;, &#39;Helvetica Neue&#39;, Arial, system-ui, sans-serif" font-size="15" font-weight="800" fill="#FFFFFF" letter-spacing="0.2">Buy me a tea</text></svg></a>';
+    c.innerHTML='<button class="dfClose" aria-label="Close">✕</button><h4>Mock complete — nice work!</h4><p>This app is free for every CMA student. If it helped you, a small support keeps it running.</p><a class="dfBtnImg" target="_blank" rel="noopener" href="'+LINK+'"><svg xmlns="http://www.w3.org/2000/svg" width="176" height="50" viewBox="0 0 176 50" role="img" aria-label="Buy me a tea"><rect x="4" y="4" width="172" height="46" rx="23" fill="#1B0D07"/><rect x="1.5" y="1.5" width="169" height="43" rx="21.5" fill="#FFB302" stroke="#1B0D07" stroke-width="3"/><g transform="translate(16 10)"><path d="M4.33 7.58 L7.58 21.67 h10.83 L21.67 7.58 Z" fill="#FFF6E3" stroke="#1B0D07" stroke-width="2.06" stroke-linejoin="round"/><path d="M5.52 12.46 L7.58 21.67 h10.83 L20.47 12.46 Z" fill="#C88A2E"/><path d="M4.33 7.58 L7.58 21.67 h10.83 L21.67 7.58 Z" fill="none" stroke="#1B0D07" stroke-width="2.06" stroke-linejoin="round"/><path d="M2.82 7.58 h20.37" stroke="#1B0D07" stroke-width="2.06" stroke-linecap="round"/><path d="M6.07 15.17 h13.87" stroke="#0E8F8F" stroke-width="2.06" stroke-linecap="round"/><g fill="none" stroke="#1B0D07" stroke-width="1.63" stroke-linecap="round" opacity="0.7"><path d="M9.21 4.77 c-1.73 -2.38 1.73 -3.57 0 -5.96"/><path d="M15.17 4.77 c-1.73 -2.38 1.73 -3.57 0 -5.96"/></g></g><text x="51" y="23" dominant-baseline="central" font-family="ui-rounded, &#39;Segoe UI&#39;, &#39;Helvetica Neue&#39;, Arial, system-ui, sans-serif" font-size="15" font-weight="800" fill="#1B0D07" letter-spacing="0.2">Buy me a tea</text></svg></a>';
     c.querySelector('.dfClose').onclick=dismiss;
     c.querySelector('.dfBtnImg').addEventListener('click',onDonateClick);
     document.body.appendChild(c); markShown('card'); }
@@ -19976,6 +19976,347 @@ window.__DEC25_PART="part1";
 })();
 </script>
 
+<script id="donateRulesDec23Patch">
+(function(){
+  "use strict";
+  /* Ajmal Dec 23 23:37-23:41: (1) donate never hides on About/Info and
+     Study Material (main-page rule, already in donateMainVisible patch);
+     (2) NO donate button in the Flashcards tab; (3) button background
+     transparency 60% (logo/text stay readable); (4) button appears only
+     after 1 minute of website use, not on page open. */
+  var css=
+    /* 60% button background: floating pills + logo-button rects. */
+    '#donateMainPillEl,.donateSideFloat{background:color-mix(in srgb,#FFB302 60%,transparent)!important;color:#1B0D07!important;'
+    +'backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);'
+    +'border:1px solid color-mix(in srgb,#FFB302 55%,transparent)}'
+    +'#donateFloatEl{backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5)}'
+    +'a.bmt-static-btn svg rect,#dec24DonateSlide .dec24Main.dmpLogo svg rect{fill-opacity:.6}'
+    /* Flashcards tab: no donate button/pill at all. */
+    +'html.onFlashcardsTab #donateMainPillEl,html.onFlashcardsTab #donateFloatEl,'
+    +'html.onFlashcardsTab #donateSideFloatEl,html.onFlashcardsTab a.bmt-static-btn,'
+    +'html.onFlashcardsTab .support-card{display:none!important}'
+    /* First minute of use: no donate button anywhere (after-mock slide
+       excluded: it only follows a finished mock). */
+    +'html.donateWait1Min #donateMainPillEl,html.donateWait1Min #donateFloatEl,'
+    +'html.donateWait1Min #donateSideFloatEl,html.donateWait1Min a.bmt-static-btn,'
+    +'html.donateWait1Min .support-card{display:none!important}';
+  var style=document.createElement('style'); style.id='donateRulesDec23Style';
+  style.textContent=css; (document.head||document.documentElement).appendChild(style);
+
+  /* 1-minute-of-use gate, cumulative across tabs in this session. */
+  var KEY='donateUseStart.v1', WAIT=60000, start=0;
+  try{
+    start=Number(sessionStorage.getItem(KEY)||0);
+    if(!start){ start=Date.now(); sessionStorage.setItem(KEY,String(start)); }
+  }catch(e){ start=Date.now(); }
+  function gate(){
+    var left=WAIT-(Date.now()-start);
+    if(left>0){
+      document.documentElement.classList.add('donateWait1Min');
+      setTimeout(gate,Math.min(left,1000));
+    }else{
+      document.documentElement.classList.remove('donateWait1Min');
+    }
+  }
+  gate();
+
+  function currentTab(){
+    var c=document.querySelector('#tabs button[aria-current="page"]');
+    if(c) return c.getAttribute('data-v')||'';
+    var b=document.querySelector('button[data-bnav].on,button[data-bnav][aria-current]');
+    return b?(b.getAttribute('data-bnav')||''):'' ;
+  }
+  function checkFlash(){
+    document.documentElement.classList.toggle('onFlashcardsTab',currentTab()==='flashcards');
+  }
+  setInterval(checkFlash,300); checkFlash();
+  window.__donateRulesDec23={tab:currentTab,waitLeft:function(){return Math.max(0,WAIT-(Date.now()-start));}};
+})();
+</script>
+
+<script id="missesSlideDec23Patch">
+(function(){
+  "use strict";
+  /* Ajmal Dec 23 23:42, Practice-my-misses card: appears after 30s of
+     use, auto-hides after 1 min with no action, liquid-glass blur,
+     text at 70% opacity (Ajmal Dec 24 00:00),
+     placed low, draggable anywhere. Existing rules kept: never in
+     test/flashcards, Hide = 1 hour, once per session. */
+  var css=
+    '#dec24MissesSlide{background:color-mix(in srgb,var(--surface,#fff) 30%,transparent)!important;'
+    +'backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);'
+    +'border:1px solid color-mix(in srgb,var(--line,#d8dde6) 55%,transparent);'
+    +'bottom:calc(84px + env(safe-area-inset-bottom,0px));cursor:grab;touch-action:none}'
+    +'#dec24MissesSlide h4{color:var(--ink,#14181f);opacity:.7}'
+    +'#dec24MissesSlide p{color:var(--ink,#14181f);opacity:.7}'
+    +'#dec24MissesSlide .dec24Main{background:color-mix(in srgb,var(--accent) 60%,transparent)!important;color:#fff!important;'
+    +'backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}'
+    +'#dec24MissesSlide .dec24Hide{background:color-mix(in srgb,var(--surface,#fff) 30%,transparent)}'
+    +'#dec24MissesSlide.missesDragged{transform:none;animation:none;cursor:grabbing}';
+  var style=document.createElement('style'); style.id='missesSlideDec23Style';
+  style.textContent=css; (document.head||document.documentElement).appendChild(style);
+
+  var KEY='donateUseStart.v1', start=0;
+  try{
+    start=Number(sessionStorage.getItem(KEY)||0);
+    if(!start){ start=Date.now(); sessionStorage.setItem(KEY,String(start)); }
+  }catch(e){ start=Date.now(); }
+
+  var autoTimer=null, wired=null;
+  function armAutoHide(el){
+    clearTimeout(autoTimer);
+    autoTimer=setTimeout(function(){
+      if(document.getElementById('dec24MissesSlide')===el){
+        el.classList.add('dec24OutL');
+        setTimeout(function(){ el.remove(); },320);
+      }
+    },60000);
+  }
+  function wire(el){
+    if(wired===el) return; wired=el;
+    armAutoHide(el);
+    /* Any action on the card cancels auto-hide. */
+    ['pointerdown','click','keydown'].forEach(function(ev){
+      el.addEventListener(ev,function(){ clearTimeout(autoTimer); },true);
+    });
+    /* Drag anywhere (not from buttons). */
+    var drag=null;
+    el.addEventListener('pointerdown',function(ev){
+      if(ev.target.closest('button')) return;
+      var r=el.getBoundingClientRect();
+      drag={dx:ev.clientX-r.left,dy:ev.clientY-r.top};
+      el.classList.add('missesDragged');
+      el.style.left=r.left+'px'; el.style.top=r.top+'px';
+      el.style.bottom='auto'; el.style.margin='0';
+      try{ el.setPointerCapture(ev.pointerId); }catch(e){}
+      ev.preventDefault();
+    });
+    el.addEventListener('pointermove',function(ev){
+      if(!drag) return;
+      var w=el.offsetWidth,h=el.offsetHeight;
+      var x=Math.min(Math.max(4,ev.clientX-drag.dx),window.innerWidth-w-4);
+      var y=Math.min(Math.max(4,ev.clientY-drag.dy),window.innerHeight-h-4);
+      el.style.left=x+'px'; el.style.top=y+'px';
+    });
+    ['pointerup','pointercancel'].forEach(function(ev){
+      el.addEventListener(ev,function(){ drag=null; el.classList.remove('missesDragged'); });
+    });
+  }
+  function check(){
+    var el=document.getElementById('dec24MissesSlide');
+    if(!el){ wired=null; return; }
+    if(Date.now()-start<30000){ el.remove(); return; } /* not before 30s of use */
+    wire(el);
+  }
+  setInterval(check,300); check();
+  window.__missesSlideDec23={useMs:function(){return Date.now()-start;}};
+})();
+</script>
+
+<script id="pillDragDec24Patch">
+(function(){
+  "use strict";
+  /* Ajmal Dec 24 00:02-00:03: floating yellow Buy-me-a-tea pill gets
+     liquid-glass blur (in donateRules patch), is movable/draggable
+     anywhere, and can be dragged to a close zone to hide it (Hide
+     behaviour, 3h). Tap still opens donate; a drag never triggers
+     the tap. Applies to every floating pill: main-page pill,
+     Progress pill, mock/flashcard pill. */
+  var HIDE_KEY='donatePillDragHideUntil', POS_KEY='donatePillPos.v1';
+  var css=
+    '#donateMainPillEl,#donateSideFloatEl,#donateFloatEl{touch-action:none;cursor:grab}'
+    +'#donateMainPillEl.pillDragging,#donateSideFloatEl.pillDragging,#donateFloatEl.pillDragging'
+    +'{cursor:grabbing;animation:none!important}'
+    +'html.pillDragHidden #donateMainPillEl,html.pillDragHidden #donateSideFloatEl,'
+    +'html.pillDragHidden #donateFloatEl{display:none!important}'
+    +'#pillCloseZone{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));'
+    +'transform:translateX(-50%);z-index:10001;width:76px;height:76px;border-radius:50%;'
+    +'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;'
+    +'background:color-mix(in srgb,var(--surface,#fff) 30%,transparent);'
+    +'backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);'
+    +'border:1.5px dashed color-mix(in srgb,var(--ink,#14181f) 45%,transparent);'
+    +'color:var(--ink,#14181f);font:600 10px/1.15 inherit;text-align:center;pointer-events:none}'
+    +'#pillCloseZone .pczX{font-size:24px;line-height:1;font-weight:700}'
+    +'#pillCloseZone.pczHot{background:color-mix(in srgb,#e4572e 55%,transparent);'
+    +'border-color:#e4572e;color:#fff;transform:translateX(-50%) scale(1.12)}';
+  var style=document.createElement('style'); style.id='pillDragDec24Style';
+  style.textContent=css; (document.head||document.documentElement).appendChild(style);
+
+  function hideUntil(){ try{ return Number(localStorage.getItem(HIDE_KEY)||0); }catch(e){ return 0; } }
+  function applyHide(){
+    document.documentElement.classList.toggle('pillDragHidden',hideUntil()>Date.now());
+  }
+  function savedPos(){
+    try{ return JSON.parse(sessionStorage.getItem(POS_KEY)||'null'); }catch(e){ return null; }
+  }
+  function place(el,x,y){
+    var w=el.offsetWidth,h=el.offsetHeight;
+    x=Math.min(Math.max(4,x),window.innerWidth-w-4);
+    y=Math.min(Math.max(4,y),window.innerHeight-h-4);
+    el.style.left=x+'px'; el.style.top=y+'px';
+    el.style.right='auto'; el.style.bottom='auto'; el.style.margin='0';
+    return {x:x,y:y};
+  }
+  var zone=null;
+  function showZone(){
+    if(zone) return zone;
+    zone=document.createElement('div'); zone.id='pillCloseZone';
+    zone.innerHTML='<span class="pczX">✕</span><span>Drop to hide</span>';
+    document.body.appendChild(zone);
+    return zone;
+  }
+  function dropZone(){ if(zone){ zone.remove(); zone=null; } }
+  function overZone(el){
+    if(!zone) return false;
+    var r=el.getBoundingClientRect(),z=zone.getBoundingClientRect();
+    var cx=r.left+r.width/2,cy=r.top+r.height/2;
+    var zx=z.left+z.width/2,zy=z.top+z.height/2;
+    return Math.hypot(cx-zx,cy-zy)<z.width/2+26;
+  }
+  function wire(el){
+    if(el.dataset.pillDragWired) return;
+    el.dataset.pillDragWired='1';
+    var pos=savedPos();
+    if(pos) place(el,pos.x,pos.y);
+    var drag=null, suppressClick=false;
+    el.addEventListener('click',function(ev){
+      if(suppressClick){ ev.preventDefault(); ev.stopPropagation(); suppressClick=false; }
+    },true);
+    el.addEventListener('pointerdown',function(ev){
+      if(ev.target.closest('button')) return; /* tiny hide x keeps working */
+      var r=el.getBoundingClientRect();
+      drag={sx:ev.clientX,sy:ev.clientY,dx:ev.clientX-r.left,dy:ev.clientY-r.top,moved:false};
+      try{ el.setPointerCapture(ev.pointerId); }catch(e){}
+    });
+    window.addEventListener('pointermove',function(ev){
+      if(!drag) return;
+      if(!drag.moved && Math.hypot(ev.clientX-drag.sx,ev.clientY-drag.sy)<8) return;
+      if(!drag.moved){
+        drag.moved=true;
+        el.classList.add('pillDragging'); el.classList.remove('dsfSlideIn');
+        showZone();
+      }
+      var cur=document.getElementById(el.id)||el;
+      place(cur,ev.clientX-drag.dx,ev.clientY-drag.dy);
+      if(zone) zone.classList.toggle('pczHot',overZone(cur));
+      ev.preventDefault();
+    });
+    function end(ev){
+      if(!drag) return;
+      var moved=drag.moved; drag=null;
+      var cur0=document.getElementById(el.id)||el;
+      var hot=moved&&overZone(cur0); /* before animation resumes and shifts rect */
+      el.classList.remove('pillDragging');
+      if(!moved){ dropZone(); return; } /* plain tap: click opens donate */
+      suppressClick=true;
+      setTimeout(function(){ suppressClick=false; },400);
+      var cur=document.getElementById(el.id)||el;
+      if(hot){
+        dropZone();
+        try{ localStorage.setItem(HIDE_KEY,String(Date.now()+3*3600*1000)); }catch(e){}
+        try{ sessionStorage.removeItem(POS_KEY); }catch(e){}
+        applyHide();
+        cur.remove(); el.remove();
+      }else{
+        dropZone();
+        var r=cur.getBoundingClientRect();
+        try{ sessionStorage.setItem(POS_KEY,JSON.stringify({x:r.left,y:r.top})); }catch(e){}
+      }
+    }
+    window.addEventListener('pointerup',end);
+    window.addEventListener('pointercancel',end);
+  }
+  function check(){
+    applyHide();
+    ['donateMainPillEl','donateSideFloatEl','donateFloatEl'].forEach(function(id){
+      var el=document.getElementById(id);
+      if(el) wire(el);
+    });
+  }
+  setInterval(check,300); check();
+  window.__pillDragDec24={hideUntil:hideUntil};
+})();
+</script>
+<script id="skipRulesDec24Patch">
+(function(){
+  "use strict";
+  /* Ajmal Dec 24 00:04:
+     (1) After-mock donation card skips alternate mocks, one by one:
+         show after mock 1, skip mock 2, show mock 3... Counter
+         persists across sessions (localStorage, per part). Only
+         mocks where the card would actually show are counted
+         (Hide 3h / tap cooldown / paid-forever suppressions are
+         untouched and do not advance the counter).
+     (2) Practice-my-misses card: once the user taps/starts Practice
+         my misses (from the card or the Progress button), the card
+         does not show again that session, and in later sessions not
+         until NEW misses accumulate beyond the count at use time. */
+  var PART=(window.__DEC23_PART==='part2'||/part2/.test(location.pathname))?'part2':'part1';
+  var PREFIX=(PART==='part2')?'cmaP2QB':'cmaP1QB';
+  var COUNT_KEY='donateAfterMockCount.v1.'+PART;
+  var USED_KEY=PREFIX+'.missesUsed.v1';
+  var USED_SESSION='missesUsedSession.v1';
+  function lsGet(k,d){ try{ var v=localStorage.getItem(k); return v==null?d:JSON.parse(v); }catch(e){ return d; } }
+  function lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+
+  /* ---- (1) alternate after-mock donate ---- */
+  var seenSlide=null, skipThis=false;
+  function checkDonate(){
+    var el=document.getElementById('dec24DonateSlide');
+    if(!el){ seenSlide=null; skipThis=false; return; }
+    if(el!==seenSlide){
+      seenSlide=el;
+      var n=(lsGet(COUNT_KEY,0)||0)+1;
+      lsSet(COUNT_KEY,n);
+      skipThis=(n%2===0); /* mock 2,4,6... skipped */
+    }
+    if(skipThis) el.remove();
+  }
+
+  /* ---- (2) misses card suppress after use ---- */
+  function currentMisses(){
+    try{
+      var store=JSON.parse(localStorage.getItem(PREFIX+'.v1')||'{}');
+      var q=store.qstat||{}, n=0;
+      Object.keys(q).forEach(function(id){ if(q[id]&&q[id].seen>q[id].correct) n++; });
+      return n;
+    }catch(e){ return 0; }
+  }
+  function markUsed(count){
+    lsSet(USED_KEY,{at:Date.now(),count:(count==null?currentMisses():count)});
+    try{ sessionStorage.setItem(USED_SESSION,'1'); }catch(e){}
+  }
+  document.addEventListener('click',function(ev){
+    var main=ev.target.closest&&ev.target.closest('#dec24MissesSlide .dec24Main');
+    if(main){
+      var b=document.querySelector('#dec24MissesSlide p b');
+      markUsed(b?parseInt(b.textContent,10):null);
+      return;
+    }
+    if(ev.target.closest&&ev.target.closest('#uiPassPracticeMisses,#uiPracticeReviewBtn')){
+      markUsed(null);
+    }
+  },true);
+  function missesSuppressed(){
+    var used=lsGet(USED_KEY,null);
+    if(!used) return false;
+    try{ if(sessionStorage.getItem(USED_SESSION)) return true; }catch(e){}
+    return currentMisses()<=(used.count||0);
+  }
+  function checkMisses(){
+    if(!missesSuppressed()) return;
+    var el=document.getElementById('dec24MissesSlide');
+    if(el) el.remove();
+  }
+
+  setInterval(function(){ checkDonate(); checkMisses(); },250);
+  checkDonate(); checkMisses();
+  window.__skipRulesDec24={
+    afterMockCount:function(){ return lsGet(COUNT_KEY,0)||0; },
+    missesSuppressed:missesSuppressed
+  };
+})();
+</script>
 <script id="bugfixerDec24Patch">
 /* Bug-fixer Dec 24, 2026 (Ajmal: fix first, report after).
    Fixes, patch layer only, sealed core untouched:
@@ -20257,6 +20598,5 @@ window.__DEC25_PART="part1";
   window.__bugfixerDec24 = {readSaved: readSaved, archiveSession: archiveSession, shiftForAway: shiftForAway};
 })();
 </script>
-
 </body>
 </html>
