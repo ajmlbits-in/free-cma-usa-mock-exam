@@ -20802,5 +20802,110 @@ window.__DEC25_PART="part1";
 })();
 </script>
 
-<div id="maintBannerDec24b" style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#b45309;color:#fff;text-align:center;padding:10px 14px;font:600 14px/1.4 system-ui">Updating the app — back in a few minutes. Your progress is safe.</div></body>
+<script id="buildZeroDec24Patch">
+(function(){
+  "use strict";
+  /* Ajmal Dec 24 08:55 correction: Build test default selection is
+     ZERO (no sections/units pre-selected, count 0), both parts.
+     Start with nothing selected -> short vibrate + smooth scroll to
+     the section-selection area, test does NOT start. After the user
+     selects units, count becomes usable (20 or pool size) and Start
+     gives a little vibration and starts the mock. Overrides the
+     Dec 24 08:30 all-pre-selected default. */
+  function vib(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
+  var zeroedFor=null, userTouched=false, lastTree=null;
+  document.addEventListener('pointerdown',function(e){
+    if(e.target && e.target.closest && e.target.closest('#tree .secBox,#tree .unitBox')) userTouched=true;
+  },true);
+  function poolN(){
+    var all=document.getElementById('cntAll');
+    var m=all && /of\s+(\d+)\s+selected/.exec(all.textContent||'');
+    return m?parseInt(m[1],10):0;
+  }
+  function zeroDefaults(){
+    var tree=document.getElementById('tree'), cnt=document.getElementById('cnt');
+    if(!tree||!cnt) return;
+    if(tree!==lastTree){ lastTree=tree; zeroedFor=null; userTouched=false; }
+    if(zeroedFor===tree || userTouched) return;
+    var boxes=tree.querySelectorAll('.secBox:checked,.unitBox:checked');
+    boxes.forEach(function(b){ b.checked=false; });
+    if(boxes.length){
+      var any=tree.querySelector('.secBox,.unitBox');
+      if(any) any.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+    if(cnt.value!=='0'){
+      cnt.value='0';
+      cnt.dispatchEvent(new Event('input',{bubbles:true}));
+      cnt.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+    zeroedFor=tree;
+  }
+  /* When the user selects units, make the count usable so the next
+     Start tap starts the mock; unselecting everything returns to 0. */
+  document.addEventListener('change',function(e){
+    if(!e.target || !e.target.closest || !e.target.closest('#tree .secBox,#tree .unitBox')) return;
+    setTimeout(function(){
+      var cnt=document.getElementById('cnt'); if(!cnt) return;
+      var checked=document.querySelectorAll('#tree .unitBox:checked').length;
+      var pool=poolN();
+      if(checked>0 && !(parseInt(cnt.value,10)>=1)){
+        cnt.value=String(pool>0?Math.min(20,pool):20);
+        cnt.dispatchEvent(new Event('input',{bubbles:true}));
+        cnt.dispatchEvent(new Event('change',{bubbles:true}));
+      } else if(checked===0 && cnt.value!=='0'){
+        cnt.value='0';
+        cnt.dispatchEvent(new Event('input',{bubbles:true}));
+        cnt.dispatchEvent(new Event('change',{bubbles:true}));
+      }
+    },60);
+  },true);
+  function scrollToSections(){
+    var tree=document.getElementById('tree'); if(!tree) return;
+    var head=null, hs=document.querySelectorAll('h2,h3');
+    for(var i=0;i<hs.length;i++){ if(/choose sections/i.test(hs[i].textContent||'')){ head=hs[i]; break; } }
+    var target=head||tree;
+    try{ target.scrollIntoView({behavior:'smooth',block:'start'}); }
+    catch(e){ target.scrollIntoView(); }
+    var card=target.closest?target.closest('.card'):null;
+    if(card){
+      var old=card.style.boxShadow;
+      card.style.transition='box-shadow .4s';
+      card.style.boxShadow='0 0 0 3px rgba(120,180,255,.85)';
+      setTimeout(function(){ card.style.boxShadow=old||''; },1600);
+    }
+  }
+  var lastInvalidVib=0;
+  function invalidStart(){
+    var cnt=document.getElementById('cnt');
+    var units=document.querySelectorAll('#tree .unitBox:checked').length;
+    return units===0 || !cnt || !(parseInt(cnt.value,10)>=1);
+  }
+  function invalidVib(){
+    var now=Date.now();
+    if(now-lastInvalidVib<800) return;
+    lastInvalidVib=now; vib([50,40,50]);
+  }
+  /* pointerdown: an earlier capture click handler (scroll-to-pick)
+     stopImmediatePropagation()s invalid Start clicks in Part 1, so
+     vibrate on the tap itself, before that handler runs. */
+  document.addEventListener('pointerdown',function(e){
+    var t=e.target; if(!t||!t.closest||!t.closest('#startBtn')) return;
+    if(invalidStart()) invalidVib();
+  },true);
+  document.addEventListener('click',function(e){
+    var t=e.target; if(!t||!t.closest||!t.closest('#startBtn')) return;
+    if(invalidStart()){
+      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+      invalidVib();
+      scrollToSections();
+    } else {
+      vib(30);
+    }
+  },true);
+  setInterval(zeroDefaults,200); zeroDefaults();
+  window.__buildZeroDec24={zero:zeroDefaults,scroll:scrollToSections};
+})();
+</script>
+
+</body>
 </html>
