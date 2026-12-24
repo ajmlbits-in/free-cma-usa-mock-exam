@@ -21526,18 +21526,54 @@ s.textContent='#dec24MissesSlide{top:calc(84px + env(safe-area-inset-top,0px))!i
       ? ev.target.closest('#dec25StatsPracticeMisses,#dec25PracticeMisses') : null;
     if(!t||t.disabled) return;
     ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation();
-    var cnt=document.getElementById('cnt');
-    if(cnt && !(+cnt.value>0)) cnt.value='10';
+    document.querySelectorAll('#cnt').forEach(function(c){ if(!( +c.value>0)) c.value='20'; });
+    /* Build-zero guard only trusts real pointerdown on the tree;
+       programmatic ticking after tab re-render gets re-zeroed
+       (units unchecked, count 0) and Start is blocked, leaving the
+       robot overlay stuck. Mark the tree as user-touched first. */
+    var ub=document.querySelector('#tree .unitBox,.unitBox');
+    if(ub){ try{ ub.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})); }catch(e){
+      try{ ub.dispatchEvent(new Event('pointerdown',{bubbles:true})); }catch(e2){} } }
     var tmp=document.createElement('button');
     tmp.id='uiPassPracticeMisses'; tmp.type='button';
     tmp.textContent='Practice my misses'; tmp.style.display='none';
     document.body.appendChild(tmp);
     tmp.click();
     setTimeout(function(){ tmp.remove(); purge(); },80);
+    /* Watchdog: if the mock has not opened in 2.4s, re-tick every
+       unit, restore count 20 and press Start again; never leave
+       the busy overlay stuck beyond ~7s. */
+    var tries=0;
+    var wd=setInterval(function(){
+      tries++;
+      if(/Question \d+ of \d+/.test(document.body.innerText||'')){
+        clearInterval(wd);
+        var ov=document.getElementById('dec23BusyOverlay'); if(ov) ov.remove();
+        return;
+      }
+      if(tries===8){
+        var ub2=document.querySelector('#tree .unitBox,.unitBox');
+        if(ub2){ try{ ub2.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})); }catch(e){} }
+        document.querySelectorAll('#tree .unitBox,.unitBox').forEach(function(b){
+          if(!b.checked){ b.checked=true;
+            try{ b.dispatchEvent(new Event('change',{bubbles:true})); }catch(e){} }
+        });
+        setTimeout(function(){
+          document.querySelectorAll('#cnt').forEach(function(c){ c.value='20';
+            try{ c.dispatchEvent(new Event('input',{bubbles:true})); }catch(e){} });
+          var s=document.getElementById('startBtn'); if(s) s.click();
+        },250);
+      }
+      if(tries>=24){
+        clearInterval(wd);
+        var ov2=document.getElementById('dec23BusyOverlay'); if(ov2) ov2.remove();
+      }
+    },300);
   },true);
 
   window.__removeMissesFloatDec24={purge:purge};
 })();
 </script>
-</body>
+
+<div id="maintBannerDec24" style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#b45309;color:#fff;text-align:center;padding:10px 14px;font:600 14px/1.4 system-ui">Updating the app — back in a few minutes. Your progress is safe.</div></body>
 </html>
