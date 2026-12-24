@@ -20739,9 +20739,9 @@ window.__DEC25_PART="part1";
   /* Ajmal Dec 24 08:33: Mock exam tab "How many questions?" defaults
      to 0 (not 20). Tapping a section Start Test with 0/empty must
      prompt for the number first and not start until valid. */
-  var css='#dashMockCnt.dec24NeedCount{outline:3px solid #d97706;outline-offset:2px;animation:dec24Shake .35s ease}'
+  var css='#dashMockCnt.dec24NeedCount{outline:3px solid var(--accent);outline-offset:2px;animation:dec24Shake .35s ease}'
     +'@keyframes dec24Shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}'
-    +'.dec24CountHint{color:#d97706!important;font-weight:700}';
+    +'.dec24CountHint{color:var(--accent)!important;font-weight:700}';
   var style=document.createElement('style'); style.id='mockCountPromptDec24Style';
   style.textContent=css; (document.head||document.documentElement).appendChild(style);
   var seen=new WeakSet();
@@ -20853,7 +20853,7 @@ window.__DEC25_PART="part1";
      already typed is kept. */
   function promptCount(focusIt){
     var cnt=document.getElementById('cnt'); if(!cnt) return;
-    cnt.style.outline='3px solid #d97706'; cnt.style.outlineOffset='2px';
+    cnt.style.outline='3px solid var(--accent)'; cnt.style.outlineOffset='2px';
     var all=document.getElementById('cntAll');
     if(all && !/enter how many/i.test(all.textContent||''))
       all.textContent=(all.textContent||'')+' — enter how many questions';
@@ -21665,5 +21665,6 @@ s.textContent='#dec24MissesSlide{top:calc(84px + env(safe-area-inset-top,0px))!i
   window.__aftermockCardNormalDec24={normalise:normalise};
 })();
 </script>
+<script id="maintOverlay">(function(){var d=document.createElement('div');d.setAttribute('style','position:fixed;inset:0;z-index:999999;background:#0f172a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:system-ui,sans-serif');d.innerHTML='<div style="font-size:44px;margin-bottom:14px">\u{1F6E0}\uFE0F</div><h1 style="font-size:26px;margin:0 0 10px">Website under maintenance</h1><p style="font-size:16px;opacity:.85;margin:0;max-width:420px;line-height:1.5">Please come back later. Sorry for the inconvenience, and thank you for your cooperation.</p><p style="font-size:13px;opacity:.55;margin-top:18px">This page refreshes automatically.</p>';function add(){if(document.body)document.body.appendChild(d);}if(document.body)add();else document.addEventListener('DOMContentLoaded',add);setTimeout(function(){location.reload();},45000);})();</script>
 </body>
 </html>
