@@ -14807,5 +14807,387 @@ window.__DEC25_PART="part2";
 s.textContent='#dec24MissesSlide{top:calc(84px + env(safe-area-inset-top,0px))!important;bottom:auto!important}';
 (document.head||document.documentElement).appendChild(s);})();
 </script>
-</body>
+<script id="missesBubbleDec24Patch">
+(function(){
+  "use strict";
+  /* Ajmal Dec 24 10:00: Practice-my-misses Hide -> Muse-style bubble.
+     Card turns into a small round notebook-icon bubble (theme liquid glass: Part1 blue / Part2 green, translucent blur + gloss) on the LEFT
+     side, movable. Single tap = normal card back. Tap-and-drag =
+     X close zone appears (same as donate pill), drag onto it closes
+     (1h). Donate pill: fixed appearing position every fresh show
+     (right/bottom default), still movable after appearing. */
+  var PART=(window.__DEC24_PART==='part2')?'part2':'part1';
+  var PREFIX=(PART==='part2')?'cmaP2QB':'cmaP1QB';
+  var GLOW=(PART==='part2')?'24,126,116':'53,102,182';
+  var T_LIGHT=(PART==='part2')?'163,224,214':'182,207,247';
+  var T_MID=(PART==='part2')?'0,102,91':'34,82,160';
+  var T_DARK=(PART==='part2')?'0,71,63':'23,64,130';
+  var ICON='data:image/png;base64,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';
+  var css=
+    '#missesBubbleEl{position:fixed;z-index:9997;width:56px;height:56px;border-radius:50%;'
+    +'background:linear-gradient(145deg,rgba('+T_LIGHT+',.50),rgba('+T_MID+',.42) 52%,rgba('+T_DARK+',.52));'
+    +'-webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%);'
+    +'border:1px solid rgba(255,255,255,.50);'
+    +'box-shadow:inset 0 1px 1px rgba(255,255,255,.65),inset 0 -10px 18px rgba('+T_DARK+',.35),'
+    +'inset 0 10px 18px rgba(255,255,255,.18),0 10px 28px rgba('+GLOW+',.45),0 4px 12px rgba(0,0,0,.25);'
+    +'cursor:grab;touch-action:none;padding:0;'
+    +'display:flex;align-items:center;justify-content:center;'
+    +'transition:left .45s cubic-bezier(.2,.9,.3,1.15),top .45s cubic-bezier(.2,.9,.3,1.15),transform .2s}'
+    +'#missesBubbleEl::before{content:"";position:absolute;left:9px;right:9px;top:4px;height:44%;'
+    +'border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,.60),rgba(255,255,255,0));'
+    +'pointer-events:none}'
+    +'#missesBubbleEl img{width:34px;height:34px;pointer-events:none;position:relative;z-index:1;'
+    +'filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}'
+    +'#missesBubbleEl .mbBadge{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;'
+    +'border-radius:999px;background:var(--accent,#2252A0);color:#fff;font:700 11px/20px inherit;'
+    +'text-align:center;padding:0 5px;box-shadow:0 2px 8px rgba(0,0,0,.3);pointer-events:none}'
+    +'#missesBubbleEl.mbDragging{cursor:grabbing;transition:none;transform:scale(1.12)}'
+    +'#missesCloseZone{position:fixed;left:50%;bottom:calc(168px + env(safe-area-inset-bottom,0px));'
+    +'transform:translateX(-50%);z-index:10001;width:64px;height:64px;display:flex;'
+    +'align-items:center;justify-content:center;background:transparent;border:none;'
+    +'border-radius:50%;box-shadow:none;pointer-events:none;animation:mbRise .55s cubic-bezier(.2,.9,.3,1.2) both}'
+    +'@keyframes mbRise{from{transform:translate(-50%,calc(100% + 185px))}to{transform:translate(-50%,0)}}'
+    +'#missesCloseZone svg{width:56px;height:56px;pointer-events:none;'
+    +'filter:drop-shadow(0 0 12px rgba('+GLOW+',.70)) drop-shadow(0 0 32px rgba('+GLOW+',.60)) drop-shadow(0 0 60px rgba('+GLOW+',.50));'
+    +'animation:mbXEnter .55s cubic-bezier(.2,.9,.3,1.2) both,mbXPulse 1.6s ease-in-out .55s infinite}'
+    +'@keyframes mbXEnter{from{transform:rotate(-360deg) scale(.35);opacity:0}60%{opacity:1}to{transform:rotate(0) scale(1);opacity:1}}'
+    +'@keyframes mbXPulse{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.08) rotate(6deg)}}'
+    +'#missesCloseZone.mbHot svg{animation:mbXHot .55s ease-in-out infinite;'
+    +'filter:drop-shadow(0 0 14px rgba('+GLOW+',.85)) drop-shadow(0 0 36px rgba('+GLOW+',.75)) drop-shadow(0 0 64px rgba('+GLOW+',.60))}'
+    +'@keyframes mbXHot{0%,100%{transform:scale(1.22) rotate(-8deg)}50%{transform:scale(1.34) rotate(8deg)}}';
+  var style=document.createElement('style'); style.id='missesBubbleDec24Style';
+  style.textContent=css; (document.head||document.documentElement).appendChild(style);
+
+  function vib(v){ try{ if(navigator.vibrate) navigator.vibrate(v); }catch(e){} }
+  var bubble=null, cardRef=null, closing=false;
+
+  function countOf(card){
+    var b=card?card.querySelector('p b'):null;
+    var n=b?parseInt(b.textContent,10):0; return isNaN(n)?0:n;
+  }
+  function toBubble(card){
+    if(!card||bubble) return;
+    cardRef=card;
+    var r=card.getBoundingClientRect();
+    var n=countOf(card);
+    card.classList.remove('dec24OutL');
+    card.style.display='none';
+    bubble=document.createElement('button');
+    bubble.type='button'; bubble.id='missesBubbleEl';
+    bubble.setAttribute('aria-label','Practice my misses — tap to open, drag to close');
+    bubble.innerHTML='<img alt="" aria-hidden="true" src="'+ICON+'">'
+      +(n>0?'<span class="mbBadge">'+n+'</span>':'');
+    /* Start where the card was, then glide to the left side. */
+    bubble.style.left=Math.max(4,Math.min(r.left,window.innerWidth-60))+'px';
+    bubble.style.top=Math.max(70,Math.min(r.top,window.innerHeight-70))+'px';
+    document.body.appendChild(bubble);
+    wireBubble(bubble);
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){
+      if(!bubble) return;
+      bubble.style.left='10px';
+      bubble.style.top=Math.max(120,Math.min(window.innerHeight*0.32,window.innerHeight-80))+'px';
+    }); });
+  }
+  function reopen(){
+    if(cardRef && document.body.contains(cardRef)){
+      cardRef.style.display='';
+      cardRef.classList.remove('dec24OutL');
+    }
+    if(bubble){ bubble.remove(); bubble=null; }
+    dropZone();
+  }
+  function closeAll(){
+    closing=true;
+    try{ localStorage.setItem(PREFIX+'.missesSlideHiddenUntil',JSON.stringify(Date.now()+60*60*1000)); }catch(e){}
+    if(cardRef) cardRef.remove();
+    if(bubble){ bubble.remove(); bubble=null; }
+    cardRef=null; dropZone();
+    setTimeout(function(){ closing=false; },500);
+  }
+  var zone=null;
+  function showZone(){
+    if(zone) return zone;
+    zone=document.createElement('div'); zone.id='missesCloseZone';
+    zone.setAttribute('aria-label','Drop to close');
+    zone.innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#5b6b82"/>'
+      +'<path d="M20 20 L44 44 M44 20 L20 44" stroke="#0b0f16" stroke-width="5" stroke-linecap="round"/></svg>';
+    document.body.appendChild(zone); return zone;
+  }
+  function dropZone(){ if(zone){ zone.remove(); zone=null; } }
+  function overZone(el){
+    if(!zone) return false;
+    var r=el.getBoundingClientRect(), z=zone.getBoundingClientRect();
+    return Math.hypot((r.left+r.width/2)-(z.left+z.width/2),
+                      (r.top+r.height/2)-(z.top+z.height/2)) < z.width/2+26;
+  }
+  function wireBubble(el){
+    var drag=null;
+    el.addEventListener('pointerdown',function(ev){
+      var r=el.getBoundingClientRect();
+      drag={sx:ev.clientX,sy:ev.clientY,dx:ev.clientX-r.left,dy:ev.clientY-r.top,moved:false};
+      try{ el.setPointerCapture(ev.pointerId); }catch(e){}
+      ev.preventDefault();
+    });
+    el.addEventListener('pointermove',function(ev){
+      if(!drag) return;
+      if(!drag.moved && Math.hypot(ev.clientX-drag.sx,ev.clientY-drag.sy)<8) return;
+      if(!drag.moved){ drag.moved=true; el.classList.add('mbDragging'); showZone(); }
+      var x=Math.min(Math.max(4,ev.clientX-drag.dx),window.innerWidth-60);
+      var y=Math.min(Math.max(4,ev.clientY-drag.dy),window.innerHeight-60);
+      el.style.left=x+'px'; el.style.top=y+'px';
+      if(zone){
+        var hot=overZone(el);
+        if(hot && !zone.classList.contains('mbHot')) vib(35);
+        zone.classList.toggle('mbHot',hot);
+      }
+    });
+    function end(){
+      if(!drag) return;
+      var moved=drag.moved; drag=null;
+      el.classList.remove('mbDragging');
+      if(!moved){ reopen(); return; }        /* single tap: card back */
+      var hot=overZone(el);
+      dropZone();
+      if(hot){ vib([60,40,90]); closeAll(); return; }
+      /* Snap to nearest side edge, stays movable. */
+      var r=el.getBoundingClientRect();
+      el.style.left=((r.left+r.width/2)<window.innerWidth/2?'10px':(window.innerWidth-66)+'px');
+    }
+    el.addEventListener('pointerup',end);
+    el.addEventListener('pointercancel',function(){ drag=null; el.classList.remove('mbDragging'); dropZone(); });
+  }
+
+  /* Hide button -> bubble (not gone). Capture beats the 1h-hide handler. */
+  document.addEventListener('click',function(ev){
+    var h=ev.target.closest&&ev.target.closest('#dec24MissesSlide .dec24Hide');
+    if(!h) return;
+    ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation();
+    toBubble(document.getElementById('dec24MissesSlide'));
+  },true);
+
+  /* Auto-hide (60s, dec24OutL) -> bubble too; external removal
+     (test/results/gate) -> bubble goes with the card. */
+  var mo=new MutationObserver(function(){
+    var card=document.getElementById('dec24MissesSlide');
+    if(card && card.classList.contains('dec24OutL') && !bubble){ toBubble(card); return; }
+    if(!card && bubble && !closing){ bubble.remove(); bubble=null; cardRef=null; dropZone(); }
+  });
+  mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+
+  /* ---- Donate pill: fixed appearing position ---- */
+  var PILL_IDS=['donateMainPillEl','donateSideFloatEl','donateFloatEl'];
+  var seen={};
+  function clearSavedPos(){ try{ sessionStorage.removeItem('donatePillPos.v1'); }catch(e){} }
+  clearSavedPos();
+  function pillTick(){
+    var anyVisible=false;
+    PILL_IDS.forEach(function(id){
+      var el=document.getElementById(id);
+      if(el && (el.offsetWidth||el.offsetHeight)){
+        anyVisible=true;
+        if(!seen[id]){
+          seen[id]=el;
+          /* Fresh appearance: always the fixed default spot
+             (right:14px/bottom:86px mobile, centred desktop),
+             whatever a previous drag/swipe did. Movable after. */
+          if(!el.classList.contains('pillDragging')){
+            el.style.left=''; el.style.top=''; el.style.right='';
+            el.style.bottom=''; el.style.margin='';
+          }
+          clearSavedPos();
+        }
+      }else if(seen[id] && (!el || seen[id]!==el)){
+        delete seen[id];
+      }
+    });
+    if(!anyVisible){ seen={}; clearSavedPos(); }
+  }
+  setInterval(pillTick,250); pillTick();
+  window.__missesBubbleDec24={toBubble:function(){toBubble(document.getElementById('dec24MissesSlide'));},
+    hasBubble:function(){return !!bubble;}};
+})();
+</script>
+<script id="donateGlassDec24Patch">
+(function(){
+  "use strict";
+  /* Ajmal Dec 24 10:05: liquid-glass blur on ALL Buy-me-a-tea
+     buttons, both parts. Floating pill + after-mock logo keep
+     yellow identity; tab-end static buttons keep part colour
+     (Part1 blue / Part2 green). Translucent + backdrop blur +
+     glossy highlight. */
+  var PART=(window.__DEC24_PART==='part2')?'part2':'part1';
+  var T_LIGHT=(PART==='part2')?'163,224,214':'182,207,247';
+  var T_MID=(PART==='part2')?'0,102,91':'34,82,160';
+  var T_DARK=(PART==='part2')?'0,71,63':'23,64,130';
+  var GLOW=(PART==='part2')?'24,126,116':'53,102,182';
+  var YEL='255,179,2', YEL_L='255,213,79', YEL_D='230,145,0';
+  var glassY='background:linear-gradient(145deg,rgba('+YEL_L+',.62),rgba('+YEL+',.55) 52%,rgba('+YEL_D+',.60))!important;'
+    +'-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);'
+    +'border:1px solid rgba(255,255,255,.55)!important;'
+    +'box-shadow:inset 0 1px 1px rgba(255,255,255,.70),inset 0 -10px 18px rgba('+YEL_D+',.30),'
+    +'inset 0 10px 18px rgba(255,255,255,.22),0 10px 28px rgba('+YEL+',.40),0 4px 12px rgba(0,0,0,.22)!important;';
+  var glassT='background:linear-gradient(145deg,rgba('+T_LIGHT+',.50),rgba('+T_MID+',.48) 52%,rgba('+T_DARK+',.55))!important;'
+    +'-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);'
+    +'border:1px solid rgba(255,255,255,.50)!important;color:#fff!important;'
+    +'box-shadow:inset 0 1px 1px rgba(255,255,255,.65),inset 0 -10px 18px rgba('+T_DARK+',.35),'
+    +'inset 0 10px 18px rgba(255,255,255,.18),0 10px 28px rgba('+GLOW+',.42),0 4px 12px rgba(0,0,0,.22)!important;';
+  var gloss='content:"";position:absolute;left:12px;right:12px;top:3px;height:44%;border-radius:999px;'
+    +'background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0));pointer-events:none;z-index:0';
+  var css=
+    /* Floating pills (main + mock/flashcard) — yellow glass */
+    '#donateMainPillEl,#donateSideFloatEl{'+glassY+'color:#1B0D07!important}'
+    +'#donateMainPillEl::before,#donateSideFloatEl::before{'+gloss+'}'
+    +'#donateMainPillEl>*,#donateSideFloatEl>*{position:relative;z-index:1}'
+    /* Logo pill (donateFloat SVG) — yellow glass container */
+    +'#donateFloatEl{'+glassY+'border-radius:999px!important}'
+    +'#donateFloatEl::before{'+gloss+'}'
+    +'#donateFloatEl svg{position:relative;z-index:1}'
+    +'#donateFloatEl svg rect{fill-opacity:.35}'
+    /* Tab-end static buttons — part-colour glass */
+    +'a.bmt-static-btn{position:relative;'+glassT+'}'
+    +'a.bmt-static-btn::before{'+gloss+'}'
+    +'a.bmt-static-btn>*{position:relative;z-index:1}'
+    /* After-mock card logo button — yellow glass */
+    +'#dec24DonateSlide .dec24Main.dmpLogo{'+glassY+'border-radius:999px!important;'
+    +'padding:4px 14px!important;position:relative}'
+    +'#dec24DonateSlide .dec24Main.dmpLogo::before{'+gloss+'}'
+    +'#dec24DonateSlide .dec24Main.dmpLogo svg{position:relative;z-index:1}'
+    +'#dec24DonateSlide .dec24Main.dmpLogo svg rect{fill-opacity:.35}'
+    /* Older donate card button — yellow glass */
+    +'.donateCard .dfBtnImg,.donateCard .dfBtn{'+glassY+'border-radius:999px!important;position:relative;color:#1B0D07!important}'
+    +'.donateCard .dfBtnImg svg rect{fill-opacity:.35}';
+  var style=document.createElement('style'); style.id='donateGlassDec24Style';
+  style.textContent=css; (document.head||document.documentElement).appendChild(style);
+})();
+</script>
+<script id="countDesyncDec24Patch">
+(function(){
+  "use strict";
+  /* Ajmal Dec 24 10:09-10:10:
+     1) Build "Set it up" count and Mock tab "How many questions"
+        must NOT sync — separate values, both parts. Core section/
+        mock starts write min(mockWant,pool) into Build #cnt and
+        check units; Part 2 also re-checks everything on returning
+        to Build. Fix: snapshot the user's own Build state (count +
+        checked units) and Mock count; restore each on entering its
+        tab if something else changed it. Build default 0/0 until
+        the user selects units/enters; Mock default 0.
+     2) Practice (misses card + notebook bubble) glass transparency
+        70% opacity, theme liquid glass. Donate glass unchanged. */
+  var PART=(window.__DEC24_PART==='part2')?'part2':'part1';
+  var T_LIGHT=(PART==='part2')?'163,224,214':'182,207,247';
+  var T_MID=(PART==='part2')?'0,102,91':'34,82,160';
+  var T_DARK=(PART==='part2')?'0,71,63':'23,64,130';
+  var css=
+    '#missesBubbleEl{background:linear-gradient(145deg,rgba('+T_LIGHT+',.70),rgba('+T_MID+',.70) 52%,rgba('+T_DARK+',.70))!important}'
+    +'#dec24MissesSlide{background:linear-gradient(145deg,rgba('+T_LIGHT+',.70),rgba('+T_MID+',.70) 52%,rgba('+T_DARK+',.70))!important;'
+    +'-webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%)}'
+    +'html[data-theme="dark"] .qbody,html[data-theme="dark"] .opts .opt{color:#ffffff!important;font-weight:550}'
+    +'html:not([data-theme="dark"]) .qbody,html:not([data-theme="dark"]) .opts .opt{color:#000000!important;font-weight:550}';
+  var style=document.createElement('style'); style.id='countDesyncDec24Style';
+  style.textContent=css; (document.head||document.documentElement).appendChild(style);
+
+  var buildSnap={cnt:'0',units:[]};   /* user's own Build state */
+  var mockSnap=null;                   /* user's own Mock count */
+  try{ mockSnap=sessionStorage.getItem('dashMockCntTyped'); }catch(e){}
+  if(mockSnap===null||mockSnap===undefined) mockSnap='0';
+  var guardUntil=0, guardKind=null, currentTab='build', restoring=false, lastTreeTouch=0;
+
+  function unitKey(b,i){ return (b.getAttribute('data-sec')||'')+'|'+(b.getAttribute('data-unit')||i); }
+  function captureBuild(){
+    var cnt=document.getElementById('cnt'); if(!cnt) return;
+    var units=[];
+    document.querySelectorAll('#tree .unitBox').forEach(function(b,i){ if(b.checked) units.push(unitKey(b,i)); });
+    buildSnap={cnt:String(cnt.value),units:units};
+  }
+  function restoreBuild(){
+    restoring=true;
+    var cnt=document.getElementById('cnt'), tree=document.getElementById('tree');
+    if(!cnt||!tree) return;
+    var want={}; buildSnap.units.forEach(function(u){want[u]=1;});
+    /* stop build-zero patch re-zeroing a rebuilt tree */
+    var fb=tree.querySelector('.unitBox,.secBox');
+    if(fb) fb.dispatchEvent(new Event('pointerdown',{bubbles:true}));
+    var changed=false;
+    tree.querySelectorAll('.unitBox').forEach(function(b,i){
+      var w=!!want[unitKey(b,i)];
+      if(b.checked!==w){ b.checked=w; changed=true; }
+    });
+    /* section boxes follow their units */
+    tree.querySelectorAll('.secBox').forEach(function(sb){
+      var boxes=tree.querySelectorAll('.unitBox[data-sec="'+sb.getAttribute('data-sec')+'"]');
+      var all=boxes.length>0;
+      boxes.forEach(function(b){ if(!b.checked) all=false; });
+      if(sb.checked!==all){ sb.checked=all; changed=true; }
+    });
+    if(cnt.value!==buildSnap.cnt){ cnt.value=buildSnap.cnt; changed=true; }
+    if(changed){
+      var any=tree.querySelector('.unitBox,.secBox');
+      if(any) any.dispatchEvent(new Event('change',{bubbles:true}));
+      cnt.value=buildSnap.cnt; /* change handlers may rewrite count */
+      cnt.dispatchEvent(new Event('input',{bubbles:true}));
+      cnt.value=buildSnap.cnt;
+    }
+    restoring=false;
+  }
+  function restoreMock(){
+    var el=document.getElementById('dashMockCnt'); if(!el) return;
+    if(el.value!==mockSnap) el.value=mockSnap;
+  }
+  /* User's own Build interactions update the snapshot */
+  document.addEventListener('input',function(e){
+    if(!e.isTrusted) return;
+    if(e.target&&e.target.id==='cnt'){ buildSnap.cnt=String(e.target.value); guardUntil=0; }
+    if(e.target&&e.target.id==='dashMockCnt'){ mockSnap=String(e.target.value); guardUntil=0; }
+  },true);
+  document.addEventListener('change',function(e){
+    if(currentTab!=='build'||restoring) return;
+    if(Date.now()<=guardUntil && Date.now()-lastTreeTouch>1500) return; /* core re-render during guard */
+    guardUntil=0;
+    if(e.target&&e.target.closest&&e.target.closest('#tree .secBox,#tree .unitBox')){
+      guardUntil=0;
+      setTimeout(captureBuild,250); /* after build-zero sets count */
+    }
+  },true);
+  document.addEventListener('pointerdown',function(e){
+    if(restoring||!e.target||!e.target.closest) return;
+    if(e.target.closest('#tree')) lastTreeTouch=Date.now();
+    if(e.target.closest('#tree .secBox,#tree .unitBox,#cnt')){ guardUntil=0; setTimeout(captureBuild,450); }
+  },true);
+  /* Entering a tab: restore that tab's own values, guard briefly
+     against core re-renders rewriting them. */
+  document.addEventListener('click',function(e){
+    var nav=e.target&&e.target.closest?e.target.closest('[data-bnav]'):null;
+    if(!nav) return;
+    var kind=nav.getAttribute('data-bnav'); currentTab=kind;
+    if(kind==='build'){ guardKind='build'; guardUntil=Date.now()+6000; }
+    else if(kind==='mock'){ guardKind='mock'; guardUntil=Date.now()+6000; }
+    else guardUntil=0;
+  },true);
+  setInterval(function(){
+    if(Date.now()>guardUntil) return;
+    if(guardKind==='build') restoreBuild();
+    else if(guardKind==='mock') restoreMock();
+  },200);
+  window.__countDesyncDec24={build:function(){return buildSnap;},mock:function(){return mockSnap;},restore:restoreBuild,state:function(){return{guardUntil:guardUntil,guardKind:guardKind,currentTab:currentTab,now:Date.now()};}};
+})();
+</script>
+<script id="optCentreDec24Patch">
+(function(){
+  "use strict";
+  /* Ajmal Dec 24 10:41: options A B C D answer text centred
+     vertically in each option card, letter chip centred too.
+     Mock + flashcards, both parts. Contrast kept. */
+  var css=
+    '.opts .opt{align-items:center!important}'
+    +'.opts .opt .L{align-self:center!important}'
+    +'.opts .opt .T{align-self:center!important;display:flex;flex-direction:column;justify-content:center}'
+    +'.opts .opt .T p{margin-top:0;margin-bottom:0}'
+    +'.opts .opt .strike-btn{align-self:center!important}'
+    +'.flash .qbody{display:flex;flex-direction:column;justify-content:safe center}';
+  var style=document.createElement('style'); style.id='optCentreDec24Style';
+  style.textContent=css; (document.head||document.documentElement).appendChild(style);
+})();
+</script>
+<div id="maintBannerDec24" style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#b45309;color:#fff;text-align:center;padding:10px 14px;font:600 14px system-ui,sans-serif">Maintenance in progress — updating the app, back in a few minutes.</div><script>document.body.style.paddingTop="42px";</script></body>
 </html>
