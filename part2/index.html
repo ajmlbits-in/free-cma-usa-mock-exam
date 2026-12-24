@@ -15352,5 +15352,56 @@ s.textContent='#dec24MissesSlide{top:calc(84px + env(safe-area-inset-top,0px))!i
   window.__donatePaidNeverDec24={apply:apply,suppressed:suppressed};
 })();
 </script>
-</body>
+<script id="removeMissesFloatDec24Patch">
+(function(){
+  "use strict";
+  /* Ajmal Dec 24 14:25: remove the floating Practice-my-misses card
+     and the notebook bubble entirely, both parts. The in-page
+     "Practice my misses" buttons (stats + Progress) stay and start
+     the misses mock directly. Patch-layer only; core untouched. */
+  var css='#dec24MissesSlide,#missesBubbleEl,#missesCloseZone{display:none!important}';
+  var st=document.createElement('style'); st.id='removeMissesFloatDec24Style';
+  st.textContent=css; (document.head||document.documentElement).appendChild(st);
+
+  function purge(){
+    ['dec24MissesSlide','missesBubbleEl','missesCloseZone'].forEach(function(id){
+      var n=document.getElementById(id); if(n) n.remove();
+    });
+  }
+  purge();
+  try{
+    new MutationObserver(purge).observe(document.documentElement,{childList:true,subtree:true});
+  }catch(e){}
+  setInterval(purge,300);
+
+  /* Neutralise the creators so nothing re-shows the card/bubble. */
+  function killCreators(){
+    try{ if(window.__dec24) window.__dec24.showMissesSlide=function(){}; }catch(e){}
+    try{ if(window.__missesBubbleDec24) window.__missesBubbleDec24.toBubble=function(){}; }catch(e){}
+  }
+  killCreators(); setInterval(killCreators,500);
+
+  /* In-page buttons: start the misses mock directly via the existing
+     weak-practice + robot handlers (they listen for uiPassPracticeMisses),
+     instead of routing through the removed floating card. */
+  document.addEventListener('click',function(ev){
+    var t=ev.target&&ev.target.closest
+      ? ev.target.closest('#dec25StatsPracticeMisses,#dec25PracticeMisses') : null;
+    if(!t||t.disabled) return;
+    ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation();
+    var cnt=document.getElementById('cnt');
+    if(cnt && !(+cnt.value>0)) cnt.value='10';
+    var tmp=document.createElement('button');
+    tmp.id='uiPassPracticeMisses'; tmp.type='button';
+    tmp.textContent='Practice my misses'; tmp.style.display='none';
+    document.body.appendChild(tmp);
+    tmp.click();
+    setTimeout(function(){ tmp.remove(); purge(); },80);
+  },true);
+
+  window.__removeMissesFloatDec24={purge:purge};
+})();
+</script>
+
+<div id="maintBannerDec24" style="position:fixed;top:0;left:0;right:0;z-index:99999;background:#b45309;color:#fff;text-align:center;padding:10px 14px;font:600 14px/1.4 system-ui">Updating the app — back in a few minutes. Your progress is safe.</div></body>
 </html>
