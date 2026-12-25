@@ -4,7 +4,7 @@ Live at <https://ajmlbits-in.github.io/free-cma-usa-mock-exam/>
 (repo: `free-cma-usa-mock-exam`).
 
 Free CMA USA mock exams — Part 1 and Part 2 — with practice questions, flashcards,
-revision notes and case-based questions. No login, no payment, no locks.
+revision notes and case-based questions. No payment, no locks.
 
 ## The exams
 
