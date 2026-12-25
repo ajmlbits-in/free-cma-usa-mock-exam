@@ -21825,6 +21825,15 @@ if(wStart){
 })();
 </script>
 
-<script id="maintenanceBannerDec26">(function(){var d=document.createElement("div");d.id="maintenanceBannerDec26El";d.style.cssText="position:fixed;inset:0;z-index:99999;background:#102a4d;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:system-ui,sans-serif";d.innerHTML="<h1 style=\"font-size:24px;margin:0 0 12px\">Website under maintenance</h1><p style=\"margin:0 0 8px;opacity:.9\">Please come back later. Sorry for the inconvenience, and thank you for your cooperation.</p><p style=\"margin:0;opacity:.75\">Back by 1:00 AM IST.</p>";document.body.appendChild(d);setTimeout(function(){location.reload();},45000);})();</script>
+<style id="maintTermDec26Style">#maintTermDec26{position:fixed;inset:0;z-index:99999;background:#010409;display:flex;align-items:center;justify-content:center;padding:20px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+#maintTermDec26 .card{background:#0d1117;border:1px solid #30363d;border-radius:12px;padding:26px 28px;max-width:560px;width:100%;color:#c9d1d9;font-size:15px;line-height:1.9;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+#maintTermDec26 .g{color:#3fb950}#maintTermDec26 .b{color:#58a6ff}#maintTermDec26 .o{color:#d29922}#maintTermDec26 .dim{color:#8b949e}
+#maintTermDec26 #maintRun{transition:opacity .5s}</style>
+<script id="maintenanceBannerDec26">(function(){var d=document.createElement("div");d.id="maintTermDec26";
+d.innerHTML='<div class="card"><div><span class="g">$</span> website --maintenance</div><div>status: <span class="o">under maintenance</span></div><div>back_at: <span class="b">"1:47 AM IST"</span></div><div class="dim">// running now</div><div id="maintRun"><span class="g">✓</span> local_code_fix_runner</div><div class="dim">// please come back later. sorry for the inconvenience,<br>// and thank you for your cooperation.</div></div>';
+document.body.appendChild(d);
+var lines=["local_code_fix_runner","weekly_renewal_questions","bug_fixes_runner","database_sync_runner","ui_polish_runner","performance_tuning_runner"],i=0;
+setInterval(function(){var el=document.getElementById("maintRun");if(!el)return;el.style.opacity="0";setTimeout(function(){i=(i+1)%lines.length;el.innerHTML='<span class="g">✓</span> '+lines[i];el.style.opacity="1";},500);},5000);
+setTimeout(function(){location.reload();},45000);})();</script>
 </body>
 </html>
