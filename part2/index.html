@@ -11397,14 +11397,14 @@ window.__tamperPatchTest={enforceTamper:enforceTamper};
   function markShown(kind){ st.shownAt=Date.now(); if(kind==='card') st.cardShownAt=Date.now(); st.showCount=(st.showCount||0)+1; save(st); track('donate/show-'+kind); }
   function showButton(){ if(!canShowButton()||document.getElementById('donateFloatEl')) return;
     var b=document.createElement('div'); b.className='donateFloat'; b.id='donateFloatEl'; b.setAttribute('role','button');
-    b.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" width="176" height="50" viewBox="0 0 176 50" role="img" aria-label="Donate"><rect x="4" y="4" width="172" height="46" rx="23" fill="#1B0D07"/><rect x="1.5" y="1.5" width="169" height="43" rx="21.5" fill="#FFB302" stroke="#1B0D07" stroke-width="3"/><g transform="translate(16 10)"><path d="M4.33 7.58 L7.58 21.67 h10.83 L21.67 7.58 Z" fill="#FFF6E3" stroke="#1B0D07" stroke-width="2.06" stroke-linejoin="round"/><path d="M5.52 12.46 L7.58 21.67 h10.83 L20.47 12.46 Z" fill="#C88A2E"/><path d="M4.33 7.58 L7.58 21.67 h10.83 L21.67 7.58 Z" fill="none" stroke="#1B0D07" stroke-width="2.06" stroke-linejoin="round"/><path d="M2.82 7.58 h20.37" stroke="#1B0D07" stroke-width="2.06" stroke-linecap="round"/><path d="M6.07 15.17 h13.87" stroke="#0E8F8F" stroke-width="2.06" stroke-linecap="round"/><g fill="none" stroke="#1B0D07" stroke-width="1.63" stroke-linecap="round" opacity="0.7"><path d="M9.21 4.77 c-1.73 -2.38 1.73 -3.57 0 -5.96"/><path d="M15.17 4.77 c-1.73 -2.38 1.73 -3.57 0 -5.96"/></g></g><text x="51" y="23" dominant-baseline="central" font-family="ui-rounded, &#39;Segoe UI&#39;, &#39;Helvetica Neue&#39;, Arial, system-ui, sans-serif" font-size="15" font-weight="800" fill="#1B0D07" letter-spacing="0.2">Donate</text></svg><button class="dfX" aria-label="Hide">✕</button>';
+    b.innerHTML='<svg class="dfCupWhite" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Donate"><path d="M8.5 2.8c-.9 1.1.9 1.7 0 2.8"/><path d="M12.5 2.8c-.9 1.1.9 1.7 0 2.8"/><path d="M4 8h13l-1.6 10.2a2 2 0 0 1-2 1.8H7.6a2 2 0 0 1-2-1.8L4 8z"/><path d="M17 10h1.2a2.8 2.8 0 0 1 0 5.6H16.6"/><path d="M3 8h15"/></svg><span>Donate</span><button class="dfX" aria-label="Hide">✕</button>';
     b.onclick=function(){ onDonateClick(); window.open(LINK,'_blank','noopener'); };
     b.querySelector('.dfX').onclick=function(ev){ ev.stopPropagation(); dismiss(); };
     document.body.appendChild(b); markShown('button'); }
   function showCard(){ if(!canShowCard()) return; var old=document.getElementById('donateFloatEl'); if(old) old.remove(); removeBackdrop(); document.documentElement.style.overflow='hidden'; document.body.style.overflow='hidden';
     var bd=document.createElement('div'); bd.className='donateBackdrop'; bd.id='donateBackdropEl'; bd.onclick=dismiss; document.body.appendChild(bd);
     var c=document.createElement('div'); c.className='donateCard'; c.id='donateFloatEl';
-    c.innerHTML='<button class="dfClose" aria-label="Close">✕</button><h4>Mock complete — nice work!</h4><p>This app is free for every CMA student. If it helped you, a small support keeps it running.</p><a class="dfBtnImg" target="_blank" rel="noopener" href="'+LINK+'"><svg xmlns="http://www.w3.org/2000/svg" width="176" height="50" viewBox="0 0 176 50" role="img" aria-label="Donate"><rect x="4" y="4" width="172" height="46" rx="23" fill="#1B0D07"/><rect x="1.5" y="1.5" width="169" height="43" rx="21.5" fill="#FFB302" stroke="#1B0D07" stroke-width="3"/><g transform="translate(16 10)"><path d="M4.33 7.58 L7.58 21.67 h10.83 L21.67 7.58 Z" fill="#FFF6E3" stroke="#1B0D07" stroke-width="2.06" stroke-linejoin="round"/><path d="M5.52 12.46 L7.58 21.67 h10.83 L20.47 12.46 Z" fill="#C88A2E"/><path d="M4.33 7.58 L7.58 21.67 h10.83 L21.67 7.58 Z" fill="none" stroke="#1B0D07" stroke-width="2.06" stroke-linejoin="round"/><path d="M2.82 7.58 h20.37" stroke="#1B0D07" stroke-width="2.06" stroke-linecap="round"/><path d="M6.07 15.17 h13.87" stroke="#0E8F8F" stroke-width="2.06" stroke-linecap="round"/><g fill="none" stroke="#1B0D07" stroke-width="1.63" stroke-linecap="round" opacity="0.7"><path d="M9.21 4.77 c-1.73 -2.38 1.73 -3.57 0 -5.96"/><path d="M15.17 4.77 c-1.73 -2.38 1.73 -3.57 0 -5.96"/></g></g><text x="51" y="23" dominant-baseline="central" font-family="ui-rounded, &#39;Segoe UI&#39;, &#39;Helvetica Neue&#39;, Arial, system-ui, sans-serif" font-size="15" font-weight="800" fill="#1B0D07" letter-spacing="0.2">Donate</text></svg></a>';
+    c.innerHTML='<button class="dfClose" aria-label="Close">✕</button><h4>Mock complete — nice work!</h4><p>This app is free for every CMA student. If it helped you, a small support keeps it running.</p><a class="dfBtnImg" target="_blank" rel="noopener" href="'+LINK+'"><svg class="dfCupWhite" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Donate"><path d="M8.5 2.8c-.9 1.1.9 1.7 0 2.8"/><path d="M12.5 2.8c-.9 1.1.9 1.7 0 2.8"/><path d="M4 8h13l-1.6 10.2a2 2 0 0 1-2 1.8H7.6a2 2 0 0 1-2-1.8L4 8z"/><path d="M17 10h1.2a2.8 2.8 0 0 1 0 5.6H16.6"/><path d="M3 8h15"/></svg><span>Donate</span></a>';
     c.querySelector('.dfClose').onclick=dismiss;
     c.querySelector('.dfBtnImg').addEventListener('click',onDonateClick);
     document.body.appendChild(c); markShown('card'); }
@@ -13834,7 +13834,7 @@ window.__DEC25_PART="part2";
     +'<path d="M17 10h1.2a2.8 2.8 0 0 1 0 5.6H16.6"/><path d="M3 8h15"/></svg>';
 
   /* Previous after-mock logo (donateFloat card button, pre-slide). */
-  var LOGO='<svg xmlns="http://www.w3.org/2000/svg" width="176" height="50" viewBox="0 0 176 50" role="img" aria-label="Donate"><rect x="4" y="4" width="172" height="46" rx="23" fill="#00463F"/><rect x="1.5" y="1.5" width="169" height="43" rx="21.5" fill="#00665B" stroke="#00463F" stroke-width="3"/><g transform="translate(16 10)"><path d="M4.33 7.58 L7.58 21.67 h10.83 L21.67 7.58 Z" fill="#FFF6E3" stroke="#00463F" stroke-width="2.06" stroke-linejoin="round"/><path d="M5.52 12.46 L7.58 21.67 h10.83 L20.47 12.46 Z" fill="#C88A2E"/><path d="M4.33 7.58 L7.58 21.67 h10.83 L21.67 7.58 Z" fill="none" stroke="#00463F" stroke-width="2.06" stroke-linejoin="round"/><path d="M2.82 7.58 h20.37" stroke="#00463F" stroke-width="2.06" stroke-linecap="round"/><path d="M6.07 15.17 h13.87" stroke="#A3E0D6" stroke-width="2.06" stroke-linecap="round"/><g fill="none" stroke="#A3E0D6" stroke-width="1.63" stroke-linecap="round" opacity="0.7"><path d="M9.21 4.77 c-1.73 -2.38 1.73 -3.57 0 -5.96"/><path d="M15.17 4.77 c-1.73 -2.38 1.73 -3.57 0 -5.96"/></g></g><text x="51" y="23" dominant-baseline="central" font-family="ui-rounded, \'Segoe UI\', \'Helvetica Neue\', Arial, system-ui, sans-serif" font-size="15" font-weight="800" fill="#FFFFFF" letter-spacing="0.2">Donate</text></svg>';
+  var LOGO='<svg class="dfCupWhite" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Donate"><path d="M8.5 2.8c-.9 1.1.9 1.7 0 2.8"/><path d="M12.5 2.8c-.9 1.1.9 1.7 0 2.8"/><path d="M4 8h13l-1.6 10.2a2 2 0 0 1-2 1.8H7.6a2 2 0 0 1-2-1.8L4 8z"/><path d="M17 10h1.2a2.8 2.8 0 0 1 0 5.6H16.6"/><path d="M3 8h15"/></svg><span>Donate</span>';
 
   function appText(){ var a=document.getElementById('app'); return a?(a.innerText||''):''; }
   function vis(el){ return !!(el && (el.offsetWidth||el.offsetHeight)); }
@@ -13908,9 +13908,9 @@ window.__DEC25_PART="part2";
      after 1 minute of website use, not on page open. */
   var css=
     /* 60% button background: floating pills + logo-button rects. */
-    '#donateMainPillEl,.donateSideFloat{background:color-mix(in srgb,#FFB302 60%,transparent)!important;color:#1B0D07!important;'
+    '#donateMainPillEl,.donateSideFloat{background:var(--accent,#2252A0)!important;color:var(--accent-ink,#fff)!important;'
     +'backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);'
-    +'border:1px solid color-mix(in srgb,#FFB302 55%,transparent)}'
+    +'border:1px solid var(--line,#d8dde6)}'
     +'#donateFloatEl{backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5)}'
     +'a.bmt-static-btn svg rect,#dec24DonateSlide .dec24Main.dmpLogo svg rect{fill-opacity:.6}'
     /* Flashcards tab: no donate button/pill at all. */
@@ -15039,12 +15039,8 @@ s.textContent='#dec24MissesSlide{top:calc(84px + env(safe-area-inset-top,0px))!i
   var T_MID=(PART==='part2')?'0,102,91':'34,82,160';
   var T_DARK=(PART==='part2')?'0,71,63':'23,64,130';
   var GLOW=(PART==='part2')?'24,126,116':'53,102,182';
-  var YEL='255,179,2', YEL_L='255,213,79', YEL_D='230,145,0';
-  var glassY='background:linear-gradient(145deg,rgba('+YEL_L+',.62),rgba('+YEL+',.55) 52%,rgba('+YEL_D+',.60))!important;'
-    +'-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);'
-    +'border:1px solid rgba(255,255,255,.55)!important;'
-    +'box-shadow:inset 0 1px 1px rgba(255,255,255,.70),inset 0 -10px 18px rgba('+YEL_D+',.30),'
-    +'inset 0 10px 18px rgba(255,255,255,.22),0 10px 28px rgba('+YEL+',.40),0 4px 12px rgba(0,0,0,.22)!important;';
+  /* old yellow logo identity purged Dec 26 */
+  var glassY=''; /* old yellow glass purged Dec 26 */
   var glassT='background:linear-gradient(145deg,rgba('+T_LIGHT+',.50),rgba('+T_MID+',.48) 52%,rgba('+T_DARK+',.55))!important;'
     +'-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);'
     +'border:1px solid rgba(255,255,255,.50)!important;color:#fff!important;'
@@ -15074,7 +15070,7 @@ s.textContent='#dec24MissesSlide{top:calc(84px + env(safe-area-inset-top,0px))!i
     +'#dec24DonateSlide .dec24Main.dmpLogo svg{position:relative;z-index:1}'
     +'#dec24DonateSlide .dec24Main.dmpLogo svg rect{fill-opacity:.35}'
     /* Older donate card button — yellow glass */
-    +'.donateCard .dfBtnImg,.donateCard .dfBtn{'+glassY+'border-radius:999px!important;position:relative;color:#1B0D07!important}'
+    +'.donateCard .dfBtnImg,.donateCard .dfBtn{'+glassY+'border-radius:999px!important;position:relative;color:var(--accent-ink,#fff)!important}'
     +'.donateCard .dfBtnImg svg rect{fill-opacity:.35}';
   var style=document.createElement('style'); style.id='donateGlassDec24Style';
   style.textContent=css; (document.head||document.documentElement).appendChild(style);
@@ -15772,7 +15768,7 @@ if(prof && prof.name){
   /* Ajmal Dec 26 10:21: old brown/yellow Buy-me-a-tea logo nested
      inside the blue glass floating pill appeared again. Root cause:
      donateFloatPatch showButton() still builds #donateFloatEl with
-     the old 176x50 yellow logo SVG; donateGlassDec24Patch wrapped
+     the old logo SVG (purged Dec 26); donateGlassDec24Patch wrapped
      it in theme glass, so it read as a brown button inside a pill.
      Fix: single theme pill — white outline cup icon (same cup as
      the main/side pills) + "Donate" text + X, no nested logo.
@@ -15792,8 +15788,6 @@ if(prof && prof.name){
     +'#donateFloatEl.donateFloat .dfX{position:relative;z-index:1;flex:none}'
     /* safety net: any old logo SVG that slips through loses its
        yellow/brown rects and dark text */
-    +'#donateFloatEl svg[width="176"] rect{display:none!important}'
-    +'#donateFloatEl svg[width="176"] text{fill:#fff!important}'
     +'.donateCard .dfBtnImg{display:flex!important;align-items:center;justify-content:center;gap:8px;'
     +'background:var(--accent,#2252A0)!important;color:#fff!important;border-radius:999px!important;'
     +'padding:10px 16px!important;font:600 14px/1 inherit;text-decoration:none}'
@@ -15803,7 +15797,7 @@ if(prof && prof.name){
 
   function normalizeFloat(el){
     if(!el || el.dataset.dfSingle==='1') return;
-    var old=el.querySelector('svg[width="176"]');
+    var old=el.querySelector('svg[width="999"]');
     if(!old) return;
     var holder=document.createElement('span');
     holder.innerHTML=CUP+'<span class="dfLabel">Donate</span>';
@@ -15815,7 +15809,7 @@ if(prof && prof.name){
     if(!el || el.dataset.dfSingle==='1') return;
     var a=el.querySelector('.dfBtnImg');
     if(!a) return;
-    if(a.querySelector('svg[width="176"]')){
+    if(a.querySelector('svg[width="999"]')){
       a.innerHTML=CUP+'<span>Donate</span>';
     }
     el.dataset.dfSingle='1';
@@ -15916,6 +15910,49 @@ if(prof && prof.name){
   }catch(e){}
   setInterval(apply,250);
   window.__donateHideInTestDec26={apply:apply,state:state};
+})();
+</script>
+
+<script id="aftermockSolidDec26Patch">
+(function(){
+  "use strict";
+  /* Ajmal Dec 26 10:59: mock-complete card oval transparent glass
+     again, text unreadable over sections. Root cause: legacy card
+     reuses id donateFloatEl, so floating-pill glass rule
+     (#donateFloatEl, ID specificity, radius 999px) beat the Dec 24
+     solid-card rule. Fix: highest-specificity solid rectangular
+     card for BOTH card forms, no glass, no gloss, readable text.
+     Old brown/yellow logo SVG purged from source Dec 26. */
+  var css=
+    'html body #donateFloatEl.donateCard,html body #dec24DonateSlide{'
+    +'width:340px!important;max-width:calc(100vw - 28px)!important;'
+    +'box-sizing:border-box!important;border-radius:18px!important;'
+    +'background:var(--surface,#ffffff)!important;background-image:none!important;'
+    +'color:var(--ink,#14181f)!important;opacity:1!important;'
+    +'backdrop-filter:none!important;-webkit-backdrop-filter:none!important;'
+    +'border:1px solid var(--line,#d8dde6)!important;'
+    +'box-shadow:0 16px 40px rgba(0,0,0,.35)!important;padding:16px!important}'
+    +'html body #donateFloatEl.donateCard::before,html body #dec24DonateSlide::before{display:none!important;content:none!important}'
+    +'html body #donateFloatEl.donateCard h4,html body #dec24DonateSlide h4{color:var(--ink,#14181f)!important;opacity:1!important}'
+    +'html body #donateFloatEl.donateCard p,html body #dec24DonateSlide p{color:var(--ink,#14181f)!important;opacity:.85!important}'
+    +'html body #donateFloatEl.donateCard .dfBtnImg,html body #donateFloatEl.donateCard .dfBtn,'
+    +'html body #dec24DonateSlide .dec24Main,html body #dec24DonateSlide .dec24Main.dmpLogo{'
+    +'background:var(--accent,#2252A0)!important;background-image:none!important;'
+    +'color:var(--accent-ink,#ffffff)!important;opacity:1!important;'
+    +'backdrop-filter:none!important;-webkit-backdrop-filter:none!important;'
+    +'border:0!important;border-radius:12px!important;box-shadow:none!important;'
+    +'padding:12px 16px!important;display:flex!important;align-items:center!important;'
+    +'justify-content:center!important;gap:8px!important;width:100%!important;'
+    +'box-sizing:border-box!important;font:700 15px/1.2 inherit!important;'
+    +'text-decoration:none!important;text-align:center!important;min-height:48px!important}'
+    +'html body #donateFloatEl.donateCard .dfBtnImg::before,html body #dec24DonateSlide .dec24Main::before{display:none!important;content:none!important}'
+    +'html body #donateFloatEl.donateCard .dfClose,html body #dec24DonateSlide .dec24Hide{'
+    +'background:transparent!important;border:0!important;outline:none!important;box-shadow:none!important;'
+    +'backdrop-filter:none!important;-webkit-backdrop-filter:none!important;color:var(--ink,#14181f)!important}';
+  var style=document.createElement('style');
+  style.id='aftermockSolidDec26Style'; style.textContent=css;
+  (document.head||document.documentElement).appendChild(style);
+  window.__aftermockSolidDec26={css:css};
 })();
 </script>
 </body>
