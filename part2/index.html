@@ -1050,7 +1050,7 @@ document.getElementById('pfSave').onclick=()=>{
   const name = document.getElementById('pfName').value;
   const place = document.getElementById('pfPlace').value;
   let ok = true;
-  if(!validName(name)){ document.getElementById('pfNameErr').textContent = 'Name can only have letters \u2014 no numbers, please.'; ok = false; }
+  if(!validName(name)){ document.getElementById('pfNameErr').textContent = 'Please enter the name..'; ok = false; }
   else document.getElementById('pfNameErr').textContent = '';
   if(place.trim().length > 18){ document.getElementById('pfPlaceErr').textContent = 'Place can be at most 18 characters.'; ok = false; }
   else document.getElementById('pfPlaceErr').textContent = '';
