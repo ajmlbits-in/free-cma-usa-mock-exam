@@ -16052,5 +16052,44 @@ if(prof && prof.name){
   window.__unselectBtnDec26={clear:clearSelection,inject:inject};
 })();
 </script>
+<script id="donateIconStandardDec26Patch">
+(function(){
+  "use strict";
+  /* Ajmal Dec 26 correction: ONLY floating pills 1 (main) and
+     2 (Progress) take No.3 engagement pill icon/design; their old
+     icons deleted. Fixed 4,5,6 (and 7,8) unchanged. No.9
+     mock-complete card untouched, stays after mock. */
+  var CUP='<svg class="dfCupWhite" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" '
+    +'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Donate">'
+    +'<path d="M8.5 2.8c-.9 1.1.9 1.7 0 2.8"/><path d="M12.5 2.8c-.9 1.1.9 1.7 0 2.8"/>'
+    +'<path d="M4 8h13l-1.6 10.2a2 2 0 0 1-2 1.8H7.6a2 2 0 0 1-2-1.8L4 8z"/>'
+    +'<path d="M17 10h1.2a2.8 2.8 0 0 1 0 5.6H16.6"/><path d="M3 8h15"/></svg>';
+  var P2=/part2/.test(location.pathname);
+  var L=P2?'163,224,214':'182,207,247',M=P2?'0,102,91':'34,82,160',D=P2?'0,64,57':'23,64,130';
+  var css='#donateMainPillEl,#donateSideFloatEl{padding:10px 14px!important;gap:8px!important;'
+    +'color:#fff!important;font:600 14px/1 inherit!important;align-items:center!important;'
+    +'background:linear-gradient(145deg,rgba('+L+',.50),rgba('+M+',.42) 52%,rgba('+D+',.52))!important}'
+    +'#donateMainPillEl .dfCupWhite,#donateSideFloatEl .dfCupWhite{display:block;height:22px;width:22px;flex:none;position:relative;z-index:1;stroke:#fff}';
+  var st=document.createElement('style');st.id='donateIconStandardDec26Style';
+  st.textContent=css;(document.head||document.documentElement).appendChild(st);
+  function normalize(el){
+    if(!el||el.dataset.iconStd==='1')return;
+    var svgs=el.querySelectorAll('svg');
+    for(var i=0;i<svgs.length;i++)svgs[i].remove();
+    el.insertAdjacentHTML('afterbegin',CUP);
+    el.style.setProperty('background','linear-gradient(145deg,rgba('+L+',.50),rgba('+M+',.42) 52%,rgba('+D+',.52))','important');
+    el.style.setProperty('color','#fff','important');
+    el.dataset.iconStd='1';
+  }
+  function patch(){
+    normalize(document.getElementById('donateMainPillEl'));
+    normalize(document.getElementById('donateSideFloatEl'));
+  }
+  if(window.MutationObserver){
+    new MutationObserver(patch).observe(document.body,{childList:true,subtree:true});
+  }
+  patch();setInterval(patch,1200);
+})();
+</script>
 </body>
 </html>
