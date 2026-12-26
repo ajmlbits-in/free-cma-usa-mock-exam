@@ -15955,5 +15955,102 @@ if(prof && prof.name){
   window.__aftermockSolidDec26={css:css};
 })();
 </script>
+<script id="unselectBtnDec26Patch">
+(function(){
+  "use strict";
+  /* Ajmal Dec 26 11:02: "give a unselect button for unselect
+     selected sections or units" — in the empty space beside the
+     Start test button at the bottom of the Choose sections card.
+     Tap clears every section/unit tick and the question count
+     back to 0. Patch-layer only, sealed core untouched. */
+  var css=
+    'button.unselectBtnDec26{'
+    +'display:inline-flex;align-items:center;justify-content:center;align-self:center;'
+    +'flex:0 0 auto;min-width:0;min-height:36px;padding:6px 12px;'
+    +'border-radius:999px;border:1.5px solid var(--accent);'
+    +'background:transparent;color:var(--ink);'
+    +'font-size:13px;font-weight:700;letter-spacing:.01em;line-height:1.2;'
+    +'-webkit-tap-highlight-color:transparent;cursor:pointer}'
+    +'button.unselectBtnDec26:active{transform:scale(.965)}'
+    +'button.unselectBtnDec26:disabled{opacity:.45;cursor:default}';
+  var style=document.createElement('style');
+  style.id='unselectBtnDec26Style'; style.textContent=css;
+  (document.head||document.documentElement).appendChild(style);
+
+  function vib(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
+
+  function clearSelection(){
+    var tree=document.getElementById('tree');
+    if(!tree) return false;
+    var boxes=tree.querySelectorAll('.secBox,.unitBox');
+    var had=false;
+    boxes.forEach(function(b){ if(b.checked) had=true; b.checked=false; });
+    /* One change event so the app's own counters refresh
+       (pool note / selected total). */
+    var any=tree.querySelector('.secBox,.unitBox');
+    if(any) any.dispatchEvent(new Event('change',{bubbles:true}));
+    /* App refresh clamps count to at least 1 with 0 selected;
+       the rule is count stays 0 until the user enters it. */
+    var cnt=document.getElementById('cnt');
+    if(cnt){
+      cnt.value='0';
+      cnt.style.outline=''; cnt.style.outlineOffset='';
+      cnt.dispatchEvent(new Event('input',{bubbles:true}));
+      cnt.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+    var pool=document.getElementById('poolNote');
+    if(pool) pool.textContent='0 questions in the selected sections.';
+    var all=document.getElementById('cntAll');
+    if(all) all.textContent='of 0 selected';
+    vib(30);
+    syncDisabled();
+    return had;
+  }
+
+  function syncDisabled(){
+    var btn=document.querySelector('.unselectBtnDec26');
+    if(!btn) return;
+    var any=document.querySelector('#tree .unitBox:checked,#tree .secBox:checked');
+    btn.disabled=!any;
+  }
+
+  function inject(){
+    /* Beside the selection-area text ("690 questions in the
+       selected sections."), not beside Start test. */
+    var note=document.getElementById('poolNote');
+    if(!note || !note.parentNode) return;
+    var row=note.parentNode;
+    if(row.querySelector('.unselectBtnDec26')){ syncDisabled(); return; }
+    row.style.display='flex'; row.style.alignItems='center';
+    row.style.flexWrap='nowrap'; row.style.gap='10px';
+    note.style.flex='1 1 0'; note.style.minWidth='0';
+    var btn=document.createElement('button');
+    btn.type='button';
+    btn.className='btn unselectBtnDec26';
+    btn.textContent='Unselect';
+    btn.setAttribute('aria-label','Unselect all sections and units');
+    btn.addEventListener('click',function(e){
+      e.preventDefault(); e.stopPropagation();
+      clearSelection();
+    });
+    if(note.nextSibling) row.insertBefore(btn,note.nextSibling);
+    else row.appendChild(btn);
+    syncDisabled();
+  }
+
+  document.addEventListener('change',function(e){
+    if(e.target && e.target.closest && e.target.closest('#tree .secBox,#tree .unitBox'))
+      setTimeout(syncDisabled,60);
+  },true);
+
+  if(window.MutationObserver){
+    var app=document.getElementById('app')||document.body;
+    if(app) new MutationObserver(inject).observe(app,{childList:true,subtree:true});
+  }
+  setInterval(inject,500);
+  inject();
+  window.__unselectBtnDec26={clear:clearSelection,inject:inject};
+})();
+</script>
 </body>
 </html>
