@@ -16658,16 +16658,324 @@ saveS(); saveT();
 })();
 
 </script>
-<div id="maintTermDec26" style="position:fixed;inset:0;z-index:999999;background:#010409;display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;touch-action:none">
-<div style="max-width:460px;width:100%;padding:20px;border-radius:16px;background:#0d1117;color:#c9d1d9;border:1px solid #30363d;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;line-height:1.7;box-sizing:border-box">
-<div style="color:#7ee787;font-weight:700">$ website --maintenance</div>
-<div><span style="color:#79c0ff">status:</span> under maintenance</div>
-<div><span style="color:#79c0ff">back_at:</span> <span style="color:#ffa657">"12:10 AM IST"</span></div>
-<div style="margin-top:10px;color:#8b949e">// running now</div>
-<div id="maintRot" style="min-height:24px;transition:opacity .4s"><span style="color:#7ee787">✓</span> bug_fixes_runner</div>
-<div style="margin-top:10px;color:#8b949e">// please come back later. sorry for the inconvenience,<br>// and thank you for your cooperation.</div>
-</div></div>
-<style>html,body{overflow:hidden!important;height:100%!important;overscroll-behavior:none!important}body{position:fixed!important;width:100%!important;touch-action:none!important}</style>
-<script>(function(){var lines=['bug_fixes_runner','local_code_fix_runner','weekly_renewal_questions','database_sync_runner','ui_polish_runner','performance_tuning_runner'];var i=0,el=document.getElementById('maintRot');setInterval(function(){if(!el)return;el.style.opacity=0;setTimeout(function(){i=(i+1)%lines.length;el.innerHTML='<span style="color:#7ee787">✓</span> '+lines[i];el.style.opacity=1;},400);},5000);window.scrollTo(0,0);document.addEventListener('touchmove',function(e){e.preventDefault();},{passive:false});document.addEventListener('wheel',function(e){e.preventDefault();},{passive:false});setTimeout(function(){location.reload();},45000);})();</script>
+<script id="donateResultOnlyDec26Patch">
+(function(){
+  "use strict";
+  /* Aju Dec 26 23:18 public, narrow scope:
+     - No floating Donate pill/card, no 2-minute (or 1-minute) timer rule.
+     - One big Donate button INSIDE the result card, shown every time
+       the score is 70-100% IF the user has never clicked Donate once.
+       Once any Donate is clicked (or I've-paid/QR-save state exists),
+       the result button never shows again.
+     - Fixed/static Donate buttons and support page unchanged, except
+       on the result screen when the big button shows: other Donate
+       buttons there are hidden so only ONE Donate shows.
+     - Result card also shows Accuracy % (correct/attempted, skipped
+       excluded) + Detailed information button -> Progress tab with
+       that particular mock's details highlighted. All mock types
+       (full/custom/Quick 10/unit/practice/misses, timed/untimed)
+       finish on this same result screen, so all are covered. */
+  var PAY='https://ajmlbits-in.github.io/free-cma-usa-mock-exam/support/pay/';
+  var KEY='donateClickedOnce.v1';
+  var CUP='<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 2.8c-.9 1.1.9 1.7 0 2.8"/><path d="M12.5 2.8c-.9 1.1.9 1.7 0 2.8"/><path d="M4 8h13l-1.6 10.2a2 2 0 0 1-2 1.8H7.6a2 2 0 0 1-2-1.8L4 8z"/><path d="M17 10h1.2a2.8 2.8 0 0 1 0 5.6H16.6"/><path d="M3 8h15"/></svg>';
+  var css=
+    /* floating pills/cards off everywhere; fixed buttons untouched */
+    '#donateMainPillEl,#donateSideFloatEl,#donateFloatEl.donateFloat,'
+    +'#donateBackdropEl,#dec24DonateSlide{display:none!important}'
+    /* big result-card button */
+    +'#donateResultBtnDec26{display:flex!important;align-items:center;justify-content:center;gap:10px;'
+    +'width:100%;box-sizing:border-box;min-height:58px;margin:16px 0 4px;padding:14px 18px;'
+    +'background:'+(document.title.indexOf('Part 2')>-1?'#0b6e4f':'#2252A0')+';color:#fff!important;border:0;border-radius:12px;'
+    +'font:700 17px/1.2 inherit;text-decoration:none;text-align:center;cursor:pointer}'
+    +'#donateResultBtnDec26 svg{flex:none;display:block}'
+    +'#donateResultBtnDec26:active{transform:scale(.99)}'
+    /* duplicate Donate fix: result screen, big button showing */
+    +'html.resultDonateOnlyDec26 #app a.bmt-static-btn,'
+    +'html.resultDonateOnlyDec26 #app .support-card,'
+    +'html.resultDonateOnlyDec26 #donateGapWrap,'
+    +'html.resultDonateOnlyDec26 #donateFixedTabsEl,'
+    +'html.resultDonateOnlyDec26 #app a.donate-btn,'
+    +'html.resultDonateOnlyDec26 #app a.effort-donate-btn'
+    +'{display:none!important}'
+    +'html.resultDonateOnlyDec26 #app #donateResultBtnDec26{display:flex!important}'
+    /* accuracy + detailed information */
+    +'#resultAccuracyDec26{margin:10px 0 2px;font-size:16px}'
+    +'#resultAccuracyDec26 .muted{font-size:13px}'
+    +'#detailedInfoBtnDec26{display:flex!important;align-items:center;justify-content:center;gap:8px;'
+    +'width:100%;box-sizing:border-box;min-height:52px;margin:12px 0 4px;padding:12px 18px;'
+    +'background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;'
+    +'font:600 15px/1.2 inherit;cursor:pointer}'
+    +'#mockDetailDec26{outline:3px solid '+(document.title.indexOf('Part 2')>-1?'#0b6e4f':'#2252A0')+';outline-offset:2px}'
+    +'#mockDetailDec26{max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}'
+    +'#mockDetailDec26 table{width:100%;max-width:100%;border-collapse:collapse;font:inherit;table-layout:fixed}'
+    +'#mockDetailDec26 td,#mockDetailDec26 th{padding:6px 4px;text-align:left;vertical-align:top;overflow-wrap:anywhere;font-size:14px}';
+  var st=document.createElement('style');
+  st.id='donateResultOnlyDec26Style'; st.textContent=css;
+  (document.head||document.documentElement).appendChild(st);
+
+  function clickedOnce(){
+    try{
+      if(localStorage.getItem(KEY)) return true;
+      if(localStorage.getItem('donatePaidForever.v1')) return true;
+      if(localStorage.getItem('donateTapCooldownUntil.v1')) return true;
+      var fs=JSON.parse(localStorage.getItem('donateFloatState')||'{}')||{};
+      if(fs.dismissedAt) return true;
+      if(localStorage.getItem('donatePillDragHideUntil')) return true;
+    }catch(e){}
+    return false;
+  }
+  function markClicked(){
+    try{ localStorage.setItem(KEY,String(Date.now())); }catch(e){}
+    setTimeout(function(){
+      var b=document.getElementById('donateResultBtnDec26');
+      if(b) b.remove();
+    },50);
+  }
+  /* Any Donate click anywhere counts as the one click. */
+  document.addEventListener('pointerdown',function(e){
+    var el=e.target && e.target.closest ? e.target.closest('a,button') : null;
+    if(el && el.id==='donateResultBtnDec26') markClicked();
+  },true);
+  document.addEventListener('click',function(e){
+    var el=e.target && e.target.closest ? e.target.closest('a,button') : null;
+    if(!el) return;
+    var href=el.getAttribute && (el.getAttribute('href')||'');
+    var txt=(el.textContent||'').trim();
+    if(el.id==='donateResultBtnDec26' || /support\/pay|buymeatea/i.test(href) ||
+       (/donate/i.test(txt) && txt.length<40)){
+      markClicked();
+    }
+  },true);
+
+  function killFloating(){
+    document.documentElement.classList.remove('donateWait2Min');
+    document.documentElement.classList.remove('donateWait1Min');
+    ['donateMainPillEl','donateSideFloatEl','donateBackdropEl','dec24DonateSlide']
+      .forEach(function(id){var n=document.getElementById(id); if(n) n.remove();});
+    document.querySelectorAll('#donateFloatEl.donateFloat').forEach(function(n){n.remove();});
+  }
+
+
+  var PART = document.title.indexOf('Part 2')>-1 ? 2 : 1;
+  var PREFIX = PART===2 ? 'cmaP2QB' : 'cmaP1QB';
+  var DETAIL_KEY = PREFIX+'.lastMockDetail.v1';
+  function escHtml(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  function fmtDur(sec){sec=Math.max(0,Math.round(+sec||0));var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),x=sec%60;
+    return (h?h+'h ':'')+(m||h?m+'m ':'')+x+'s';}
+  function secOfId(id){id=String(id||'');return id.indexOf('EX-')===0?id.charAt(3):id.charAt(0);}
+  function latestAttempt(){
+    try{
+      var store=JSON.parse(localStorage.getItem(PREFIX+'.v1')||'{}')||{};
+      var atts=store.attempts||[];
+      return atts.length?atts[atts.length-1]:null;
+    }catch(e){return null;}
+  }
+  function buildDetail(){
+    var r=window._lastResult||{};
+    var sess=r.sess||window._lastSess||{};
+    var att=latestAttempt();
+    /* Only trust the stored attempt if it matches this result. */
+    if(att && r.total!=null && (+att.total!==+r.total || +att.correct!==+r.correct)) att=null;
+    var total=+(r.total!=null?r.total:(att?att.total:0))||0;
+    var correct=+(r.correct!=null?r.correct:(att?att.correct:0))||0;
+    var skipped=att&&att.skipped!=null?+att.skipped:
+      (sess.answers?sess.answers.filter(function(a){return a===null||a===undefined;}).length:0);
+    var wrong=Math.max(0,total-correct-skipped);
+    var attempted=correct+wrong;
+    var accuracy=attempted?Math.round(correct/attempted*1000)/10:null;
+    var pct=r.pct!=null?+r.pct:(total?Math.round(correct/total*100):0);
+    var perSec=(att&&att.perSec)||{};
+    var ids=sess.ids||[];
+    var answers=sess.answers||[];
+    var sections={};
+    Object.keys(perSec).forEach(function(k){
+      if(perSec[k]&&perSec[k].total>0) sections[k]={section:k,total:+perSec[k].total,correct:+perSec[k].correct||0,skipped:0};
+    });
+    ids.forEach(function(id,i){
+      var k=secOfId(id); if(!k) return;
+      if(!sections[k]) sections[k]={section:k,total:0,correct:0,skipped:0};
+      if(!perSec[k]) sections[k].total++;
+      if(answers[i]===null||answers[i]===undefined) sections[k].skipped++;
+    });
+    var sectionList=Object.keys(sections).sort().map(function(k){
+      var x=sections[k];
+      x.wrong=Math.max(0,x.total-x.correct-x.skipped);
+      x.attempted=x.correct+x.wrong;
+      x.accuracy=x.attempted?Math.round(x.correct/x.attempted*1000)/10:null;
+      x.pct=x.total?Math.round(x.correct/x.total*100):0;
+      return x;
+    }).filter(function(x){return x.total>0;});
+    var label=sess.label||(att&&att.label)||'Test';
+    var mode=sess.mode||(att&&att.kind)||'';
+    var mins=sess.mins!=null?+sess.mins:null;
+    var timeSec=att&&att.timeSec!=null?+att.timeSec:
+      (sess.qTimes?Math.round(sess.qTimes.reduce(function(t,x){return t+(+x||0);},0)):0);
+    var date=(att&&att.date)||new Date().toISOString();
+    return {
+      id:date+'|'+PART+'|'+label+'|'+total+'|'+correct,
+      date:date, part:PART, label:label, mode:mode,
+      kind:(att&&att.kind)||(label==='Mock exam'?'mock':'practice'),
+      timed:mins!=null?mins>0:null, mins:mins,
+      sections:sectionList.map(function(x){return x.section;}),
+      /* Units are named in the test label when unit-wise; the exact
+         question set is the stored ids count below. */
+      units:label, questionIds:ids.slice(),
+      total:total, correct:correct, wrong:wrong, skipped:skipped,
+      attempted:attempted, accuracy:accuracy, pct:pct,
+      timeSec:timeSec, sectionWise:sectionList
+    };
+  }
+  function saveDetail(d){
+    try{localStorage.setItem(DETAIL_KEY,JSON.stringify(d));}catch(e){}
+    window.__lastMockDetailDec26=d;
+    return d;
+  }
+  function loadDetail(){
+    if(window.__lastMockDetailDec26) return window.__lastMockDetailDec26;
+    try{return JSON.parse(localStorage.getItem(DETAIL_KEY)||'null');}catch(e){return null;}
+  }
+  function detailHTML(d){
+    var when=new Date(d.date);
+    var whenTxt=isNaN(when)?d.date:when.toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+    var rows=d.sectionWise.map(function(x){
+      return '<tr><td>Section '+escHtml(x.section)+'</td><td>'+x.correct+' / '+x.total+'</td><td>'+x.wrong+'</td><td>'+x.skipped+'</td><td>'+(x.accuracy==null?'—':x.accuracy+'%')+'</td></tr>';
+    }).join('');
+    return '<h2>Mock details</h2>'
+      +'<p><b>'+escHtml(d.label)+'</b> · Part '+d.part+' · '+escHtml(whenTxt)+'</p>'
+      +'<table><tbody>'
+      +'<tr><td>Mode</td><td>'+escHtml(d.mode||d.kind)+(d.timed==null?'':d.timed?' · Timed ('+d.mins+' min)':' · Untimed')+'</td></tr>'
+      +'<tr><td>Sections</td><td>'+escHtml(d.sections.join(', ')||'—')+'</td></tr>'
+      +'<tr><td>Units / test</td><td>'+escHtml(d.units)+'</td></tr>'
+      +'<tr><td>Score</td><td><b>'+d.pct+'%</b> · '+d.correct+' correct / '+d.total+' total</td></tr>'
+      +'<tr><td>Accuracy</td><td><b>'+(d.accuracy==null?'—':d.accuracy+'%')+'</b> ('+d.correct+' / '+d.attempted+' attempted; skipped excluded)</td></tr>'
+      +'<tr><td>Wrong / Skipped</td><td>'+d.wrong+' wrong · '+d.skipped+' skipped</td></tr>'
+      +'<tr><td>Time taken</td><td>'+fmtDur(d.timeSec)+'</td></tr>'
+      +'</tbody></table>'
+      +(rows?'<h3>Section-wise</h3><table><thead><tr><th>Section</th><th>Correct</th><th>Wrong</th><th>Skipped</th><th>Accuracy</th></tr></thead><tbody>'+rows+'</tbody></table>':'');
+  }
+  function showDetailInProgress(){
+    var d=loadDetail(); if(!d) return false;
+    var app=document.getElementById('app'); if(!app) return false;
+    /* Only inject on Progress screen. */
+    var active=document.querySelector('#tabs button[aria-current="page"]');
+    var onProgress=(active&&active.dataset&&active.dataset.v==='progress')||
+      /Your progress/.test(app.textContent||'');
+    if(!onProgress) return false;
+    var existing=document.getElementById('mockDetailDec26');
+    if(existing && existing.dataset.detailId===d.id) return true;
+    if(existing) existing.remove();
+    var card=document.createElement('div');
+    card.id='mockDetailDec26'; card.className='card';
+    card.dataset.detailId=d.id;
+    card.innerHTML=detailHTML(d);
+    var stack=app.querySelector('.stack')||app;
+    stack.insertBefore(card,stack.firstChild);
+    try{card.scrollIntoView({behavior:'smooth',block:'start'});}catch(e){card.scrollIntoView();}
+    return true;
+  }
+  function openDetailed(){
+    var d=saveDetail(buildDetail());
+    window.__openMockDetailDec26=true;
+    var tab=document.querySelector('#tabs button[data-v="progress"]');
+    if(tab) tab.click();
+    /* Progress renders async in patches; retry briefly. */
+    var tries=0;
+    (function retry(){
+      if(showDetailInProgress()) return;
+      if(++tries<20) setTimeout(retry,250);
+    })();
+  }
+  function resultPct(){
+    var r=window._lastResult;
+    if(r && r.pct!=null && isFinite(+r.pct)) return +r.pct;
+    if(r && r.total) return (+r.correct/+r.total)*100;
+    return null;
+  }
+
+  function activeTest(){
+    try{
+      var store=JSON.parse(localStorage.getItem(PREFIX+'.v1')||'{}')||{};
+      var sess=store.session;
+      if(!sess || sess.done || !sess.ids || !sess.ids.length) return false;
+      var onTestScreen=!!document.getElementById('endBtn') ||
+        (!!document.querySelector('#app .opts') && /Question\s+\d+/i.test((document.getElementById('app')||{}).textContent||''));
+      if(!onTestScreen) return false;
+      var answered=(sess.answers||[]).some(function(a){return a!==null&&a!==undefined;});
+      var timed=(sess.qTimes||[]).some(function(x){return +x>0;});
+      return answered||timed||!!sess.startedAt;
+    }catch(e){return false;}
+  }
+  window.addEventListener('beforeunload',function(e){
+    if(activeTest()){
+      e.preventDefault();
+      e.returnValue='';
+      return '';
+    }
+  });
+  function ensureButton(){
+    killFloating();
+    var existing=document.getElementById('donateResultBtnDec26');
+    var pct=resultPct();
+    var review=document.getElementById('reviewBtn');
+    var newBtn=document.getElementById('newBtn');
+    var anchor=newBtn||review;
+    var onResult=!!anchor && pct!=null;
+    if(onResult) window.__openMockDetailDec26=false;
+    var showDonate=onResult && pct>=70 && pct<=100 && !clickedOnce();
+    /* Duplicate fix: big button showing => hide other Donate on result. */
+    document.documentElement.classList.toggle('resultDonateOnlyDec26',!!showDonate);
+    if(!onResult){
+      if(existing) existing.remove();
+      var acc0=document.getElementById('resultAccuracyDec26'); if(acc0) acc0.remove();
+      var det0=document.getElementById('detailedInfoBtnDec26'); if(det0) det0.remove();
+      return false;
+    }
+    var row=anchor.parentElement;
+    var card=(row&&row.parentElement&&row!==document.body)?row.parentElement:row;
+    /* Accuracy + Detailed information: every result, every mock type. */
+    var detail=saveDetail(buildDetail());
+    if(card && !document.getElementById('resultAccuracyDec26')){
+      var acc=document.createElement('p');
+      acc.id='resultAccuracyDec26';
+      acc.innerHTML='Accuracy: <b>'+(detail.accuracy==null?'—':detail.accuracy+'%')+'</b> '
+        +'<span class="muted">('+detail.correct+' / '+detail.attempted+' attempted; skipped excluded)</span>';
+      if(row&&row.parentElement===card) card.insertBefore(acc,row);
+      else card.appendChild(acc);
+    }
+    if(card && !document.getElementById('detailedInfoBtnDec26')){
+      var det=document.createElement('button');
+      det.id='detailedInfoBtnDec26'; det.type='button';
+      det.textContent='Detailed information';
+      det.addEventListener('click',openDetailed);
+      if(row&&row.parentElement===card) card.insertBefore(det,row.nextSibling);
+      else card.appendChild(det);
+    }
+    if(!showDonate){
+      if(existing) existing.remove();
+      return false;
+    }
+    if(existing) return true;
+    var a=document.createElement('a');
+    a.id='donateResultBtnDec26';
+    a.href=PAY; a.target='_blank'; a.rel='noopener';
+    a.innerHTML=CUP+'<span>Donate</span>';
+    a.addEventListener('click',markClicked);
+    /* Inside the result card, below Detailed information. */
+    var detBtn=document.getElementById('detailedInfoBtnDec26');
+    if(detBtn&&detBtn.parentElement) detBtn.parentElement.insertBefore(a,detBtn.nextSibling);
+    else if(row && row.parentElement && row!==document.body) row.parentElement.insertBefore(a,row.nextSibling);
+    else if(row) row.insertBefore(a,anchor);
+    return true;
+  }
+  ensureButton();
+  try{
+    new MutationObserver(function(){ ensureButton(); if(window.__openMockDetailDec26) showDetailInProgress(); })
+      .observe(document.documentElement,{childList:true,subtree:true});
+  }catch(e){}
+  setInterval(ensureButton,600);
+  window.__donateResultOnlyDec26={ensure:ensureButton,clickedOnce:clickedOnce,pct:resultPct,buildDetail:buildDetail,openDetailed:openDetailed,showDetailInProgress:showDetailInProgress,activeTest:activeTest};
+})();
+
+</script>
 </body>
 </html>
