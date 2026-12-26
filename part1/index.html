@@ -21991,5 +21991,69 @@ if(prof && prof.name){
   window.__donate2MinPerLoadDec26={waitMs:WAIT,start:start};
 })();
 </script>
+<script id="donateHideInTestDec26Patch">
+(function(){
+  "use strict";
+  /* Ajmal Dec 26 10:39: floating Donate appeared during a practice
+     mock. Whole floating pill incl. its X waits in the background
+     during test / flashcards / results (incl. review), then returns
+     after exit if the 2-minute-per-load gate has passed. Fixed/static
+     Donate and the after-mock Mock-complete card are untouched.
+     Note: #donateFloatEl is also reused by the after-mock card
+     (.donateCard), so only the floating .donateFloat instance hides. */
+  var css='#donateFloatEl.donateFloat .dfX,#donateSideFloatEl .dsfX,'
+    +'#donateMainPillEl .dfX,#donateMainPillEl .dsfX{display:none!important}'
+    +'html.donateHideFocusDec26 #donateMainPillEl,'
+    +'html.donateHideFocusDec26 #donateSideFloatEl,'
+    +'html.donateHideFocusDec26 #donateFloatEl.donateFloat{display:none!important}';
+  var style=document.createElement('style');
+  style.id='donateHideInTestDec26Style'; style.textContent=css;
+  (document.head||document.documentElement).appendChild(style);
+
+  function visible(el){
+    if(!el) return false;
+    var r=el.getBoundingClientRect();
+    if(r.width<=0||r.height<=0) return false;
+    var cs=getComputedStyle(el);
+    return cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0';
+  }
+  function anyVisible(sel){
+    var els=document.querySelectorAll(sel);
+    for(var i=0;i<els.length;i++) if(visible(els[i])) return true;
+    return false;
+  }
+  function state(){
+    var test=anyVisible('.testbar');
+    var results=anyVisible('.score')||anyVisible('#reviewBtn')
+      ||anyVisible('.review-q')||anyVisible('#backBtn');
+    var flash=document.documentElement.classList.contains('onFlashcardsTab')
+      ||anyVisible('#flashCard')||anyVisible('.flashSession');
+    return {test:test,results:results,flashcards:flash,
+      suppress:test||results||flash};
+  }
+  function removeX(){
+    /* Ajmal Dec 26: always hide X on floating Donate everywhere;
+       drag-to-hide-zone still hides it. After-mock card X untouched. */
+    document.querySelectorAll(
+      '#donateFloatEl.donateFloat .dfX,#donateSideFloatEl .dsfX,'
+      +'#donateMainPillEl .dfX,#donateMainPillEl .dsfX')
+      .forEach(function(x){x.remove();});
+  }
+  function apply(){
+    removeX();
+    var s=state();
+    document.documentElement.classList.toggle('donateHideFocusDec26',s.suppress);
+    return s;
+  }
+  apply();
+  try{
+    new MutationObserver(apply).observe(document.documentElement,
+      {childList:true,subtree:true,attributes:true,
+       attributeFilter:['class','style','hidden']});
+  }catch(e){}
+  setInterval(apply,250);
+  window.__donateHideInTestDec26={apply:apply,state:state};
+})();
+</script>
 </body>
 </html>
