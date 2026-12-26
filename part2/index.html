@@ -15766,5 +15766,93 @@ if(prof && prof.name){
 })();
 
 </script>
+<script id="donateFloatSingleDec26Patch">
+(function(){
+  "use strict";
+  /* Ajmal Dec 26 10:21: old brown/yellow Buy-me-a-tea logo nested
+     inside the blue glass floating pill appeared again. Root cause:
+     donateFloatPatch showButton() still builds #donateFloatEl with
+     the old 176x50 yellow logo SVG; donateGlassDec24Patch wrapped
+     it in theme glass, so it read as a brown button inside a pill.
+     Fix: single theme pill — white outline cup icon (same cup as
+     the main/side pills) + "Donate" text + X, no nested logo.
+     X element and container click handler are preserved. The
+     after-mock donateCard logo button gets the same treatment.
+     Timing/suppression rules untouched (1-min-per-load gate etc). */
+  var CUP='<svg class="dfCupWhite" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" '
+    +'stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Donate">'
+    +'<path d="M8.5 2.8c-.9 1.1.9 1.7 0 2.8"/><path d="M12.5 2.8c-.9 1.1.9 1.7 0 2.8"/>'
+    +'<path d="M4 8h13l-1.6 10.2a2 2 0 0 1-2 1.8H7.6a2 2 0 0 1-2-1.8L4 8z"/>'
+    +'<path d="M17 10h1.2a2.8 2.8 0 0 1 0 5.6H16.6"/><path d="M3 8h15"/></svg>';
+  var css=
+    '#donateFloatEl.donateFloat{padding:10px 14px!important;gap:8px!important;color:#fff!important;'
+    +'font:600 14px/1 inherit!important;align-items:center!important}'
+    +'#donateFloatEl.donateFloat .dfCupWhite{display:block;height:22px;width:22px;flex:none;position:relative;z-index:1}'
+    +'#donateFloatEl.donateFloat .dfLabel{position:relative;z-index:1;color:#fff}'
+    +'#donateFloatEl.donateFloat .dfX{position:relative;z-index:1;flex:none}'
+    /* safety net: any old logo SVG that slips through loses its
+       yellow/brown rects and dark text */
+    +'#donateFloatEl svg[width="176"] rect{display:none!important}'
+    +'#donateFloatEl svg[width="176"] text{fill:#fff!important}'
+    +'.donateCard .dfBtnImg{display:flex!important;align-items:center;justify-content:center;gap:8px;'
+    +'background:var(--accent,#2252A0)!important;color:#fff!important;border-radius:999px!important;'
+    +'padding:10px 16px!important;font:600 14px/1 inherit;text-decoration:none}'
+    +'.donateCard .dfBtnImg .dfCupWhite{display:block;height:22px;width:22px;flex:none}';
+  var st=document.createElement('style'); st.id='donateFloatSingleDec26Style';
+  st.textContent=css; (document.head||document.documentElement).appendChild(st);
+
+  function normalizeFloat(el){
+    if(!el || el.dataset.dfSingle==='1') return;
+    var old=el.querySelector('svg[width="176"]');
+    if(!old) return;
+    var holder=document.createElement('span');
+    holder.innerHTML=CUP+'<span class="dfLabel">Donate</span>';
+    holder.style.cssText='display:inline-flex;align-items:center;gap:8px;position:relative;z-index:1';
+    old.replaceWith(holder);
+    el.dataset.dfSingle='1';
+  }
+  function normalizeCard(el){
+    if(!el || el.dataset.dfSingle==='1') return;
+    var a=el.querySelector('.dfBtnImg');
+    if(!a) return;
+    if(a.querySelector('svg[width="176"]')){
+      a.innerHTML=CUP+'<span>Donate</span>';
+    }
+    el.dataset.dfSingle='1';
+  }
+  function check(){
+    document.querySelectorAll('#donateFloatEl.donateFloat').forEach(normalizeFloat);
+    document.querySelectorAll('.donateCard').forEach(normalizeCard);
+  }
+  check();
+  try{
+    new MutationObserver(check).observe(document.documentElement,{childList:true,subtree:true});
+  }catch(e){}
+  setInterval(check,500);
+  window.__donateFloatSingleDec26={check:check};
+})();
+</script>
+<script id="donate2MinPerLoadDec26Patch">
+(function(){
+  "use strict";
+  /* Ajmal Dec 26: floating Donate appearance 2 minutes per load,
+     both parts (was 1 minute). Reset use-start on every load and
+     hard-hide floating pills for 120s. Fixed/static Donate and
+     suppression rules (Hide 3h, tap 2h, paid never) untouched. */
+  var WAIT=120000, start=Date.now();
+  try{ sessionStorage.setItem('donateUseStart.v1',String(start)); }catch(e){}
+  var css='html.donateWait2Min #donateMainPillEl,'
+    +'html.donateWait2Min #donateSideFloatEl,'
+    +'html.donateWait2Min #donateFloatEl{display:none!important}';
+  var style=document.createElement('style');
+  style.id='donate2MinPerLoadDec26Style'; style.textContent=css;
+  (document.head||document.documentElement).appendChild(style);
+  document.documentElement.classList.add('donateWait2Min');
+  setTimeout(function(){
+    document.documentElement.classList.remove('donateWait2Min');
+  },WAIT);
+  window.__donate2MinPerLoadDec26={waitMs:WAIT,start:start};
+})();
+</script>
 </body>
 </html>
