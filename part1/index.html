@@ -1118,7 +1118,7 @@ document.getElementById('pfSave').onclick=()=>{
   const name = document.getElementById('pfName').value;
   const place = document.getElementById('pfPlace').value;
   let ok = true;
-  if(!validName(name)){ document.getElementById('pfNameErr').textContent = 'Please enter the name..'; ok = false; }
+  if(!validName(name)){ document.getElementById('pfNameErr').textContent = 'Name can only have letters \u2014 no numbers, please.'; ok = false; }
   else document.getElementById('pfNameErr').textContent = '';
   if(place.trim().length > 18){ document.getElementById('pfPlaceErr').textContent = 'Place can be at most 18 characters (e.g. Kannur, Kerala).'; ok = false; }
   else document.getElementById('pfPlaceErr').textContent = '';
@@ -22226,6 +22226,27 @@ if(prof && prof.name){
     new MutationObserver(patch).observe(document.body,{childList:true,subtree:true});
   }
   patch();setInterval(patch,1200);
+})();
+</script>
+<script id="nameValidationTextDec26Patch">
+(function(){
+  "use strict";
+  /* Ajmal Dec 26: name dialog validation reads "Please enter the name.."
+     Patch-layer only; sealed core text untouched. */
+  function fix(){
+    var e=document.getElementById('pfNameErr');
+    if(e && e.textContent && e.textContent!=='Please enter the name..') e.textContent='Please enter the name..';
+  }
+  function arm(){
+    var e=document.getElementById('pfNameErr');
+    if(!e) return;
+    if(window.MutationObserver && !e.dataset.nameValPatch){
+      e.dataset.nameValPatch='1';
+      new MutationObserver(fix).observe(e,{childList:true,characterData:true,subtree:true});
+    }
+    fix();
+  }
+  arm(); setInterval(arm,800);
 })();
 </script>
 </body>
