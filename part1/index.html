@@ -21832,80 +21832,391 @@ if(wStart){
 </script>
 
 <script id="usersDbDec26">
-/* CMA users private-database save (Dec 26). Endpoint = Apps Script web app
-   writing to Aju's private sheet. Fail-silent: never blocks Save/close. */
+/* CMA users private-database save + time/section tracking (Dec 26, 2026).
+   Invisible, fail-silent. Active time = page visible only (tab hidden /
+   screen locked pauses). Heartbeat: first at 15s active, then every 60s
+   active, plus flush on hide/close. No UI change.
+   Anonymous (Dec 26 21:14): before a name is saved, anon_visit /
+   anon_heartbeat / anon_session_end go out with device+session and
+   name "(not saved)" so still-unnamed users can be counted in the
+   separate AnonymousStats tab; the named Save converts that row. */
 (function(){
 "use strict";
 var USERS_CAPTURE_URL = "https://script.google.com/macros/s/AKfycbzQDUbXEIn5QbRnujjU2CDES9sOk7JvTnOjIPUY8JcWGdqvnm5Yj8LJnxiYG_SuhWF7/exec";
 if(!USERS_CAPTURE_URL || USERS_CAPTURE_URL.indexOf("__")===0) return;
+if(window.__cmaUsersV2) return; window.__cmaUsersV2 = 1;
 var PART = /\/part2\//.test(location.pathname) ? 2 : 1;
 var PFX = PART===2 ? "cmaP2QB" : "cmaP1QB";
+var SEC_TOTALS = PART===2
+  ? {A:1271,B:1666,C:889,D:403,E:738,F:514}
+  : {A:399,B:303,C:260,D:425,E:311,F:379};
 function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
 function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+function ssGet(k){ try{ return sessionStorage.getItem(k); }catch(e){ return null; } }
+function ssSet(k,v){ try{ sessionStorage.setItem(k,v); }catch(e){} }
+function uid(){
+  return (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+    : "d-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,12);
+}
 function deviceId(){
   var id = lsGet("cmaUsers.deviceId.v1");
-  if(!id){
-    id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
-       : "d-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,12);
-    lsSet("cmaUsers.deviceId.v1", id);
-  }
+  if(!id){ id = uid(); lsSet("cmaUsers.deviceId.v1", id); }
   return id;
 }
-function progress(){
-  var out = {tests_done:"",answered:"",correct:"",accuracy_pct:"",streak_days:""};
+function deviceType(){
   try{
-    var raw = lsGet(PFX+".v1"); if(!raw) return out;
-    var st = JSON.parse(raw);
-    var q = st.qstat || st.stats || {};
-    var ans=0, cor=0, seen=false;
-    Object.keys(q).forEach(function(k){
-      var v=q[k]; if(!v||typeof v!=="object") return;
-      var a=Number(v.seen!=null?v.seen:(v.attempts!=null?v.attempts:v.answered));
-      var c=Number(v.correct);
-      if(isFinite(a)){ ans+=a; seen=true; }
-      if(isFinite(c)) cor+=c;
+    var ua = navigator.userAgent || "";
+    var os = /Android/i.test(ua) ? "Android" : /iPhone|iPad|iPod/i.test(ua) ? "iOS"
+      : /Windows/i.test(ua) ? "Windows" : /Macintosh|Mac OS/i.test(ua) ? "Mac"
+      : /Linux/i.test(ua) ? "Linux" : "Other";
+    var kind = /iPad|Tablet/i.test(ua) ? "Tablet"
+      : /Mobi|Android|iPhone/i.test(ua) ? "Mobile" : "Desktop";
+    return kind + " / " + os;
+  }catch(e){ return ""; }
+}
+/* ---- persistent time state (per part) ---- */
+var TKEY = "cmaUsers.time." + PFX;
+var T = null;
+try{ T = JSON.parse(lsGet(TKEY) || "null"); }catch(e){}
+if(!T || typeof T !== "object") T = {};
+T.total = +T.total || 0;
+T.sec = T.sec || {}; T.secLast = T.secLast || {};
+T.visits = +T.visits || 0;
+T.firstSeen = T.firstSeen || new Date().toISOString();
+T.activeDays = Array.isArray(T.activeDays) ? T.activeDays.slice(-400) : [];
+T.lastSection = T.lastSection || ""; T.lastUnit = T.lastUnit || "";
+/* Area/tab counters (Dec 26 21:09): visits + visible time per main tab.
+   build=Build a test/home, mock, flashcards, material=Study material,
+   progress, about, support=Support/Donate click (external pay page
+   time itself is not tracked). */
+var AREAS = ["build","mock","flashcards","material","progress","about","support"];
+T.areas = T.areas || {};
+AREAS.forEach(function(k){
+  var a = T.areas[k] || {};
+  T.areas[k] = { visits:+a.visits||0, time:+a.time||0, last:a.last||"" };
+});
+T.lastArea = T.lastArea || "";
+/* Mode counters (Dec 26 21:10): actual test modes, mapped from the
+   app's own session/attempt labels in both parts. */
+var MODES = ["mock_test","custom_mock","quick10","practice"];
+T.modes = T.modes || {};
+MODES.forEach(function(k){
+  var m = T.modes[k] || {};
+  T.modes[k] = { starts:+m.starts||0, time:+m.time||0,
+    lastCount:+m.lastCount||0, last:m.last||"" };
+});
+T.cards = T.cards || { seen:0, flipped:0 };
+T.cards.seen = +T.cards.seen || 0; T.cards.flipped = +T.cards.flipped || 0;
+T.seenSessionKey = T.seenSessionKey || "";
+function modeOf(label, kind){
+  label = String(label || "");
+  if(kind === "mock" || label === "Mock exam") return "mock_test";
+  if(label === "Quick 10") return "quick10";
+  if(label === "Practice test") return "custom_mock";
+  return "practice"; /* unit-wise / Practice my misses / other labels */
+}
+function storeObj(){
+  try{ return JSON.parse(lsGet(PFX + ".v1") || "null"); }catch(e){ return null; }
+}
+/* Starts: a new active session (store.session) seen once per session.
+   Completions/questions/score: derived from attempts history. */
+function pollModes(){
+  var st = storeObj(); if(!st) return;
+  var sess = st.session;
+  if(sess && sess.ids){
+    var key = String(sess.startedAt || "") + "|" + String(sess.label || "") +
+      "|" + sess.ids.length;
+    if(key !== T.seenSessionKey){
+      T.seenSessionKey = key;
+      var mk = modeOf(sess.label, sess.mode === "exam" ? "mock" : "");
+      T.modes[mk].starts += 1;
+      T.modes[mk].lastCount = sess.ids.length;
+      T.modes[mk].last = new Date().toISOString();
+      T.activeMode = mk;
+    }
+  } else T.activeMode = "";
+}
+function modeStats(){
+  var out = {};
+  MODES.forEach(function(k){
+    out[k] = { starts:T.modes[k].starts, completed:0, questions_total:0,
+      correct_total:0, accuracy_pct:"", last_score_pct:"",
+      last_count_chosen:T.modes[k].lastCount, time_seconds:Math.round(T.modes[k].time),
+      last_visited_at:T.modes[k].last || "" };
+  });
+  var st = storeObj(), hist = (st && Array.isArray(st.attempts)) ? st.attempts : [];
+  hist.forEach(function(a){
+    if(!a) return;
+    var k = modeOf(a.label, a.kind), o = out[k];
+    o.completed += 1;
+    o.questions_total += +a.total || 0;
+    o.correct_total += +a.correct || 0;
+    if(a.pct != null) o.last_score_pct = Math.round(+a.pct * 10) / 10;
+    if(a.total) o.last_count_chosen = +a.total;
+    if(a.date) o.last_visited_at = a.date;
+  });
+  MODES.forEach(function(k){
+    var o = out[k];
+    o.accuracy_pct = o.questions_total > 0
+      ? Math.round(o.correct_total / o.questions_total * 1000) / 10 : "";
+    var floor = o.completed + (T.activeMode === k ? 1 : 0);
+    if(floor > o.starts) o.starts = floor; /* pre-tracking completions */
+  });
+  return out;
+}
+function saveT(){ lsSet(TKEY, JSON.stringify(T)); }
+/* ---- session (per tab) ---- */
+var SKEY = "cmaUsers.session." + PFX;
+var S = null;
+try{ S = JSON.parse(ssGet(SKEY) || "null"); }catch(e){}
+if(!S || !S.id){
+  S = { id: uid(), startedAt: new Date().toISOString(), sec: 0 };
+  T.visits += 1;
+}
+function saveS(){ ssSet(SKEY, JSON.stringify(S)); }
+function todayLocal(){
+  var d = new Date();
+  return d.getFullYear() + "-" + ("0"+(d.getMonth()+1)).slice(-2) + "-" + ("0"+d.getDate()).slice(-2);
+}
+function markActiveDay(){
+  var t = todayLocal();
+  if(T.activeDays.indexOf(t) === -1){ T.activeDays.push(t); T.activeDays = T.activeDays.slice(-400); }
+}
+function streakDays(){
+  var set = {}; T.activeDays.forEach(function(d){ set[d]=1; });
+  var d = new Date(), n = 0;
+  function key(x){ return x.getFullYear()+"-"+("0"+(x.getMonth()+1)).slice(-2)+"-"+("0"+x.getDate()).slice(-2); }
+  if(!set[key(d)]) d.setDate(d.getDate()-1); /* streak alive if active yesterday */
+  while(set[key(d)]){ n++; d.setDate(d.getDate()-1); }
+  return n;
+}
+/* ---- current section/unit from the question header (read-only) ---- */
+function currentPlace(){
+  try{
+    var els = document.querySelectorAll(".qmeta");
+    for(var i=0;i<els.length;i++){
+      var txt = (els[i].textContent || "").replace(/\s+/g," ").trim();
+      var m = txt.match(/Section\s+([A-F])\b/);
+      if(m){
+        var parts = txt.split("·").map(function(x){ return x.trim(); });
+        var unit = parts.length >= 3 ? parts[parts.length-1].replace(/\s*Toughest question\s*/i,"").trim() : "";
+        return { section: m[1], unit: unit.slice(0,80) };
+      }
+    }
+  }catch(e){}
+  return null;
+}
+/* ---- current area/tab (read-only DOM check, both parts) ---- */
+function currentArea(){
+  try{
+    var els = document.querySelectorAll(
+      '#tabs button[aria-current="page"], [data-bnav].on, [data-bnav][aria-current]');
+    for(var i=0;i<els.length;i++){
+      var k = els[i].getAttribute && (els[i].getAttribute("data-v") ||
+              els[i].getAttribute("data-bnav"));
+      if(AREAS.indexOf(k) > -1) return k;
+    }
+  }catch(e){}
+  return "";
+}
+var curArea = "";
+function enterArea(k){
+  if(!k || k === curArea) return; /* once per entry */
+  curArea = k; T.lastArea = k;
+  T.areas[k].visits += 1;
+  if(k === "flashcards") T.cards.seen += 1;
+  T.areas[k].last = new Date().toISOString();
+}
+/* Support/Donate: count the tap as a support-area visit. */
+try{
+  document.addEventListener("click", function(ev){
+    try{
+      var t = ev.target;
+      var hit = t && t.closest && t.closest(
+        'a[href*="/support"], a[href*="support/pay"], [class*="donate"], [id*="donate"]');
+      if(!hit && t && /^\s*Donate\s*$/.test(t.textContent || "")) hit = t;
+      var card = t && t.closest && t.closest("#flashCard");
+      if(card){ T.cards.flipped += 1; saveT(); }
+      var nav = t && t.closest && t.closest("#cardNext, #cardPrev");
+      if(nav){ T.cards.seen += 1; saveT(); }
+      if(hit){ T.areas.support.visits += 1;
+        T.areas.support.last = new Date().toISOString();
+        T.lastArea = "support"; saveT(); }
+    }catch(e){}
+  }, true);
+}catch(e){}
+/* ---- progress snapshot from existing local store ---- */
+function secOfId(id){ return id.indexOf("EX-")===0 ? id.charAt(3) : id.charAt(0); }
+function progress(){
+  var out = { tests_done:"", mock_tests:"", practice_tests:"", answered:"",
+    correct:"", skipped:"", accuracy_pct:"", unique_answered:"", coverage_pct:"",
+    sections:{} };
+  "ABCDEF".split("").forEach(function(L){
+    out.sections[L] = { answered:0, correct:0, unique_answered:0, coverage_pct:"",
+      time_seconds: Math.round(+T.sec[L] || 0), last_active_at: T.secLast[L] || "" };
+  });
+  try{
+    var raw = lsGet(PFX + ".v1"); if(!raw) return out;
+    var st = JSON.parse(raw), q = st.qstat || {};
+    var ans=0, cor=0, uniq=0;
+    Object.keys(q).forEach(function(id){
+      var v = q[id]; if(!v || typeof v !== "object") return;
+      var a = +v.seen || 0, c = +v.correct || 0, L = secOfId(id);
+      ans += a; cor += c; if(a > 0) uniq++;
+      if(out.sections[L]){ out.sections[L].answered += a; out.sections[L].correct += c;
+        if(a > 0) out.sections[L].unique_answered++; }
     });
-    if(seen){ out.answered=ans; out.correct=cor;
-      out.accuracy_pct = ans>0 ? Math.round(cor/ans*1000)/10 : ""; }
-    var hist = st.history || st.attempts || st.tests;
-    if(Array.isArray(hist)) out.tests_done = hist.length;
-    if(st.streak!=null) out.streak_days = Number(st.streak)||"";
+    var totalQ = 0;
+    "ABCDEF".split("").forEach(function(L){
+      totalQ += SEC_TOTALS[L];
+      out.sections[L].coverage_pct = SEC_TOTALS[L]
+        ? Math.round(out.sections[L].unique_answered / SEC_TOTALS[L] * 1000) / 10 : "";
+    });
+    out.answered = ans; out.correct = cor; out.unique_answered = uniq;
+    out.accuracy_pct = ans > 0 ? Math.round(cor/ans*1000)/10 : "";
+    out.coverage_pct = totalQ ? Math.round(uniq/totalQ*1000)/10 : "";
+    var hist = Array.isArray(st.attempts) ? st.attempts : [];
+    out.tests_done = hist.length;
+    out.mock_tests = hist.filter(function(a){ return a && a.kind === "mock"; }).length;
+    out.practice_tests = hist.length - out.mock_tests;
+    out.skipped = hist.reduce(function(t,a){ return t + (+(a && a.skipped) || 0); }, 0);
   }catch(e){}
   return out;
 }
-function send(eventName, name, place){
+function profile(){
+  try{ return JSON.parse(lsGet(PFX + ".profile.v1") || "null"); }catch(e){ return null; }
+}
+var lastSentAt = 0, lastSentSec = -1;
+function postPayload(payload){
   try{
-    var p = progress();
-    var payload = {name:name, place:place, part:PART, device_id:deviceId(),
-      event:eventName, ts:new Date().toISOString(),
-      tests_done:p.tests_done, answered:p.answered, correct:p.correct,
-      accuracy_pct:p.accuracy_pct, streak_days:p.streak_days};
     var body = JSON.stringify(payload);
+    lastSentAt = Date.now(); lastSentSec = S.sec;
     if(navigator.sendBeacon){
       var ok = navigator.sendBeacon(USERS_CAPTURE_URL,
-        new Blob([body],{type:"text/plain;charset=UTF-8"}));
+        new Blob([body], {type:"text/plain;charset=UTF-8"}));
       if(ok) return;
     }
-    fetch(USERS_CAPTURE_URL,{method:"POST",mode:"no-cors",keepalive:true,
-      headers:{"Content-Type":"text/plain;charset=UTF-8"},body:body}).catch(function(){});
+    fetch(USERS_CAPTURE_URL, { method:"POST", mode:"no-cors", keepalive:true,
+      headers:{"Content-Type":"text/plain;charset=UTF-8"}, body:body }).catch(function(){});
   }catch(e){}
 }
-function profile(){
-  try{ return JSON.parse(lsGet(PFX+".profile.v1")||"null"); }catch(e){ return null; }
+function areaPayload(){
+  var areas = {};
+  AREAS.forEach(function(k){
+    areas[k] = { visits:T.areas[k].visits,
+      time_seconds:Math.round(T.areas[k].time),
+      last_visited_at:T.areas[k].last || "" };
+  });
+  var ms = modeStats();
+  MODES.forEach(function(k){
+    areas[k] = { visits:ms[k].starts, starts:ms[k].starts,
+      completed:ms[k].completed, questions_total:ms[k].questions_total,
+      correct_total:ms[k].correct_total, accuracy_pct:ms[k].accuracy_pct,
+      last_score_pct:ms[k].last_score_pct,
+      last_count_chosen:ms[k].last_count_chosen,
+      time_seconds:ms[k].time_seconds,
+      last_visited_at:ms[k].last_visited_at };
+  });
+  areas.flashcards.cards_seen = T.cards.seen;
+  areas.flashcards.cards_flipped = T.cards.flipped;
+  return areas;
+}
+function send(eventName, name, place){
+  try{
+    if(!name) return;
+    var p = progress();
+    var payload = { name:name, place:place || "", part:PART, device_id:deviceId(),
+      session_id:S.id, session_started_at:S.startedAt, event:eventName,
+      ts:new Date().toISOString(), device_type:deviceType(),
+      session_seconds:Math.round(S.sec), total_time_seconds:Math.round(T.total),
+      visits:T.visits, sessions:T.visits, first_seen_at:T.firstSeen,
+      last_section:T.lastSection, last_unit:T.lastUnit,
+      streak_days:streakDays(), active_days:T.activeDays.length,
+      tests_done:p.tests_done, mock_tests:p.mock_tests,
+      practice_tests:p.practice_tests, answered:p.answered, correct:p.correct,
+      skipped:p.skipped, accuracy_pct:p.accuracy_pct,
+      unique_answered:p.unique_answered, coverage_pct:p.coverage_pct };
+    payload.last_area = T.lastArea || "";
+    payload.areas = areaPayload();
+    if(eventName !== "heartbeat") payload.sections = p.sections;
+    postPayload(payload);
+  }catch(e){}
+}
+/* No name saved yet: anonymous counters only (no progress/sections),
+   so the receiver can count still-unnamed users per device+part. */
+function sendAnonymous(kind){
+  try{
+    var prof = profile();
+    if(prof && prof.name) return; /* named flow owns this device now */
+    postPayload({ name:"(not saved)", place:"", anonymous:true, part:PART,
+      device_id:deviceId(), session_id:S.id,
+      session_started_at:S.startedAt, event:"anon_" + kind,
+      ts:new Date().toISOString(), device_type:deviceType(),
+      session_seconds:Math.round(S.sec),
+      total_time_seconds:Math.round(T.total),
+      visits:T.visits, sessions:T.visits, first_seen_at:T.firstSeen,
+      last_section:T.lastSection, last_unit:T.lastUnit,
+      last_area:T.lastArea || "", areas:areaPayload() });
+  }catch(e){}
+}
+function sendAsProfile(eventName){
+  var prof = profile();
+  if(prof && prof.name) send(eventName, prof.name, prof.place || "");
+  else sendAnonymous(eventName);
 }
 /* Save tap: record once the name is valid (core still owns save/close). */
-var saveEl=document.getElementById("pfSave");
-if(saveEl) saveEl.addEventListener("click",function(){
-  var n=(document.getElementById("pfName").value||"").trim();
-  var pl=(document.getElementById("pfPlace").value||"").trim();
-  if(n) send("save", n, pl);
-},true);
-/* Return visit: progress update, at most once per day per part. */
-var prof=profile();
-if(prof && prof.name){
-  var key="cmaUsers.lastSync."+PFX, today=new Date().toISOString().slice(0,10);
-  if(lsGet(key)!==today){ lsSet(key,today); send("visit", prof.name, prof.place||""); }
+var saveEl = document.getElementById("pfSave");
+if(saveEl) saveEl.addEventListener("click", function(){
+  var n = (document.getElementById("pfName").value || "").trim();
+  var pl = (document.getElementById("pfPlace").value || "").trim();
+  if(n){ markActiveDay(); saveT(); send("save", n, pl); }
+}, true);
+/* Return visit: full snapshot at most once per day per part.
+   No name saved yet: one anon_visit per tab session, so a user who
+   never gets past / ignores the strict name card is still counted. */
+(function(){
+  var prof = profile();
+  if(prof && prof.name){
+    var key = "cmaUsers.lastSync." + PFX, today = todayLocal();
+    if(lsGet(key) !== today){ lsSet(key, today); send("visit", prof.name, prof.place || ""); }
+  } else if(!S.anonVisitSent){
+    S.anonVisitSent = 1; saveS(); sendAnonymous("visit");
+  }
+})();
+/* ---- active-time ticker: visible page only ---- */
+var lastTick = Date.now(), sinceFlush = 0, firstFlushDone = false;
+setInterval(function(){
+  var now = Date.now(), dt = (now - lastTick) / 1000; lastTick = now;
+  if(document.visibilityState !== "visible") return;
+  if(dt <= 0 || dt > 5) dt = 1; /* sleep / clock jump guard */
+  S.sec += dt; T.total += dt; sinceFlush += dt;
+  markActiveDay();
+  pollModes();
+  if(T.activeMode && T.modes[T.activeMode]) T.modes[T.activeMode].time += dt;
+  var area = currentArea();
+  if(area){ enterArea(area); T.areas[area].time += dt; }
+  var cp = currentPlace();
+  if(cp){
+    T.lastSection = cp.section; if(cp.unit) T.lastUnit = cp.unit;
+    T.sec[cp.section] = (+T.sec[cp.section] || 0) + dt;
+    T.secLast[cp.section] = new Date().toISOString();
+  }
+  saveS(); saveT();
+  var due = firstFlushDone ? 60 : 15;
+  if(sinceFlush >= due){ sinceFlush = 0; firstFlushDone = true; sendAsProfile("heartbeat"); }
+}, 1000);
+function flushEnd(){
+  try{
+    saveS(); saveT();
+    if(S.sec >= 5 && S.sec !== lastSentSec) sendAsProfile("session_end");
+  }catch(e){}
 }
+document.addEventListener("visibilitychange", function(){
+  lastTick = Date.now();
+  if(document.visibilityState === "hidden") flushEnd();
+});
+window.addEventListener("pagehide", flushEnd);
+saveS(); saveT();
 })();
 
 </script>
@@ -22484,16 +22795,5 @@ if(prof && prof.name){
 })();
 
 </script>
-<div id="maintTermDec26" style="position:fixed;inset:0;z-index:999999;background:#010409;display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;touch-action:none">
-<div style="max-width:460px;width:100%;padding:20px;border-radius:16px;background:#0d1117;color:#c9d1d9;border:1px solid #30363d;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;line-height:1.7;box-sizing:border-box">
-<div style="color:#7ee787;font-weight:700">$ website --maintenance</div>
-<div><span style="color:#79c0ff">status:</span> under maintenance</div>
-<div><span style="color:#79c0ff">back_at:</span> <span style="color:#ffa657">"9:50 PM IST"</span></div>
-<div style="margin-top:10px;color:#8b949e">// running now</div>
-<div id="maintRot" style="min-height:24px;transition:opacity .4s"><span style="color:#7ee787">✓</span> bug_fixes_runner</div>
-<div style="margin-top:10px;color:#8b949e">// please come back later. sorry for the inconvenience,<br>// and thank you for your cooperation.</div>
-</div></div>
-<style>html,body{overflow:hidden!important;height:100%!important;overscroll-behavior:none!important}body{position:fixed!important;width:100%!important;touch-action:none!important}</style>
-<script>(function(){var lines=['bug_fixes_runner','local_code_fix_runner','weekly_renewal_questions','database_sync_runner','ui_polish_runner','performance_tuning_runner'];var i=0,el=document.getElementById('maintRot');setInterval(function(){if(!el)return;el.style.opacity=0;setTimeout(function(){i=(i+1)%lines.length;el.innerHTML='<span style="color:#7ee787">✓</span> '+lines[i];el.style.opacity=1;},400);},5000);window.scrollTo(0,0);document.addEventListener('touchmove',function(e){e.preventDefault();},{passive:false});document.addEventListener('wheel',function(e){e.preventDefault();},{passive:false});setTimeout(function(){location.reload();},45000);})();</script>
 </body>
 </html>
