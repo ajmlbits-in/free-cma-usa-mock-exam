@@ -10344,10 +10344,16 @@ html.cap-celeb-flashing body,html.cap-celeb-flashing .card,html.cap-celeb-flashi
     return opts >= 4;
   }
   function dialogOpen(){
-    var m = document.querySelector('#qcountModal');
-    if (!m) return false;
-    var r = m.getBoundingClientRect(); var cs = getComputedStyle(m);
-    return r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden';
+    /* Dec 26, 2026 fix: pause for ANY visible dialog (.modal covers the
+       count dialog, no-repeat / pick-a-unit / leave-test dlg() boxes and
+       profile/welcome), not only #qcountModal — the old check let the
+       watchdog reload the page while a dlg() dialog was open. */
+    var ms = document.querySelectorAll('.modal, #qcountModal, [role="dialog"]');
+    for (var i = 0; i < ms.length; i++){
+      var r = ms[i].getBoundingClientRect(); var cs = getComputedStyle(ms[i]);
+      if (r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden') return true;
+    }
+    return false;
   }
   function armWatchdog(source){
     if (wdTimer) clearInterval(wdTimer);
@@ -10375,6 +10381,10 @@ html.cap-celeb-flashing body,html.cap-celeb-flashing .card,html.cap-celeb-flashi
       }
       if (Date.now() - t0 > limit){
         clearInterval(wdTimer); wdTimer = null;
+        /* Dec 26, 2026 fix: a running/resumed test or an open dialog at
+           the deadline means the start did not fail — never reload or
+           banner over it. */
+        if (inTestNow() || dialogOpen()){ try{ sessionStorage.removeItem('wdAutoReload'); }catch(e){} return; }
         /* Background recovery: nothing started yet, so one automatic fresh
            reload loses nothing. Only if it fails again do we show the banner. */
         var auto = false;
@@ -16112,16 +16122,230 @@ if(prof && prof.name){
   arm(); setInterval(arm,800);
 })();
 </script>
-<div id="maintTermDec26" style="position:fixed;inset:0;z-index:999999;background:#010409;display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;touch-action:none">
-<div style="max-width:460px;width:100%;padding:20px;border-radius:16px;background:#0d1117;color:#c9d1d9;border:1px solid #30363d;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;line-height:1.7;box-sizing:border-box">
-<div style="color:#7ee787;font-weight:700">$ website --maintenance</div>
-<div><span style="color:#79c0ff">status:</span> under maintenance</div>
-<div><span style="color:#79c0ff">back_at:</span> <span style="color:#ffa657">"2:07 PM IST"</span></div>
-<div style="margin-top:10px;color:#8b949e">// running now</div>
-<div id="maintRot" style="min-height:24px;transition:opacity .4s"><span style="color:#7ee787">✓</span> bug_fixes_runner</div>
-<div style="margin-top:10px;color:#8b949e">// please come back later. sorry for the inconvenience,<br>// and thank you for your cooperation.</div>
-</div></div>
-<style>html,body{overflow:hidden!important;height:100%!important;overscroll-behavior:none!important}body{position:fixed!important;width:100%!important;touch-action:none!important}</style>
-<script>(function(){var lines=['bug_fixes_runner','local_code_fix_runner','weekly_renewal_questions','database_sync_runner','ui_polish_runner','performance_tuning_runner'];var i=0,el=document.getElementById('maintRot');setInterval(function(){if(!el)return;el.style.opacity=0;setTimeout(function(){i=(i+1)%lines.length;el.innerHTML='<span style="color:#7ee787">✓</span> '+lines[i];el.style.opacity=1;},400);},5000);window.scrollTo(0,0);document.addEventListener('touchmove',function(e){e.preventDefault();},{passive:false});document.addEventListener('wheel',function(e){e.preventDefault();},{passive:false});setTimeout(function(){location.reload();},45000);})();</script>
+<script id="bugfixDec26Patch">
+(function(){
+  "use strict";
+  /* Bug fixes Dec 26, 2026 (3-day mock bug check) — patch layer only,
+     sealed core untouched.
+     2) Collapsed year / PV-factor tables (e.g. Part 2 E-WILEY-118):
+        a "Year" lead-in followed by bare 1..n paragraphs before an
+        existing data table becomes that table's header row; a
+        "Present Value of $1 10% 12% 14%" header line followed by
+        bare period/factor paragraphs becomes a real factor table.
+     3) "Options ↓" jump button on long questions (Part 1 lacked the
+        button Part 2 has; added for both, guarded so Part 2 keeps
+        exactly one).
+     4) No-repeat short-test dialog: counts are recomputed over the
+        whole picked units (not just the sampled ids) and
+        singular/plural grammar is fixed. */
+  var css = [
+    '.qjump-row{margin-top:10px;text-align:right}',
+    '.qjump{font-weight:600}',
+    '.opts{scroll-margin-top:170px}',
+    '.qdata-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;margin:10px 0}',
+    '.qdata-scroll .qdata{margin:0}'
+  ].join('\n');
+  var st = document.createElement('style');
+  st.setAttribute('data-bugfix-dec26', '1');
+  st.textContent = css;
+  document.head.appendChild(st);
+
+  function trim(s){ return String(s == null ? '' : s).replace(/^\s+|\s+$/g, ''); }
+  function el(tag, cls, text){
+    var e = document.createElement(tag);
+    if(cls) e.className = cls;
+    if(text != null) e.textContent = text;
+    return e;
+  }
+
+  /* ---------- 2a) Year header row for an existing data table ---------- */
+  function fixYearHeader(qb){
+    var kids = Array.prototype.slice.call(qb.children);
+    for(var i = 0; i < kids.length; i++){
+      var p = kids[i];
+      if(p.tagName !== 'P' || p.children.length) continue;
+      if(!/\bYear\s*$/.test(trim(p.textContent))) continue;
+      var years = [], j = i + 1;
+      while(j < kids.length && kids[j].tagName === 'P' && !kids[j].children.length &&
+            /^\d{1,2}$/.test(trim(kids[j].textContent))){
+        years.push(trim(kids[j].textContent)); j++;
+      }
+      if(years.length < 2) continue;
+      for(var k = 0; k < years.length; k++){
+        if(parseInt(years[k], 10) !== k + 1){ years = []; break; }
+      }
+      if(!years.length) continue;
+      var tbl = kids[j];
+      if(!tbl || tbl.tagName !== 'TABLE') continue;
+      var firstRow = tbl.querySelector('tbody tr, tr');
+      if(!firstRow) continue;
+      var cols = firstRow.children.length;
+      if(cols !== years.length + 1) continue;
+      if(tbl.querySelector('thead')) continue;
+      var thead = el('thead'), htr = el('tr');
+      htr.appendChild(el('th', '', 'Year'));
+      years.forEach(function(y){ htr.appendChild(el('th', 'qdata-r', y)); });
+      thead.appendChild(htr);
+      tbl.insertBefore(thead, tbl.firstChild);
+      p.textContent = trim(p.textContent).replace(/\s*\bYear\s*$/, '');
+      if(!trim(p.textContent) && p.parentNode) p.parentNode.removeChild(p);
+      for(var r = i + 1; r < j; r++){
+        if(kids[r].parentNode) kids[r].parentNode.removeChild(kids[r]);
+      }
+      return;
+    }
+  }
+
+  /* ---------- 2b) Present-value factor table ---------- */
+  function fixPvTable(qb){
+    var kids = Array.prototype.slice.call(qb.children);
+    for(var i = 0; i < kids.length; i++){
+      var p = kids[i];
+      if(p.tagName !== 'P' || p.children.length) continue;
+      var m = trim(p.textContent).match(/^Present Value of \$1((?:\s+\d+(?:\.\d+)?%){2,5})$/i);
+      if(!m) continue;
+      var rates = trim(m[1]).split(/\s+/);
+      var width = rates.length + 1;
+      var cells = [], j = i + 1, trailing = '';
+      while(j < kids.length && kids[j].tagName === 'P' && !kids[j].children.length){
+        var t = trim(kids[j].textContent);
+        var cm = t.match(/^(\d+(?:\.\d+)?)(\s+\S.*)?$/);
+        if(!cm) break;
+        cells.push(cm[1]);
+        j++;
+        if(cm[2]){ trailing = trim(cm[2]); break; }
+      }
+      if(cells.length < width * 2 || cells.length % width !== 0) continue;
+      var rows = [];
+      for(var r = 0; r < cells.length; r += width){
+        var row = cells.slice(r, r + width);
+        if(!/^\d{1,2}$/.test(row[0])){ rows = null; break; }
+        if(parseInt(row[0], 10) !== rows.length + 1){ rows = null; break; }
+        for(var c = 1; c < width; c++){
+          if(!/^0?\.\d+$/.test(row[c]) && !/^\d+\.\d+$/.test(row[c])){ rows = null; break; }
+        }
+        if(!rows) break;
+        rows.push(row);
+      }
+      if(!rows || rows.length < 2) continue;
+      var tbl = el('table', 'qdata');
+      var thead = el('thead'), htr = el('tr');
+      htr.appendChild(el('th', '', 'Present Value of $1'));
+      rates.forEach(function(rate){ htr.appendChild(el('th', 'qdata-r', rate)); });
+      thead.appendChild(htr); tbl.appendChild(thead);
+      var tbody = el('tbody');
+      rows.forEach(function(row){
+        var tr = el('tr');
+        var th = el('th', '', row[0]); th.setAttribute('scope', 'row');
+        tr.appendChild(th);
+        for(var c = 1; c < width; c++) tr.appendChild(el('td', '', row[c]));
+        tbody.appendChild(tr);
+      });
+      tbl.appendChild(tbody);
+      var wrap = el('div', 'qdata-scroll');
+      wrap.appendChild(tbl);
+      p.parentNode.replaceChild(wrap, p);
+      for(var d = i + 1; d < j; d++){
+        if(kids[d].parentNode) kids[d].parentNode.removeChild(kids[d]);
+      }
+      if(trailing){
+        var tp = el('p', '', trailing);
+        if(wrap.nextSibling) wrap.parentNode.insertBefore(tp, wrap.nextSibling);
+        else wrap.parentNode.appendChild(tp);
+      }
+      return;
+    }
+  }
+
+  /* ---------- 3) "Options ↓" jump button ---------- */
+  function addJumpButton(){
+    var qbs = document.querySelectorAll('.qbody');
+    for(var i = 0; i < qbs.length; i++){
+      var qb = qbs[i];
+      var card = qb.closest ? qb.closest('.card') : null;
+      if(!card || card.classList.contains('review-q')) continue;
+      if(!card.querySelector('.opts')) continue;
+      if(card.getBoundingClientRect().height === 0) continue;
+      var row = card.querySelector('.qjump-row');
+      var need = qb.scrollHeight > qb.clientHeight + 8 ||
+                 qb.clientHeight > window.innerHeight * 0.55 ||
+                 qb.getBoundingClientRect().height > window.innerHeight * 0.55;
+      if(!need){
+        if(row && row.parentNode && row.getAttribute('data-bugfix-dec26') === '1'){
+          row.parentNode.removeChild(row);
+        }
+        continue;
+      }
+      if(row) continue;
+      row = el('div', 'qjump-row');
+      row.setAttribute('data-bugfix-dec26', '1');
+      var b = el('button', 'btn qjump', 'Options \u2193');
+      b.type = 'button';
+      b.setAttribute('aria-label', 'Jump to the answer options');
+      (function(cardRef){
+        b.onclick = function(){
+          var opts = cardRef.querySelector('.opts');
+          if(opts) opts.scrollIntoView({block: 'start'});
+        };
+      })(card);
+      row.appendChild(b);
+      qb.parentNode.insertBefore(row, qb.nextSibling);
+    }
+  }
+
+  function processAll(){
+    var qbs = document.querySelectorAll('.qbody:not([data-bugfix-dec26="1"])');
+    for(var i = 0; i < qbs.length; i++){
+      qbs[i].setAttribute('data-bugfix-dec26', '1');
+      try{ fixYearHeader(qbs[i]); }catch(e){}
+      try{ fixPvTable(qbs[i]); }catch(e){}
+    }
+    try{ addJumpButton(); }catch(e){}
+  }
+  if(window.MutationObserver && document.body){
+    new MutationObserver(processAll).observe(document.body, {childList: true, subtree: true});
+  }
+  processAll();
+  setInterval(function(){ try{ addJumpButton(); }catch(e){} }, 800);
+
+  /* ---------- 4) No-repeat short-test dialog counts + grammar ---------- */
+  function plural(n, word){ return n + ' ' + word + (n === 1 ? '' : 's'); }
+  function fixNoRepeatMsg(msg){
+    var m = String(msg).match(/^This test has (\d+) questions instead of the (\d+) you asked for\. You have already answered (\d+) of the questions in these units correctly/);
+    if(!m) return msg;
+    var fresh = parseInt(m[1], 10), asked = parseInt(m[2], 10);
+    var correctTotal = null, remaining = null;
+    try{
+      var qs = (typeof store !== 'undefined' && store && store.qstat) || {};
+      var seen = {}, total = 0, correct = 0;
+      document.querySelectorAll('.unitBox:checked').forEach(function(cb){
+        ((typeof QPARTS !== 'undefined' && QPARTS[cb.dataset.sec]) || [])
+          .filter(function(q){ return q.unit === cb.dataset.unit; })
+          .forEach(function(q){
+            if(seen[q.id]) return; seen[q.id] = 1; total++;
+            var s = qs[q.id];
+            if(s && s.correct > 0) correct++;
+          });
+      });
+      if(total > 0 && total - correct === fresh){ correctTotal = correct; remaining = total - correct; }
+    }catch(e){}
+    if(correctTotal === null){ correctTotal = parseInt(m[3], 10); remaining = fresh; }
+    return 'This test has ' + plural(fresh, 'question') + ' instead of the ' + asked + ' you asked for. '
+      + 'You have already answered ' + plural(correctTotal, 'question') + ' in these units correctly, '
+      + 'so ' + (correctTotal === 1 ? 'it is' : 'they are') + ' left out of new tests, '
+      + 'and only ' + plural(remaining, 'question') + ' you have not answered correctly yet '
+      + (remaining === 1 ? 'remains' : 'remain') + ' in the units you picked.';
+  }
+  try{
+    if(typeof window.showMsg === 'function' && !window.__bugfixDec26Msg){
+      window.__bugfixDec26Msg = 1;
+      var _showMsg = window.showMsg;
+      window.showMsg = function(msg){ return _showMsg(fixNoRepeatMsg(msg)); };
+    }
+  }catch(e){}
+  window.__bugfixDec26 = { fixNoRepeatMsg: fixNoRepeatMsg };
+})();
+
+</script>
 </body>
 </html>
