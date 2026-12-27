@@ -1,0 +1,785 @@
+/**
+ * CMA Users receiver v3 (Dec 27, 2026) — private sheet
+ * "CMA Users — Name Place Progress". Adds time + section stats.
+ * v3 adds AdminMessages: admin toast to ONE specific device (Aju
+ * Dec 27). Admin writes a row in the AdminMessages tab (device_id
+ * copied from Summary, name, part 1/2 or blank=both, message,
+ * active=yes). The site polls doGet?action=admin_messages via JSONP
+ * (heartbeat POST is sendBeacon/no-cors and cannot read a reply),
+ * shows the toast only on that device, never during an active mock,
+ * then acks admin_shown / admin_dismiss; dismiss stamps
+ * dismissed_at + active=no so it never shows again. device_id is
+ * the key, never name alone. Do not put sensitive text in a message:
+ * anyone who knows a device_id could poll for it.
+ * Tabs: Users (event log, legacy + appended columns),
+ *       Summary (1 row per device+part, latest snapshot),
+ *       Sessions (1 row per session, heartbeat updates in place),
+ *       SectionStats (1 row per device+part+section A-F).
+ * Deploy as NEW VERSION of the existing web app so the /exec URL
+ * already in the site code stays the same.
+ * Display (Aju Dec 26 21:07): device_id + session_id columns hidden on
+ * every tab (values kept internally for matching); every timestamp
+ * written as IST date+time only, e.g. 26-12-2026 09:07 PM
+ * (no seconds / ms / ISO string).
+ * Identity/sort (Aju Dec 26 21:08): a person is device_id+part, never
+ * name alone — same name on another device stays a separate row, and a
+ * name/place change on the same device updates that device's existing
+ * rows (both parts) instead of splitting/mixing. New columns are
+ * appended and every write is aligned by header name, not position.
+ * Summary sorts name > place > device_id(hidden tie-break) > part, so
+ * Part 1+2 of the same guy sit adjacent; SectionStats name > place >
+ * device_id > part > section A-F (each user's 6 rows together);
+ * Sessions name > place > device_id > part > started_at. Users log
+ * stays chronological (received_at order, never sorted).
+ * Areas (Aju Dec 26 21:09): per-user visits + visible time in each main
+ * tab — build (Build a test / home), mock, flashcards, material
+ * (Study material), progress, about, support (Support/Donate clicks;
+ * external pay page time not tracked) plus mode rows mock_test,
+ * custom_mock, quick10, practice (starts/completed/questions/score;
+ * flashcards row also cards_seen/cards_flipped). AreaStats 1 row/device+part+area,
+ * grouped like SectionStats. Area tracking lives ONLY in AreaStats
+ * (Aju 21:10: another sheet, don't mix) — no area columns in Summary/
+ * Users/Sessions. Unique people who went to About = count of AreaStats
+ * rows with area='about' and visits > 0 (per part; same device in both
+ * parts = 2 rows, dedupe by hidden device_id for a global count).
+ * Anonymous (Aju Dec 26 21:14): users who have not saved a name yet
+ * (strict name card is recent) send anon_visit / anon_heartbeat /
+ * anon_session_end with device_id+part+session and blank name. Those
+ * land ONLY in the separate AnonymousStats tab (1 row/device+part,
+ * name shown as "(not saved)"); blank/placeholder name on any named
+ * event is still rejected. When the same device+part later saves a
+ * name, its AnonymousStats row is marked converted_to_named=yes with
+ * converted_at (row kept for history, named tabs take over) and no
+ * longer counts as still-anonymous. Still-anonymous count = rows with
+ * converted_to_named='no' (per part; dedupe hidden device_id across
+ * parts for unique people). AnonymousStats sorts converted (no first)
+ * > device_id(hidden) > part, so one device's Part 1+2 sit adjacent.
+ */
+var USERS_HEADERS = ['received_at','name','place','part','device_id','event',
+  'tests_done','answered','correct','accuracy_pct','streak_days','client_ts',
+  'session_id','session_seconds','total_time_seconds','visits','device_type',
+  'last_section','last_unit','first_seen_at','last_seen_at'];
+var SUMMARY_HEADERS = ['device_id','name','place','part','device_type','visits',
+  'first_seen_at','last_seen_at','total_time_seconds','total_time_hhmmss',
+  'tests_done','mock_tests','practice_tests','answered','correct','wrong',
+  'skipped','accuracy_pct','unique_answered','coverage_pct','streak_days',
+  'active_days','last_section','last_unit','updated_at'];
+var SESSION_HEADERS = ['session_id','device_id','name','place','part',
+  'device_type','started_at','last_seen_at','ended_at','session_seconds',
+  'session_hhmmss','total_time_seconds','visits','last_section','last_unit',
+  'last_event'];
+var SECTION_HEADERS = ['device_id','name','place','part','section','answered',
+  'correct','wrong','accuracy_pct','unique_answered','coverage_pct',
+  'section_time_seconds','section_time_hhmmss','last_active_at','updated_at'];
+var SECTION_ORDER = ['A','B','C','D','E','F'];
+var SECTIONS = SECTION_ORDER;
+var AREAS = ['build','mock','flashcards','material','progress','about','support',
+  'mock_test','custom_mock','quick10','practice'];
+var AREA_LABELS = { build:'Build a test', mock:'Mock exam',
+  flashcards:'Flashcards', material:'Study material', progress:'Progress',
+  about:'About', support:'Support/Donate', mock_test:'Mock test (full)',
+  custom_mock:'Custom mock / Build test', quick10:'Quick 10',
+  practice:'Practice / unit-wise' };
+var AREA_HEADERS = ['device_id','name','place','part','area','area_label',
+  'visits','time_seconds','time_hhmmss','last_visited_at','updated_at',
+  'starts','completed','questions_total','correct_total','accuracy_pct',
+  'last_score_pct','last_count_chosen','cards_seen','cards_flipped'];
+var ANON_NAME = '(not saved)';
+var ANON_HEADERS = ['device_id','name','place','part','device_type',
+  'first_seen_at','last_seen_at','visits','sessions','total_time_seconds',
+  'total_time_hhmmss','last_session_seconds','last_session_hhmmss',
+  'last_area','about_visits','last_section','last_unit',
+  'converted_to_named','converted_at','updated_at'];
+
+function clean_(v, max) {
+  var s = String(v == null ? '' : v).replace(/<[^>]*>/g, '').trim().slice(0, max);
+  if (/^[=+\-@]/.test(s)) s = "'" + s;
+  return s;
+}
+function num_(v, max) {
+  var n = Number(v);
+  if (!isFinite(n) || n < 0) return '';
+  return Math.min(Math.round(n * 100) / 100, max);
+}
+function int_(v, max) { var n = num_(v, max); return n === '' ? '' : Math.round(n); }
+function hhmmss_(sec) {
+  sec = Math.max(0, Math.round(Number(sec) || 0));
+  var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+  return h + ':' + ('0' + m).slice(-2) + ':' + ('0' + s).slice(-2);
+}
+var HIDDEN_HEADERS = ['device_id', 'session_id'];
+var TIMESTAMP_HEADERS = ['received_at', 'client_ts', 'first_seen_at',
+  'last_seen_at', 'started_at', 'ended_at', 'last_active_at', 'updated_at',
+  'converted_at', 'created_at', 'shown_at', 'dismissed_at'];
+var ADMIN_HEADERS = ['message_id','device_id','name','part','message',
+  'active','created_at','shown_at','dismissed_at'];
+var TIMESTAMP_FORMAT = 'dd-MM-yyyy hh:mm AM/PM';
+/* IST (Asia/Kolkata, UTC+5:30, no DST) date+time only: 26-12-2026 09:07 PM */
+function fmtIST_(v) {
+  if (v === '' || v == null) return '';
+  var d = (v instanceof Date) ? v : new Date(v);
+  if (isNaN(d.getTime())) return '';
+  var ist = new Date(d.getTime() + 330 * 60000);
+  var dd = ('0' + ist.getUTCDate()).slice(-2);
+  var mm = ('0' + (ist.getUTCMonth() + 1)).slice(-2);
+  var yyyy = ist.getUTCFullYear();
+  var h24 = ist.getUTCHours();
+  var ap = h24 >= 12 ? 'PM' : 'AM';
+  var h12 = h24 % 12; if (h12 === 0) h12 = 12;
+  var hh = ('0' + h12).slice(-2);
+  var min = ('0' + ist.getUTCMinutes()).slice(-2);
+  return dd + '-' + mm + '-' + yyyy + ' ' + hh + ':' + min + ' ' + ap;
+}
+function fmtISTOrUndef_(v) { var f = fmtIST_(v); return f === '' ? undefined : f; }
+/* Hide ID columns; format timestamp columns so any pre-existing Date
+   values (e.g. live Users col A) also display date+time only. */
+function applyDisplay_(sh) {
+  var map = colMap_(sh);
+  HIDDEN_HEADERS.forEach(function (h) {
+    if (map[h] !== undefined && typeof sh.hideColumns === 'function')
+      sh.hideColumns(map[h] + 1, 1);
+  });
+  TIMESTAMP_HEADERS.forEach(function (h) {
+    if (map[h] === undefined) return;
+    var rows = (typeof sh.getMaxRows === 'function') ? sh.getMaxRows() - 1 : 0;
+    if (rows > 0) sh.getRange(2, map[h] + 1, rows, 1).setNumberFormat(TIMESTAMP_FORMAT);
+  });
+}
+function sheet_(ss, name, headers) {
+  var sh = ss.getSheetByName(name) || ss.insertSheet(name);
+  if (sh.getLastRow() === 0) { sh.appendRow(headers); applyDisplay_(sh); return sh; }
+  /* Append any missing headers at the end; never move existing columns. */
+  var lastCol = Math.max(sh.getLastColumn(), 1);
+  var cur = sh.getRange(1, 1, 1, lastCol).getValues()[0].map(String);
+  headers.forEach(function (h) {
+    if (cur.indexOf(h) === -1) { cur.push(h); sh.getRange(1, cur.length).setValue(h); }
+  });
+  applyDisplay_(sh);
+  return sh;
+}
+function colMap_(sh) {
+  var lastCol = Math.max(sh.getLastColumn(), 1);
+  var cur = sh.getRange(1, 1, 1, lastCol).getValues()[0].map(String);
+  var m = {}; cur.forEach(function (h, i) { m[h] = i; }); return m;
+}
+function findRow_(sh, colIdx0, value) {
+  if (!value || sh.getLastRow() < 2) return -1;
+  var vals = sh.getRange(2, colIdx0 + 1, sh.getLastRow() - 1, 1).getValues();
+  for (var i = 0; i < vals.length; i++) if (String(vals[i][0]) === String(value)) return i + 2;
+  return -1;
+}
+function upsert_(sh, headers, keyHeader, keyValue, rowObj, maxHeaders) {
+  var map = colMap_(sh);
+  var width = Math.max.apply(null, headers.map(function (h) { return (map[h] || 0) + 1; }));
+  var r = findRow_(sh, map[keyHeader], keyValue);
+  var existing = null;
+  if (r > 0) existing = sh.getRange(r, 1, 1, width).getValues()[0];
+  var row = [];
+  for (var i = 0; i < width; i++) row.push(existing ? existing[i] : '');
+  headers.forEach(function (h) {
+    if (rowObj[h] !== undefined && rowObj[h] !== null) row[map[h]] = rowObj[h];
+  });
+  (maxHeaders || []).forEach(function (h) {
+    if (existing && Number(existing[map[h]]) > Number(row[map[h]] || 0))
+      row[map[h]] = existing[map[h]];
+  });
+  if (r > 0) sh.getRange(r, 1, 1, width).setValues([row]);
+  else sh.appendRow(row);
+  return r > 0 ? r : sh.getLastRow();
+}
+
+function upsertBy_(sh, headers, keyObj, rowObj, maxHeaders) {
+  var map = colMap_(sh);
+  var width = Math.max.apply(null, headers.map(function (h) { return (map[h] || 0) + 1; }));
+  var r = -1;
+  if (sh.getLastRow() >= 2) {
+    var vals = sh.getRange(2, 1, sh.getLastRow() - 1, width).getValues();
+    for (var i = 0; i < vals.length; i++) {
+      var ok = true;
+      for (var k in keyObj) if (String(vals[i][map[k]]) !== String(keyObj[k])) { ok = false; break; }
+      if (ok) { r = i + 2; break; }
+    }
+  }
+  var existing = r > 0 ? sh.getRange(r, 1, 1, width).getValues()[0] : null;
+  var row = [];
+  for (var j = 0; j < width; j++) row.push(existing ? existing[j] : '');
+  headers.forEach(function (h) {
+    if (rowObj[h] !== undefined && rowObj[h] !== null) row[map[h]] = rowObj[h];
+  });
+  (maxHeaders || []).forEach(function (h) {
+    if (existing && Number(existing[map[h]]) > Number(row[map[h]] || 0)) row[map[h]] = existing[map[h]];
+  });
+  if (r > 0) sh.getRange(r, 1, 1, width).setValues([row]); else sh.appendRow(row);
+  return r > 0 ? r : sh.getLastRow();
+}
+/* ---- identity, dedupe, sorting (Dec 26 21:08) ---- */
+/* Parse our IST display format (26-12-2026 09:07 PM), Date cells, ISO. */
+function parseTs_(v) {
+  if (v instanceof Date) return v.getTime();
+  var s = String(v == null ? '' : v).trim();
+  var m = s.match(/^(\d{2})-(\d{2})-(\d{4}) (\d{2}):(\d{2}) (AM|PM)$/);
+  if (m) {
+    var h = Number(m[4]) % 12 + (m[6] === 'PM' ? 12 : 0);
+    return Date.UTC(Number(m[3]), Number(m[2]) - 1, Number(m[1]), h, Number(m[5]));
+  }
+  var t = Date.parse(s);
+  return isNaN(t) ? 0 : t;
+}
+function cmpStr_(a, b) {
+  a = String(a == null ? '' : a).trim().toLowerCase();
+  b = String(b == null ? '' : b).trim().toLowerCase();
+  if (a === b) return 0;
+  if (!a) return 1; if (!b) return -1; /* blanks last */
+  return a < b ? -1 : 1;
+}
+function cmpKey_(type, a, b) {
+  if (type === 'num') return (Number(a) || 0) - (Number(b) || 0);
+  if (type === 'section') return SECTIONS.indexOf(a) - SECTIONS.indexOf(b);
+  if (type === 'area') return AREAS.indexOf(a) - AREAS.indexOf(b);
+  if (type === 'ts') return parseTs_(a) - parseTs_(b);
+  return cmpStr_(a, b);
+}
+/* Sort data rows (header fixed) by [[header,type],...]. Rewrites only
+   when order actually changes; setValues keeps cell formats, and
+   applyDisplay_ re-hides ID columns. Blank rows are compacted out. */
+function sortSheet_(sh, keys) {
+  if (!sh || sh.getLastRow() < 3) return;
+  var map = colMap_(sh), width = Math.max(sh.getLastColumn(), 1);
+  var vals = sh.getRange(2, 1, sh.getLastRow() - 1, width).getValues();
+  var rows = vals.filter(function (r) {
+    return r.some(function (c) { return String(c == null ? '' : c).trim() !== ''; });
+  });
+  var sorted = rows.slice().sort(function (x, y) {
+    for (var i = 0; i < keys.length; i++) {
+      var c = cmpKey_(keys[i][1], x[map[keys[i][0]]], y[map[keys[i][0]]]);
+      if (c) return c;
+    }
+    return 0;
+  });
+  var same = sorted.length === vals.length && sorted.every(function (r, i) {
+    return r.every(function (c, j) { return String(c) === String(vals[i][j]); });
+  });
+  if (same) return;
+  if (sorted.length) sh.getRange(2, 1, sorted.length, width).setValues(sorted);
+  if (sorted.length < vals.length) {
+    var tail = sh.getRange(2 + sorted.length, 1, vals.length - sorted.length, width);
+    if (typeof tail.clearContent === 'function') tail.clearContent();
+    else tail.setValues(vals.slice(sorted.length).map(function () {
+      return new Array(width).fill('');
+    }));
+  }
+  applyDisplay_(sh);
+}
+/* Merge pre-existing duplicate identity rows (same key) into the first,
+   so adding columns / older splits never leave one guy in two rows.
+   Numeric maxHeaders keep the larger value; first_seen/started keep the
+   earliest timestamp, other *_at keep the latest; blanks fill from dup. */
+function dedupe_(sh, headers, keyHeaders, maxHeaders) {
+  if (!sh || sh.getLastRow() < 3 || typeof sh.deleteRow !== 'function') return;
+  var map = colMap_(sh), width = Math.max(sh.getLastColumn(), 1);
+  var vals = sh.getRange(2, 1, sh.getLastRow() - 1, width).getValues();
+  var seen = {}, drop = [];
+  vals.forEach(function (row, i) {
+    var key = keyHeaders.map(function (h) { return String(row[map[h]]); }).join('');
+    if (!keyHeaders.every(function (h) { return String(row[map[h]] || '') !== ''; })) return;
+    if (seen[key] === undefined) { seen[key] = i; return; }
+    var keep = vals[seen[key]];
+    headers.forEach(function (h) {
+      var j = map[h]; if (j === undefined) return;
+      if (h === 'converted_to_named') {
+        if (String(row[j]) === 'yes') keep[j] = 'yes'; /* conversion wins */
+      } else if (h === 'name' && keep[j] === ANON_NAME && row[j] &&
+                 row[j] !== ANON_NAME) {
+        keep[j] = row[j]; /* real name beats the anon placeholder */
+      } else if ((maxHeaders || []).indexOf(h) > -1) {
+        if (Number(row[j]) > Number(keep[j] || 0)) keep[j] = row[j];
+      } else if (/_at$/.test(h) && row[j] && keep[j]) {
+        var earlier = /first_seen|started/.test(h);
+        if (earlier ? parseTs_(row[j]) < parseTs_(keep[j])
+                    : parseTs_(row[j]) > parseTs_(keep[j])) keep[j] = row[j];
+      } else if ((keep[j] === '' || keep[j] == null) && row[j] !== '' && row[j] != null) {
+        keep[j] = row[j];
+      }
+    });
+    drop.push(i);
+  });
+  if (!drop.length) return;
+  /* Rewrite kept rows (merged values), then delete dups bottom-up. */
+  Object.keys(seen).forEach(function (k) {
+    var i = seen[k];
+    sh.getRange(i + 2, 1, 1, width).setValues([vals[i]]);
+  });
+  drop.sort(function (a, b) { return b - a; })
+      .forEach(function (i) { sh.deleteRow(i + 2); });
+}
+/* Name/place change on a device updates ALL its rows (both parts, all
+   tabs) so the same guy never appears under two names / split groups. */
+function propagateIdentity_(ss, deviceId, name, place) {
+  ['Summary', 'SectionStats', 'Sessions', 'AreaStats'].forEach(function (tab) {
+    var sh = ss.getSheetByName(tab);
+    if (!sh || sh.getLastRow() < 2) return;
+    var map = colMap_(sh), width = Math.max(sh.getLastColumn(), 1);
+    var vals = sh.getRange(2, 1, sh.getLastRow() - 1, width).getValues();
+    var changed = false;
+    vals.forEach(function (row) {
+      if (String(row[map.device_id]) !== String(deviceId)) return;
+      if (row[map.name] !== name) { row[map.name] = name; changed = true; }
+      if (place && row[map.place] !== place) { row[map.place] = place; changed = true; }
+    });
+    if (changed) sh.getRange(2, 1, vals.length, width).setValues(vals);
+  });
+}
+/* Append a row aligned by header NAME — safe when columns were added,
+   reordered, or extra unknown columns exist. */
+function appendByHeaders_(sh, rowObj) {
+  var map = colMap_(sh), width = Math.max(sh.getLastColumn(), 1);
+  var row = new Array(width).fill('');
+  Object.keys(rowObj).forEach(function (h) {
+    if (map[h] !== undefined) row[map[h]] = rowObj[h];
+  });
+  sh.appendRow(row);
+}
+var SORT_SUMMARY = [['name','str'],['place','str'],['device_id','str'],['part','num']];
+var SORT_SECTIONS = [['name','str'],['place','str'],['device_id','str'],
+  ['part','num'],['section','section']];
+var SORT_SESSIONS = [['name','str'],['place','str'],['device_id','str'],
+  ['part','num'],['started_at','ts'],['session_id','str']];
+var SORT_AREAS = [['name','str'],['place','str'],['device_id','str'],
+  ['part','num'],['area','area']];
+/* Still-anonymous ('no') first, then device, then part 1+2 adjacent. */
+var SORT_ANON = [['converted_to_named','str'],['device_id','str'],
+  ['part','num']];
+/* Existing AnonymousStats row for device+part, or null. Read-only:
+   never creates the tab/row (named-only users get no anon row). */
+function anonRow_(ss, deviceId, part) {
+  var sh = ss.getSheetByName('AnonymousStats');
+  if (!sh || sh.getLastRow() < 2) return null;
+  var map = colMap_(sh), width = Math.max(sh.getLastColumn(), 1);
+  var vals = sh.getRange(2, 1, sh.getLastRow() - 1, width).getValues();
+  for (var i = 0; i < vals.length; i++) {
+    if (String(vals[i][map.device_id]) === String(deviceId) &&
+        String(vals[i][map.part]) === String(part))
+      return { sh: sh, map: map, width: width, rowNum: i + 2, row: vals[i] };
+  }
+  return null;
+}
+/* Anonymous event -> AnonymousStats ONLY (never Users/Summary/etc).
+   Max-wins counters, earliest first_seen, conversion never reverts:
+   an anon event arriving after the name Save (stale tab) updates
+   last_seen/time but the row stays converted. */
+function applyAnonymous_(ss, body, idn, now) {
+  var sh = sheet_(ss, 'AnonymousStats', ANON_HEADERS);
+  var areas = (body.areas && typeof body.areas === 'object') ? body.areas : {};
+  var about = (areas.about && typeof areas.about === 'object') ? areas.about : {};
+  var visits = int_(body.visits, 1000000);
+  var sessions = int_(body.sessions, 1000000);
+  if (sessions === '') sessions = visits;
+  var totalSec = int_(body.total_time_seconds, 31536000);
+  var sessionSec = int_(body.session_seconds, 43200);
+  var lastArea = AREAS.indexOf(body.last_area) > -1 ? body.last_area : '';
+  var firstSeen = fmtIST_(clean_(body.first_seen_at, 40)) || now;
+  var prev = anonRow_(ss, idn.deviceId, idn.part);
+  var converted = prev && String(prev.row[prev.map.converted_to_named]) === 'yes';
+  /* Already named in Summary (conversion event raced/missed): the anon
+     row must not count as still-anonymous. */
+  if (!converted) {
+    var sum = ss.getSheetByName('Summary');
+    if (sum && sum.getLastRow() >= 2) {
+      var smap = colMap_(sum), sw = Math.max(sum.getLastColumn(), 1);
+      var svals = sum.getRange(2, 1, sum.getLastRow() - 1, sw).getValues();
+      for (var i = 0; i < svals.length; i++) {
+        if (String(svals[i][smap.device_id]) === String(idn.deviceId) &&
+            String(svals[i][smap.part]) === String(idn.part) &&
+            svals[i][smap.name] && svals[i][smap.name] !== ANON_NAME) {
+          converted = true; break;
+        }
+      }
+    }
+  }
+  var rowObj = {
+    device_id: idn.deviceId, part: idn.part, device_type: idn.deviceType,
+    last_seen_at: now, visits: visits === '' ? 0 : visits,
+    sessions: sessions === '' ? 0 : sessions,
+    total_time_seconds: totalSec === '' ? 0 : totalSec,
+    total_time_hhmmss: hhmmss_(totalSec),
+    last_session_seconds: sessionSec === '' ? 0 : sessionSec,
+    last_session_hhmmss: hhmmss_(sessionSec),
+    last_area: lastArea,
+    about_visits: int_(about.visits, 1000000) || 0,
+    last_section: idn.lastSection, last_unit: idn.lastUnit,
+    converted_to_named: converted ? 'yes' : 'no', updated_at: now
+  };
+  if (!converted) { rowObj.name = ANON_NAME; rowObj.place = ''; }
+  if (prev) {
+    var oldFirst = prev.row[prev.map.first_seen_at];
+    rowObj.first_seen_at = (oldFirst && parseTs_(oldFirst) <= parseTs_(firstSeen))
+      ? oldFirst : firstSeen;
+    if (converted && prev.row[prev.map.converted_at])
+      rowObj.converted_at = prev.row[prev.map.converted_at];
+    else if (converted) rowObj.converted_at = now;
+  } else {
+    rowObj.first_seen_at = firstSeen;
+    if (converted) rowObj.converted_at = now;
+  }
+  upsertBy_(sh, ANON_HEADERS, {device_id: idn.deviceId, part: idn.part},
+    rowObj, ['visits','sessions','total_time_seconds','about_visits']);
+  dedupe_(sh, ANON_HEADERS, ['device_id','part'],
+    ['visits','sessions','total_time_seconds','about_visits']);
+  sortSheet_(sh, SORT_ANON);
+}
+/* Named event for a device+part that has an anon row: mark converted
+   (first conversion time kept), fill real name/place. No anon row =
+   no-op, so pre-tracking named users never gain a fake anon row. */
+function markConverted_(ss, deviceId, part, name, place, now) {
+  var prev = anonRow_(ss, deviceId, part);
+  if (!prev) return;
+  var row = prev.row.slice();
+  row[prev.map.name] = name;
+  if (place) row[prev.map.place] = place;
+  if (String(row[prev.map.converted_to_named]) !== 'yes') {
+    row[prev.map.converted_to_named] = 'yes';
+    row[prev.map.converted_at] = now;
+  } else if (!row[prev.map.converted_at]) {
+    row[prev.map.converted_at] = now;
+  }
+  row[prev.map.last_seen_at] = now;
+  row[prev.map.updated_at] = now;
+  prev.sh.getRange(prev.rowNum, 1, 1, prev.width).setValues([row]);
+  dedupe_(prev.sh, ANON_HEADERS, ['device_id','part'],
+    ['visits','sessions','total_time_seconds','about_visits']);
+  sortSheet_(prev.sh, SORT_ANON);
+}
+/* Area counters -> AreaStats rows only (all 7 areas, max-wins).
+   Runs on heartbeat too, so About visits show up live. */
+function applyAreas_(ss, body, idn, now) {
+  var areas = (body.areas && typeof body.areas === 'object') ? body.areas : {};
+  var sh = sheet_(ss, 'AreaStats', AREA_HEADERS);
+  AREAS.forEach(function (key) {
+    var d = areas[key] || {};
+    var v = int_(d.visits, 1000000), t = int_(d.time_seconds, 31536000);
+    upsertBy_(sh, AREA_HEADERS,
+      {device_id: idn.deviceId, part: idn.part, area: key}, {
+        device_id: idn.deviceId, name: idn.name, place: idn.place,
+        part: idn.part, area: key, area_label: AREA_LABELS[key],
+        visits: v === '' ? 0 : v, time_seconds: t === '' ? 0 : t,
+        time_hhmmss: hhmmss_(t),
+        starts: int_(d.starts, 1000000) || 0,
+        completed: int_(d.completed, 1000000) || 0,
+        questions_total: int_(d.questions_total, 10000000) || 0,
+        correct_total: int_(d.correct_total, 10000000) || 0,
+        accuracy_pct: num_(d.accuracy_pct, 100),
+        last_score_pct: num_(d.last_score_pct, 100),
+        last_count_chosen: int_(d.last_count_chosen, 100000) || 0,
+        cards_seen: int_(d.cards_seen, 10000000) || 0,
+        cards_flipped: int_(d.cards_flipped, 10000000) || 0,
+        last_visited_at: fmtISTOrUndef_(clean_(d.last_visited_at, 40)),
+        updated_at: now
+      }, ['visits','time_seconds','starts','completed','questions_total',
+          'correct_total','cards_seen','cards_flipped']);
+  });
+}
+function doPost(e) {
+  try {
+    var body = {};
+    try { body = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (err) {}
+    var name = clean_(body.name, 60);
+    var event = clean_(body.event, 24) || 'save';
+    var isAnon = event.indexOf('anon_') === 0 || body.anonymous === true;
+    /* Blank/placeholder name is allowed ONLY for anonymous events;
+       a named event without a real name is still rejected. */
+    if (!isAnon && (!name || name === ANON_NAME))
+      return out_({ ok: false, error: 'name required' });
+    var lock = LockService.getScriptLock();
+    lock.waitLock(10000);
+    try {
+      var ss = SpreadsheetApp.getActiveSpreadsheet();
+      var now = fmtIST_(new Date()); /* IST date+time only */
+      var part = (body.part === 2 || body.part === '2') ? 2 : 1;
+      var place = clean_(body.place, 60);
+      var sessionId = clean_(body.session_id, 64);
+      /* Identity is device_id+part. A missing device_id must never merge
+         strangers into one row: fall back to the session, else unique. */
+      var deviceId = clean_(body.device_id, 64) ||
+        (sessionId ? 'anon-' + sessionId
+                   : 'anon-' + new Date().getTime() + '-' +
+                     Math.floor(Math.random() * 1e9));
+      var deviceType = clean_(body.device_type, 40);
+      var lastSection = SECTIONS.indexOf(body.last_section) > -1 ? body.last_section : '';
+      var lastUnit = clean_(body.last_unit, 80);
+      var sessionSec = int_(body.session_seconds, 43200);       /* cap 12h/session */
+      var totalSec = int_(body.total_time_seconds, 31536000);   /* cap 1 year */
+      var visits = int_(body.visits, 1000000);
+      var firstSeen = clean_(body.first_seen_at, 40);
+      var startedAt = clean_(body.session_started_at, 40);
+
+      /* Anonymous (no name saved yet): AnonymousStats tab only, never
+         mixed into Users/Summary/Sessions/SectionStats/AreaStats. */
+      if (isAnon) {
+        applyAnonymous_(ss, body, {deviceId: deviceId, part: part,
+          deviceType: deviceType, lastSection: lastSection,
+          lastUnit: lastUnit}, now);
+        return out_({ ok: true, event: event, anonymous: true });
+      }
+
+      var users = sheet_(ss, 'Users', USERS_HEADERS);
+      if (users.getLastRow() > 200000) return out_({ ok: false, error: 'full' });
+      applyAreas_(ss, body,
+        {deviceId: deviceId, name: name, place: place, part: part}, now);
+
+      /* Sessions: heartbeat + session_end update ONE row in place. */
+      if (sessionId && (event === 'heartbeat' || event === 'session_end' ||
+          event === 'save' || event === 'visit')) {
+        var sessions = sheet_(ss, 'Sessions', SESSION_HEADERS);
+        var sRow = {
+          session_id: sessionId, device_id: deviceId, name: name, place: place,
+          part: part, device_type: deviceType,
+          started_at: fmtIST_(startedAt) || now, last_seen_at: now,
+          ended_at: event === 'session_end' ? now : '',
+          session_seconds: sessionSec === '' ? 0 : sessionSec,
+          total_time_seconds: totalSec === '' ? 0 : totalSec,
+          visits: visits, last_section: lastSection, last_unit: lastUnit,
+          last_event: event
+        };
+        var r = upsertBy_(sessions, SESSION_HEADERS,
+          {session_id: sessionId, device_id: deviceId}, sRow,
+          ['session_seconds', 'total_time_seconds']);
+        var smap = colMap_(sessions);
+        var keptSec = sessions.getRange(r, smap['session_seconds'] + 1).getValue();
+        sessions.getRange(r, smap['session_hhmmss'] + 1).setValue(hhmmss_(keptSec));
+      }
+
+      /* Heartbeats stop here — no Users/Summary/SectionStats churn,
+         but identity + grouping stay sorted. */
+      if (event === 'heartbeat') {
+        markConverted_(ss, deviceId, part, name, place, now);
+        propagateIdentity_(ss, deviceId, name, place);
+        var hbSessions = ss.getSheetByName('Sessions');
+        dedupe_(hbSessions, SESSION_HEADERS, ['session_id','device_id'],
+          ['session_seconds','total_time_seconds']);
+        dedupe_(ss.getSheetByName('Summary'), SUMMARY_HEADERS,
+          ['device_id','part'],
+          ['total_time_seconds','visits','tests_done','answered','correct']);
+        dedupe_(ss.getSheetByName('SectionStats'), SECTION_HEADERS,
+          ['device_id','part','section'],
+          ['section_time_seconds','answered','correct']);
+        sortSheet_(hbSessions, SORT_SESSIONS);
+        dedupe_(ss.getSheetByName('AreaStats'), AREA_HEADERS,
+          ['device_id','part','area'],
+          ['visits','time_seconds','starts','completed','questions_total',
+           'correct_total','cards_seen','cards_flipped']);
+        sortSheet_(ss.getSheetByName('Summary'), SORT_SUMMARY);
+        sortSheet_(ss.getSheetByName('SectionStats'), SORT_SECTIONS);
+        sortSheet_(ss.getSheetByName('AreaStats'), SORT_AREAS);
+        return out_({ ok: true, event: event });
+      }
+
+      /* Summary: one latest-snapshot row per device+part. */
+      var summary = sheet_(ss, 'Summary', SUMMARY_HEADERS);
+      var answered = int_(body.answered, 1000000), correct = int_(body.correct, 1000000);
+      var summaryRow = {
+        device_id: deviceId, name: name, place: place, part: part,
+        device_type: deviceType, visits: visits,
+        first_seen_at: fmtISTOrUndef_(firstSeen), last_seen_at: now,
+        total_time_seconds: totalSec === '' ? 0 : totalSec,
+        total_time_hhmmss: hhmmss_(totalSec),
+        tests_done: int_(body.tests_done, 100000),
+        mock_tests: int_(body.mock_tests, 100000),
+        practice_tests: int_(body.practice_tests, 100000),
+        answered: answered, correct: correct,
+        wrong: (answered !== '' && correct !== '') ? Math.max(0, answered - correct) : '',
+        skipped: int_(body.skipped, 1000000),
+        accuracy_pct: num_(body.accuracy_pct, 100),
+        unique_answered: int_(body.unique_answered, 100000),
+        coverage_pct: num_(body.coverage_pct, 100),
+        streak_days: int_(body.streak_days, 10000),
+        active_days: int_(body.active_days, 10000),
+        last_section: lastSection, last_unit: lastUnit, updated_at: now
+      };
+      upsertBy_(summary, SUMMARY_HEADERS, {device_id: deviceId, part: part},
+        summaryRow, ['total_time_seconds', 'visits']);
+
+      /* SectionStats: 6 rows per device+part, batch upsert. */
+      var sec = (body.sections && typeof body.sections === 'object') ? body.sections : {};
+      var secSheet = sheet_(ss, 'SectionStats', SECTION_HEADERS);
+      SECTIONS.forEach(function (L) {
+        var d = sec[L] || {};
+        var a = int_(d.answered, 1000000), c = int_(d.correct, 1000000);
+        var t = int_(d.time_seconds, 31536000);
+        upsertBy_(secSheet, SECTION_HEADERS, {device_id: deviceId, part: part, section: L}, {
+          device_id: deviceId, name: name, place: place, part: part, section: L,
+          answered: a === '' ? 0 : a, correct: c === '' ? 0 : c,
+          wrong: (a !== '' && c !== '') ? Math.max(0, a - c) : 0,
+          accuracy_pct: a > 0 ? Math.round(c / a * 1000) / 10 : '',
+          unique_answered: int_(d.unique_answered, 100000),
+          coverage_pct: num_(d.coverage_pct, 100),
+          section_time_seconds: t === '' ? 0 : t,
+          section_time_hhmmss: hhmmss_(t),
+          last_active_at: fmtISTOrUndef_(clean_(d.last_active_at, 40)),
+          updated_at: now
+        }, ['section_time_seconds', 'answered', 'correct']);
+      });
+
+      /* Users event log (save / visit / session_end only): chronological,
+         never sorted; appended by header name so added/reordered columns
+         can never shift a value into the wrong column. */
+      appendByHeaders_(users, {
+        received_at: now, name: name, place: place, part: part,
+        device_id: deviceId, event: event,
+        tests_done: int_(body.tests_done, 100000), answered: answered,
+        correct: correct, accuracy_pct: num_(body.accuracy_pct, 100),
+        streak_days: int_(body.streak_days, 10000),
+        client_ts: fmtIST_(clean_(body.ts, 40)), session_id: sessionId,
+        session_seconds: sessionSec, total_time_seconds: totalSec,
+        visits: visits, device_type: deviceType, last_section: lastSection,
+        last_unit: lastUnit, first_seen_at: fmtIST_(firstSeen),
+        last_seen_at: now
+      });
+
+      /* Same guy stays one guy: propagate name/place to all his rows,
+         merge any pre-existing duplicate identity rows, then group-sort
+         (Users log excluded — it stays in received_at order). A name
+         Save also converts his AnonymousStats row, if he has one. */
+      markConverted_(ss, deviceId, part, name, place, now);
+      propagateIdentity_(ss, deviceId, name, place);
+      dedupe_(summary, SUMMARY_HEADERS, ['device_id','part'],
+        ['total_time_seconds','visits','tests_done','answered','correct']);
+      dedupe_(secSheet, SECTION_HEADERS, ['device_id','part','section'],
+        ['section_time_seconds','answered','correct']);
+      var allSessions = ss.getSheetByName('Sessions');
+      dedupe_(allSessions, SESSION_HEADERS, ['session_id','device_id'],
+        ['session_seconds','total_time_seconds']);
+      var areaSheet = ss.getSheetByName('AreaStats');
+      dedupe_(areaSheet, AREA_HEADERS, ['device_id','part','area'],
+        ['visits','time_seconds','starts','completed','questions_total',
+         'correct_total','cards_seen','cards_flipped']);
+      sortSheet_(summary, SORT_SUMMARY);
+      sortSheet_(secSheet, SORT_SECTIONS);
+      sortSheet_(allSessions, SORT_SESSIONS);
+      sortSheet_(areaSheet, SORT_AREAS);
+    } finally { lock.releaseLock(); }
+    return out_({ ok: true });
+  } catch (err) {
+    return out_({ ok: false, error: String(err).slice(0, 120) });
+  }
+}
+
+/* ---- AdminMessages (v3, Dec 27): toast to one specific device ---- */
+/* Admin tab: device_id stays VISIBLE here (admin must paste it), unlike
+   the tracking tabs. sheet_() would hide it, so create/extend manually. */
+function adminSheet_(ss) {
+  var sh = ss.getSheetByName('AdminMessages');
+  if (!sh) { sh = ss.insertSheet('AdminMessages'); sh.appendRow(ADMIN_HEADERS); return sh; }
+  if (sh.getLastRow() === 0) { sh.appendRow(ADMIN_HEADERS); return sh; }
+  var lastCol = Math.max(sh.getLastColumn(), 1);
+  var cur = sh.getRange(1, 1, 1, lastCol).getValues()[0].map(String);
+  ADMIN_HEADERS.forEach(function (h) {
+    if (cur.indexOf(h) === -1) { cur.push(h); sh.getRange(1, cur.length).setValue(h); }
+  });
+  return sh;
+}
+function adminRows_(sh) {
+  var map = colMap_(sh), width = Math.max(sh.getLastColumn(), 1);
+  var vals = sh.getLastRow() >= 2
+    ? sh.getRange(2, 1, sh.getLastRow() - 1, width).getValues() : [];
+  return { map: map, width: width, vals: vals };
+}
+function adminPartOk_(rowPart, part) {
+  var p = String(rowPart == null ? '' : rowPart).trim().toLowerCase();
+  return p === '' || p === 'both' || p === 'all' || p === String(part);
+}
+function adminActive_(row, map) {
+  var a = String(row[map.active] == null ? '' : row[map.active]).trim().toLowerCase();
+  var dismissed = String(row[map.dismissed_at] == null ? '' : row[map.dismissed_at]).trim();
+  return (a === 'yes' || a === 'true' || a === '1') && !dismissed;
+}
+/* Stable id for a row the admin left blank: generated once, written
+   back, so shown/dismiss acks and the client's dismissed list match. */
+function adminEnsureId_(sh, map, row, rowNum) {
+  var id = String(row[map.message_id] || '').trim();
+  if (id) return id;
+  var seed = String(row[map.device_id] || '') + '|' + String(row[map.message] || '');
+  var h = 0;
+  for (var i = 0; i < seed.length; i++) h = ((h << 5) - h + seed.charCodeAt(i)) | 0;
+  id = 'msg-' + rowNum + '-' + Math.abs(h).toString(36);
+  sh.getRange(rowNum, map.message_id + 1).setValue(id);
+  row[map.message_id] = id;
+  return id;
+}
+function adminPoll_(ss, deviceId, part, now) {
+  var sh = adminSheet_(ss);
+  var d = adminRows_(sh), out = [];
+  for (var i = 0; i < d.vals.length && out.length < 5; i++) {
+    var row = d.vals[i];
+    if (String(row[d.map.device_id] || '').trim() !== deviceId) continue;
+    if (!adminPartOk_(row[d.map.part], part)) continue;
+    if (!adminActive_(row, d.map)) continue;
+    var message = clean_(row[d.map.message], 500);
+    if (!message) continue;
+    var id = adminEnsureId_(sh, d.map, row, i + 2);
+    if (!String(row[d.map.created_at] || '').trim())
+      sh.getRange(i + 2, d.map.created_at + 1).setValue(now);
+    out.push({ id: id, name: clean_(row[d.map.name], 60), message: message });
+  }
+  return out; /* oldest first, client shows one at a time */
+}
+function adminAck_(ss, deviceId, part, messageId, kind, now) {
+  var sh = adminSheet_(ss);
+  var d = adminRows_(sh);
+  for (var i = 0; i < d.vals.length; i++) {
+    var row = d.vals[i];
+    if (String(row[d.map.device_id] || '').trim() !== deviceId) continue;
+    if (!adminPartOk_(row[d.map.part], part)) continue;
+    if (String(row[d.map.message_id] || '').trim() !== messageId) continue;
+    if (kind === 'shown') {
+      if (!String(row[d.map.shown_at] || '').trim())
+        sh.getRange(i + 2, d.map.shown_at + 1).setValue(now);
+    } else if (kind === 'dismiss') {
+      sh.getRange(i + 2, d.map.dismissed_at + 1).setValue(now);
+      sh.getRange(i + 2, d.map.active + 1).setValue('no');
+    }
+    return true;
+  }
+  return false;
+}
+function doGet(e) {
+  try {
+    var p = (e && e.parameter) || {};
+    var action = clean_(p.action, 32);
+    var callback = String(p.callback || '');
+    var wrap = /^[A-Za-z_$][\w$]*(\.[A-Za-z_$][\w$]*)*$/.test(callback)
+      ? callback : '';
+    function reply(o) {
+      var json = JSON.stringify(o);
+      return ContentService.createTextOutput(wrap ? wrap + '(' + json + ');' : json)
+        .setMimeType(wrap ? ContentService.MimeType.JAVASCRIPT
+                          : ContentService.MimeType.JSON);
+    }
+    if (!action)
+      return reply({ ok: true, service: 'cma-users', version: 3 });
+    var deviceId = clean_(p.device_id, 64);
+    var part = (p.part === '2' || p.part === 2) ? 2 : 1;
+    if (!deviceId) return reply({ ok: false, error: 'device_id required' });
+    var lock = LockService.getScriptLock();
+    lock.waitLock(10000);
+    try {
+      var ss = SpreadsheetApp.getActiveSpreadsheet();
+      var now = fmtIST_(new Date());
+      if (action === 'admin_messages')
+        return reply({ ok: true, version: 3,
+          messages: adminPoll_(ss, deviceId, part, now) });
+      if (action === 'admin_shown' || action === 'admin_dismiss') {
+        var id = clean_(p.message_id, 80);
+        var done = id && adminAck_(ss, deviceId, part, id,
+          action === 'admin_shown' ? 'shown' : 'dismiss', now);
+        return reply({ ok: !!done, version: 3 });
+      }
+      return reply({ ok: false, error: 'unknown action' });
+    } finally { lock.releaseLock(); }
+  } catch (err) {
+    return out_({ ok: false, error: String(err).slice(0, 120) });
+  }
+}
+function out_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o))
+    .setMimeType(ContentService.MimeType.JSON);
+}
