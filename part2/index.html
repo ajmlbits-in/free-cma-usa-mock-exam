@@ -17332,17 +17332,33 @@ if(!ADMIN_URL || ADMIN_URL.indexOf("__")===0) return;
 if(window.__cmaAdminToast) return; window.__cmaAdminToast = 1;
 var PART = /\/part2\//.test(location.pathname) ? 2 : 1;
 var PFX = PART===2 ? "cmaP2QB" : "cmaP1QB";
-var DISMISSED_KEY = "cmaAdminToast.dismissed.v1";
+var DISMISSED_KEY = "cmaAdminToast.dismissed.v2"; /* v2: Dec 27 retry reset */
 function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
 function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
-function deviceId(){
+function rawDeviceId(){
   var id = lsGet("cmaUsers.deviceId.v1");
   if(!id){
     id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
       : "d-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,12);
     lsSet("cmaUsers.deviceId.v1", id);
   }
-  return "dev-" + String(id).toLowerCase().replace(/[^a-z0-9]/g, "");
+  return String(id);
+}
+function deviceId(){
+  return "dev-" + rawDeviceId().toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+/* Dec 27 pooda retry: AdminMessages rows may carry the device_id in
+   any historical format (raw UUID from pre-fix Summary rows, stripped
+   UUID, or current dev- form). Poll every variant; ack with the exact
+   variant that matched so shown/dismissed stamps land on that row. */
+function deviceIdVariants(){
+  var raw = rawDeviceId();
+  var stripped = raw.toLowerCase().replace(/[^a-z0-9]/g, "");
+  var out = [];
+  ["dev-" + stripped, raw, stripped, raw.toLowerCase()].forEach(function(v){
+    if(v && out.indexOf(v) === -1) out.push(v);
+  });
+  return out;
 }
 function profile(){
   try{ return JSON.parse(lsGet(PFX + ".profile.v1") || "null"); }catch(e){ return null; }
@@ -17407,8 +17423,8 @@ function jsonp(params, done){
   setTimeout(function(){ finish(null); }, 8000);
   (document.head || document.documentElement).appendChild(script);
 }
-function ack(action, id){
-  jsonp({ action:action, device_id:deviceId(), part:PART, message_id:id }, null);
+function ack(action, id, device){
+  jsonp({ action:action, device_id:device || deviceId(), part:PART, message_id:id }, null);
 }
 var queue = [], showing = null, autoTimer = null;
 var css = "#adminToastDec27{position:fixed;left:50%;transform:translateX(-50%);"
@@ -17435,7 +17451,7 @@ function closeToast(){
   if(autoTimer){ clearTimeout(autoTimer); autoTimer = null; }
   if(showing){
     markDismissed(showing.id);
-    ack("admin_dismiss", showing.id);
+    ack("admin_dismiss", showing.id, showing.device);
     showing = null;
   }
   setTimeout(maybeShow, 600); /* next queued message, if any */
@@ -17444,8 +17460,7 @@ function maybeShow(){
   if(showing || !queue.length) return;
   if(document.visibilityState !== "visible") return;
   if(activeTest() || modalOpen()) return; /* waits, checked again on poll/tick */
-  var prof = profile();
-  if(!prof || !prof.name) return;
+  var prof = profile(); /* targeted device: profile no longer gates delivery */
   var msg = queue.shift();
   if(dismissed().indexOf(msg.id) > -1){ maybeShow(); return; }
   showing = msg;
@@ -17456,7 +17471,7 @@ function maybeShow(){
   var icon = document.createElement("div"); icon.textContent = "💬";
   var body = document.createElement("div");
   var title = document.createElement("b");
-  title.textContent = "Hi " + (msg.name || prof.name) + " 👋";
+  title.textContent = "Hi " + (msg.name || (prof && prof.name) || "there") + " 👋";
   var text = document.createElement("p"); text.textContent = msg.message;
   var from = document.createElement("div");
   from.className = "from";
@@ -17469,44 +17484,46 @@ function maybeShow(){
   x.addEventListener("click", closeToast);
   el.appendChild(icon); el.appendChild(body); el.appendChild(x);
   document.body.appendChild(el);
-  ack("admin_shown", msg.id);
+  ack("admin_shown", msg.id, msg.device);
   autoTimer = setTimeout(closeToast, 20000);
 }
 var polling = false;
 function poll(){
   if(polling || document.visibilityState !== "visible") return;
-  var prof = profile();
-  if(!prof || !prof.name) return; /* named test/real profile only */
   polling = true;
-  jsonp({ action:"admin_messages", device_id:deviceId(), part:PART },
-    function(data){
-      polling = false;
-      if(!data || !data.ok || !Array.isArray(data.messages)) return;
-      var seen = dismissed();
-      data.messages.forEach(function(m){
-        if(!m || !m.id || !m.message) return;
-        if(seen.indexOf(m.id) > -1) return;
-        if(showing && showing.id === m.id) return;
-        if(queue.some(function(q){ return q.id === m.id; })) return;
-        queue.push({ id:String(m.id), name:String(m.name || ""),
-                     message:String(m.message).slice(0,500) });
+  var variants = deviceIdVariants(), pending = variants.length;
+  variants.forEach(function(device){
+    jsonp({ action:"admin_messages", device_id:device, part:PART },
+      function(data){
+        if(--pending <= 0) polling = false;
+        if(!data || !data.ok || !Array.isArray(data.messages)) return;
+        var seen = dismissed();
+        data.messages.forEach(function(m){
+          if(!m || !m.id || !m.message) return;
+          if(seen.indexOf(m.id) > -1) return;
+          if(showing && (showing.id === m.id || showing.message === String(m.message))) return;
+          if(queue.some(function(q){ return q.id === m.id || q.message === String(m.message); })) return;
+          queue.push({ id:String(m.id), name:String(m.name || ""), device:device,
+                       message:String(m.message).slice(0,500) });
+        });
+        maybeShow();
       });
-      maybeShow();
-    });
+  });
 }
 /* Test-profile flow: right after Save, poll again so a message the
    admin already queued for this device appears without a reload. */
 try{
   document.addEventListener("click", function(ev){
-    if(ev.target && ev.target.id === "pfSave")
-      setTimeout(poll, 1200);
+    if(ev.target && (ev.target.id === "pfSave" || ev.target.id === "welcomeClose" ||
+       (ev.target.closest && ev.target.closest("#welcomeModal"))))
+      setTimeout(function(){ poll(); maybeShow(); }, 1200);
   }, true);
 }catch(e){}
 document.addEventListener("visibilitychange", function(){
   if(document.visibilityState === "visible"){ poll(); maybeShow(); }
 });
-setTimeout(poll, 2500);
-setInterval(function(){ poll(); maybeShow(); }, 60000);
+setTimeout(poll, 1200);
+setInterval(function(){ poll(); maybeShow(); }, 15000); /* Dec 27 retry: faster delivery */
 setInterval(maybeShow, 3000); /* mock/modal may end between polls */
 window.__cmaAdminToastApi = { poll:poll, maybeShow:maybeShow,
   close:closeToast, queue:function(){ return queue.slice(); },
