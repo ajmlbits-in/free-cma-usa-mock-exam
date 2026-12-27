@@ -23454,14 +23454,14 @@ saveS(); saveT();
 
 </script>
 <script id="adminToastDec27Patch">
-/* Admin toast to ONE specific user (Aju Dec 27, 2026).
-   The site polls the receiver with JSONP (the database heartbeat is
-   sendBeacon/no-cors and cannot read a reply). A message shows only
-   on the device_id the admin wrote in the Sheet's AdminMessages tab,
-   only when a name profile is saved on this part, never during an
-   active mock, one at a time. Close (or 20s auto) dismisses forever:
-   local dismissed list + admin_dismiss ack stamps the Sheet row.
-   Fail-silent: any network/parse error = no toast, no UI break. */
+/* Admin toast: targeted device OR broadcast to ALL users (Aju Dec 27,
+   2026 preview). The site polls the receiver with JSONP. A targeted
+   message matches the device_id in AdminMessages; a broadcast row
+   (device_id=ALL) is returned to every poller. Shows only on home
+   (Build/Mock setup) or result screens, never during an active mock
+   or behind a modal, one at a time. Close (or 20s auto) dismisses
+   once per browser via the local dismissed list; the ack must not
+   deactivate a broadcast row for everyone else. Fail-silent. */
 (function(){
 "use strict";
 var ADMIN_URL = "https://script.google.com/macros/s/AKfycbzQDUbXEIn5QbRnujjU2CDES9sOk7JvTnOjIPUY8JcWGdqvnm5Yj8LJnxiYG_SuhWF7/exec";
@@ -23524,6 +23524,42 @@ function activeTest(){
       (!!document.querySelector("#app .opts") &&
        /Question\s+\d+/i.test((document.getElementById("app")||{}).textContent||""));
   }catch(e){ return false; }
+}
+function visibleEl(el){
+  if(!el) return false;
+  try{
+    var r=el.getBoundingClientRect(), st=getComputedStyle(el);
+    return r.width>0 && r.height>0 && st.display!=="none" &&
+      st.visibility!=="hidden" && st.opacity!=="0";
+  }catch(e){ return false; }
+}
+function currentArea(){
+  try{
+    var els=document.querySelectorAll(
+      '#tabs button[aria-current="page"], [data-bnav].on, [data-bnav][aria-current]');
+    for(var i=0;i<els.length;i++){
+      var k=els[i].getAttribute("data-v") || els[i].getAttribute("data-bnav");
+      if(["build","mock","flashcards","material","progress","about","support"].indexOf(k)>-1)
+        return k;
+    }
+  }catch(e){}
+  return "";
+}
+function onResultScreen(){
+  var pct=null;
+  try{
+    if(window.__donateResultOnlyDec26 && window.__donateResultOnlyDec26.pct)
+      pct=window.__donateResultOnlyDec26.pct();
+  }catch(e){}
+  return pct!=null && (visibleEl(document.querySelector("#app .score")) ||
+    visibleEl(document.getElementById("reviewBtn")) ||
+    visibleEl(document.getElementById("newBtn")));
+}
+function eligibleScreen(){
+  if(activeTest()) return false;
+  if(onResultScreen()) return true;
+  var area=currentArea();
+  return area==="build" || area==="mock";
 }
 function modalOpen(){
   try{
@@ -23588,15 +23624,29 @@ function closeToast(){
   if(autoTimer){ clearTimeout(autoTimer); autoTimer = null; }
   if(showing){
     markDismissed(showing.id);
-    ack("admin_dismiss", showing.id, showing.device);
+    if(!showing.broadcast) ack("admin_dismiss", showing.id, showing.device);
     showing = null;
   }
   setTimeout(maybeShow, 600); /* next queued message, if any */
 }
+function hideForNow(){
+  /* Screen changed to mock/other/modal while visible: remove without
+     dismissing, put it back at the front so it can show on home/result. */
+  if(!showing) return;
+  var el=document.getElementById("adminToastDec27");
+  if(el) el.remove();
+  if(autoTimer){ clearTimeout(autoTimer); autoTimer=null; }
+  queue.unshift(showing); showing=null;
+}
 function maybeShow(){
-  if(showing || !queue.length) return;
+  if(showing){
+    if(document.visibilityState !== "visible" || !eligibleScreen() || modalOpen())
+      hideForNow();
+    else return;
+  }
+  if(!queue.length) return;
   if(document.visibilityState !== "visible") return;
-  if(activeTest() || modalOpen()) return; /* waits, checked again on poll/tick */
+  if(!eligibleScreen() || modalOpen()) return; /* waits for home/result */
   var prof = profile(); /* targeted device: profile no longer gates delivery */
   var msg = queue.shift();
   if(dismissed().indexOf(msg.id) > -1){ maybeShow(); return; }
@@ -23608,7 +23658,7 @@ function maybeShow(){
   var icon = document.createElement("div"); icon.textContent = "💬";
   var body = document.createElement("div");
   var title = document.createElement("b");
-  title.textContent = "Hi " + (msg.name || (prof && prof.name) || "there") + " 👋";
+  title.textContent = "Hi " + (msg.name || (prof && prof.name) || (msg.broadcast ? "everyone" : "there")) + " 👋";
   var text = document.createElement("p"); text.textContent = msg.message;
   var from = document.createElement("div");
   from.className = "from";
@@ -23621,7 +23671,7 @@ function maybeShow(){
   x.addEventListener("click", closeToast);
   el.appendChild(icon); el.appendChild(body); el.appendChild(x);
   document.body.appendChild(el);
-  ack("admin_shown", msg.id, msg.device);
+  if(!msg.broadcast) ack("admin_shown", msg.id, msg.device);
   autoTimer = setTimeout(closeToast, 20000);
 }
 var polling = false;
@@ -23641,6 +23691,7 @@ function poll(){
           if(showing && (showing.id === m.id || showing.message === String(m.message))) return;
           if(queue.some(function(q){ return q.id === m.id || q.message === String(m.message); })) return;
           queue.push({ id:String(m.id), name:String(m.name || ""), device:device,
+                       broadcast:!!m.broadcast,
                        message:String(m.message).slice(0,500) });
         });
         maybeShow();
@@ -23659,9 +23710,23 @@ try{
 document.addEventListener("visibilitychange", function(){
   if(document.visibilityState === "visible"){ poll(); maybeShow(); }
 });
+/* Broadcast maintenance notice sent Dec 27, 2026 on Aju's "ok sent":
+   exact preview text to every user, home/result only, dismiss once
+   per browser, auto-expires at the end of the maintenance window.
+   Local queue because live receiver is still v3 (no ALL rows) and
+   Sheets connector is not connected; receiver v4 staged for later. */
+try{
+  var __bcUntil = Date.parse("2026-12-28T01:23:00+05:30");
+  if(Date.now() < __bcUntil &&
+     dismissed().indexOf("msg-broadcast-maintenance-20261227") === -1)
+    queue.push({ id:"msg-broadcast-maintenance-20261227", name:"",
+      device:"ALL", broadcast:true,
+      message:"Maintenance starting today 11:47 PM to next day 1:23 AM. Thank you for your cooperation." });
+}catch(e){}
+setTimeout(function(){ maybeShow(); }, 1500);
 setTimeout(poll, 1200);
 setInterval(function(){ poll(); maybeShow(); }, 15000); /* Dec 27 retry: faster delivery */
-setInterval(maybeShow, 3000); /* mock/modal may end between polls */
+setInterval(maybeShow, 1000); /* hide at once if a mock starts; show on home/result */
 window.__cmaAdminToastApi = { poll:poll, maybeShow:maybeShow,
   close:closeToast, queue:function(){ return queue.slice(); },
   showing:function(){ return showing; } };
