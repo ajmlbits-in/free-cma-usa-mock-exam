@@ -17513,17 +17513,205 @@ window.__cmaAdminToastApi = { poll:poll, maybeShow:maybeShow,
 })();
 
 </script>
-<div id="maintTermDec26" style="position:fixed;inset:0;z-index:999999;background:#010409;display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;touch-action:none">
-<div style="max-width:460px;width:100%;padding:20px;border-radius:16px;background:#0d1117;color:#c9d1d9;border:1px solid #30363d;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;line-height:1.7;box-sizing:border-box">
-<div style="color:#7ee787;font-weight:700">$ website --maintenance</div>
-<div><span style="color:#79c0ff">status:</span> under maintenance</div>
-<div><span style="color:#79c0ff">back_at:</span> <span style="color:#ffa657">"Dec 27, 2026 12:16 PM"</span></div>
-<div id="maintProgWrap" style="margin-top:8px"><div style="display:flex;justify-content:space-between;color:#8b949e;font-size:12px"><span id="maintStart">Dec 27, 2026 11:56 AM</span><span id="maintPct">0%</span><span>Dec 27, 2026 12:16 PM</span></div><div style="height:8px;background:#21262d;border:1px solid #30363d;border-radius:999px;overflow:hidden"><div id="maintProg" style="height:100%;width:0%;background:#7ee787;transition:width 1s linear"></div></div></div>
-<div style="margin-top:10px;color:#8b949e">// running now</div>
-<div id="maintRot" style="min-height:24px;transition:opacity .4s"><span style="color:#7ee787">✓</span> bug_fixes_runner</div>
-<div style="margin-top:10px;color:#8b949e">// please come back later. sorry for the inconvenience,<br>// and thank you for your cooperation.</div>
-</div></div>
-<style>html,body{overflow:hidden!important;height:100%!important;overscroll-behavior:none!important}body{position:fixed!important;width:100%!important;touch-action:none!important}</style>
-<script>(function(){var lines=['bug_fixes_runner','local_code_fix_runner','weekly_renewal_questions','database_sync_runner','ui_polish_runner','performance_tuning_runner'];var i=0,el=document.getElementById('maintRot');setInterval(function(){if(!el)return;el.style.opacity=0;setTimeout(function(){i=(i+1)%lines.length;el.innerHTML='<span style="color:#7ee787">✓</span> '+lines[i];el.style.opacity=1;},400);},5000);window.scrollTo(0,0);document.addEventListener('touchmove',function(e){e.preventDefault();},{passive:false});document.addEventListener('wheel',function(e){e.preventDefault();},{passive:false});var st=Date.parse(document.getElementById('maintStart').textContent),en=Date.parse('Dec 27, 2026 12:16 PM');function tick(){var now=Date.now(),pc=(isFinite(st)&&isFinite(en)&&en>st)?Math.max(0,Math.min(100,(now-st)/(en-st)*100)):0;var bar=document.getElementById('maintProg'),pcEl=document.getElementById('maintPct');if(bar)bar.style.width=pc+'%';if(pcEl)pcEl.textContent=Math.round(pc)+'%';}tick();setInterval(tick,1000);setTimeout(function(){location.reload();},45000);})();</script>
+<script id="anonReminderDec27Patch">
+/* Anonymous save-name reminder (Aju Dec 27, 2026).
+   For users who skipped the name field before the strict card
+   (profile {skipped:true}, no name): on the NEXT visit only, show
+   the same name card once, on the home/build screen, with one
+   warning strip. Never interrupt a task: if an active mock/test
+   screen is up, or the user has moved off home before it shows,
+   it does not appear at all that visit (next visit tries again).
+   "Remind me later" works only ONE time: it closes it for this
+   visit, and the next visit shows the card again with NO Later
+   button/text — name required. Save uses the existing core handlers, so
+   the profile is stored and the database Save converts the
+   anonymous row to named. Named users never see it. */
+(function(){
+"use strict";
+if(window.__cmaAnonReminder) return; window.__cmaAnonReminder = 1;
+var PART = /\/part2\//.test(location.pathname) ? 2 : 1;
+var PFX = PART===2 ? "cmaP2QB" : "cmaP1QB";
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+var LATER_USED_KEY = "cmaAnonReminder.laterUsed." + PFX + ".v1";
+function laterUsed(){ return lsGet(LATER_USED_KEY) === "1"; }
+function profile(){
+  try{ return JSON.parse(lsGet(PFX + ".profile.v1") || "null"); }catch(e){ return null; }
+}
+function eligible(){
+  var p = profile();
+  return !!(p && p.skipped && !p.name);
+}
+if(!eligible()) return; /* named or brand-new: existing flow owns it */
+
+var doneThisVisit = false; /* shown, later, saved, or suppressed */
+var reminderShowing = false;
+var startedAt = Date.now();
+
+function activeTest(){
+  try{
+    if(window.__donateResultOnlyDec26 && window.__donateResultOnlyDec26.activeTest)
+      return !!window.__donateResultOnlyDec26.activeTest();
+    var store = JSON.parse(lsGet(PFX + ".v1") || "{}") || {};
+    var sess = store.session;
+    if(!sess || sess.done || !sess.ids || !sess.ids.length) return false;
+    return !!document.getElementById("endBtn") ||
+      (!!document.querySelector("#app .opts") &&
+       /Question\s+\d+/i.test((document.getElementById("app")||{}).textContent||""));
+  }catch(e){ return false; }
+}
+function currentArea(){
+  try{
+    var els = document.querySelectorAll(
+      '#tabs button[aria-current="page"], [data-bnav].on, [data-bnav][aria-current]');
+    for(var i=0;i<els.length;i++){
+      var k = els[i].getAttribute && (els[i].getAttribute("data-v") ||
+              els[i].getAttribute("data-bnav"));
+      if(["build","mock","flashcards","material","progress","about","support"].indexOf(k) > -1)
+        return k;
+    }
+  }catch(e){}
+  return "";
+}
+function otherModalOpen(){
+  try{
+    var els = document.querySelectorAll(".modal,[role='dialog']");
+    for(var i=0;i<els.length;i++){
+      if(els[i].id === "profileModal") continue;
+      var r = els[i].getBoundingClientRect();
+      var st = getComputedStyle(els[i]);
+      if(r.width > 0 && r.height > 0 && st.display !== "none" &&
+         st.visibility !== "hidden") return true;
+    }
+  }catch(e){}
+  return false;
+}
+
+function ensureCardBits(modal){
+  var body = modal.querySelector(".glass-body");
+  var title = document.getElementById("profileTitle");
+  if(!document.getElementById("anonReminderWarn")){
+  var warn = document.createElement("div");
+  warn.id = "anonReminderWarn";
+  warn.setAttribute("style",
+    "background:rgba(245,158,11,.16);border:1px solid rgba(245,158,11,.55);" +
+    "border-radius:12px;padding:11px 12px;margin:0 0 16px;color:#fff7e0;" +
+    "font-size:14px;line-height:1.45;text-align:left");
+  var b = document.createElement("b");
+  b.textContent = "⚠️ Reminder";
+  b.setAttribute("style", "display:block;font-size:15px;margin-bottom:2px;color:#fcd34d");
+  warn.appendChild(b);
+  warn.appendChild(document.createTextNode(
+    "Save your name and place to keep your study progress — otherwise " +
+    "your data will be overwritten in the next maintenance."));
+  if(body && title && title.parentNode === body)
+    body.insertBefore(warn, title.nextSibling);
+  else if(body) body.insertBefore(warn, body.firstChild);
+  }
+  /* Duplicate wording out: the strip says it once. */
+  var note = modal.querySelector(".pfNote");
+  if(note) note.style.display = "none";
+  var actions = modal.querySelector(".glass-actions");
+  var existingLater = document.getElementById("anonReminderLater");
+  if(laterUsed()){
+    /* One use only: next visit name required, no Later button/text. */
+    if(existingLater) existingLater.remove();
+    return;
+  }
+  if(actions && !existingLater){
+    var later = document.createElement("button");
+    later.id = "anonReminderLater";
+    later.type = "button";
+    later.textContent = "Remind me later";
+    later.setAttribute("style",
+      "width:100%;display:block;text-align:center;padding:10px;margin-top:6px;" +
+      "border:0;background:transparent;color:#b9d9ce;font-size:14px;" +
+      "font-weight:600;cursor:pointer");
+    later.addEventListener("click", function(){
+      lsSet(LATER_USED_KEY, "1"); /* one time only, ever */
+      doneThisVisit = true; /* this visit only; next visit name required */
+      reminderShowing = false;
+      modal.style.display = "none";
+      document.body.style.overflow = "";
+    });
+    actions.appendChild(later);
+  }
+}
+
+function show(){
+  var modal = document.getElementById("profileModal");
+  if(!modal) return false;
+  ensureCardBits(modal);
+  var nameEl = document.getElementById("pfName");
+  var placeEl = document.getElementById("pfPlace");
+  if(nameEl) nameEl.value = "";
+  if(placeEl) placeEl.value = "";
+  var ne = document.getElementById("pfNameErr");
+  var pe = document.getElementById("pfPlaceErr");
+  if(ne) ne.textContent = "";
+  if(pe) pe.textContent = "";
+  modal.style.display = "grid";
+  document.body.style.overflow = "hidden";
+  doneThisVisit = true;
+  reminderShowing = true;
+  return true;
+}
+
+function tick(){
+  if(doneThisVisit) return;
+  if(!eligible()){ doneThisVisit = true; return; }
+  if(document.visibilityState !== "visible") return;
+  /* Never interrupt a task: active test, or user already moved off
+     home, suppresses the reminder for the whole visit. */
+  if(activeTest()){ doneThisVisit = true; return; }
+  var area = currentArea();
+  if(area && area !== "build"){ doneThisVisit = true; return; }
+  if(otherModalOpen()) return; /* welcome etc: wait, still home visit */
+  if(!area && Date.now() - startedAt < 4000) return; /* app still loading */
+  show();
+}
+/* Save tap with a valid name ends it for good (profile becomes named);
+   empty-name Save keeps the card open with existing validation. */
+try{
+  document.addEventListener("click", function(ev){
+    if(ev.target && ev.target.id === "pfSave" && reminderShowing){
+      var nm = ((document.getElementById("pfName") || {}).value || "").trim();
+      var pl = ((document.getElementById("pfPlace") || {}).value || "").trim();
+      var valid = /^[A-Za-z]+(?:[ '\-][A-Za-z]+)*$/.test(nm) && pl.length <= 18;
+      if(valid){
+        reminderShowing = false;
+        doneThisVisit = true;
+      } else {
+        /* Old profile safety-net force-closes the card ~400/1500ms
+           after any Save tap because a skipped profile is "stored".
+           Invalid Save must keep the reminder open with its error. */
+        [550, 1650].forEach(function(ms){
+          setTimeout(function(){
+            if(!reminderShowing || !eligible()) return;
+            var modal = document.getElementById("profileModal");
+            if(modal){
+              modal.style.display = "grid";
+              document.body.style.overflow = "hidden";
+            }
+          }, ms);
+        });
+      }
+    }
+  }, true);
+}catch(e){}
+setTimeout(tick, 900);
+var iv = setInterval(function(){
+  tick();
+  if(doneThisVisit) clearInterval(iv);
+}, 700);
+setTimeout(function(){ clearInterval(iv); }, 120000);
+window.__cmaAnonReminderApi = {
+  eligible: eligible,
+  doneThisVisit: function(){ return doneThisVisit; },
+  tick: tick
+};
+})();
+
+</script>
 </body>
 </html>
