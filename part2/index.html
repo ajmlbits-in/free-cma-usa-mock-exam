@@ -16663,10 +16663,9 @@ saveS(); saveT();
   "use strict";
   /* Aju Dec 26 23:18 public, narrow scope:
      - No floating Donate pill/card, no 2-minute (or 1-minute) timer rule.
-     - One big Donate button INSIDE the result card, shown every time
-       the score is 70-100% IF the user has never clicked Donate once.
-       Once any Donate is clicked (or I've-paid/QR-save state exists),
-       the result button never shows again.
+     - One big Donate button INSIDE the result card, shown EVERY time
+       the score is 70-100%, regardless of clicks / QR-save / paid
+       history (Aju Dec 27 always-show preview). Below 70: none.
      - Fixed/static Donate buttons and support page unchanged, except
        on the result screen when the big button shows: other Donate
        buttons there are hidden so only ONE Donate shows.
@@ -16684,10 +16683,11 @@ saveS(); saveT();
     +'#donateBackdropEl,#dec24DonateSlide{display:none!important}'
     /* big result-card button */
     +'#donateResultBtnDec26{display:flex!important;align-items:center;justify-content:center;gap:10px;'
-    +'width:100%;box-sizing:border-box;min-height:58px;margin:16px 0 4px;padding:14px 18px;'
+    +'width:min(300px,86%);box-sizing:border-box;min-height:48px;margin:16px auto 4px;padding:11px 18px;'
     +'background:'+(document.title.indexOf('Part 2')>-1?'#0b6e4f':'#2252A0')+';color:#fff!important;border:0;border-radius:12px;'
-    +'font:700 17px/1.2 inherit;text-decoration:none;text-align:center;cursor:pointer}'
-    +'#donateResultBtnDec26 svg{flex:none;display:block}'
+    +'font:700 16px/1.2 inherit;text-decoration:none;text-align:center;cursor:pointer}'
+    +'#donateResultBtnDec26 svg{flex:none;display:block;width:20px;height:20px}'
+    +'.resultCardDec27{width:100%;max-width:720px;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box}'
     +'#donateResultBtnDec26:active{transform:scale(.99)}'
     /* duplicate Donate fix: result screen, big button showing */
     +'html.resultDonateOnlyDec26 #app a.bmt-static-btn,'
@@ -16698,11 +16698,29 @@ saveS(); saveT();
     +'html.resultDonateOnlyDec26 #app a.effort-donate-btn'
     +'{display:none!important}'
     +'html.resultDonateOnlyDec26 #app #donateResultBtnDec26{display:flex!important}'
+    /* Under 70 (Aju Dec27): fixed Donate button solid WHITE previous
+       style, NO gradient/glass/theme fill. Score gradient stays on
+       percentage, marks, card edge and motivation only; big Donate
+       70+ is solid blue->green. */
+    +'html.resultUnder70Dec27 #app a.bmt-static-btn,'
+    +'html.resultUnder70Dec27 #donateGapWrap a,'
+    +'html.resultUnder70Dec27 #donateFixedTabsEl,'
+    +'html.resultUnder70Dec27 #app a.donate-btn,'
+    +'html.resultUnder70Dec27 #app a.effort-donate-btn,'
+    +'html.resultUnder70Dec27 #app a[href*="support/pay"]'
+    +'{background:#ffffff!important;'
+    +'background-image:none!important;'
+    +'color:'+(document.title.indexOf('Part 2')>-1?'#0b6e4f':'#2252A0')+'!important;'
+    +'box-shadow:none!important;'
+    +'-webkit-backdrop-filter:none!important;backdrop-filter:none!important;'
+    +'display:flex!important;width:fit-content;max-width:86%;margin-left:auto!important;margin-right:auto!important;justify-content:center;align-items:center}'
     /* accuracy + detailed information */
     +'#resultAccuracyDec26{margin:10px 0 2px;font-size:16px}'
     +'#resultAccuracyDec26 .muted{font-size:13px}'
+    +'#resultMotivationDec27{margin:10px 0 2px;font-size:16px;font-weight:700;line-height:1.4}'
+    +'#resultWeakAreasDec27{margin:4px 0 2px;font-size:14px;line-height:1.4;opacity:.85}'
     +'#detailedInfoBtnDec26{display:flex!important;align-items:center;justify-content:center;gap:8px;'
-    +'width:100%;box-sizing:border-box;min-height:52px;margin:12px 0 4px;padding:12px 18px;'
+    +'width:min(520px,100%);box-sizing:border-box;min-height:48px;margin:12px auto 4px;padding:11px 18px;'
     +'background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;'
     +'font:600 15px/1.2 inherit;cursor:pointer}'
     +'#mockDetailDec26{outline:3px solid '+(document.title.indexOf('Part 2')>-1?'#0b6e4f':'#2252A0')+';outline-offset:2px}'
@@ -16739,10 +16757,7 @@ saveS(); saveT();
   }
   function markClicked(){
     try{ localStorage.setItem(KEY,String(Date.now())); }catch(e){}
-    setTimeout(function(){
-      var b=document.getElementById('donateResultBtnDec26');
-      if(b) b.remove();
-    },50);
+/* always-show: click does not hide/remove the button */
   }
   /* Any Donate click anywhere counts as the one click. */
   document.addEventListener('pointerdown',function(e){
@@ -17067,17 +17082,21 @@ saveS(); saveT();
     var anchor=newBtn||review;
     var onResult=!!anchor && pct!=null;
     if(onResult) window.__openMockDetailDec26=false;
-    var showDonate=onResult && pct>=70 && pct<=100 && !clickedOnce();
+    var showDonate=onResult && pct>=70 && pct<=100; /* always-show Dec27 */
     /* Duplicate fix: big button showing => hide other Donate on result. */
     document.documentElement.classList.toggle('resultDonateOnlyDec26',!!showDonate);
+    document.documentElement.classList.toggle('resultUnder70Dec27',!!(onResult && pct<70));
     if(!onResult){
       if(existing) existing.remove();
       var acc0=document.getElementById('resultAccuracyDec26'); if(acc0) acc0.remove();
       var det0=document.getElementById('detailedInfoBtnDec26'); if(det0) det0.remove();
+      var mot0=document.getElementById('resultMotivationDec27'); if(mot0) mot0.remove();
+      var weak0=document.getElementById('resultWeakAreasDec27'); if(weak0) weak0.remove();
       return false;
     }
     var row=anchor.parentElement;
     var card=(row&&row.parentElement&&row!==document.body)?row.parentElement:row;
+    if(card&&card.classList) card.classList.add('resultCardDec27');
     /* Accuracy + Detailed information: every result, every mock type. */
     var detail=saveDetail(buildDetail());
     if(card && !document.getElementById('resultAccuracyDec26')){
@@ -17096,15 +17115,165 @@ saveS(); saveT();
       if(row&&row.parentElement===card) card.insertBefore(det,row.nextSibling);
       else card.appendChild(det);
     }
+    /* Continuous score gradient 0-100 Dec27 preview (not fixed bands):
+       0 deep red, ~30 red-orange, 50 orange, 60 orange-blue shade,
+       70 blue-orange, 80 blue-green, 90-100 green (more green higher).
+       Applies to result card edge, percentage, marks/score number,
+       Big Donate 70+ is solid blue->green (below), not gradient;
+       below 70 fixed Donate is plain theme, colour on score only. */
+    var STOPS=[[0,[127,29,29]],[30,[224,68,28]],[50,[249,115,22]],[60,[184,92,56]],
+      [70,[90,90,130]],[80,[26,110,110]],[90,[21,128,61]],[100,[34,197,94]]];
+    function colAt(x){
+      x=Math.max(0,Math.min(100,x));
+      for(var i=1;i<STOPS.length;i++){
+        if(x<=STOPS[i][0]){
+          var a=STOPS[i-1],b=STOPS[i],t=(x-a[0])/(b[0]-a[0]);
+          var c=a[1].map(function(v,j){return Math.round(v+(b[1][j]-v)*t);});
+          return 'rgb('+c[0]+','+c[1]+','+c[2]+')';
+        }
+      }
+      return 'rgb(34,197,94)';
+    }
+    /* Gradient pair spans neighbouring levels: 70 blue->orange side,
+       80 blue->green, 90+ green deepening, 0 deep red. */
+    var gradStops = pct>=90 ? [colAt(pct-10),colAt(pct)]
+      : pct>=80 ? ['rgb(34,82,160)',colAt(pct+10)]
+      : pct>=70 ? ['rgb(34,82,160)','rgb(234,88,12)']
+      : pct>=60 ? ['rgb(234,88,12)','rgb(34,82,160)']
+      : [colAt(pct),colAt(pct+15)];
+    /* Blend pair toward continuous level so 75/85/95 differ visibly */
+    var band={name:'gradient-'+pct,
+      bg:'linear-gradient(135deg,'+gradStops[0]+','+colAt(pct)+','+gradStops[1]+')',
+      edge:colAt(pct)};
+    /* Big Donate 70+ (Aju Dec27): SOLID colour, not gradient —
+       blue at 70 shifting per mark to green at 100. */
+    var donateSolid=(function(){
+      var t=Math.max(0,Math.min(1,(pct-70)/30));
+      var a=[34,82,160],b=[22,163,74];
+      var c=a.map(function(v,j){return Math.round(v+(b[j]-v)*t);});
+      return 'rgb('+c[0]+','+c[1]+','+c[2]+')';
+    })();
+    /* Readable text colour: darken on light card, lighten on dark card,
+       keeping gradient hue. Edge keeps pure gradient colour. */
+    var textCol=band.edge;
+    if(card){
+      try{
+        var bg=getComputedStyle(card).backgroundColor.match(/\d+/g).map(Number);
+        var lum=(0.2126*bg[0]+0.7152*bg[1]+0.0722*bg[2])/255;
+        var ec=band.edge.match(/\d+/g).map(Number);
+        var tc=lum<0.5 ? ec.map(function(v){return Math.round(v+(255-v)*0.58);})
+                       : ec.map(function(v){return Math.round(v*0.55);});
+        textCol='rgb('+tc[0]+','+tc[1]+','+tc[2]+')';
+      }catch(e){}
+      card.dataset.scoreTextColourDec27=textCol;
+    }
+    if(card){
+      card.style.borderTop='6px solid '+band.edge;
+      card.dataset.scoreBandDec27=band.name;
+      card.dataset.scoreColourDec27=band.edge;
+      var scoreEl=card.querySelector('.score');
+      if(scoreEl){ scoreEl.style.color=textCol; scoreEl.dataset.scoreColourDec27=band.edge; }
+      /* marks/score number: "<b>8 correct</b> out of 10" */
+      card.querySelectorAll('p b').forEach(function(b){
+        if(/correct/i.test(b.textContent)){ b.style.color=textCol; b.dataset.scoreColourDec27=band.edge; }
+      });
+    }
+    /* Motivating wording per marks band Dec27 preview: short + warm,
+       no donate mention/pressure at any band (esp. below 70).
+       Shuffled per mock result (Aju Dec27): each band has a pool of 5,
+       drawn from a shuffle-bag in localStorage so wording varies exam
+       to exam and never repeats until the pool is used up. The pick is
+       stamped on the result object, so re-renders of the same result
+       keep the same wording (no flicker on the 600ms ensure loop). */
+    if(card){
+      var MOT_POOLS={
+        '0-49':["Don't give up — every miss teaches you something.",
+          'Tough score, strong effort. Review and try again.',
+          'This is practice, not the exam. Learn from the misses.',
+          'Small steps daily. Review the misses, keep going.',
+          'You showed up — now review, improve, retry.'],
+        '50-69':['Review the misses. Keep practicing.',
+          'Check the misses, then practice again.',
+          'Note the weak areas. Practice those next.',
+          'Review each miss before the next mock.',
+          'Keep practicing, one topic at a time.'],
+        '70-89':['Good score — review the misses, keep going.',
+          'Strong result. A few misses left to fix.',
+          'Well done. Check the misses, stay consistent.',
+          'Nice work — keep this pace.',
+          'Great effort. Review, improve, repeat.'],
+        '90-100':['Outstanding! Brilliant score — celebrate, you earned this!',
+          'Excellent! Top score — well done!',
+          'Superb result! Be proud of this one.',
+          'Amazing score! Enjoy this moment.',
+          "Fantastic! That's a brilliant result."]
+      };
+      window.__motPoolsDec27=MOT_POOLS;
+      var motPoolKey = pct>=90?'90-100':pct>=70?'70-89':pct>=50?'50-69':'0-49';
+      var motPool = MOT_POOLS[motPoolKey];
+      var motBand = pct>=90?'90-100':pct>=80?'80-89':pct>=70?'70-79':pct>=60?'60-69':pct>=50?'50-59':'0-49';
+      var motText=null;
+      var resObj=window._lastResult;
+      if(resObj && resObj.__motDec27 && resObj.__motDec27.pool===motPoolKey){
+        motText=resObj.__motDec27.text;
+      }else{
+        /* shuffle-bag draw: random order, no repeat until pool cycles */
+        var bagKey=PREFIX+'.motBagDec27.'+motPoolKey, bag=null, lastIdx=-1;
+        try{
+          var saved=JSON.parse(localStorage.getItem(bagKey)||'null');
+          if(saved && Array.isArray(saved.bag)) { bag=saved.bag.filter(function(i){return i>=0&&i<motPool.length;}); lastIdx=+saved.last; }
+        }catch(e){}
+        if(!bag || !bag.length){
+          bag=motPool.map(function(_,i){return i;});
+          for(var si=bag.length-1;si>0;si--){ var sj=Math.floor(Math.random()*(si+1)); var tmp=bag[si]; bag[si]=bag[sj]; bag[sj]=tmp; }
+          if(bag.length>1 && bag[0]===lastIdx){ var t2=bag[0]; bag[0]=bag[1]; bag[1]=t2; }
+        }
+        var pickIdx=bag.shift();
+        try{ localStorage.setItem(bagKey,JSON.stringify({bag:bag,last:pickIdx})); }catch(e){}
+        motText=motPool[pickIdx];
+        if(resObj) resObj.__motDec27={pool:motPoolKey,text:motText};
+      }
+      var mot=document.getElementById('resultMotivationDec27');
+      if(!mot){
+        mot=document.createElement('p');
+        mot.id='resultMotivationDec27';
+        var accEl=document.getElementById('resultAccuracyDec26');
+        if(accEl&&accEl.parentElement===card) card.insertBefore(mot,accEl);
+        else if(row&&row.parentElement===card) card.insertBefore(mot,row);
+        else card.appendChild(mot);
+      }
+      if(mot.textContent!==motText) mot.textContent=motText;
+      if(mot.dataset.motBandDec27!==motBand) mot.dataset.motBandDec27=motBand;
+      if(mot.dataset.motPoolDec27!==motPoolKey) mot.dataset.motPoolDec27=motPoolKey;
+      if(mot.style.color!==textCol) mot.style.color=textCol;
+      var weak=document.getElementById('resultWeakAreasDec27');
+      if(!weak){
+        weak=document.createElement('p');
+        weak.id='resultWeakAreasDec27';
+        weak.textContent='Visit weak areas to strengthen your mistakes: Progress tab → Weak areas.';
+        if(mot.nextSibling) card.insertBefore(weak,mot.nextSibling);
+        else card.appendChild(weak);
+      }
+    }
     if(!showDonate){
       if(existing) existing.remove();
       return false;
     }
-    if(existing) return true;
+    if(existing){
+      existing.style.background=donateSolid;
+      existing.style.backgroundImage='none';
+      existing.dataset.scoreBandDec27=band.name;
+      existing.dataset.donateColourDec27=donateSolid;
+      return true;
+    }
     var a=document.createElement('a');
     a.id='donateResultBtnDec26';
     a.href=PAY; a.target='_blank'; a.rel='noopener';
     a.innerHTML=CUP+'<span>Donate</span>';
+    a.style.background=donateSolid;
+    a.style.backgroundImage='none';
+    a.dataset.scoreBandDec27=band.name;
+    a.dataset.donateColourDec27=donateSolid;
     a.addEventListener('click',markClicked);
     /* Inside the result card, below Detailed information. */
     var detBtn=document.getElementById('detailedInfoBtnDec26');
@@ -17122,18 +17291,7 @@ saveS(); saveT();
   window.__donateResultOnlyDec26={ensure:ensureButton,clickedOnce:clickedOnce,pct:resultPct,buildDetail:buildDetail,openDetailed:openDetailed,showDetailInProgress:showDetailInProgress,activeTest:activeTest,reviewHTML:reviewHTML,latestDetail:latestDetail};
 })();
 
+
 </script>
-<div id="maintTermDec26" style="position:fixed;inset:0;z-index:999999;background:#010409;display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;touch-action:none">
-<div style="max-width:460px;width:100%;padding:20px;border-radius:16px;background:#0d1117;color:#c9d1d9;border:1px solid #30363d;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;line-height:1.7;box-sizing:border-box">
-<div style="color:#7ee787;font-weight:700">$ website --maintenance</div>
-<div><span style="color:#79c0ff">status:</span> under maintenance</div>
-<div><span style="color:#79c0ff">back_at:</span> <span style="color:#ffa657">"2026-12-27T08:50:00+05:30"</span></div>
-<div id="maintProgWrap" style="margin-top:8px"><div style="display:flex;justify-content:space-between;color:#8b949e;font-size:12px"><span id="maintStart">2026-12-27T08:23:00+05:30</span><span id="maintPct">0%</span><span>2026-12-27T08:50:00+05:30</span></div><div style="height:8px;background:#21262d;border:1px solid #30363d;border-radius:999px;overflow:hidden"><div id="maintProg" style="height:100%;width:0%;background:#7ee787;transition:width 1s linear"></div></div></div>
-<div style="margin-top:10px;color:#8b949e">// running now</div>
-<div id="maintRot" style="min-height:24px;transition:opacity .4s"><span style="color:#7ee787">✓</span> bug_fixes_runner</div>
-<div style="margin-top:10px;color:#8b949e">// please come back later. sorry for the inconvenience,<br>// and thank you for your cooperation.</div>
-</div></div>
-<style>html,body{overflow:hidden!important;height:100%!important;overscroll-behavior:none!important}body{position:fixed!important;width:100%!important;touch-action:none!important}</style>
-<script>(function(){var lines=['bug_fixes_runner','local_code_fix_runner','weekly_renewal_questions','database_sync_runner','ui_polish_runner','performance_tuning_runner'];var i=0,el=document.getElementById('maintRot');setInterval(function(){if(!el)return;el.style.opacity=0;setTimeout(function(){i=(i+1)%lines.length;el.innerHTML='<span style="color:#7ee787">✓</span> '+lines[i];el.style.opacity=1;},400);},5000);window.scrollTo(0,0);document.addEventListener('touchmove',function(e){e.preventDefault();},{passive:false});document.addEventListener('wheel',function(e){e.preventDefault();},{passive:false});var st=Date.parse(document.getElementById('maintStart').textContent),en=Date.parse('2026-12-27T08:50:00+05:30');function tick(){var now=Date.now(),pc=(isFinite(st)&&isFinite(en)&&en>st)?Math.max(0,Math.min(100,(now-st)/(en-st)*100)):0;var bar=document.getElementById('maintProg'),pcEl=document.getElementById('maintPct');if(bar)bar.style.width=pc+'%';if(pcEl)pcEl.textContent=Math.round(pc)+'%';}tick();setInterval(tick,1000);setTimeout(function(){location.reload();},45000);})();</script>
 </body>
 </html>
