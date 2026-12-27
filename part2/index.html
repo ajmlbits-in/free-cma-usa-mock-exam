@@ -16708,7 +16708,20 @@ saveS(); saveT();
     +'#mockDetailDec26{outline:3px solid '+(document.title.indexOf('Part 2')>-1?'#0b6e4f':'#2252A0')+';outline-offset:2px}'
     +'#mockDetailDec26{max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}'
     +'#mockDetailDec26 table{width:100%;max-width:100%;border-collapse:collapse;font:inherit;table-layout:fixed}'
-    +'#mockDetailDec26 td,#mockDetailDec26 th{padding:6px 4px;text-align:left;vertical-align:top;overflow-wrap:anywhere;font-size:14px}';
+    +'#mockDetailDec26 td,#mockDetailDec26 th{padding:6px 4px;text-align:left;vertical-align:top;overflow-wrap:anywhere;font-size:14px}'
+    +'#mockDetailDec26 .latestBar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0}'
+    +'#mockDetailDec26 .latestBar i{display:block;height:100%;background:'+(document.title.indexOf('Part 2')>-1?'#0b6e4f':'#2252A0')+'}'
+    +'#reviewAnswersBtnDec26{display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;min-height:52px;margin:14px 0 4px;padding:12px 18px;background:'+(document.title.indexOf('Part 2')>-1?'#0b6e4f':'#2252A0')+';color:#fff;border:0;border-radius:12px;font:700 15px/1.2 inherit;cursor:pointer}'
+    +'#mockReviewDec26 .d26revf{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}'
+    +'#mockReviewDec26 .d26revf button{padding:8px 12px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 13px inherit;cursor:pointer}'
+    +'#mockReviewDec26 .d26revf button[aria-pressed="true"]{background:'+(document.title.indexOf('Part 2')>-1?'#0b6e4f':'#2252A0')+';color:#fff;border-color:transparent}'
+    +'#mockReviewDec26 .d26revq{border-top:1px solid var(--line);padding:16px 0;overflow-wrap:anywhere}'
+    +'#mockReviewDec26 .d26revq .d26revopts{list-style:none;padding:0;margin:10px 0}'
+    +'#mockReviewDec26 .d26revq .d26revopt{display:flex;gap:10px;width:100%;box-sizing:border-box;text-align:left;padding:10px 12px;margin:6px 0;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit}'
+    +'#mockReviewDec26 .d26revq .d26revopt.ok{border-color:var(--ok);outline:2px solid var(--ok)}'
+    +'#mockReviewDec26 .d26revq .d26revopt.bad{border-color:var(--bad);outline:2px solid var(--bad)}'
+    +'#mockReviewDec26 .d26revverdict.ok{color:var(--ok);font-weight:700}'
+    +'#mockReviewDec26 .d26revverdict.bad{color:var(--bad);font-weight:700}';
   var st=document.createElement('style');
   st.id='donateResultOnlyDec26Style'; st.textContent=css;
   (document.head||document.documentElement).appendChild(st);
@@ -16819,7 +16832,8 @@ saveS(); saveT();
       sections:sectionList.map(function(x){return x.section;}),
       /* Units are named in the test label when unit-wise; the exact
          question set is the stored ids count below. */
-      units:label, questionIds:ids.slice(),
+      units:label, questionIds:ids.slice(), answers:answers.slice(),
+      qTimes:(sess.qTimes||[]).slice(),
       total:total, correct:correct, wrong:wrong, skipped:skipped,
       attempted:attempted, accuracy:accuracy, pct:pct,
       timeSec:timeSec, sectionWise:sectionList
@@ -16840,7 +16854,10 @@ saveS(); saveT();
     var rows=d.sectionWise.map(function(x){
       return '<tr><td>Section '+escHtml(x.section)+'</td><td>'+x.correct+' / '+x.total+'</td><td>'+x.wrong+'</td><td>'+x.skipped+'</td><td>'+(x.accuracy==null?'—':x.accuracy+'%')+'</td></tr>';
     }).join('');
-    return '<h2>Mock details</h2>'
+    return '<h2>Latest mock</h2>'
+      +'<p><b>'+d.pct+'%</b> score · Accuracy <b>'+(d.accuracy==null?'—':d.accuracy+'%')+'</b> · '+escHtml(whenTxt)+'</p>'
+      +'<div class="latestBar" role="progressbar" aria-valuenow="'+d.pct+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+Math.max(0,Math.min(100,d.pct))+'%"></i></div>'
+      +'<h3>Mock details</h3>'
       +'<p><b>'+escHtml(d.label)+'</b> · Part '+d.part+' · '+escHtml(whenTxt)+'</p>'
       +'<table><tbody>'
       +'<tr><td>Mode</td><td>'+escHtml(d.mode||d.kind)+(d.timed==null?'':d.timed?' · Timed ('+d.mins+' min)':' · Untimed')+'</td></tr>'
@@ -16851,10 +16868,133 @@ saveS(); saveT();
       +'<tr><td>Wrong / Skipped</td><td>'+d.wrong+' wrong · '+d.skipped+' skipped</td></tr>'
       +'<tr><td>Time taken</td><td>'+fmtDur(d.timeSec)+'</td></tr>'
       +'</tbody></table>'
-      +(rows?'<h3>Section-wise</h3><table><thead><tr><th>Section</th><th>Correct</th><th>Wrong</th><th>Skipped</th><th>Accuracy</th></tr></thead><tbody>'+rows+'</tbody></table>':'');
+      +(rows?'<h3>Section-wise</h3><table><thead><tr><th>Section</th><th>Correct</th><th>Wrong</th><th>Skipped</th><th>Accuracy</th></tr></thead><tbody>'+rows+'</tbody></table>':'')
+      +((d.questionIds&&d.questionIds.length)
+        ? '<button type="button" id="reviewAnswersBtnDec26">Review answers</button><div id="mockReviewDec26" hidden></div>'
+        : '<p class="muted">Full question review is available for mocks completed after this update.</p>');
   }
+
+  function qLookup(d){
+    var map={};
+    var secs={};
+    (d.questionIds||[]).forEach(function(id){secs[secOfId(id)]=1;});
+    Object.keys(secs).forEach(function(sec){
+      try{
+        var part=(typeof window.__DQ==='function')?window.__DQ(sec):null;
+        (part||[]).forEach(function(q){ if(q&&q.id) map[q.id]=q; });
+      }catch(e){}
+    });
+    return map;
+  }
+  function parasHtml(x){
+    return String(x==null?'':x).split(/\n+/).filter(Boolean).map(function(t){return '<p>'+escHtml(t)+'</p>';}).join('');
+  }
+  function reviewHTML(d){
+    var map=qLookup(d), letters=['A','B','C','D'];
+    var counts={all:0,correct:0,wrong:0,skipped:0};
+    var items=(d.questionIds||[]).map(function(id,k){
+      var q=map[id], a=(d.answers||[])[k];
+      var status=!q?'skipped':(a===null||a===undefined?'skipped':(a===q.correct?'correct':'wrong'));
+      counts.all++; counts[status]++;
+      if(!q){
+        return '<div class="d26revq" data-status="'+status+'"><div class="d26revmeta">Q'+(k+1)+' · '+escHtml(id)+'</div>'
+          +'<p>Question text unavailable in this bank version. Your answer: <b>'+escHtml(a||'Skipped')+'</b></p></div>';
+      }
+      var wrongList=letters.filter(function(L){return L!==q.correct;}).map(function(L){
+        var w=q.wrong&&q.wrong[L];
+        var why=w?(w.why||''):'';
+        if(!why) return '';
+        return '<p><b>'+L+'. '+escHtml(w.text||(q.options&&q.options[L])||'')+'</b> — '+escHtml(why)+'</p>';
+      }).join('');
+      return '<div class="d26revq" data-status="'+status+'">'
+        +'<div class="d26revmeta">Q'+(k+1)+' · Section '+escHtml(q.section||secOfId(id))+' · '+escHtml(q.unit||'')+' · '+status.charAt(0).toUpperCase()+status.slice(1)
+        +((d.qTimes&&d.qTimes[k]!=null)?' · Time taken: '+fmtDur(d.qTimes[k]):'')+'</div>'
+        +'<div class="d26revbody" style="margin-top:8px">'+parasHtml(q.q)+'</div>'
+        +'<div class="d26revopts">'+letters.map(function(L){
+            var cls='d26revopt'; if(L===q.correct) cls+=' ok'; else if(a===L) cls+=' bad';
+            return '<div class="'+cls+'"><span class="L"><b>'+L+'</b></span><span class="T">'+parasHtml(q.options?q.options[L]:'')+'</span></div>';
+          }).join('')+'</div>'
+        +'<div class="d26revexpl"><p><span class="d26revverdict '+(status==='correct'?'ok':status==='wrong'?'bad':'')+'">'
+        +(status==='skipped'?'Skipped · Correct: '+escHtml(q.correct):status==='correct'?'You got it right · Correct: '+escHtml(q.correct):'Your answer: '+escHtml(a)+' · Correct: '+escHtml(q.correct))
+        +'</span></p>'
+        +(q.correct_explanation?parasHtml(q.correct_explanation):'')
+        +(wrongList?'<p style="margin-top:8px"><b>Why the other options are wrong:</b></p>'+wrongList:'')
+        +'</div></div>';
+    }).join('');
+    var filters=[['all','All'],['correct','Correct'],['wrong','Wrong'],['skipped','Skipped']].map(function(f){
+      return '<button type="button" data-filter="'+f[0]+'" aria-pressed="'+(f[0]==='all')+'">'+f[1]+' ('+counts[f[0]]+')</button>';
+    }).join('');
+    return '<h3>Full review — questions &amp; answers</h3><div class="d26revf">'+filters+'</div>'+items;
+  }
+  function bindReview(card,d){
+    var btn=card.querySelector('#reviewAnswersBtnDec26');
+    var box=card.querySelector('#mockReviewDec26');
+    if(!btn||!box) return;
+    function sectionsReady(){
+      var secs={}; (d.questionIds||[]).forEach(function(id){secs[secOfId(id)]=1;});
+      return Object.keys(secs).every(function(sec){
+        try{ return typeof window.__DQ!=='function' || !!window.__DQ(sec); }catch(e){ return true; }
+      });
+    }
+    function open(){
+      if(!box.dataset.rendered){
+        if(!sectionsReady()){
+          box.innerHTML='<p class="muted">Loading questions…</p>';
+          box.hidden=false; btn.textContent='Hide review'; window.__reviewOpenDec26=true;
+          var tries=0;
+          (function wait(){
+            if(box.hidden) return;
+            if(sectionsReady()||++tries>40){ box.innerHTML=reviewHTML(d); box.dataset.rendered='1'; bindFilters(box); return; }
+            setTimeout(wait,300);
+          })();
+          return;
+        }
+        box.innerHTML=reviewHTML(d); box.dataset.rendered='1'; bindFilters(box);
+      }
+      box.hidden=false; btn.textContent='Hide review';
+      window.__reviewOpenDec26=true;
+    }
+    function close(){ box.hidden=true; btn.textContent='Review answers'; window.__reviewOpenDec26=false; }
+    btn.addEventListener('click',function(){ box.hidden?open():close(); });
+    if(window.__reviewOpenDec26) open();
+  }
+  function bindFilters(box){
+    box.querySelectorAll('.d26revf button').forEach(function(b){
+      b.addEventListener('click',function(){
+        var f=b.dataset.filter;
+        box.querySelectorAll('.d26revf button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});
+        box.querySelectorAll('.d26revq').forEach(function(q){
+          q.style.display=(f==='all'||q.dataset.status===f)?'':'none';
+        });
+      });
+    });
+  }
+  function latestDetail(){
+    var d=loadDetail();
+    var att=latestAttempt();
+    if(att && (!d || String(att.date||'')>String(d.date||''))){
+      /* Newer attempt without stored ids (pre-update): summary only. */
+      var total=+att.total||0, correct=+att.correct||0, skipped=+att.skipped||0;
+      var wrong=Math.max(0,total-correct-skipped), attempted=correct+wrong;
+      return {id:'att|'+att.date+'|'+att.label+'|'+total+'|'+correct,date:att.date,part:PART,
+        label:att.label||'Test',mode:'',kind:att.kind||'',timed:null,mins:null,
+        sections:Object.keys(att.perSec||{}),units:att.label||'Test',questionIds:[],answers:[],qTimes:[],
+        total:total,correct:correct,wrong:wrong,skipped:skipped,attempted:attempted,
+        accuracy:attempted?Math.round(correct/attempted*1000)/10:null,
+        pct:att.pct!=null?+att.pct:(total?Math.round(correct/total*100):0),
+        timeSec:+att.timeSec||0,sectionWise:Object.keys(att.perSec||{}).sort().map(function(k){
+          var x=att.perSec[k];return {section:k,total:+x.total||0,correct:+x.correct||0,wrong:Math.max(0,(+x.total||0)-(+x.correct||0)),skipped:0,attempted:+x.total||0,accuracy:x.total?Math.round((+x.correct||0)/x.total*1000)/10:null,pct:x.total?Math.round((+x.correct||0)/x.total*100):0};
+        }).filter(function(x){return x.total>0;})};
+    }
+    return d;
+  }
+  var lastShowAt=0,lastShowId='';
   function showDetailInProgress(){
-    var d=loadDetail(); if(!d) return false;
+    var now=Date.now();
+    if(now-lastShowAt<400) return false;
+    var d=latestDetail(); if(!d) return false;
+    if(d.id===lastShowId && now-lastShowAt<2000 && document.getElementById('mockDetailDec26')) return true;
+    lastShowAt=now; lastShowId=d.id;
     var app=document.getElementById('app'); if(!app) return false;
     /* Only inject on Progress screen. */
     var active=document.querySelector('#tabs button[aria-current="page"]');
@@ -16862,20 +17002,26 @@ saveS(); saveT();
       /Your progress/.test(app.textContent||'');
     if(!onProgress) return false;
     var existing=document.getElementById('mockDetailDec26');
-    if(existing && existing.dataset.detailId===d.id) return true;
+    if(existing && existing.dataset.detailId===d.id){
+      if(window.__openMockDetailDec26 && !existing.dataset.bound){ bindReview(existing,d); existing.dataset.bound='1'; }
+      return true;
+    }
     if(existing) existing.remove();
     var card=document.createElement('div');
     card.id='mockDetailDec26'; card.className='card';
     card.dataset.detailId=d.id;
-    card.innerHTML=detailHTML(d);
+    card.innerHTML=detailHTML(d); card.dataset.bound='1';
     var stack=app.querySelector('.stack')||app;
     stack.insertBefore(card,stack.firstChild);
-    try{card.scrollIntoView({behavior:'smooth',block:'start'});}catch(e){card.scrollIntoView();}
+    bindReview(card,d);
+    if(window.__openMockDetailDec26){
+      try{card.scrollIntoView({behavior:'smooth',block:'start'});}catch(e){card.scrollIntoView();}
+    }
     return true;
   }
   function openDetailed(){
     var d=saveDetail(buildDetail());
-    window.__openMockDetailDec26=true;
+    window.__openMockDetailDec26=true; window.__reviewOpenDec26=true;
     var tab=document.querySelector('#tabs button[data-v="progress"]');
     if(tab) tab.click();
     /* Progress renders async in patches; retry briefly. */
@@ -16969,25 +17115,13 @@ saveS(); saveT();
   }
   ensureButton();
   try{
-    new MutationObserver(function(){ ensureButton(); if(window.__openMockDetailDec26) showDetailInProgress(); })
+    new MutationObserver(function(){ ensureButton(); showDetailInProgress(); })
       .observe(document.documentElement,{childList:true,subtree:true});
   }catch(e){}
   setInterval(ensureButton,600);
-  window.__donateResultOnlyDec26={ensure:ensureButton,clickedOnce:clickedOnce,pct:resultPct,buildDetail:buildDetail,openDetailed:openDetailed,showDetailInProgress:showDetailInProgress,activeTest:activeTest};
+  window.__donateResultOnlyDec26={ensure:ensureButton,clickedOnce:clickedOnce,pct:resultPct,buildDetail:buildDetail,openDetailed:openDetailed,showDetailInProgress:showDetailInProgress,activeTest:activeTest,reviewHTML:reviewHTML,latestDetail:latestDetail};
 })();
 
 </script>
-<div id="maintTermDec26" style="position:fixed;inset:0;z-index:999999;background:#010409;display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;touch-action:none">
-<div style="max-width:460px;width:100%;padding:20px;border-radius:16px;background:#0d1117;color:#c9d1d9;border:1px solid #30363d;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;line-height:1.7;box-sizing:border-box">
-<div style="color:#7ee787;font-weight:700">$ website --maintenance</div>
-<div><span style="color:#79c0ff">status:</span> under maintenance</div>
-<div><span style="color:#79c0ff">back_at:</span> <span style="color:#ffa657">"2026-12-27T08:10:00+05:30"</span></div>
-<div id="maintProgWrap" style="margin-top:8px"><div style="display:flex;justify-content:space-between;color:#8b949e;font-size:12px"><span id="maintStart">2026-12-27T07:40:00+05:30</span><span id="maintPct">0%</span><span>2026-12-27T08:10:00+05:30</span></div><div style="height:8px;background:#21262d;border:1px solid #30363d;border-radius:999px;overflow:hidden"><div id="maintProg" style="height:100%;width:0%;background:#7ee787;transition:width 1s linear"></div></div></div>
-<div style="margin-top:10px;color:#8b949e">// running now</div>
-<div id="maintRot" style="min-height:24px;transition:opacity .4s"><span style="color:#7ee787">✓</span> bug_fixes_runner</div>
-<div style="margin-top:10px;color:#8b949e">// please come back later. sorry for the inconvenience,<br>// and thank you for your cooperation.</div>
-</div></div>
-<style>html,body{overflow:hidden!important;height:100%!important;overscroll-behavior:none!important}body{position:fixed!important;width:100%!important;touch-action:none!important}</style>
-<script>(function(){var lines=['bug_fixes_runner','local_code_fix_runner','weekly_renewal_questions','database_sync_runner','ui_polish_runner','performance_tuning_runner'];var i=0,el=document.getElementById('maintRot');setInterval(function(){if(!el)return;el.style.opacity=0;setTimeout(function(){i=(i+1)%lines.length;el.innerHTML='<span style="color:#7ee787">✓</span> '+lines[i];el.style.opacity=1;},400);},5000);window.scrollTo(0,0);document.addEventListener('touchmove',function(e){e.preventDefault();},{passive:false});document.addEventListener('wheel',function(e){e.preventDefault();},{passive:false});var st=Date.parse(document.getElementById('maintStart').textContent),en=Date.parse('2026-12-27T08:10:00+05:30');function tick(){var now=Date.now(),pc=(isFinite(st)&&isFinite(en)&&en>st)?Math.max(0,Math.min(100,(now-st)/(en-st)*100)):0;var bar=document.getElementById('maintProg'),pcEl=document.getElementById('maintPct');if(bar)bar.style.width=pc+'%';if(pcEl)pcEl.textContent=Math.round(pc)+'%';}tick();setInterval(tick,1000);setTimeout(function(){location.reload();},45000);})();</script>
 </body>
 </html>
