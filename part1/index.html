@@ -23452,17 +23452,203 @@ saveS(); saveT();
 
 
 </script>
-<div id="maintTermDec26" style="position:fixed;inset:0;z-index:999999;background:#010409;display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;touch-action:none">
-<div style="max-width:460px;width:100%;padding:20px;border-radius:16px;background:#0d1117;color:#c9d1d9;border:1px solid #30363d;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;line-height:1.7;box-sizing:border-box">
-<div style="color:#7ee787;font-weight:700">$ website --maintenance</div>
-<div><span style="color:#79c0ff">status:</span> under maintenance</div>
-<div><span style="color:#79c0ff">back_at:</span> <span style="color:#ffa657">"Sun Dec 27 2026 11:50 AM IST"</span></div>
-<div id="maintProgWrap" style="margin-top:8px"><div style="display:flex;justify-content:space-between;color:#8b949e;font-size:12px"><span id="maintStart">Sun Dec 27 2026 11:26 AM IST</span><span id="maintPct">0%</span><span>Sun Dec 27 2026 11:50 AM IST</span></div><div style="height:8px;background:#21262d;border:1px solid #30363d;border-radius:999px;overflow:hidden"><div id="maintProg" style="height:100%;width:0%;background:#7ee787;transition:width 1s linear"></div></div></div>
-<div style="margin-top:10px;color:#8b949e">// running now</div>
-<div id="maintRot" style="min-height:24px;transition:opacity .4s"><span style="color:#7ee787">✓</span> bug_fixes_runner</div>
-<div style="margin-top:10px;color:#8b949e">// please come back later. sorry for the inconvenience,<br>// and thank you for your cooperation.</div>
-</div></div>
-<style>html,body{overflow:hidden!important;height:100%!important;overscroll-behavior:none!important}body{position:fixed!important;width:100%!important;touch-action:none!important}</style>
-<script>(function(){var lines=['bug_fixes_runner','local_code_fix_runner','weekly_renewal_questions','database_sync_runner','ui_polish_runner','performance_tuning_runner'];var i=0,el=document.getElementById('maintRot');setInterval(function(){if(!el)return;el.style.opacity=0;setTimeout(function(){i=(i+1)%lines.length;el.innerHTML='<span style="color:#7ee787">✓</span> '+lines[i];el.style.opacity=1;},400);},5000);window.scrollTo(0,0);document.addEventListener('touchmove',function(e){e.preventDefault();},{passive:false});document.addEventListener('wheel',function(e){e.preventDefault();},{passive:false});var st=Date.parse(document.getElementById('maintStart').textContent),en=Date.parse('Sun Dec 27 2026 11:50 AM IST');function tick(){var now=Date.now(),pc=(isFinite(st)&&isFinite(en)&&en>st)?Math.max(0,Math.min(100,(now-st)/(en-st)*100)):0;var bar=document.getElementById('maintProg'),pcEl=document.getElementById('maintPct');if(bar)bar.style.width=pc+'%';if(pcEl)pcEl.textContent=Math.round(pc)+'%';}tick();setInterval(tick,1000);setTimeout(function(){location.reload();},45000);})();</script>
+<script id="adminToastDec27Patch">
+/* Admin toast to ONE specific user (Aju Dec 27, 2026).
+   The site polls the receiver with JSONP (the database heartbeat is
+   sendBeacon/no-cors and cannot read a reply). A message shows only
+   on the device_id the admin wrote in the Sheet's AdminMessages tab,
+   only when a name profile is saved on this part, never during an
+   active mock, one at a time. Close (or 20s auto) dismisses forever:
+   local dismissed list + admin_dismiss ack stamps the Sheet row.
+   Fail-silent: any network/parse error = no toast, no UI break. */
+(function(){
+"use strict";
+var ADMIN_URL = "https://script.google.com/macros/s/AKfycbzQDUbXEIn5QbRnujjU2CDES9sOk7JvTnOjIPUY8JcWGdqvnm5Yj8LJnxiYG_SuhWF7/exec";
+if(!ADMIN_URL || ADMIN_URL.indexOf("__")===0) return;
+if(window.__cmaAdminToast) return; window.__cmaAdminToast = 1;
+var PART = /\/part2\//.test(location.pathname) ? 2 : 1;
+var PFX = PART===2 ? "cmaP2QB" : "cmaP1QB";
+var DISMISSED_KEY = "cmaAdminToast.dismissed.v1";
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+function deviceId(){
+  var id = lsGet("cmaUsers.deviceId.v1");
+  if(!id){
+    id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+      : "d-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,12);
+    lsSet("cmaUsers.deviceId.v1", id);
+  }
+  return id;
+}
+function profile(){
+  try{ return JSON.parse(lsGet(PFX + ".profile.v1") || "null"); }catch(e){ return null; }
+}
+function dismissed(){
+  try{
+    var a = JSON.parse(lsGet(DISMISSED_KEY) || "[]");
+    return Array.isArray(a) ? a : [];
+  }catch(e){ return []; }
+}
+function markDismissed(id){
+  var a = dismissed();
+  if(a.indexOf(id) === -1) a.push(id);
+  lsSet(DISMISSED_KEY, JSON.stringify(a.slice(-100)));
+}
+/* Never during an active mock: reuse the result patch's detector,
+   fall back to the same store/DOM check if it is absent. */
+function activeTest(){
+  try{
+    if(window.__donateResultOnlyDec26 && window.__donateResultOnlyDec26.activeTest)
+      return !!window.__donateResultOnlyDec26.activeTest();
+    var store = JSON.parse(lsGet(PFX + ".v1") || "{}") || {};
+    var sess = store.session;
+    if(!sess || sess.done || !sess.ids || !sess.ids.length) return false;
+    return !!document.getElementById("endBtn") ||
+      (!!document.querySelector("#app .opts") &&
+       /Question\s+\d+/i.test((document.getElementById("app")||{}).textContent||""));
+  }catch(e){ return false; }
+}
+function modalOpen(){
+  try{
+    var els = document.querySelectorAll(
+      "#pfCard,#welcomeCard,.modal,[role='dialog']");
+    for(var i=0;i<els.length;i++){
+      var r = els[i].getBoundingClientRect();
+      var st = getComputedStyle(els[i]);
+      if(r.width > 0 && r.height > 0 && st.display !== "none" &&
+         st.visibility !== "hidden") return true;
+    }
+  }catch(e){}
+  return false;
+}
+/* JSONP: Apps Script replies are not CORS-readable with fetch, and
+   sendBeacon cannot read at all. Callback name is generated here. */
+var cbSeq = 0;
+function jsonp(params, done){
+  var cb = "__cmaAdminToastCb" + (++cbSeq) + "_" + Date.now().toString(36);
+  var script = document.createElement("script");
+  var finished = false;
+  function finish(data){
+    if(finished) return; finished = true;
+    try{ delete window[cb]; }catch(e){ window[cb] = undefined; }
+    if(script.parentNode) script.parentNode.removeChild(script);
+    if(done) done(data || null);
+  }
+  window[cb] = function(data){ finish(data); };
+  var qs = Object.keys(params).map(function(k){
+    return encodeURIComponent(k) + "=" + encodeURIComponent(params[k]);
+  }).join("&");
+  script.src = ADMIN_URL + "?" + qs + "&callback=" + cb;
+  script.onerror = function(){ finish(null); };
+  setTimeout(function(){ finish(null); }, 8000);
+  (document.head || document.documentElement).appendChild(script);
+}
+function ack(action, id){
+  jsonp({ action:action, device_id:deviceId(), part:PART, message_id:id }, null);
+}
+var queue = [], showing = null, autoTimer = null;
+var css = "#adminToastDec27{position:fixed;left:50%;transform:translateX(-50%);"
+  + "bottom:22px;width:min(440px,calc(100vw - 32px));box-sizing:border-box;"
+  + "background:#ffffff;color:" + (PART===2 ? "#0b3d2e" : "#102a4d") + ";"
+  + "border-radius:18px;padding:16px 18px;box-shadow:0 18px 50px rgba(0,0,0,.45);"
+  + "display:flex;gap:12px;align-items:flex-start;z-index:99999;"
+  + "font:15px/1.45 system-ui,sans-serif;text-align:left}"
+  + "#adminToastDec27 b{display:block;margin-bottom:4px;font-size:16px}"
+  + "#adminToastDec27 p{margin:0;overflow-wrap:anywhere}"
+  + "#adminToastDec27 .from{font-size:12px;opacity:.65;margin-top:8px}"
+  + "#adminToastDec27 .x{margin-left:auto;border:0;background:rgba(0,0,0,.07);"
+  + "width:32px;height:32px;border-radius:50%;font-size:18px;line-height:1;"
+  + "cursor:pointer;flex:none;color:inherit}";
+function ensureCss(){
+  if(document.getElementById("adminToastDec27Css")) return;
+  var st = document.createElement("style");
+  st.id = "adminToastDec27Css"; st.textContent = css;
+  (document.head || document.documentElement).appendChild(st);
+}
+function closeToast(){
+  var el = document.getElementById("adminToastDec27");
+  if(el) el.remove();
+  if(autoTimer){ clearTimeout(autoTimer); autoTimer = null; }
+  if(showing){
+    markDismissed(showing.id);
+    ack("admin_dismiss", showing.id);
+    showing = null;
+  }
+  setTimeout(maybeShow, 600); /* next queued message, if any */
+}
+function maybeShow(){
+  if(showing || !queue.length) return;
+  if(document.visibilityState !== "visible") return;
+  if(activeTest() || modalOpen()) return; /* waits, checked again on poll/tick */
+  var prof = profile();
+  if(!prof || !prof.name) return;
+  var msg = queue.shift();
+  if(dismissed().indexOf(msg.id) > -1){ maybeShow(); return; }
+  showing = msg;
+  ensureCss();
+  var el = document.createElement("div");
+  el.id = "adminToastDec27";
+  el.setAttribute("role", "status");
+  var icon = document.createElement("div"); icon.textContent = "💬";
+  var body = document.createElement("div");
+  var title = document.createElement("b");
+  title.textContent = "Hi " + (msg.name || prof.name) + " 👋";
+  var text = document.createElement("p"); text.textContent = msg.message;
+  var from = document.createElement("div");
+  from.className = "from";
+  from.textContent = "Message from admin";
+  body.appendChild(title); body.appendChild(text); body.appendChild(from);
+  var x = document.createElement("button");
+  x.className = "x"; x.type = "button";
+  x.setAttribute("aria-label", "Close");
+  x.textContent = "×";
+  x.addEventListener("click", closeToast);
+  el.appendChild(icon); el.appendChild(body); el.appendChild(x);
+  document.body.appendChild(el);
+  ack("admin_shown", msg.id);
+  autoTimer = setTimeout(closeToast, 20000);
+}
+var polling = false;
+function poll(){
+  if(polling || document.visibilityState !== "visible") return;
+  var prof = profile();
+  if(!prof || !prof.name) return; /* named test/real profile only */
+  polling = true;
+  jsonp({ action:"admin_messages", device_id:deviceId(), part:PART },
+    function(data){
+      polling = false;
+      if(!data || !data.ok || !Array.isArray(data.messages)) return;
+      var seen = dismissed();
+      data.messages.forEach(function(m){
+        if(!m || !m.id || !m.message) return;
+        if(seen.indexOf(m.id) > -1) return;
+        if(showing && showing.id === m.id) return;
+        if(queue.some(function(q){ return q.id === m.id; })) return;
+        queue.push({ id:String(m.id), name:String(m.name || ""),
+                     message:String(m.message).slice(0,500) });
+      });
+      maybeShow();
+    });
+}
+/* Test-profile flow: right after Save, poll again so a message the
+   admin already queued for this device appears without a reload. */
+try{
+  document.addEventListener("click", function(ev){
+    if(ev.target && ev.target.id === "pfSave")
+      setTimeout(poll, 1200);
+  }, true);
+}catch(e){}
+document.addEventListener("visibilitychange", function(){
+  if(document.visibilityState === "visible"){ poll(); maybeShow(); }
+});
+setTimeout(poll, 2500);
+setInterval(function(){ poll(); maybeShow(); }, 60000);
+setInterval(maybeShow, 3000); /* mock/modal may end between polls */
+window.__cmaAdminToastApi = { poll:poll, maybeShow:maybeShow,
+  close:closeToast, queue:function(){ return queue.slice(); },
+  showing:function(){ return showing; } };
+})();
+
+</script>
 </body>
 </html>
