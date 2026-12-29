@@ -17796,17 +17796,103 @@ window.__cmaAnonReminderApi = {
 })();
 
 </script>
-<div id="maintTermDec26" style="position:fixed;inset:0;z-index:999999;background:#010409;display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;touch-action:none">
-<div style="max-width:460px;width:100%;padding:20px;border-radius:16px;background:#0d1117;color:#c9d1d9;border:1px solid #30363d;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;line-height:1.7;box-sizing:border-box">
-<div style="color:#7ee787;font-weight:700">$ website --maintenance</div>
-<div><span style="color:#79c0ff">status:</span> under maintenance</div>
-<div><span style="color:#79c0ff">back_at:</span> <span style="color:#ffa657">"2026-12-29T20:43:00+05:30"</span></div>
-<div id="maintProgWrap" style="margin-top:8px"><div style="display:flex;justify-content:space-between;color:#8b949e;font-size:12px"><span id="maintStart">2026-12-29T20:23:00+05:30</span><span id="maintPct">0%</span><span>2026-12-29T20:43:00+05:30</span></div><div style="height:8px;background:#21262d;border:1px solid #30363d;border-radius:999px;overflow:hidden"><div id="maintProg" style="height:100%;width:0%;background:#7ee787;transition:width 1s linear"></div></div></div>
-<div style="margin-top:10px;color:#8b949e">// running now</div>
-<div id="maintRot" style="min-height:24px;transition:opacity .4s"><span style="color:#7ee787">✓</span> bug_fixes_runner</div>
-<div style="margin-top:10px;color:#8b949e">// please come back later. sorry for the inconvenience,<br>// and thank you for your cooperation.</div>
-</div></div>
-<style>html,body{overflow:hidden!important;height:100%!important;overscroll-behavior:none!important}body{position:fixed!important;width:100%!important;touch-action:none!important}</style>
-<script>(function(){var lines=['bug_fixes_runner','local_code_fix_runner','weekly_renewal_questions','database_sync_runner','ui_polish_runner','performance_tuning_runner'];var i=0,el=document.getElementById('maintRot');setInterval(function(){if(!el)return;el.style.opacity=0;setTimeout(function(){i=(i+1)%lines.length;el.innerHTML='<span style="color:#7ee787">✓</span> '+lines[i];el.style.opacity=1;},400);},5000);window.scrollTo(0,0);document.addEventListener('touchmove',function(e){e.preventDefault();},{passive:false});document.addEventListener('wheel',function(e){e.preventDefault();},{passive:false});var st=Date.parse(document.getElementById('maintStart').textContent),en=Date.parse('2026-12-29T20:43:00+05:30');function tick(){var now=Date.now(),pc=(isFinite(st)&&isFinite(en)&&en>st)?Math.max(0,Math.min(100,(now-st)/(en-st)*100)):0;var bar=document.getElementById('maintProg'),pcEl=document.getElementById('maintPct');if(bar)bar.style.width=pc+'%';if(pcEl)pcEl.textContent=Math.round(pc)+'%';}tick();setInterval(tick,1000);setTimeout(function(){location.reload();},45000);})();</script>
+<script id="chicagoTableFixDec29Patch">
+/* Chicago Trading missing-table fix (Dec 29, 2026).
+   A-WILEY-035 / A-WILEY-038 / A-WILEY-051 share one fact pattern whose
+   4-year data table never shipped in the stem (exhibit missing at build
+   time), leaving all three questions unanswerable. Table recovered
+   Dec 2, 2026 from the Wiley 2025 Part 2 Section A source PDF p.42
+   (rendered page: chicago-trading-wiley-p42.png) and cross-checked
+   against every option/explanation:
+     Sales revenue  $104  $109  $116  $119   (119-104)/104 = 14.4% -> 14% (C)
+     Net income     $80   $84   $86   $88    (88-84)/80    = 5%          (B)
+   Patch layer only: sealed core, question text, options and answers
+   are untouched. The table is inserted into the rendered stem right
+   after "(all amounts in millions):" wherever that stem renders
+   (test, practice, review). */
+(function(){
+  var MARK = "(all amounts in millions):";
+  var HEAD = ["", "Year 1", "Year 2", "Year 3", "Year 4"];
+  var ROWS = [
+    ["Sales revenue", "$104", "$109", "$116", "$119"],
+    ["Net income", "$80", "$84", "$86", "$88"]
+  ];
+  function buildTable(){
+    var wrap = document.createElement("div");
+    wrap.className = "qdata-scroll chicago-table-wrap";
+    wrap.style.overflowX = "auto";
+    wrap.style.maxWidth = "100%";
+    var tbl = document.createElement("table");
+    tbl.className = "qdata qdata-grid chicago-table";
+    tbl.style.fontSize = "0.92em";
+    var thead = document.createElement("thead");
+    var htr = document.createElement("tr");
+    HEAD.forEach(function(h){
+      var th = document.createElement("th");
+      th.textContent = h;
+      htr.appendChild(th);
+    });
+    thead.appendChild(htr);
+    tbl.appendChild(thead);
+    var tbody = document.createElement("tbody");
+    ROWS.forEach(function(row){
+      var tr = document.createElement("tr");
+      row.forEach(function(cell, i){
+        var el = document.createElement(i === 0 ? "th" : "td");
+        if(i === 0) el.setAttribute("scope", "row");
+        el.textContent = cell;
+        tr.appendChild(el);
+      });
+      tbody.appendChild(tr);
+    });
+    tbl.appendChild(tbody);
+    wrap.appendChild(tbl);
+    return wrap;
+  }
+  function processOne(qb){
+    if(!qb || qb.getAttribute("data-chicago-table") === "1") return;
+    var text = (qb.textContent || "").replace(/\s+/g, " ").trim();
+    if(text.indexOf("Chicago Trading Company reports") !== 0) return;
+    if(text.indexOf(MARK) === -1) return;
+    if(qb.querySelector(".chicago-table")){ qb.setAttribute("data-chicago-table", "1"); return; }
+    var paras = qb.querySelectorAll("p");
+    for(var i = 0; i < paras.length; i++){
+      var p = paras[i];
+      var t = p.textContent || "";
+      var idx = t.indexOf(MARK);
+      if(idx === -1) continue;
+      var before = t.slice(0, idx + MARK.length).trim();
+      var after = t.slice(idx + MARK.length).trim();
+      /* Claim the qbody before mutating so the generic table parser
+         (data-p2tbl) never rebuilds it and drops this table. */
+      qb.setAttribute("data-chicago-table", "1");
+      qb.setAttribute("data-p2tbl", "1");
+      var pBefore = document.createElement("p");
+      pBefore.textContent = before;
+      var pAfter = document.createElement("p");
+      pAfter.textContent = after;
+      p.parentNode.insertBefore(pBefore, p);
+      p.parentNode.insertBefore(buildTable(), p);
+      if(after) p.parentNode.insertBefore(pAfter, p);
+      p.parentNode.removeChild(p);
+      return;
+    }
+  }
+  function process(){
+    try{
+      document.querySelectorAll(".qbody").forEach(processOne);
+    }catch(e){}
+  }
+  if(window.MutationObserver && document.body){
+    new MutationObserver(process).observe(document.body, {childList:true, subtree:true});
+  }
+  if(document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", process);
+  } else {
+    process();
+  }
+  window.__chicagoTableFixDec29 = { process: process };
+})();
+</script>
 </body>
 </html>
