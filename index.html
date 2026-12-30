@@ -569,5 +569,22 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 else setTimeout(show,800);
 })();
 </script>
+<div id="maintTermDec30" style="position:fixed;inset:0;z-index:999999;background:#010409;display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;touch-action:none">
+<div style="max-width:460px;width:100%;padding:20px;border-radius:16px;background:#0d1117;color:#c9d1d9;border:1px solid #30363d;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;line-height:1.7;box-sizing:border-box">
+<div style="color:#7ee787;font-weight:700">$ website --maintenance</div>
+<div><span style="color:#79c0ff">status:</span> under maintenance</div>
+<div><span style="color:#79c0ff">started:</span> 30 Dec 2026, 12:45 PM IST</div>
+<div><span style="color:#79c0ff">back_at:</span> <span style="color:#ffa657">"estimated before 31 Dec 2026 evening"</span></div>
+<div style="color:#8b949e;font-size:12px">// estimate only, not a promise. will be updated if it slips.</div>
+<div style="margin-top:8px"><span style="color:#f85149;font-weight:700">critical maintenance:</span> many users reported question alignment issues and bugs on the time runner</div>
+<div><span style="color:#79c0ff">task:</span> checking and fixing question answers and options</div>
+<div><span style="color:#79c0ff">auditing:</span> <span style="color:#7ee787">running</span></div>
+<div id="maintProgWrap" style="margin-top:10px"><div style="display:flex;justify-content:space-between;color:#8b949e;font-size:12px"><span>audit stage</span><span id="maintStage">audit_in_progress</span></div><div style="height:8px;background:#21262d;border:1px solid #30363d;border-radius:999px;overflow:hidden;position:relative"><div id="maintProg" style="height:100%;width:35%;background:#7ee787;border-radius:999px;position:absolute;left:0;transition:left 1.2s ease-in-out"></div></div><div style="color:#8b949e;font-size:12px;margin-top:4px">progress moves with the audit stage, not the clock</div></div>
+<div style="margin-top:10px;color:#8b949e">// running now</div>
+<div id="maintRot" style="min-height:24px;transition:opacity .4s"><span style="color:#7ee787">✓</span> question_audit_runner</div>
+<div style="margin-top:10px;color:#8b949e">// site will be back live after fixation and verification.<br>// sorry for the inconvenience, and thank you for your cooperation.</div>
+</div></div>
+<style>html,body{overflow:hidden!important;height:100%!important;overscroll-behavior:none!important}body{position:fixed!important;width:100%!important;touch-action:none!important}</style>
+<script>(function(){var lines=['question_audit_runner','answer_key_check_runner','options_check_runner','bug_fixes_runner','live_verification_runner'];var i=0,el=document.getElementById('maintRot');setInterval(function(){if(!el)return;el.style.opacity=0;setTimeout(function(){i=(i+1)%lines.length;el.innerHTML='<span style="color:#7ee787">\u2713</span> '+lines[i];el.style.opacity=1;},400);},5000);var bar=document.getElementById('maintProg'),fwd=true;setInterval(function(){if(!bar)return;bar.style.left=fwd?'65%':'0%';fwd=!fwd;},1400);window.scrollTo(0,0);document.addEventListener('touchmove',function(e){e.preventDefault();},{passive:false});document.addEventListener('wheel',function(e){e.preventDefault();},{passive:false});setTimeout(function(){location.reload();},45000);})();</script>
 </body>
 </html>
