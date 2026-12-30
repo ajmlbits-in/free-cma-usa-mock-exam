@@ -17573,18 +17573,18 @@ try{
 document.addEventListener("visibilitychange", function(){
   if(document.visibilityState === "visible"){ poll(); maybeShow(); }
 });
-/* Broadcast maintenance notice sent Dec 27, 2026 on Aju's "ok sent":
-   exact preview text to every user, home/result only, dismiss once
-   per browser, auto-expires at the end of the maintenance window.
-   Local queue because live receiver is still v3 (no ALL rows) and
-   Sheets connector is not connected; receiver v4 staged for later. */
+/* Broadcast maintenance notice Dec 30, 2026: to every user,
+   home/result only, dismiss once per browser. Maintenance starts
+   12:45 PM IST Dec 30; site back live only after question audit
+   and fixes are completed and verified. Local queue (established
+   Dec 27 route). Remove/replace at back-live; expiry is a backstop. */
 try{
-  var __bcUntil = Date.parse("2026-12-28T01:23:00+05:30");
+  var __bcUntil = Date.parse("2026-12-31T12:45:00+05:30");
   if(Date.now() < __bcUntil &&
-     dismissed().indexOf("msg-broadcast-maintenance-20261227") === -1)
-    queue.push({ id:"msg-broadcast-maintenance-20261227", name:"",
+     dismissed().indexOf("msg-broadcast-maintenance-20261230") === -1)
+    queue.push({ id:"msg-broadcast-maintenance-20261230", name:"",
       device:"ALL", broadcast:true,
-      message:"Maintenance starting today 11:47 PM to next day 1:23 AM. Thank you for your cooperation." });
+      message:"Maintenance starting today 12:45 PM. Site will be back live after question audit and fixes are completed. Thank you for your cooperation." });
 }catch(e){}
 setTimeout(function(){ maybeShow(); }, 1500);
 setTimeout(poll, 1200);
