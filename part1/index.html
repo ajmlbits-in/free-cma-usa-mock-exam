@@ -23716,12 +23716,12 @@ document.addEventListener("visibilitychange", function(){
    and fixes are completed and verified. Local queue (established
    Dec 27 route). Remove/replace at back-live; expiry is a backstop. */
 try{
-  var __bcUntil = Date.parse("2027-01-01T23:59:00+05:30");
+  var __bcUntil = Date.parse("2026-12-30T13:00:00+05:30");
   if(Date.now() < __bcUntil &&
-     dismissed().indexOf("msg-broadcast-maintenance-20261230-estimate") === -1)
-    queue.push({ id:"msg-broadcast-maintenance-20261230-estimate", name:"",
+     dismissed().indexOf("msg-broadcast-maintenance-20261230-1245") === -1)
+    queue.push({ id:"msg-broadcast-maintenance-20261230-1245", name:"",
       device:"ALL", broadcast:true,
-      message:"Maintenance starting today 12:45 PM. Estimated back live by 1 Jan 2027 evening after question audit and fixes are completed and verified. This is an estimate and will be updated if it slips. Thank you for your cooperation." });
+      message:"Maintenance starting today at 12:45 PM. We are checking and fixing question answers and options. Site will be back live after fixation. Sorry for the inconvenience." });
 }catch(e){}
 setTimeout(function(){ maybeShow(); }, 1500);
 setTimeout(poll, 1200);

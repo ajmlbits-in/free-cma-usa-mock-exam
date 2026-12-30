@@ -531,5 +531,43 @@
   };
 </script>
 <script data-goatcounter="https://ajmlbits.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script id="maintenanceToastDec30">
+/* Broadcast maintenance toast Dec 30, 2026 (landing): every visitor
+   before the 12:45 PM IST maintenance banner, 20s, dismiss once per
+   browser (shared dismissed key/id with Part 1/Part 2). */
+(function(){
+"use strict";
+var ID="msg-broadcast-maintenance-20261230-1245";
+var UNTIL=Date.parse("2026-12-30T13:00:00+05:30");
+function dismissed(){try{var v=JSON.parse(localStorage.getItem("cmaAdminToast.dismissed.v2")||"[]");return Array.isArray(v)?v:[];}catch(e){return[];}}
+if(Date.now()>=UNTIL||dismissed().indexOf(ID)>-1)return;
+function show(){
+  if(document.getElementById("maintenanceToastDec30El"))return;
+  var el=document.createElement("div");el.id="maintenanceToastDec30El";
+  el.setAttribute("role","status");
+  el.style.cssText="position:fixed;left:16px;right:16px;bottom:16px;z-index:999998;max-width:520px;margin:0 auto;background:#0d1117;color:#fff;border:1px solid #30363d;border-radius:16px;padding:16px 44px 16px 16px;box-shadow:0 12px 40px rgba(0,0,0,.35);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:15px;line-height:1.5;box-sizing:border-box";
+  var msg=document.createElement("div");
+  msg.textContent="Maintenance starting today at 12:45 PM. We are checking and fixing question answers and options. Site will be back live after fixation. Sorry for the inconvenience.";
+  var from=document.createElement("div");
+  from.textContent="Message from admin";
+  from.style.cssText="margin-top:8px;font-size:12px;opacity:.75";
+  var x=document.createElement("button");x.type="button";x.textContent="\u00d7";
+  x.setAttribute("aria-label","Close");
+  x.style.cssText="position:absolute;top:8px;right:10px;background:none;border:0;color:#fff;font-size:24px;line-height:1;cursor:pointer;padding:4px";
+  var timer=null;
+  function close(){
+    if(timer)clearTimeout(timer);
+    try{var d=dismissed();if(d.indexOf(ID)===-1)d.push(ID);localStorage.setItem("cmaAdminToast.dismissed.v2",JSON.stringify(d));}catch(e){}
+    if(el.parentNode)el.parentNode.removeChild(el);
+  }
+  x.addEventListener("click",close);
+  el.appendChild(msg);el.appendChild(from);el.appendChild(x);
+  document.body.appendChild(el);
+  timer=setTimeout(close,20000);
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(show,800);});
+else setTimeout(show,800);
+})();
+</script>
 </body>
 </html>
