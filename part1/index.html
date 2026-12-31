@@ -24601,5 +24601,117 @@ if(!clearData()){var iv=setInterval(function(){if(clearData())clearInterval(iv)}
 window.__cmaAnonDataClear={clearData:clearData,eligible:eligible};
 }catch(e){}})();
 </script>
+<script>
+/* Report-it toast (Aju Dec 31, 2026) — PREVIEW, not published.
+   Tells every user: if you find an incorrect question, an alignment
+   issue, anything wrong or any bug, scroll to find the report icon
+   and tap it to report. A small preview of that page's own report
+   icon sits inline in
+   the text so users recognise it: landing + Part 1 show the bug
+   icon (Part 1 "Report this question" RQ_ICON, same glyph as
+   "Report a bug"); Part 2 shows the flag icon (Part 2 "Report this
+   question" FLAG_SVG). Path data copied exactly from the apps.
+   NO auto-hide timer: the toast stays until the user clicks X.
+   X hides it PERMANENTLY — one shared localStorage key on the same
+   origin, so dismissing on any page hides it on the landing page,
+   Part 1 and Part 2 forever (until browser data is cleared).
+   Shows on every page/screen for users who have not dismissed it.
+   If a modal (welcome / name card) is open at load, it waits and
+   appears as soon as the modal closes — it never covers the
+   welcome or name flow, and once shown it never auto-hides.
+   Same look as the admin/auto toasts (white card, bottom-center,
+   Part 1 blue / Part 2 green text, round x button); z-index just
+   below theirs so an admin message can cover it briefly without
+   dismissing it. Fail-silent. */
+(function(){
+"use strict";
+if(typeof window === "undefined") return;
+if(window.__cmaReportToast) return; window.__cmaReportToast = 1;
+var PART = /\/part2\//.test(location.pathname) ? 2
+         : /\/part1\//.test(location.pathname) ? 1 : 0; /* 0 = landing */
+var KEY = "cmaReportToast.dismissed.v1"; /* shared: landing+part1+part2 */
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+if(lsGet(KEY)) return; /* dismissed once = never again, anywhere */
+/* Exact report-icon glyphs from the apps (only width/height set to
+   16 for the small inline preview; path data unchanged). */
+var BUG_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none" aria-hidden="true"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.1 3.8 1.9 3.8 4"/></svg>';
+var FLAG_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></svg>';
+var ICON = PART===2 ? FLAG_ICON : BUG_ICON;
+var css = "#reportToastDec31{position:fixed;left:50%;transform:translateX(-50%);"
+  + "bottom:22px;width:min(440px,calc(100vw - 32px));box-sizing:border-box;"
+  + "background:#ffffff;color:" + (PART===2 ? "#0b3d2e" : "#102a4d") + ";"
+  + "border-radius:18px;padding:16px 18px;box-shadow:0 18px 50px rgba(0,0,0,.45);"
+  + "display:flex;gap:12px;align-items:flex-start;z-index:99996;"
+  + "font:15px/1.45 system-ui,sans-serif;text-align:left}"
+  + "#reportToastDec31 b{display:block;margin-bottom:4px;font-size:16px}"
+  + "#reportToastDec31 p{margin:0;overflow-wrap:anywhere}"
+  + "#reportToastDec31 .ricon{display:inline-flex;align-items:center;"
+  + "background:rgba(0,0,0,.07);border-radius:6px;padding:2px 5px;"
+  + "vertical-align:-4px;margin:0 1px}"
+  + "#reportToastDec31 .x{margin-left:auto;border:0;background:rgba(0,0,0,.07);"
+  + "width:32px;height:32px;border-radius:50%;font-size:18px;line-height:1;"
+  + "cursor:pointer;flex:none;color:inherit}";
+function dismiss(){
+  lsSet(KEY, new Date().toISOString()); /* permanent, all pages */
+  var el = document.getElementById("reportToastDec31");
+  if(el) el.remove();
+}
+function show(){
+  if(document.getElementById("reportToastDec31")) return;
+  if(!document.getElementById("reportToastDec31Css")){
+    var st = document.createElement("style");
+    st.id = "reportToastDec31Css"; st.textContent = css;
+    (document.head || document.documentElement).appendChild(st);
+  }
+  var el = document.createElement("div");
+  el.id = "reportToastDec31"; el.setAttribute("role", "status");
+  var body = document.createElement("div");
+  var title = document.createElement("b");
+  title.textContent = "Spotted a problem?";
+  var text = document.createElement("p");
+  text.appendChild(document.createTextNode(
+    "Found an incorrect question, an alignment issue, or any bug? "
+    + "Scroll to find the report icon "));
+  var chip = document.createElement("span");
+  chip.className = "ricon"; chip.innerHTML = ICON;
+  text.appendChild(chip);
+  text.appendChild(document.createTextNode(
+    " and tap it to report — it helps us fix it fast."));
+  body.appendChild(title); body.appendChild(text);
+  var x = document.createElement("button");
+  x.className = "x"; x.type = "button";
+  x.setAttribute("aria-label", "Hide permanently"); x.textContent = "×";
+  x.addEventListener("click", dismiss);
+  el.appendChild(body); el.appendChild(x);
+  document.body.appendChild(el);
+  /* No timer: stays until X is clicked. */
+}
+function modalOpen(){
+  try{
+    var els = document.querySelectorAll("#pfCard,#welcomeCard,.modal,[role='dialog']");
+    for(var i=0;i<els.length;i++){
+      var r = els[i].getBoundingClientRect(), st = getComputedStyle(els[i]);
+      if(r.width > 0 && r.height > 0 && st.display !== "none" &&
+         st.visibility !== "hidden") return true;
+    }
+  }catch(e){}
+  return false;
+}
+var waitTimer = null;
+function tryShow(){
+  if(document.getElementById("reportToastDec31")) return;
+  if(modalOpen()){
+    if(!waitTimer) waitTimer = setInterval(tryShow, 1000);
+    return; /* wait for welcome/name modal to close, then show */
+  }
+  if(waitTimer){ clearInterval(waitTimer); waitTimer = null; }
+  show();
+}
+if(document.body) tryShow();
+else document.addEventListener("DOMContentLoaded", tryShow);
+window.__cmaReportToastApi = { dismiss:dismiss, key:KEY, part:PART };
+})();
+</script>
 </body>
 </html>
