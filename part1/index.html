@@ -24713,5 +24713,41 @@ else document.addEventListener("DOMContentLoaded", tryShow);
 window.__cmaReportToastApi = { dismiss:dismiss, key:KEY, part:PART };
 })();
 </script>
+<style id="paletteFlickerDec31Style">
+/* Dec 31, 2026 user report: palette hard to find on phone/tablet +
+   main-screen flickering. Palette pre-shows below the question again
+   on narrow screens (Dec 22 rule, both parts); the Palette button
+   still collapses and reopens it. Floating Donate pills stay removed
+   (Dec 26 rule) and can no longer flash while old patches rebuild and
+   delete them; fixed Donate buttons are untouched. */
+@media(max-width:900px){
+  html body #app:not(.pal-closed-dec31):not(.pal-closed-dec31) #palWrap{display:block!important}
+  html body #app.pal-closed-dec31.pal-closed-dec31.pal-closed-dec31 #palWrap{display:none!important}
+}
+html body #donateMainPillEl,html body #donateSideFloatEl,
+html body #donateFloatEl.donateFloat,html body #donateBackdropEl{display:none!important}
+</style>
+<script id="paletteFlickerDec31Patch">
+/* Narrow screens only: own the Palette toggle. The older audit/dash
+   toggle classes alternate out of step (measured Dec 31: audit-pal-open
+   and dash-pal-collapsed take turns, so a CSS-only default flip could
+   hide the palette but never reopen it). One class, toggled here in
+   window capture, is the single source of truth <=900px; desktop
+   palette behaviour is untouched. */
+(function(){
+  "use strict";
+  if(window.__paletteFlickerDec31) return;
+  window.__paletteFlickerDec31 = 1;
+  window.addEventListener("click", function(e){
+    var t = e.target;
+    if(!t || !t.closest || !t.closest("#palBtn")) return;
+    if(!window.matchMedia || !window.matchMedia("(max-width:900px)").matches) return;
+    var app = document.getElementById("app");
+    if(!app) return;
+    e.stopPropagation();
+    app.classList.toggle("pal-closed-dec31");
+  }, true);
+})();
+</script>
 </body>
 </html>
