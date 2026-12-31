@@ -24749,5 +24749,102 @@ html body #donateFloatEl.donateFloat,html body #donateBackdropEl{display:none!im
   }, true);
 })();
 </script>
+<script>
+/* flickerWaitDec31Patch — user report Dec 31, 2026 (MAZ PRODUCTION):
+   1) "in this screen we can't find the palette... list already there
+      in down of the page always shown" (Part 1 mock, Q C-N04-03).
+      Root cause: Dec 30 audit A8 collapsed the palette by default on
+      narrow screens (<=900px), overriding Ajmal's Dec 22 rule that
+      the palette is pre-shown below the question on mobile/tablet.
+      Fix: palette always shown below the question on narrow screens
+      again; the Palette button still collapses/reopens it
+      (dash-pal-collapsed), and reopening scrolls it into view.
+   2) "flickering in main screen both my computer and mobile(ios),
+      android tablet". Root cause: patch fight. donateRulesDec23's
+      1-minute gate re-adds html.donateWait1Min every second while
+      donateResultOnlyDec26's killFloating() removes it (Dec 26 rule:
+      no floating pill, no 1-minute timer, static Donate unchanged).
+      Each toggle blinks the support card + static Donate button
+      off/on and jumps page height (~80px) for the first minute of
+      every load, both parts. Also donateMainVisible re-adds the
+      (display:none) floating pill every 400ms and killFloating
+      removes it, churning the DOM ~40 mutations/sec idle.
+      Fix: neutralise the wait-class hiding, strip the wait classes,
+      and stop the dead floating pills being re-added. Static Donate
+      / support card stay visible; flashcards-tab and result-screen
+      Donate rules untouched. Patch layer only. */
+(function () {
+  "use strict";
+  if (window.__flickerWaitDec31) return;
+  window.__flickerWaitDec31 = 1;
+
+  var css =
+    /* 1) Palette pre-shown below the question on narrow screens
+       (restore Dec 22), unless the user collapsed it. */
+    '@media(max-width:900px){' +
+    'html body #app#app:not(.dash-pal-collapsed):not(.pal-closed-dec31) #palWrap{display:block!important}' +
+    'html body #app#app.dash-pal-collapsed #palWrap,' +
+    'html body #app#app.pal-closed-dec31 #palWrap{display:none!important}' +
+    '}' +
+    /* 2) The 1-minute wait class must never blink the support card
+       or the static Donate button (Dec 26: static unchanged).
+       Flashcards tab keeps its own no-Donate rule. */
+    'html.donateWait1Min:not(.onFlashcardsTab) body .support-card{display:block!important}' +
+    'html.donateWait1Min:not(.onFlashcardsTab) body a.bmt-static-btn{display:flex!important}';
+  var style = document.createElement('style');
+  style.id = 'flickerWaitDec31Style';
+  style.textContent = css;
+  (document.head || document.documentElement).appendChild(style);
+
+  /* Strip the wait classes the old gate keeps re-adding, so nothing
+     else keyed off them can toggle either. */
+  function stripWait() {
+    var de = document.documentElement;
+    if (de.classList.contains('donateWait1Min')) de.classList.remove('donateWait1Min');
+    if (de.classList.contains('donateWait2Min')) de.classList.remove('donateWait2Min');
+  }
+  stripWait();
+  try {
+    new MutationObserver(stripWait).observe(document.documentElement,
+      { attributes: true, attributeFilter: ['class'] });
+  } catch (e) {}
+
+  /* Dead floating pills (Dec 26: no floating Donate) must not be
+     re-added every 400ms only to be removed again — that churn
+     retriggers every MutationObserver patch on the page. */
+  var DEAD = { donateMainPillEl: 1, donateSideFloatEl: 1, donateBackdropEl: 1 };
+  try {
+    var body = document.body;
+    if (body && !body.__flickerWaitDec31Append) {
+      var origAppend = body.appendChild;
+      body.appendChild = function (node) {
+        if (node && node.id && DEAD[node.id]) return node;
+        return origAppend.call(this, node);
+      };
+      body.__flickerWaitDec31Append = 1;
+    }
+    Object.keys(DEAD).forEach(function (id) {
+      var n = document.getElementById(id);
+      if (n) n.remove();
+    });
+  } catch (e) {}
+
+  /* Reopening the palette on a narrow screen scrolls the list into
+     view, so the Palette button actually finds it. Collapsing and
+     desktop behaviour unchanged. */
+  window.addEventListener('click', function (e) {
+    if (!e.target || !e.target.closest || !e.target.closest('#palBtn')) return;
+    if (window.innerWidth > 900) return;
+    setTimeout(function () {
+      var pw = document.getElementById('palWrap');
+      if (!pw || getComputedStyle(pw).display === 'none') return;
+      var r = pw.getBoundingClientRect();
+      if (r.top > window.innerHeight * 0.6 || r.bottom < 0) {
+        pw.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 90);
+  }, true);
+})();
+</script>
 </body>
 </html>
